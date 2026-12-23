@@ -13,7 +13,7 @@ export function AuthHeader() {
   return (
     <div className="sticky top-0 flex w-full flex-shrink-0 items-center justify-between gap-6">
       <Link to="/" aria-label={SITE_SHORT_NAME}>
-        <BeehiveLogo height={20} width={83} className="text-primary" />
+        <BeehiveLogo variant="logo" className="h-20" />
       </Link>
     </div>
   );

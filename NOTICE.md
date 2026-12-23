@@ -26,7 +26,7 @@ Beehive has been modified since 23 December 2026. The Git history after commit `
 Newest first. Add a line for each change that people who use or run Beehive notice.
 
 - 2026-12-24: All code that reported data to Plane was removed, with its setting. The server no longer checks for new versions of Plane, and pages, demo content and emails no longer load files from Plane's or other public servers. "What's new" opens this file.
-- 2026-12-24: The project is named Beehive in its documentation, settings and page titles, and has its own text mark in place of Plane's logo.
+- 2026-12-24: The project is named Beehive in its documentation, settings and page titles, and has its own logo in place of Plane's.
 - 2026-12-24: Without a configured sender, emails come from Beehive at the mail account's address or the domain of the server, no longer from Plane's address.
 - 2026-12-24: The sign-in pages no longer show Plane's customers or ask people to agree to Plane's terms.
 - 2026-12-24: The apps link to the source code of this version, and to its issues instead of Plane's support.
@@ -36,5 +36,7 @@ Newest first. Add a line for each change that people who use or run Beehive noti
 ## Names and logos
 
 "Plane", its logo and its other marks belong to their owner. The license of the code gives no right to them. They appear here only to say where the code comes from, and in places that have not been renamed yet.
+
+The Beehive logo, icons and illustrations, the pictures of the bee, belong to their owner.
 
 Beehive is not affiliated with, sponsored by or endorsed by Plane Software, Inc.

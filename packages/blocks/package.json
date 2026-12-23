@@ -9,6 +9,7 @@
     "**/*.css"
   ],
   "exports": {
+    "./assets/*": "./assets/*",
     "./activity": "./dist/activity/index.js",
     "./auth": "./dist/auth/index.js",
     "./breadcrumb": "./dist/breadcrumb/index.js",

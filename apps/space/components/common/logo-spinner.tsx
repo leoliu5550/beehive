@@ -9,10 +9,7 @@ import { BeehiveLogo } from "@plane/blocks/icons";
 export function LogoSpinner() {
   return (
     <div className="flex items-center justify-center">
-      <BeehiveLogo
-        variant="mark"
-        className="h-6 w-auto animate-pulse text-primary motion-reduce:animate-none sm:h-11"
-      />
+      <BeehiveLogo variant="mark" className="h-10 animate-beehive-hover motion-reduce:animate-none sm:h-14" />
     </div>
   );
 }

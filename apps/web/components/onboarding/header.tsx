@@ -84,7 +84,7 @@ export const OnboardingHeader = observer(function OnboardingHeader(props: Onboar
               <ChevronLeftOutline className="size-6 text-placeholder" />
             </button>
           )}
-          <BeehiveLogo height={20} width={83} className="text-primary" />
+          <BeehiveLogo variant="logo" className="h-16" />
         </div>
         <SwitchAccountDropdown fullName={userName} />
       </div>

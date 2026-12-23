@@ -40,7 +40,7 @@ export const NewUserPopup = observer(function NewUserPopup() {
           </div>
         </div>
         <div className="flex shrink-0 items-center justify-center">
-          <BeehiveLogo variant="mark" height={80} width={80} className="text-primary" aria-hidden />
+          <BeehiveLogo variant="mark" className="h-20" aria-hidden />
         </div>
       </div>
     </div>

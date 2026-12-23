@@ -69,7 +69,7 @@ const CreateWorkspacePage = observer(function CreateWorkspacePage() {
             href="/"
             aria-label={SITE_SHORT_NAME}
           >
-            <BeehiveLogo variant="mark" className="h-9 w-auto text-primary" />
+            <BeehiveLogo variant="mark" className="h-9" />
           </Link>
           <div className="absolute top-1/4 right-4 -translate-y-1/2 text-body-xs-regular text-primary sm:fixed sm:top-12 sm:right-16 sm:translate-y-0 sm:py-5">
             {currentUser?.email}

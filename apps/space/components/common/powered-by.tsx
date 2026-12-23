@@ -21,7 +21,7 @@ export function PoweredBy(props: TPoweredBy) {
     <div className="fixed right-5 bottom-2.5 !z-[999999] flex items-center gap-2 rounded-sm border border-subtle bg-layer-3 px-2 py-1 text-caption-sm-regular shadow-raised-100">
       {!disabled && WEBSITE_URL && (
         <a href={WEBSITE_URL} className="flex items-center gap-1" target="_blank" rel="noreferrer noopener">
-          <BeehiveLogo variant="mark" className="h-3 w-auto text-primary" aria-hidden />
+          <BeehiveLogo variant="mark" className="h-4" aria-hidden />
           <div>
             Powered by <span className="font-semibold">{SITE_SHORT_NAME}</span>
           </div>

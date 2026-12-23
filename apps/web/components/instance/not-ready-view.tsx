@@ -5,6 +5,8 @@
  */
 
 import { GOD_MODE_URL } from "@plane/constants";
+// assets
+import notReadyImage from "@/app/assets/instance/not-ready.webp?url";
 // layouts
 import DefaultLayout from "@/layouts/default-layout";
 import { BeehiveLogo } from "@plane/blocks/icons";
@@ -14,25 +16,20 @@ export function InstanceNotReady() {
   return (
     <DefaultLayout>
       <div className="relative z-10 flex h-screen w-screen overflow-hidden">
-        {/* Background decorations */}
-        <BeehiveLogo
-          variant="mark"
-          className="pointer-events-none absolute -top-24 -left-20 size-56 text-primary opacity-5"
-          aria-hidden
-        />
-        <BeehiveLogo
-          variant="mark"
-          className="pointer-events-none absolute -right-16 -bottom-16 size-56 text-primary opacity-5"
-          aria-hidden
-        />
         {/* Main content */}
         <div className="flex h-full w-full flex-col items-center px-8 pt-6 pb-10">
           <div className="sticky top-0 flex w-full shrink-0 items-center justify-between gap-6">
-            <BeehiveLogo height={20} width={83} className="text-primary" />
+            <BeehiveLogo variant="logo" className="h-20" />
           </div>
           <div className="flex h-full w-full flex-col items-center justify-center gap-7">
-            <div className="flex flex-col items-center gap-11">
-              <BeehiveLogo variant="mark" className="h-24 w-auto text-primary" aria-hidden />
+            <div className="flex flex-col items-center gap-8">
+              <img
+                src={notReadyImage}
+                alt=""
+                width={590}
+                height={275}
+                className="h-auto w-full max-w-147.5 rounded-xl border border-subtle"
+              />
               <div className="flex max-w-124 flex-col items-center gap-3">
                 <h1 className="text-h2-semibold text-primary">Welcome to Plane</h1>
                 <p className="text-center text-body-md-regular text-secondary">

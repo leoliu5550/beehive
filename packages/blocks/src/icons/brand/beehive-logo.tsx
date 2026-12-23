@@ -5,48 +5,60 @@
  */
 
 import * as React from "react";
+import iconDark from "@plane/blocks/assets/beehive-icon-dark.webp";
+import iconLight from "@plane/blocks/assets/beehive-icon.webp";
+import logoDark from "@plane/blocks/assets/beehive-logo-dark.webp";
+import logoLight from "@plane/blocks/assets/beehive-logo.webp";
 import { SITE_SHORT_NAME } from "@plane/constants";
+import { cn } from "@plane/utils";
 
-export type BeehiveLogoProps = Omit<React.ComponentPropsWithoutRef<"svg">, "viewBox" | "children"> & {
-  /** `lockup` is the square mark with the name next to it, `mark` the square alone. */
-  variant?: "lockup" | "mark";
+export type BeehiveLogoProps = Omit<React.ComponentPropsWithoutRef<"span">, "children"> & {
+  /**
+   * `lockup` is the bee with the name next to it in the font of the app, for bars; `mark` is the bee alone;
+   * `logo` is the full drawing with its own lettering, which needs a height of 48 px or more to be legible.
+   */
+  variant?: "lockup" | "mark" | "logo";
 };
 
-/**
- * The square with the letter B cut out, on a 32 x 32 grid. The favicons, app icons, og-image and the
- * mark in the emails are drawn from the same shape.
- */
-const MARK_PATH =
-  "M6 0h20a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6Z" +
-  "M10 7v18h8.1a5.2 5.2 0 0 0 2.9-9.5A4.8 4.8 0 0 0 17.4 7Z" +
-  "M13.6 10.2h3.5a1.9 1.9 0 0 1 0 3.8h-3.5Z" +
-  "M13.6 17.1h4.1a2.3 2.3 0 0 1 0 4.6h-4.1Z";
+/** The picture is a background, so the theme picks the file in CSS and the browser loads only that one. */
+const picture = (light: string, dark: string) =>
+  ({ "--beehive-light": `url("${light}")`, "--beehive-dark": `url("${dark}")` }) as React.CSSProperties;
+
+const PICTURE_CLASS =
+  "bg-[image:var(--beehive-light)] bg-contain bg-center bg-no-repeat dark:bg-[image:var(--beehive-dark)]";
+const ICON = picture(iconLight, iconDark);
+const LOGO = picture(logoLight, logoDark);
 
 /**
- * The text mark of Beehive, for as long as there is no designed logo. It takes the text color around it
- * and scales with its height, e.g. `className="h-5 w-auto text-primary"`. It is announced by the product
- * name; pass `aria-hidden` where that name stands next to it.
+ * The logo of Beehive. Give it a height (`className="h-5"`); the width follows. It is announced by the
+ * product name; pass `aria-hidden` where that name stands next to it.
  */
-export function BeehiveLogo({ variant = "lockup", ...props }: BeehiveLogoProps) {
-  const width = variant === "lockup" ? 132 : 32;
+export function BeehiveLogo({ variant = "lockup", className, style, ...props }: BeehiveLogoProps) {
+  if (variant === "lockup")
+    return (
+      <span
+        role="img"
+        aria-label={SITE_SHORT_NAME}
+        className={cn("inline-flex h-5 items-center gap-1.5 text-h6-semibold text-primary", className)}
+        style={style}
+        {...props}
+      >
+        <span className={cn("aspect-square h-full shrink-0", PICTURE_CLASS)} style={ICON} />
+        {SITE_SHORT_NAME}
+      </span>
+    );
   return (
-    <svg
-      width={width}
-      height={32}
-      viewBox={`0 0 ${width} 32`}
-      fill="currentColor"
-      xmlns="http://www.w3.org/2000/svg"
+    <span
       role="img"
       aria-label={SITE_SHORT_NAME}
-      {...props}
-    >
-      <path fillRule="evenodd" clipRule="evenodd" d={MARK_PATH} />
-      {variant === "lockup" && (
-        // textLength keeps the name inside the viewBox while a fallback font is shown
-        <text x={41} y={24.5} fontSize={25} fontWeight={600} textLength={89} lengthAdjust="spacingAndGlyphs">
-          {SITE_SHORT_NAME}
-        </text>
+      className={cn(
+        "inline-block shrink-0",
+        PICTURE_CLASS,
+        variant === "logo" ? "aspect-[2330/1200]" : "aspect-square",
+        className
       )}
-    </svg>
+      style={{ ...(variant === "logo" ? LOGO : ICON), ...style }}
+      {...props}
+    />
   );
 }

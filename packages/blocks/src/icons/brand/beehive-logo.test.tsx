@@ -9,23 +9,27 @@ import { describe, expect, it } from "vitest";
 import { BeehiveLogo } from "./beehive-logo";
 
 describe("BeehiveLogo", () => {
-  it("shows the mark and the name by default", () => {
+  it("shows the bee and the name by default", () => {
     render(<BeehiveLogo />);
     const logo = screen.getByRole("img", { name: "Beehive" });
     expect(logo.textContent).toBe("Beehive");
-    expect(logo.querySelector("path")).not.toBeNull();
+    expect(logo.querySelector("span")?.style.getPropertyValue("--beehive-light")).toContain("beehive-icon.webp");
   });
 
-  it("shows only the mark, still named", () => {
-    render(<BeehiveLogo variant="mark" />);
+  it.each([
+    ["mark", "beehive-icon"],
+    ["logo", "beehive-logo"],
+  ] as const)("names the %s and gives it a picture for each theme", (variant, file) => {
+    render(<BeehiveLogo variant={variant} />);
     const logo = screen.getByRole("img", { name: "Beehive" });
     expect(logo.textContent).toBe("");
-    expect(logo.getAttribute("viewBox")).toBe("0 0 32 32");
+    expect(logo.style.getPropertyValue("--beehive-light")).toContain(`${file}.webp`);
+    expect(logo.style.getPropertyValue("--beehive-dark")).toContain(`${file}-dark.webp`);
   });
 
   it("can be sized, and hidden where the name is next to it", () => {
-    const { container } = render(<BeehiveLogo variant="mark" className="h-3 w-auto" aria-hidden />);
+    const { container } = render(<BeehiveLogo variant="mark" className="h-3" aria-hidden />);
     expect(screen.queryByRole("img")).toBeNull();
-    expect(container.querySelector("svg")?.getAttribute("class")).toBe("h-3 w-auto");
+    expect(container.querySelector("span")?.classList.contains("h-3")).toBe(true);
   });
 });

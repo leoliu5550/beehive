@@ -72,7 +72,7 @@ export function AuthHeaderBase(props: TAuthHeaderBase) {
       <PageHead title={`${pageTitle} - ${SITE_SHORT_NAME}`} />
       <div className="sticky top-0 flex w-full flex-shrink-0 items-center justify-between gap-6">
         <Link href="/" aria-label={SITE_SHORT_NAME}>
-          <BeehiveLogo height={20} width={83} className="text-primary" />
+          <BeehiveLogo variant="logo" className="h-20" />
         </Link>
         {additionalAction}
       </div>

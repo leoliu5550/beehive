@@ -10,7 +10,6 @@ def delete_metrics_schedule(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("license", "0006_instance_is_current_version_deprecated"),
         ("django_celery_beat", "0019_alter_periodictasks_options"),
