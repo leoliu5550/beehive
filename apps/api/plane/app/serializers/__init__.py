@@ -6,6 +6,7 @@ from .base import BaseSerializer
 from .user import (
     UserSerializer,
     UserLiteSerializer,
+    with_user_detail,
     ChangePasswordSerializer,
     ResetPasswordSerializer,
     UserAdminLiteSerializer,
@@ -141,4 +142,6 @@ from .gitlab import (
     GitlabConnectionWriteSerializer,
     GitlabProjectSyncSerializer,
     GitlabProjectSyncWriteSerializer,
+    GitlabTimeWriteSerializer,
+    GitlabWorkItemSerializer,
 )

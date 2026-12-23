@@ -239,6 +239,7 @@ from .gitlab.base import (
     GitlabProjectSyncEndpoint,
     GitlabProjectSyncRunEndpoint,
     GitlabSourcesEndpoint,
+    GitlabWorkItemEndpoint,
 )
 
 from .error_404 import custom_404_view

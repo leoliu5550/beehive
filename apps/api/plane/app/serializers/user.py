@@ -169,6 +169,13 @@ class UserLiteSerializer(BaseSerializer):
         read_only_fields = ["id", "is_bot"]
 
 
+def with_user_detail(rows, field):
+    """Add "<field>_detail" to dictionaries that hold the id of a user, with one query for all of them"""
+    users = User.objects.filter(pk__in={row[field] for row in rows}).select_related("avatar_asset")
+    details = {user.id: UserLiteSerializer(user).data for user in users}
+    return [{**row, f"{field}_detail": details.get(row[field])} for row in rows]
+
+
 class UserAdminLiteSerializer(BaseSerializer):
     class Meta:
         model = User

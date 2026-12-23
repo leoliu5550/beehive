@@ -222,6 +222,7 @@ class IssueArchiveViewSet(BaseViewSet):
         issue = (
             self.get_queryset()
             .filter(pk=pk)
+            .select_related("created_by__avatar_asset")
             .prefetch_related(
                 Prefetch(
                     "issue_reactions",

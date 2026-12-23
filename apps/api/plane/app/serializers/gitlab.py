@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from rest_framework import serializers
 
 # Module imports
-from plane.db.models import GitlabConnection, GitlabProjectSync
+from plane.db.models import GitlabConnection, GitlabIssueSync, GitlabProjectSync
 from .base import BaseSerializer
 
 
@@ -66,4 +66,38 @@ class GitlabProjectSyncWriteSerializer(serializers.Serializer):
     def validate(self, attrs):
         if attrs["source_type"] == GitlabProjectSync.SourceType.GROUP and not attrs.get("default_gitlab_project_id"):
             raise serializers.ValidationError("Choose the default GitLab project of the group")
+        return attrs
+
+
+class GitlabWorkItemSerializer(BaseSerializer):
+    web_url = serializers.CharField(source="url")
+
+    class Meta:
+        model = GitlabIssueSync
+        fields = ["web_url", "time_estimate", "time_spent"]
+        read_only_fields = fields
+
+
+def validate_minutes(value):
+    if value % 60:
+        raise serializers.ValidationError("Enter whole minutes")
+
+
+class GitlabTimeWriteSerializer(serializers.Serializer):
+    # GitLab stores up to 2^31 - 1 seconds, and cuts off what is more
+    time_estimate = serializers.IntegerField(
+        required=False, min_value=0, max_value=2**31 - 1, validators=[validate_minutes]
+    )
+    add_time_spent = serializers.IntegerField(
+        required=False, min_value=-(2**31 - 1), max_value=2**31 - 1, validators=[validate_minutes]
+    )
+
+    def validate_add_time_spent(self, value):
+        if value == 0:
+            raise serializers.ValidationError("Enter the time to add or subtract")
+        return value
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError("Enter an estimate or the time spent")
         return attrs
