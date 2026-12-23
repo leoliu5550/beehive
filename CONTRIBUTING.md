@@ -115,7 +115,7 @@ To ensure consistency throughout the source code, please keep these rules in min
 
 ## Submitting a pull request
 
-1. Branch off `preview` and open your pull request against `preview`.
+1. Branch off `main` and open your pull request against `main`.
 2. Before pushing, run `pnpm check` (format, lint and types). For backend changes, also run `uv run ruff check .` in `apps/api` and the backend tests (`docker compose -f docker-compose-test.yml up --build --abort-on-container-exit --exit-code-from api-tests`, see [apps/api/tests/RUNNING_TESTS.md](./apps/api/tests/RUNNING_TESTS.md)).
 3. If you add a Django migration, generate it with `makemigrations` and commit the updated `apps/api/migrations_lockfile.txt` with it (see [AGENTS.md](./AGENTS.md#migrations)).
 4. New source files need the copyright header from `COPYRIGHT.txt` (see [COPYRIGHT_CHECK.md](./COPYRIGHT_CHECK.md)).
@@ -221,7 +221,7 @@ The TypeScript key types (`packages/i18n/src/types/keys.generated.ts`) are gener
 
 ### Hardcoded strings
 
-User-facing text in `apps/web`, `apps/admin`, `apps/space` and `packages/*` must go through `t()`. This covers JSX text, attributes such as `placeholder`, `title` or `aria-label`, and object props such as `title`, `message` or `description`. CI fails a pull request that adds a new hardcoded string. Existing strings, and strings that only moved, do not fail it. Run the same check locally before pushing (it compares your branch with `origin/preview`):
+User-facing text in `apps/web`, `apps/admin`, `apps/space` and `packages/*` must go through `t()`. This covers JSX text, attributes such as `placeholder`, `title` or `aria-label`, and object props such as `title`, `message` or `description`. CI fails a pull request that adds a new hardcoded string. Existing strings, and strings that only moved, do not fail it. Run the same check locally before pushing (it compares your branch with `origin/main`):
 
 ```bash
 pnpm --filter=@plane/i18n check:hardcoded
