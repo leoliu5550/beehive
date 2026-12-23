@@ -152,6 +152,34 @@
         },
         "expired": "Verlopen",
         "not_used_yet": "Nog niet gebruikt"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "Verbind je GitLab-server zodat projecten hun werkitems kunnen synchroniseren met GitLab-issues.",
+        "url_label": "GitLab-URL",
+        "url_invalid": "Voer een URL in die begint met http:// of https://.",
+        "token_label": "Toegangstoken",
+        "token_description": "Het token heeft de scope api nodig en de rol Maintainer in elk GitLab-project dat je wilt synchroniseren.",
+        "token_keep": "Laat leeg om het huidige token te behouden.",
+        "token_required": "Toegangstoken is verplicht.",
+        "token_required_for_url": "Voer het toegangstoken opnieuw in om de URL te wijzigen.",
+        "connect": "Verbinden",
+        "connected_as": "Verbonden als {username}",
+        "edit": "Verbinding bewerken",
+        "load_error": "De GitLab-verbinding kon niet worden geladen.",
+        "toast": {
+          "connected": "GitLab verbonden",
+          "updated": "GitLab-verbinding bijgewerkt",
+          "save_error": "De GitLab-verbinding kon niet worden opgeslagen",
+          "disconnected": "GitLab ontkoppeld",
+          "disconnect_error": "GitLab kon niet worden ontkoppeld"
+        },
+        "disconnect": {
+          "button": "Ontkoppelen",
+          "title": "GitLab ontkoppelen?",
+          "description": "De synchronisatie stopt in alle projecten van deze werkruimte. Werkitems en GitLab-issues blijven behouden. Start de synchronisatie in elk project opnieuw nadat je weer verbinding hebt gemaakt.",
+          "loading": "Bezig met ontkoppelen"
+        }
       }
     }
   }

@@ -182,6 +182,80 @@
         "toggle_title": "Activer la réception",
         "toggle_description": "Permettre aux membres du projet de créer des demandes de réception dans l'application."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "Synchronisation GitLab",
+      "description": "Synchronisez les éléments de travail de ce projet et les tickets GitLab, dans les deux sens.",
+      "no_connection": {
+        "title": "GitLab n’est pas encore connecté",
+        "admin_description": "Connectez d’abord GitLab dans les paramètres de l’espace de travail, puis choisissez avec quoi synchroniser ce projet.",
+        "member_description": "Demandez à un administrateur de l’espace de travail de connecter GitLab dans les paramètres de l’espace de travail.",
+        "action": "Ouvrir les paramètres de l’espace de travail"
+      },
+      "load_error": "Impossible de charger les paramètres GitLab.",
+      "source_type": {
+        "label": "Synchroniser avec",
+        "project": "Un projet GitLab",
+        "project_description": "Tous les tickets de ce projet.",
+        "group": "Un groupe GitLab",
+        "group_description": "Les tickets de tous les projets du groupe, sous-groupes compris."
+      },
+      "source": {
+        "project_label": "Projet GitLab",
+        "project_placeholder": "Choisir un projet GitLab",
+        "group_label": "Groupe GitLab",
+        "group_placeholder": "Choisir un groupe GitLab",
+        "search": "Rechercher dans GitLab",
+        "searching": "Recherche en cours…",
+        "error": "Impossible d’effectuer la recherche dans GitLab."
+      },
+      "default_project": {
+        "label": "Projet GitLab par défaut",
+        "description": "Les nouveaux éléments de travail vont dans ce projet, sauf s’ils portent une étiquette qui en désigne un autre, comme {label}. Plane ajoute une étiquette pour chaque projet du groupe.",
+        "empty": "Ce groupe ne contient aucun projet.",
+        "error": "Impossible de charger les projets de ce groupe."
+      },
+      "confidential": {
+        "label": "Inclure les tickets confidentiels",
+        "description": "Tous les membres de ce projet Plane verront les tickets confidentiels et les notes internes."
+      },
+      "import_note": "Tous les tickets GitLab existants sont importés. Les éléments de travail déjà présents dans ce projet restent uniquement dans Plane.",
+      "start": "Démarrer la synchronisation",
+      "run": "Synchroniser maintenant",
+      "status": {
+        "active": "Synchronisation active",
+        "stopped": "Arrêtée",
+        "last_synced": "Dernière synchronisation : {time}",
+        "never_synced": "Pas encore synchronisé",
+        "last_error": "La dernière synchronisation a échoué"
+      },
+      "stop": {
+        "button": "Arrêter la synchronisation",
+        "title": "Arrêter la synchronisation avec GitLab ?",
+        "description": "Les modifications ne sont plus copiées entre Plane et GitLab. Les éléments de travail et les tickets GitLab sont conservés, et vous pouvez relancer la synchronisation à tout moment.",
+        "loading": "Arrêt en cours"
+      },
+      "change_source": {
+        "title": "Changer la source de synchronisation de ce projet ?",
+        "description": "Les éléments de travail liés à des tickets hors de la nouvelle source restent dans Plane, mais ne sont plus synchronisés et ne sont pas créés dans la nouvelle source. Tous les tickets existants de la nouvelle source sont importés.",
+        "button": "Changer la source",
+        "loading": "Enregistrement en cours"
+      },
+      "toast": {
+        "started": "Synchronisation démarrée",
+        "started_message": "Les modifications apparaîtront sous peu.",
+        "stopped": "Synchronisation arrêtée",
+        "save_error": "Impossible d’enregistrer la synchronisation GitLab",
+        "run_error": "Impossible de démarrer la synchronisation",
+        "stop_error": "Impossible d’arrêter la synchronisation"
+      },
+      "create_step": {
+        "title": "Lier ce projet à GitLab ?",
+        "description": "Le projet {project} a été créé. Vous pouvez le lier maintenant, ou plus tard dans les paramètres du projet.",
+        "skip": "Ignorer",
+        "link": "Lier à GitLab"
+      }
     }
   }
 }

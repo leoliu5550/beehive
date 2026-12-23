@@ -152,6 +152,34 @@
         },
         "expired": "Expirado",
         "not_used_yet": "Ainda não usado"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "Conecte seu servidor GitLab para que os projetos possam sincronizar seus itens de trabalho com as issues do GitLab.",
+        "url_label": "URL do GitLab",
+        "url_invalid": "Informe uma URL que comece com http:// ou https://.",
+        "token_label": "Token de acesso",
+        "token_description": "O token precisa do escopo api e da função Maintainer em cada projeto do GitLab que você deseja sincronizar.",
+        "token_keep": "Deixe em branco para manter o token atual.",
+        "token_required": "O token de acesso é obrigatório.",
+        "token_required_for_url": "Informe o token de acesso novamente para alterar a URL.",
+        "connect": "Conectar",
+        "connected_as": "Conectado como {username}",
+        "edit": "Editar conexão",
+        "load_error": "Não foi possível carregar a conexão com o GitLab.",
+        "toast": {
+          "connected": "GitLab conectado",
+          "updated": "Conexão com o GitLab atualizada",
+          "save_error": "Não foi possível salvar a conexão com o GitLab",
+          "disconnected": "GitLab desconectado",
+          "disconnect_error": "Não foi possível desconectar o GitLab"
+        },
+        "disconnect": {
+          "button": "Desconectar",
+          "title": "Desconectar o GitLab?",
+          "description": "A sincronização para em todos os projetos deste espaço de trabalho. Os itens de trabalho e as issues do GitLab são mantidos. Depois de reconectar, inicie a sincronização novamente em cada projeto.",
+          "loading": "Desconectando"
+        }
       }
     }
   }

@@ -152,6 +152,34 @@
         },
         "expired": "已过期",
         "not_used_yet": "尚未使用"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "连接您的 GitLab 服务器，让项目的工作项与 GitLab 议题保持同步。",
+        "url_label": "GitLab URL",
+        "url_invalid": "请输入以 http:// 或 https:// 开头的 URL。",
+        "token_label": "访问令牌",
+        "token_description": "令牌需要 api 范围，并且在每个要同步的 GitLab 项目中具有 Maintainer 角色。",
+        "token_keep": "留空则继续使用当前令牌。",
+        "token_required": "访问令牌为必填项。",
+        "token_required_for_url": "如需更改 URL，请重新输入访问令牌。",
+        "connect": "连接",
+        "connected_as": "已以 {username} 的身份连接",
+        "edit": "编辑连接",
+        "load_error": "无法加载 GitLab 连接。",
+        "toast": {
+          "connected": "已连接 GitLab",
+          "updated": "已更新 GitLab 连接",
+          "save_error": "无法保存 GitLab 连接",
+          "disconnected": "已断开 GitLab 连接",
+          "disconnect_error": "无法断开 GitLab 连接"
+        },
+        "disconnect": {
+          "button": "断开连接",
+          "title": "要断开 GitLab 连接吗？",
+          "description": "此工作区的所有项目都将停止同步。工作项和 GitLab 议题都会保留。重新连接后，请在各项目中重新开始同步。",
+          "loading": "正在断开连接"
+        }
       }
     }
   }

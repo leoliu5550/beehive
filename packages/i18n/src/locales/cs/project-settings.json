@@ -182,6 +182,80 @@
         "toggle_title": "Povolit příjem",
         "toggle_description": "Povolit členům projektu vytvářet žádosti o příjem v aplikaci."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "Synchronizace s GitLabem",
+      "description": "Udržujte pracovní položky tohoto projektu a issues v GitLabu synchronizované oběma směry.",
+      "no_connection": {
+        "title": "GitLab zatím není připojen",
+        "admin_description": "Nejprve připojte GitLab v nastavení pracovního prostoru a poté vyberte, s čím se má tento projekt synchronizovat.",
+        "member_description": "Požádejte správce pracovního prostoru, aby připojil GitLab v nastavení pracovního prostoru.",
+        "action": "Otevřít nastavení pracovního prostoru"
+      },
+      "load_error": "Nastavení GitLabu se nepodařilo načíst.",
+      "source_type": {
+        "label": "Synchronizovat s",
+        "project": "Projekt GitLabu",
+        "project_description": "Všechny issues tohoto projektu.",
+        "group": "Skupina GitLabu",
+        "group_description": "Issues ze všech projektů ve skupině včetně podskupin."
+      },
+      "source": {
+        "project_label": "Projekt GitLabu",
+        "project_placeholder": "Vyberte projekt GitLabu",
+        "group_label": "Skupina GitLabu",
+        "group_placeholder": "Vyberte skupinu GitLabu",
+        "search": "Hledat v GitLabu",
+        "searching": "Vyhledávání…",
+        "error": "V GitLabu se nepodařilo vyhledávat."
+      },
+      "default_project": {
+        "label": "Výchozí projekt GitLabu",
+        "description": "Nové pracovní položky se vytvářejí v tomto projektu, pokud nemají štítek určující jiný projekt, například {label}. Plane přidá štítek pro každý projekt ve skupině.",
+        "empty": "Tato skupina nemá žádné projekty.",
+        "error": "Projekty této skupiny se nepodařilo načíst."
+      },
+      "confidential": {
+        "label": "Zahrnout důvěrné issues",
+        "description": "Všichni členové tohoto projektu Plane uvidí důvěrné issues a interní poznámky."
+      },
+      "import_note": "Všechny stávající issues z GitLabu se importují. Pracovní položky, které už v tomto projektu jsou, zůstanou pouze v Plane.",
+      "start": "Spustit synchronizaci",
+      "run": "Synchronizovat nyní",
+      "status": {
+        "active": "Synchronizuje se",
+        "stopped": "Zastaveno",
+        "last_synced": "Poslední synchronizace: {time}",
+        "never_synced": "Zatím nesynchronizováno",
+        "last_error": "Poslední synchronizace se nezdařila"
+      },
+      "stop": {
+        "button": "Zastavit synchronizaci",
+        "title": "Zastavit synchronizaci s GitLabem?",
+        "description": "Změny se už nebudou přenášet mezi Plane a GitLabem. Pracovní položky i issues v GitLabu zůstanou zachovány a synchronizaci můžete kdykoli znovu spustit.",
+        "loading": "Zastavování"
+      },
+      "change_source": {
+        "title": "Změnit zdroj synchronizace tohoto projektu?",
+        "description": "Pracovní položky propojené s issues mimo nový zdroj zůstanou v Plane, ale přestanou se synchronizovat a v novém zdroji se nevytvoří. Všechny stávající issues z nového zdroje se importují.",
+        "button": "Změnit zdroj",
+        "loading": "Ukládání"
+      },
+      "toast": {
+        "started": "Synchronizace byla spuštěna",
+        "started_message": "Změny se brzy zobrazí.",
+        "stopped": "Synchronizace byla zastavena",
+        "save_error": "Synchronizaci s GitLabem se nepodařilo uložit",
+        "run_error": "Synchronizaci se nepodařilo spustit",
+        "stop_error": "Synchronizaci se nepodařilo zastavit"
+      },
+      "create_step": {
+        "title": "Propojit tento projekt s GitLabem?",
+        "description": "Projekt {project} byl vytvořen. Můžete jej propojit nyní nebo později v nastavení projektu.",
+        "skip": "Přeskočit",
+        "link": "Propojit s GitLabem"
+      }
     }
   }
 }

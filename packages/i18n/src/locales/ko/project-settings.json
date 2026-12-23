@@ -182,6 +182,80 @@
         "toggle_title": "접수 활성화",
         "toggle_description": "프로젝트 멤버가 앱 내에서 접수 요청을 생성할 수 있도록 허용합니다."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "GitLab 동기화",
+      "description": "이 프로젝트의 작업 항목과 GitLab 이슈를 양방향으로 동기화합니다.",
+      "no_connection": {
+        "title": "GitLab이 아직 연결되지 않았습니다",
+        "admin_description": "먼저 작업 공간 설정에서 GitLab을 연결한 다음 이 프로젝트의 동기화 대상을 선택하세요.",
+        "member_description": "작업 공간 관리자에게 작업 공간 설정에서 GitLab을 연결하도록 요청하세요.",
+        "action": "작업 공간 설정 열기"
+      },
+      "load_error": "GitLab 설정을 불러올 수 없습니다.",
+      "source_type": {
+        "label": "동기화 대상",
+        "project": "GitLab 프로젝트",
+        "project_description": "해당 프로젝트의 모든 이슈입니다.",
+        "group": "GitLab 그룹",
+        "group_description": "하위 그룹을 포함하여 그룹에 속한 모든 프로젝트의 이슈입니다."
+      },
+      "source": {
+        "project_label": "GitLab 프로젝트",
+        "project_placeholder": "GitLab 프로젝트 선택",
+        "group_label": "GitLab 그룹",
+        "group_placeholder": "GitLab 그룹 선택",
+        "search": "GitLab 검색",
+        "searching": "검색 중…",
+        "error": "GitLab을 검색할 수 없습니다."
+      },
+      "default_project": {
+        "label": "기본 GitLab 프로젝트",
+        "description": "새 작업 항목은 이 프로젝트에 생성됩니다. {label}처럼 다른 프로젝트를 지정하는 레이블이 있으면 해당 프로젝트에 생성됩니다. Plane은 그룹의 각 프로젝트에 대한 레이블을 추가합니다.",
+        "empty": "이 그룹에는 프로젝트가 없습니다.",
+        "error": "이 그룹의 프로젝트를 불러올 수 없습니다."
+      },
+      "confidential": {
+        "label": "기밀 이슈 포함",
+        "description": "이 Plane 프로젝트의 모든 멤버가 기밀 이슈와 내부 메모를 볼 수 있습니다."
+      },
+      "import_note": "기존 GitLab 이슈를 모두 가져옵니다. 이 프로젝트에 이미 있는 작업 항목은 Plane에만 남습니다.",
+      "start": "동기화 시작",
+      "run": "지금 동기화",
+      "status": {
+        "active": "동기화 중",
+        "stopped": "중지됨",
+        "last_synced": "마지막 동기화: {time}",
+        "never_synced": "아직 동기화되지 않음",
+        "last_error": "마지막 동기화에 실패했습니다"
+      },
+      "stop": {
+        "button": "동기화 중지",
+        "title": "GitLab과의 동기화를 중지하시겠습니까?",
+        "description": "Plane과 GitLab 간에 변경 사항이 더 이상 반영되지 않습니다. 작업 항목과 GitLab 이슈는 유지되며 언제든지 동기화를 다시 시작할 수 있습니다.",
+        "loading": "중지 중"
+      },
+      "change_source": {
+        "title": "이 프로젝트의 동기화 대상을 변경하시겠습니까?",
+        "description": "새 동기화 대상에 없는 이슈와 연결된 작업 항목은 Plane에 남지만 동기화가 중지되며, 새 동기화 대상에 생성되지 않습니다. 새 동기화 대상의 기존 이슈는 모두 가져옵니다.",
+        "button": "동기화 대상 변경",
+        "loading": "저장 중"
+      },
+      "toast": {
+        "started": "동기화가 시작되었습니다",
+        "started_message": "변경 사항이 곧 표시됩니다.",
+        "stopped": "동기화가 중지되었습니다",
+        "save_error": "GitLab 동기화를 저장할 수 없습니다",
+        "run_error": "동기화를 시작할 수 없습니다",
+        "stop_error": "동기화를 중지할 수 없습니다"
+      },
+      "create_step": {
+        "title": "이 프로젝트를 GitLab에 연결하시겠습니까?",
+        "description": "{project} 프로젝트가 생성되었습니다. 지금 연결하거나 나중에 프로젝트 설정에서 연결할 수 있습니다.",
+        "skip": "건너뛰기",
+        "link": "GitLab에 연결"
+      }
     }
   }
 }

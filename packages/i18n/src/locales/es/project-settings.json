@@ -182,6 +182,80 @@
         "toggle_title": "Habilitar recepción",
         "toggle_description": "Permitir a los miembros del proyecto crear solicitudes de recepción en la aplicación."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "Sincronización con GitLab",
+      "description": "Mantenga sincronizados los elementos de trabajo de este proyecto y las incidencias de GitLab, en ambos sentidos.",
+      "no_connection": {
+        "title": "GitLab aún no está conectado",
+        "admin_description": "Conecte primero GitLab en la configuración del espacio de trabajo y elija después con qué se sincroniza este proyecto.",
+        "member_description": "Pida a un administrador del espacio de trabajo que conecte GitLab en la configuración del espacio de trabajo.",
+        "action": "Abrir configuración del espacio de trabajo"
+      },
+      "load_error": "No se pudo cargar la configuración de GitLab.",
+      "source_type": {
+        "label": "Sincronizar con",
+        "project": "Un proyecto de GitLab",
+        "project_description": "Todas las incidencias de ese proyecto.",
+        "group": "Un grupo de GitLab",
+        "group_description": "Las incidencias de todos los proyectos del grupo, incluidos sus subgrupos."
+      },
+      "source": {
+        "project_label": "Proyecto de GitLab",
+        "project_placeholder": "Elegir un proyecto de GitLab",
+        "group_label": "Grupo de GitLab",
+        "group_placeholder": "Elegir un grupo de GitLab",
+        "search": "Buscar en GitLab",
+        "searching": "Buscando…",
+        "error": "No se pudo buscar en GitLab."
+      },
+      "default_project": {
+        "label": "Proyecto de GitLab predeterminado",
+        "description": "Los nuevos elementos de trabajo van a este proyecto, salvo que lleven una etiqueta que indique otro, como {label}. Plane añade una etiqueta por cada proyecto del grupo.",
+        "empty": "Este grupo no tiene proyectos.",
+        "error": "No se pudieron cargar los proyectos de este grupo."
+      },
+      "confidential": {
+        "label": "Incluir incidencias confidenciales",
+        "description": "Todos los miembros de este proyecto de Plane verán las incidencias confidenciales y las notas internas."
+      },
+      "import_note": "Se importan todas las incidencias existentes de GitLab. Los elementos de trabajo que ya están en este proyecto permanecen solo en Plane.",
+      "start": "Iniciar sincronización",
+      "run": "Sincronizar ahora",
+      "status": {
+        "active": "Sincronizando",
+        "stopped": "Detenida",
+        "last_synced": "Última sincronización: {time}",
+        "never_synced": "Aún no se ha sincronizado",
+        "last_error": "La última sincronización falló"
+      },
+      "stop": {
+        "button": "Detener sincronización",
+        "title": "¿Detener la sincronización con GitLab?",
+        "description": "Los cambios dejan de copiarse entre Plane y GitLab. Los elementos de trabajo y las incidencias de GitLab se conservan, y puede volver a iniciar la sincronización en cualquier momento.",
+        "loading": "Deteniendo"
+      },
+      "change_source": {
+        "title": "¿Cambiar el origen de sincronización de este proyecto?",
+        "description": "Los elementos de trabajo vinculados a incidencias que no están en el nuevo origen permanecen en Plane, pero dejan de sincronizarse y no se crean en el nuevo origen. Se importan todas las incidencias existentes del nuevo origen.",
+        "button": "Cambiar origen",
+        "loading": "Guardando"
+      },
+      "toast": {
+        "started": "Sincronización iniciada",
+        "started_message": "Los cambios aparecerán en breve.",
+        "stopped": "Sincronización detenida",
+        "save_error": "No se pudo guardar la sincronización con GitLab",
+        "run_error": "No se pudo iniciar la sincronización",
+        "stop_error": "No se pudo detener la sincronización"
+      },
+      "create_step": {
+        "title": "¿Vincular este proyecto a GitLab?",
+        "description": "Se ha creado {project}. Puede vincularlo ahora o más adelante en la configuración del proyecto.",
+        "skip": "Omitir",
+        "link": "Vincular a GitLab"
+      }
     }
   }
 }

@@ -182,6 +182,80 @@
         "toggle_title": "Ativar recepção",
         "toggle_description": "Permitir que membros do projeto criem solicitações de recepção no aplicativo."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "Sincronização com o GitLab",
+      "description": "Mantenha os itens de trabalho deste projeto e as issues do GitLab sincronizados nos dois sentidos.",
+      "no_connection": {
+        "title": "O GitLab ainda não está conectado",
+        "admin_description": "Primeiro conecte o GitLab nas configurações do espaço de trabalho e depois escolha com o que este projeto será sincronizado.",
+        "member_description": "Peça a um administrador do espaço de trabalho que conecte o GitLab nas configurações do espaço de trabalho.",
+        "action": "Abrir configurações do espaço de trabalho"
+      },
+      "load_error": "Não foi possível carregar as configurações do GitLab.",
+      "source_type": {
+        "label": "Sincronizar com",
+        "project": "Um projeto do GitLab",
+        "project_description": "Todas as issues desse projeto.",
+        "group": "Um grupo do GitLab",
+        "group_description": "As issues de todos os projetos do grupo, incluindo os subgrupos."
+      },
+      "source": {
+        "project_label": "Projeto do GitLab",
+        "project_placeholder": "Escolha um projeto do GitLab",
+        "group_label": "Grupo do GitLab",
+        "group_placeholder": "Escolha um grupo do GitLab",
+        "search": "Pesquisar no GitLab",
+        "searching": "Pesquisando…",
+        "error": "Não foi possível pesquisar no GitLab."
+      },
+      "default_project": {
+        "label": "Projeto padrão do GitLab",
+        "description": "Novos itens de trabalho vão para este projeto, a menos que tenham uma etiqueta que indique outro, como {label}. O Plane adiciona uma etiqueta para cada projeto do grupo.",
+        "empty": "Este grupo não tem projetos.",
+        "error": "Não foi possível carregar os projetos deste grupo."
+      },
+      "confidential": {
+        "label": "Incluir issues confidenciais",
+        "description": "Todos os membros deste projeto do Plane verão as issues confidenciais e as notas internas."
+      },
+      "import_note": "Todas as issues existentes do GitLab são importadas. Os itens de trabalho que já estão neste projeto permanecem apenas no Plane.",
+      "start": "Iniciar sincronização",
+      "run": "Sincronizar agora",
+      "status": {
+        "active": "Sincronizando",
+        "stopped": "Parada",
+        "last_synced": "Última sincronização: {time}",
+        "never_synced": "Ainda não sincronizado",
+        "last_error": "A última sincronização falhou"
+      },
+      "stop": {
+        "button": "Parar sincronização",
+        "title": "Parar a sincronização com o GitLab?",
+        "description": "As alterações deixam de ser copiadas entre o Plane e o GitLab. Os itens de trabalho e as issues do GitLab são mantidos, e você pode iniciar a sincronização novamente a qualquer momento.",
+        "loading": "Parando"
+      },
+      "change_source": {
+        "title": "Alterar a origem de sincronização deste projeto?",
+        "description": "Os itens de trabalho vinculados a issues fora da nova origem permanecem no Plane, mas deixam de ser sincronizados e não são criados na nova origem. Todas as issues existentes da nova origem são importadas.",
+        "button": "Alterar origem",
+        "loading": "Salvando"
+      },
+      "toast": {
+        "started": "Sincronização iniciada",
+        "started_message": "As alterações aparecerão em breve.",
+        "stopped": "Sincronização parada",
+        "save_error": "Não foi possível salvar a sincronização com o GitLab",
+        "run_error": "Não foi possível iniciar a sincronização",
+        "stop_error": "Não foi possível parar a sincronização"
+      },
+      "create_step": {
+        "title": "Vincular este projeto ao GitLab?",
+        "description": "O projeto {project} foi criado. Você pode vinculá-lo agora ou mais tarde nas configurações do projeto.",
+        "skip": "Pular",
+        "link": "Vincular ao GitLab"
+      }
     }
   }
 }

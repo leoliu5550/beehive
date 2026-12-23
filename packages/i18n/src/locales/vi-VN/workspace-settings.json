@@ -152,6 +152,34 @@
         },
         "expired": "Đã hết hạn",
         "not_used_yet": "Chưa sử dụng"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "Kết nối máy chủ GitLab của bạn để các dự án có thể đồng bộ mục công việc với issue trên GitLab.",
+        "url_label": "URL GitLab",
+        "url_invalid": "Nhập URL bắt đầu bằng http:// hoặc https://.",
+        "token_label": "Token truy cập",
+        "token_description": "Token cần có phạm vi api và vai trò Maintainer trong mọi dự án GitLab mà bạn muốn đồng bộ.",
+        "token_keep": "Để trống để giữ token hiện tại.",
+        "token_required": "Token truy cập là bắt buộc.",
+        "token_required_for_url": "Nhập lại token truy cập để thay đổi URL.",
+        "connect": "Kết nối",
+        "connected_as": "Đã kết nối với tên {username}",
+        "edit": "Chỉnh sửa kết nối",
+        "load_error": "Không thể tải kết nối GitLab.",
+        "toast": {
+          "connected": "Đã kết nối GitLab",
+          "updated": "Đã cập nhật kết nối GitLab",
+          "save_error": "Không thể lưu kết nối GitLab",
+          "disconnected": "Đã ngắt kết nối GitLab",
+          "disconnect_error": "Không thể ngắt kết nối GitLab"
+        },
+        "disconnect": {
+          "button": "Ngắt kết nối",
+          "title": "Ngắt kết nối GitLab?",
+          "description": "Việc đồng bộ sẽ dừng trong mọi dự án của không gian làm việc này. Các mục công việc và issue trên GitLab được giữ lại. Sau khi kết nối lại, hãy bắt đầu đồng bộ lại trong từng dự án.",
+          "loading": "Đang ngắt kết nối"
+        }
       }
     }
   }

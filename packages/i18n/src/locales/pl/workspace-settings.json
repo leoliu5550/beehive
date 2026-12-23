@@ -152,6 +152,34 @@
         },
         "expired": "Wygasł",
         "not_used_yet": "Jeszcze nieużywany"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "Połącz serwer GitLab, aby projekty mogły synchronizować elementy pracy ze zgłoszeniami GitLab.",
+        "url_label": "Adres URL GitLab",
+        "url_invalid": "Wprowadź adres URL zaczynający się od http:// lub https://.",
+        "token_label": "Token dostępu",
+        "token_description": "Token wymaga zakresu api oraz roli Maintainer w każdym projekcie GitLab, który ma być synchronizowany.",
+        "token_keep": "Pozostaw puste, aby zachować obecny token.",
+        "token_required": "Token dostępu jest wymagany.",
+        "token_required_for_url": "Aby zmienić adres URL, należy ponownie wprowadzić token dostępu.",
+        "connect": "Połącz",
+        "connected_as": "Połączono jako {username}",
+        "edit": "Edytuj połączenie",
+        "load_error": "Nie udało się wczytać połączenia z GitLab.",
+        "toast": {
+          "connected": "Połączono z GitLab",
+          "updated": "Zaktualizowano połączenie z GitLab",
+          "save_error": "Nie udało się zapisać połączenia z GitLab",
+          "disconnected": "Rozłączono z GitLab",
+          "disconnect_error": "Nie udało się rozłączyć z GitLab"
+        },
+        "disconnect": {
+          "button": "Rozłącz",
+          "title": "Rozłączyć z GitLab?",
+          "description": "Synchronizacja zostanie zatrzymana we wszystkich projektach tej przestrzeni roboczej. Elementy pracy i zgłoszenia GitLab zostaną zachowane. Po ponownym połączeniu należy uruchomić synchronizację w każdym projekcie.",
+          "loading": "Rozłączanie"
+        }
       }
     }
   }

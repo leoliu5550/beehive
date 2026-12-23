@@ -152,6 +152,34 @@
         },
         "expired": "만료됨",
         "not_used_yet": "아직 사용 안 함"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "GitLab 서버를 연결하면 프로젝트의 작업 항목을 GitLab 이슈와 동기화할 수 있습니다.",
+        "url_label": "GitLab URL",
+        "url_invalid": "http:// 또는 https://로 시작하는 URL을 입력하세요.",
+        "token_label": "액세스 토큰",
+        "token_description": "토큰에는 api 범위와 동기화할 모든 GitLab 프로젝트의 Maintainer 역할이 필요합니다.",
+        "token_keep": "현재 토큰을 유지하려면 비워 두세요.",
+        "token_required": "액세스 토큰이 필요합니다.",
+        "token_required_for_url": "URL을 변경하려면 액세스 토큰을 다시 입력하세요.",
+        "connect": "연결",
+        "connected_as": "{username} 계정으로 연결됨",
+        "edit": "연결 편집",
+        "load_error": "GitLab 연결을 불러올 수 없습니다.",
+        "toast": {
+          "connected": "GitLab이 연결되었습니다",
+          "updated": "GitLab 연결이 업데이트되었습니다",
+          "save_error": "GitLab 연결을 저장할 수 없습니다",
+          "disconnected": "GitLab 연결이 해제되었습니다",
+          "disconnect_error": "GitLab 연결을 해제할 수 없습니다"
+        },
+        "disconnect": {
+          "button": "연결 해제",
+          "title": "GitLab 연결을 해제하시겠습니까?",
+          "description": "이 작업 공간의 모든 프로젝트에서 동기화가 중지됩니다. 작업 항목과 GitLab 이슈는 유지됩니다. 다시 연결한 후 각 프로젝트에서 동기화를 다시 시작하세요.",
+          "loading": "연결 해제 중"
+        }
       }
     }
   }

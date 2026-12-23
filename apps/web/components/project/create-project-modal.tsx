@@ -6,18 +6,22 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "@plane/i18n";
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogBody, DialogContent, DialogMain } from "@makeplane/propel/components/dialog";
+import { Loader } from "@plane/blocks/skeleton";
 import { getAssetIdFromUrl, checkURLValidity } from "@plane/utils";
 // plane ui
 // helpers
 // plane web components
 import { CreateProjectForm } from "@/components/projects/create/root";
+// hooks
+import { useGitlabConnection } from "@/hooks/use-gitlab";
 // plane web types
 import type { TProject } from "@plane/types";
 // services
 import { FileService } from "@/services/file.service";
 const fileService = new FileService();
 import { ProjectFeatureUpdate } from "./project-feature-update";
+import { ProjectGitlabLink } from "./project-gitlab-link";
 
 type Props = {
   isOpen: boolean;
@@ -30,6 +34,7 @@ type Props = {
 
 enum EProjectCreationSteps {
   CREATE_PROJECT = "CREATE_PROJECT",
+  GITLAB_LINK = "GITLAB_LINK",
   FEATURE_SELECTION = "FEATURE_SELECTION",
 }
 
@@ -39,6 +44,15 @@ export function CreateProjectModal(props: Props) {
   // states
   const [currentStep, setCurrentStep] = useState<EProjectCreationSteps>(EProjectCreationSteps.CREATE_PROJECT);
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
+  // data
+  const { data: gitlabConnection, error: gitlabConnectionError } = useGitlabConnection(
+    isOpen ? workspaceSlug : undefined
+  );
+  // derived values
+  const isGitlabStep = currentStep === EProjectCreationSteps.GITLAB_LINK;
+  // without a connection there is nothing to ask, so the GitLab step falls through to the features
+  const isGitlabStepSkipped =
+    isGitlabStep && !gitlabConnection && (gitlabConnection === null || Boolean(gitlabConnectionError));
 
   useEffect(() => {
     if (isOpen) {
@@ -47,10 +61,15 @@ export function CreateProjectModal(props: Props) {
     }
   }, [isOpen]);
 
+  // Moves on for good: a connection that shows up later must not bring the user back from the features
+  useEffect(() => {
+    if (isGitlabStepSkipped) setCurrentStep(EProjectCreationSteps.FEATURE_SELECTION);
+  }, [isGitlabStepSkipped]);
+
   const handleNextStep = (projectId: string) => {
     if (!projectId) return;
     setCreatedProjectId(projectId);
-    setCurrentStep(EProjectCreationSteps.FEATURE_SELECTION);
+    setCurrentStep(EProjectCreationSteps.GITLAB_LINK);
   };
 
   const handleCoverImageStatusUpdate = async (projectId: string, coverImage: string) => {
@@ -83,7 +102,23 @@ export function CreateProjectModal(props: Props) {
             />
           </div>
         )}
-        {currentStep === EProjectCreationSteps.FEATURE_SELECTION && (
+        {isGitlabStep && !gitlabConnection && !isGitlabStepSkipped && (
+          <DialogMain>
+            <DialogBody>
+              <Loader>
+                <Loader.Item height="240px" />
+              </Loader>
+            </DialogBody>
+          </DialogMain>
+        )}
+        {isGitlabStep && gitlabConnection && createdProjectId && (
+          <ProjectGitlabLink
+            workspaceSlug={workspaceSlug}
+            projectId={createdProjectId}
+            onNext={() => setCurrentStep(EProjectCreationSteps.FEATURE_SELECTION)}
+          />
+        )}
+        {(currentStep === EProjectCreationSteps.FEATURE_SELECTION || isGitlabStepSkipped) && (
           <ProjectFeatureUpdate projectId={createdProjectId} workspaceSlug={workspaceSlug} onClose={onClose} />
         )}
       </DialogContent>

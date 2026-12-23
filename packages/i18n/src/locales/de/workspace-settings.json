@@ -152,6 +152,34 @@
         },
         "expired": "Abgelaufen",
         "not_used_yet": "Noch nicht verwendet"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "Verbinden Sie Ihren GitLab-Server, damit Projekte ihre Arbeitselemente mit GitLab-Issues synchronisieren können.",
+        "url_label": "GitLab-URL",
+        "url_invalid": "Geben Sie eine URL ein, die mit http:// oder https:// beginnt.",
+        "token_label": "Zugriffstoken",
+        "token_description": "Das Token benötigt den Scope api und die Rolle Maintainer in jedem GitLab-Projekt, das synchronisiert werden soll.",
+        "token_keep": "Leer lassen, um das aktuelle Token beizubehalten.",
+        "token_required": "Zugriffstoken ist erforderlich.",
+        "token_required_for_url": "Zum Ändern der URL muss das Zugriffstoken erneut eingegeben werden.",
+        "connect": "Verbinden",
+        "connected_as": "Verbunden als {username}",
+        "edit": "Verbindung bearbeiten",
+        "load_error": "Die GitLab-Verbindung konnte nicht geladen werden.",
+        "toast": {
+          "connected": "GitLab verbunden",
+          "updated": "GitLab-Verbindung aktualisiert",
+          "save_error": "Die GitLab-Verbindung konnte nicht gespeichert werden",
+          "disconnected": "GitLab getrennt",
+          "disconnect_error": "GitLab konnte nicht getrennt werden"
+        },
+        "disconnect": {
+          "button": "Trennen",
+          "title": "GitLab trennen?",
+          "description": "Die Synchronisierung wird in allen Projekten dieses Arbeitsbereichs beendet. Arbeitselemente und GitLab-Issues bleiben erhalten. Nach dem erneuten Verbinden muss die Synchronisierung in jedem Projekt neu gestartet werden.",
+          "loading": "Wird getrennt"
+        }
       }
     }
   }

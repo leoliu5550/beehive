@@ -172,6 +172,33 @@ Some endpoints are rate-limited per client IP. Two settings in `plane.env` contr
 
 Restart the services after changing these values.
 
+#### LDAP sign in and GitLab issue sync
+
+Both are off by default and configured in `plane.env`:
+
+- **LDAP / Active Directory sign in:** set `IS_LDAP_ENABLED=1` and the `LDAP_*` values. Local passwords then only work for the instance admin (god mode).
+- **GitLab issue sync with a GitLab server on a private network:** list its hostname in `GITLAB_ALLOWED_HOSTS`.
+
+Put values that contain spaces or special characters in single quotes. Unquoted values can be cut short or changed:
+
+```
+LDAP_BIND_DN='CN=Plane Svc,OU=Service Accounts,DC=example,DC=local'
+LDAP_BIND_PASSWORD='pa$$word#1'
+```
+
+If the value itself contains a single quote, use double quotes and put a `\` before every `"`, `$` and `\` in it. Avoid passwords that contain both a single quote and a backtick.
+
+`LDAP_CA_CERT_FILE` and `GITLAB_CA_CERT_FILE` are paths inside the container. Mount the file by adding a line to `volumes` in the compose file in `plane-app`: in the `api` service for LDAP, in both the `api` and `worker` services for GitLab. With Docker Swarm, the file must exist on every node that runs these services.
+
+```yaml
+api:
+  volumes:
+    - logs_api:/code/plane/logs
+    - /path/to/ldap-ca.pem:/certs/ldap-ca.pem:ro # LDAP_CA_CERT_FILE=/certs/ldap-ca.pem
+```
+
+An upgrade replaces the compose file, so add the mounts again before you start the services. The previous file is kept in `plane-app/archive`.
+
 ---
 
 ### Continue with setup - Start Server (Docker Compose)

@@ -182,6 +182,80 @@
         "toggle_title": "Abilita ricezione",
         "toggle_description": "Consenti ai membri del progetto di creare richieste di ricezione nell'app."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "Sincronizzazione GitLab",
+      "description": "Mantenga sincronizzati gli elementi di lavoro di questo progetto e le issue di GitLab, in entrambe le direzioni.",
+      "no_connection": {
+        "title": "GitLab non è ancora connesso",
+        "admin_description": "Connetta prima GitLab nelle impostazioni dello spazio di lavoro, poi scelga con cosa sincronizzare questo progetto.",
+        "member_description": "Chieda a un amministratore dello spazio di lavoro di connettere GitLab nelle impostazioni dello spazio di lavoro.",
+        "action": "Apri impostazioni dello spazio di lavoro"
+      },
+      "load_error": "Impossibile caricare le impostazioni di GitLab.",
+      "source_type": {
+        "label": "Sincronizza con",
+        "project": "Un progetto GitLab",
+        "project_description": "Tutte le issue di quel progetto.",
+        "group": "Un gruppo GitLab",
+        "group_description": "Le issue di tutti i progetti del gruppo, inclusi i sottogruppi."
+      },
+      "source": {
+        "project_label": "Progetto GitLab",
+        "project_placeholder": "Scelga un progetto GitLab",
+        "group_label": "Gruppo GitLab",
+        "group_placeholder": "Scelga un gruppo GitLab",
+        "search": "Cerca in GitLab",
+        "searching": "Ricerca in corso…",
+        "error": "Impossibile cercare in GitLab."
+      },
+      "default_project": {
+        "label": "Progetto GitLab predefinito",
+        "description": "I nuovi elementi di lavoro vanno in questo progetto, a meno che non abbiano un'etichetta che ne indica un altro, come {label}. Plane aggiunge un'etichetta per ogni progetto del gruppo.",
+        "empty": "Questo gruppo non contiene progetti.",
+        "error": "Impossibile caricare i progetti di questo gruppo."
+      },
+      "confidential": {
+        "label": "Includi issue riservate",
+        "description": "Tutti i membri di questo progetto Plane vedranno le issue riservate e le note interne."
+      },
+      "import_note": "Tutte le issue esistenti di GitLab vengono importate. Gli elementi di lavoro già presenti in questo progetto restano solo in Plane.",
+      "start": "Avvia sincronizzazione",
+      "run": "Sincronizza ora",
+      "status": {
+        "active": "Sincronizzazione attiva",
+        "stopped": "Interrotta",
+        "last_synced": "Ultima sincronizzazione: {time}",
+        "never_synced": "Non ancora sincronizzato",
+        "last_error": "L'ultima sincronizzazione non è riuscita"
+      },
+      "stop": {
+        "button": "Interrompi sincronizzazione",
+        "title": "Interrompere la sincronizzazione con GitLab?",
+        "description": "Le modifiche non vengono più copiate tra Plane e GitLab. Gli elementi di lavoro e le issue di GitLab vengono conservati e può riavviare la sincronizzazione in qualsiasi momento.",
+        "loading": "Interruzione in corso"
+      },
+      "change_source": {
+        "title": "Cambiare l'origine di sincronizzazione di questo progetto?",
+        "description": "Gli elementi di lavoro collegati a issue esterne alla nuova origine restano in Plane, ma non vengono più sincronizzati e non vengono creati nella nuova origine. Tutte le issue esistenti della nuova origine vengono importate.",
+        "button": "Cambia origine",
+        "loading": "Salvataggio in corso"
+      },
+      "toast": {
+        "started": "Sincronizzazione avviata",
+        "started_message": "Le modifiche appariranno a breve.",
+        "stopped": "Sincronizzazione interrotta",
+        "save_error": "Impossibile salvare la sincronizzazione GitLab",
+        "run_error": "Impossibile avviare la sincronizzazione",
+        "stop_error": "Impossibile interrompere la sincronizzazione"
+      },
+      "create_step": {
+        "title": "Collegare questo progetto a GitLab?",
+        "description": "Il progetto {project} è stato creato. Può collegarlo ora o in seguito nelle impostazioni del progetto.",
+        "skip": "Salta",
+        "link": "Collega a GitLab"
+      }
     }
   }
 }

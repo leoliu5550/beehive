@@ -152,6 +152,34 @@
         },
         "expired": "Vypršelo",
         "not_used_yet": "Zatím nepoužito"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "Připojte svůj server GitLab, aby projekty mohly synchronizovat pracovní položky s issues v GitLabu.",
+        "url_label": "URL adresa GitLabu",
+        "url_invalid": "Zadejte URL adresu začínající http:// nebo https://.",
+        "token_label": "Přístupový token",
+        "token_description": "Token potřebuje rozsah api a roli Maintainer v každém projektu GitLabu, který chcete synchronizovat.",
+        "token_keep": "Ponechte prázdné, chcete-li zachovat současný token.",
+        "token_required": "Přístupový token je povinný.",
+        "token_required_for_url": "Chcete-li změnit URL adresu, zadejte přístupový token znovu.",
+        "connect": "Připojit",
+        "connected_as": "Připojeno jako {username}",
+        "edit": "Upravit připojení",
+        "load_error": "Připojení ke GitLabu se nepodařilo načíst.",
+        "toast": {
+          "connected": "GitLab byl připojen",
+          "updated": "Připojení ke GitLabu bylo aktualizováno",
+          "save_error": "Připojení ke GitLabu se nepodařilo uložit",
+          "disconnected": "GitLab byl odpojen",
+          "disconnect_error": "GitLab se nepodařilo odpojit"
+        },
+        "disconnect": {
+          "button": "Odpojit",
+          "title": "Odpojit GitLab?",
+          "description": "Synchronizace se zastaví ve všech projektech tohoto pracovního prostoru. Pracovní položky i issues v GitLabu zůstanou zachovány. Po opětovném připojení spusťte synchronizaci znovu v každém projektu.",
+          "loading": "Odpojování"
+        }
       }
     }
   }

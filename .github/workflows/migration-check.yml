@@ -116,5 +116,5 @@ jobs:
         run: |
           FILES=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')
           if grep -q '^apps/api/plane/[^/]*/migrations/0[^/]*\.py$' <<< "$FILES"; then
-            gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "🔄migrations"
+            gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "migrations"
           fi

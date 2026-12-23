@@ -152,6 +152,34 @@
         },
         "expired": "Expired",
         "not_used_yet": "Not used yet"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "Connect your GitLab server so that projects can sync their work items with GitLab issues.",
+        "url_label": "GitLab URL",
+        "url_invalid": "Enter a URL that starts with http:// or https://.",
+        "token_label": "Access token",
+        "token_description": "The token needs the api scope and the Maintainer role in every GitLab project you want to sync.",
+        "token_keep": "Leave blank to keep the current token.",
+        "token_required": "Access token is required.",
+        "token_required_for_url": "Enter the access token again to change the URL.",
+        "connect": "Connect",
+        "connected_as": "Connected as {username}",
+        "edit": "Edit connection",
+        "load_error": "The GitLab connection could not be loaded.",
+        "toast": {
+          "connected": "GitLab connected",
+          "updated": "GitLab connection updated",
+          "save_error": "The GitLab connection could not be saved",
+          "disconnected": "GitLab disconnected",
+          "disconnect_error": "GitLab could not be disconnected"
+        },
+        "disconnect": {
+          "button": "Disconnect",
+          "title": "Disconnect GitLab?",
+          "description": "Syncing stops in every project of this workspace. Work items and GitLab issues are kept. After you reconnect, start the sync again in each project.",
+          "loading": "Disconnecting"
+        }
       }
     }
   }

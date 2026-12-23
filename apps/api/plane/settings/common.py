@@ -80,6 +80,15 @@ WEBHOOK_ALLOWED_HOSTS = [
     if _host.strip()
 ]
 
+# GitLab hosts the issue sync may reach on a private address — comma-separated hostnames
+GITLAB_ALLOWED_HOSTS = [
+    _host.strip().rstrip(".").lower()
+    for _host in os.environ.get("GITLAB_ALLOWED_HOSTS", "").split(",")
+    if _host.strip()
+]
+# CA bundle (PEM) to verify GitLab's certificate against, for a server with an internal CA
+GITLAB_CA_CERT_FILE = os.environ.get("GITLAB_CA_CERT_FILE") or None
+
 # Webhook disallowed domains — comma-separated hostnames. Webhooks targeting
 # these domains or any of their subdomains are rejected (the request host is
 # always appended at validation time as a loop-back guard). Empty by default
@@ -415,6 +424,7 @@ CELERY_IMPORTS = (
     # background tasks
     "plane.bgtasks.logger_task",
     "plane.bgtasks.webhook_task",
+    "plane.bgtasks.gitlab_sync_task",
 )
 
 FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))

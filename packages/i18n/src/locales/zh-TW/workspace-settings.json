@@ -152,6 +152,34 @@
         },
         "expired": "已過期",
         "not_used_yet": "尚未使用"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "連接您的 GitLab 伺服器，讓專案的工作事項可以與 GitLab 議題同步。",
+        "url_label": "GitLab 網址",
+        "url_invalid": "請輸入以 http:// 或 https:// 開頭的網址。",
+        "token_label": "存取權杖",
+        "token_description": "權杖需要 api 範圍，並且在每個要同步的 GitLab 專案中具有 Maintainer 角色。",
+        "token_keep": "留空即可沿用目前的權杖。",
+        "token_required": "存取權杖為必填。",
+        "token_required_for_url": "若要變更網址，請重新輸入存取權杖。",
+        "connect": "連接",
+        "connected_as": "已以 {username} 的身分連接",
+        "edit": "編輯連線",
+        "load_error": "無法載入 GitLab 連線。",
+        "toast": {
+          "connected": "已連接 GitLab",
+          "updated": "已更新 GitLab 連線",
+          "save_error": "無法儲存 GitLab 連線",
+          "disconnected": "已中斷 GitLab 連線",
+          "disconnect_error": "無法中斷 GitLab 連線"
+        },
+        "disconnect": {
+          "button": "中斷連線",
+          "title": "要中斷 GitLab 連線嗎？",
+          "description": "此工作區的所有專案都會停止同步。工作事項和 GitLab 議題都會保留。重新連接後，請在各專案中重新開始同步。",
+          "loading": "正在中斷連線"
+        }
       }
     }
   }

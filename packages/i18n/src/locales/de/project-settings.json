@@ -182,6 +182,80 @@
         "toggle_title": "Aufnahme aktivieren",
         "toggle_description": "Projektmitgliedern erlauben, In-App-Aufnahmeanfragen zu erstellen."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "GitLab-Synchronisierung",
+      "description": "Arbeitselemente dieses Projekts und GitLab-Issues in beide Richtungen synchron halten.",
+      "no_connection": {
+        "title": "GitLab ist noch nicht verbunden",
+        "admin_description": "Verbinden Sie zuerst GitLab in den Einstellungen des Arbeitsbereichs und wählen Sie dann aus, womit dieses Projekt synchronisiert wird.",
+        "member_description": "Bitten Sie einen Admin des Arbeitsbereichs, GitLab in den Einstellungen des Arbeitsbereichs zu verbinden.",
+        "action": "Einstellungen des Arbeitsbereichs öffnen"
+      },
+      "load_error": "Die GitLab-Einstellungen konnten nicht geladen werden.",
+      "source_type": {
+        "label": "Synchronisieren mit",
+        "project": "Ein GitLab-Projekt",
+        "project_description": "Alle Issues dieses Projekts.",
+        "group": "Eine GitLab-Gruppe",
+        "group_description": "Die Issues aller Projekte der Gruppe, einschließlich ihrer Untergruppen."
+      },
+      "source": {
+        "project_label": "GitLab-Projekt",
+        "project_placeholder": "GitLab-Projekt auswählen",
+        "group_label": "GitLab-Gruppe",
+        "group_placeholder": "GitLab-Gruppe auswählen",
+        "search": "GitLab durchsuchen",
+        "searching": "Suche läuft…",
+        "error": "GitLab konnte nicht durchsucht werden."
+      },
+      "default_project": {
+        "label": "Standardprojekt in GitLab",
+        "description": "Neue Arbeitselemente werden in diesem Projekt angelegt, sofern sie kein Label tragen, das ein anderes nennt, zum Beispiel {label}. Plane fügt für jedes Projekt der Gruppe ein Label hinzu.",
+        "empty": "Diese Gruppe enthält keine Projekte.",
+        "error": "Die Projekte dieser Gruppe konnten nicht geladen werden."
+      },
+      "confidential": {
+        "label": "Vertrauliche Issues einschließen",
+        "description": "Alle Mitglieder dieses Plane-Projekts sehen dann vertrauliche Issues und interne Notizen."
+      },
+      "import_note": "Alle vorhandenen GitLab-Issues werden importiert. Bereits vorhandene Arbeitselemente dieses Projekts bleiben nur in Plane.",
+      "start": "Synchronisierung starten",
+      "run": "Jetzt synchronisieren",
+      "status": {
+        "active": "Wird synchronisiert",
+        "stopped": "Gestoppt",
+        "last_synced": "Zuletzt synchronisiert: {time}",
+        "never_synced": "Noch nicht synchronisiert",
+        "last_error": "Die letzte Synchronisierung ist fehlgeschlagen"
+      },
+      "stop": {
+        "button": "Synchronisierung stoppen",
+        "title": "Synchronisierung mit GitLab stoppen?",
+        "description": "Änderungen werden nicht mehr zwischen Plane und GitLab übertragen. Arbeitselemente und GitLab-Issues bleiben erhalten, und die Synchronisierung kann jederzeit wieder gestartet werden.",
+        "loading": "Wird gestoppt"
+      },
+      "change_source": {
+        "title": "Synchronisierungsquelle dieses Projekts ändern?",
+        "description": "Arbeitselemente, die mit Issues außerhalb der neuen Quelle verknüpft sind, bleiben in Plane, werden aber nicht mehr synchronisiert und nicht in der neuen Quelle angelegt. Alle vorhandenen Issues der neuen Quelle werden importiert.",
+        "button": "Quelle ändern",
+        "loading": "Wird gespeichert"
+      },
+      "toast": {
+        "started": "Synchronisierung gestartet",
+        "started_message": "Die Änderungen erscheinen in Kürze.",
+        "stopped": "Synchronisierung gestoppt",
+        "save_error": "Die GitLab-Synchronisierung konnte nicht gespeichert werden",
+        "run_error": "Die Synchronisierung konnte nicht gestartet werden",
+        "stop_error": "Die Synchronisierung konnte nicht gestoppt werden"
+      },
+      "create_step": {
+        "title": "Dieses Projekt mit GitLab verknüpfen?",
+        "description": "{project} wurde erstellt. Sie können das Projekt jetzt oder später in den Projekteinstellungen verknüpfen.",
+        "skip": "Überspringen",
+        "link": "Mit GitLab verknüpfen"
+      }
     }
   }
 }

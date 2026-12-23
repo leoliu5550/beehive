@@ -81,6 +81,8 @@ dependencies = [
     "nh3==0.3.8",
     # ldap / active directory sign in
     "ldap3==2.9.1",
+    "markdown-it-py==4.0.0",
+    "markdownify==1.2.0",
 ]
 
 [dependency-groups]

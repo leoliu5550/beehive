@@ -1,0 +1,894 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""
+Two-way sync of work items with GitLab issues.
+
+Every linked pair remembers what each side held after its last sync. A field that
+differs from its own side's past was edited there, and is written to the other side;
+when both were edited, the side edited last wins. Running it again changes nothing,
+so it does not matter how often, or from where, a pair is synced.
+"""
+
+# Python imports
+import json
+import logging
+import mimetypes
+import re
+import uuid
+from contextlib import contextmanager
+from datetime import timedelta
+from io import BytesIO
+from urllib.parse import unquote
+
+# Django imports
+from django.conf import settings
+from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
+from django.utils import timezone
+from django.utils.dateparse import parse_date, parse_datetime
+from django.utils.html import escape
+
+# Third party imports
+from bs4 import BeautifulSoup
+from redis.exceptions import RedisError
+
+# Module imports
+from plane.bgtasks.issue_activities_task import issue_activity
+from plane.db.models import (
+    FileAsset,
+    GitlabCommentSync,
+    GitlabIssueSync,
+    GitlabProjectSync,
+    Issue,
+    IssueAssignee,
+    IssueComment,
+    IssueLabel,
+    Label,
+    Module,
+    ModuleIssue,
+    ProjectMember,
+    State,
+    User,
+)
+from plane.db.models.project import ROLE
+from plane.license.utils.encryption import decrypt_data
+from plane.settings.storage import S3Storage
+from plane.utils.gitlab.client import GitlabClient, GitlabError, GitlabUnavailable
+from plane.utils.gitlab.markdown import html_to_markdown, markdown_to_html, upload_markdown_path
+
+logger = logging.getLogger("plane.worker")
+
+EXTERNAL_SOURCE = "gitlab"
+# Labels that say which GitLab project a new work item goes to. They stay in Plane.
+ROUTING_PREFIX = "gitlab:"
+CLOSED_GROUPS = ("completed", "cancelled")
+IMAGE_TYPES = ("image/png", "image/jpeg", "image/gif", "image/webp")
+
+# GitLab leaves an issue's updated_at alone when it was already updated within the last minute, so
+# a comment made then does not show. An issue is read again until this long after its last update.
+SETTLED_AFTER = timedelta(minutes=2)
+# How far the list of changed issues reaches back, to still hold those
+OVERLAP = timedelta(minutes=3)
+# A work item is saved before its labels, one of which says where it goes. The push that follows a
+# change waits for them on its own; the poll leaves alone what is newer than this.
+QUIET_PERIOD = timedelta(seconds=10)
+
+# Who wrote a comment, when it had to be posted by the bot
+NOTE_AUTHOR = re.compile(r"\A\*\*[^\n]*\*\* \(Plane\)\n\n")
+COMMENT_AUTHOR = re.compile(r"\A<p[^>]*><strong[^>]*>[^<]*</strong> \(GitLab\)</p>")
+
+# Failures that are not about one issue. RedisError covers the loss of the lock.
+FATAL = (GitlabUnavailable, RedisError)
+
+
+def routing_label(gitlab_project):
+    return f"{ROUTING_PREFIX}{gitlab_project['path_with_namespace']}"[:255]
+
+
+def describe_error(error):
+    # Other messages may hold anything, and project members can read these
+    return str(error) if isinstance(error, GitlabError) else f"Unexpected error ({type(error).__name__})"
+
+
+@contextmanager
+def collect_errors(errors, subject):
+    """Note the failure of one item and carry on with the next"""
+    try:
+        yield
+    except FATAL:
+        raise
+    except Exception as e:
+        logger.exception(f"GitLab sync: {subject} failed")
+        errors.append((subject, e))
+
+
+class GitlabSyncer:
+    def __init__(self, project_sync, before_request=None):
+        self.sync = project_sync
+        self.project = project_sync.project
+        self.connection = project_sync.connection
+        self.client = GitlabClient(self.connection.url, decrypt_data(self.connection.token), before_request)
+        self.bot_id = self.connection.actor_id
+        self._projects = None
+        self._users = {}
+        self._milestones = {}
+
+    # ---- Lookups
+
+    @property
+    def projects(self):
+        """{gitlab project id: project}, of the projects in the mapping"""
+        if self._projects is None:
+            found = self.client.projects(self.sync.source_type, self.sync.source_id)
+            self._projects = {project["id"]: project for project in found}
+        return self._projects
+
+    def users(self, gitlab_project_id):
+        """{plane user id: gitlab user}, of those who are members of both projects"""
+        if gitlab_project_id not in self._users:
+            gitlab_users = self.client.members(gitlab_project_id)
+            by_email = {user["public_email"].lower(): user for user in gitlab_users if user.get("public_email")}
+            by_username = {user["username"].lower(): user for user in gitlab_users}
+            members = [
+                (str(user_id), (email or "").lower())
+                for user_id, email in ProjectMember.objects.filter(
+                    project=self.project, is_active=True, member__is_bot=False
+                )
+                .order_by("created_at")
+                .values_list("member_id", "member__email")
+            ]
+            found = {}
+            taken = set()
+            # The address says more than the name, so everyone's address goes first
+            for known, key in ((by_email, lambda email: email), (by_username, lambda email: email.split("@")[0])):
+                for user_id, email in members:
+                    match = known.get(key(email))
+                    if match and user_id not in found and match["id"] not in taken:
+                        found[user_id] = match
+                        taken.add(match["id"])
+            self._users[gitlab_project_id] = found
+        return self._users[gitlab_project_id]
+
+    def _plane_user_id(self, gitlab_project_id, gitlab_user):
+        gitlab_id = (gitlab_user or {}).get("id")
+        users = self.users(gitlab_project_id)
+        return next((user_id for user_id, user in users.items() if user["id"] == gitlab_id), None)
+
+    def _milestone_id(self, gitlab_project_id, title):
+        if gitlab_project_id not in self._milestones:
+            self._milestones[gitlab_project_id] = {
+                milestone["title"]: milestone["id"] for milestone in self.client.milestones(gitlab_project_id)
+            }
+        known = self._milestones[gitlab_project_id]
+        if title not in known:
+            module = Module.objects.filter(project=self.project, name=title).first()
+            data = {"title": title}
+            if module and module.start_date:
+                data["start_date"] = module.start_date.isoformat()
+            if module and module.target_date:
+                data["due_date"] = module.target_date.isoformat()
+            known[title] = self.client.create_milestone(gitlab_project_id, data)["id"]
+        return known[title]
+
+    # ---- What each side holds. Values are plain JSON, so they compare equal to a stored snapshot.
+
+    def plane_values(self, issue, gitlab_milestone=None):
+        labels = IssueLabel.objects.filter(issue=issue, label__deleted_at__isnull=True)
+        assignees = IssueAssignee.objects.filter(issue=issue).order_by("created_at", "id")
+        modules = ModuleIssue.objects.filter(issue=issue, module__deleted_at__isnull=True)
+        titles = list(modules.order_by("created_at", "id").values_list("module__name", flat=True))
+        # A work item can be in many modules, an issue in one milestone: that one, as long as it is there
+        kept = (gitlab_milestone or "")[:255]
+        return {
+            "title": issue.name,
+            "description": issue.description_html,
+            "state": "closed" if issue.state and issue.state.group in CLOSED_GROUPS else "opened",
+            "due_date": issue.target_date.isoformat() if issue.target_date else None,
+            "labels": sorted(
+                {name for name in labels.values_list("label__name", flat=True) if not name.startswith(ROUTING_PREFIX)}
+            ),
+            "assignees": [str(user_id) for user_id in assignees.values_list("assignee_id", flat=True)],
+            "milestone": kept if kept in titles else next(iter(titles), None),
+        }
+
+    @staticmethod
+    def gitlab_values(gitlab_issue):
+        return {
+            "title": gitlab_issue["title"],
+            "description": gitlab_issue.get("description") or "",
+            "state": gitlab_issue["state"],
+            "due_date": gitlab_issue.get("due_date"),
+            "labels": sorted(name for name in gitlab_issue.get("labels") or [] if not name.startswith(ROUTING_PREFIX)),
+            "assignees": [user["id"] for user in gitlab_issue.get("assignees") or []],
+            "milestone": (gitlab_issue.get("milestone") or {}).get("title"),
+        }
+
+    # ---- Files in descriptions and comments
+
+    def _import_upload(self, gitlab_project_id, issue, entity_type):
+        def import_upload(secret, filename):
+            content_type = mimetypes.guess_type(filename)[0]
+            external_id = f"{gitlab_project_id}/{secret}/{filename}"
+            if content_type not in IMAGE_TYPES or len(external_id) > 255:
+                return None
+            known = FileAsset.objects.filter(
+                Q(issue=issue) | Q(issue__isnull=True),
+                project=self.project,
+                external_source=EXTERNAL_SOURCE,
+                external_id=external_id,
+            ).first()
+            if known:
+                return known.id
+            try:
+                content = self.client.download_upload(gitlab_project_id, secret, filename)
+            except FATAL:
+                raise
+            except GitlabError as e:
+                # GitLab before 17.4 cannot serve uploads to a token; the link to GitLab is kept
+                logger.warning(f"GitLab sync: image not imported: {e}")
+                return None
+            if len(content) > settings.FILE_SIZE_LIMIT:
+                return None
+            name = f"{self.project.workspace_id}/{uuid.uuid4().hex}"
+            if not S3Storage().upload_file(BytesIO(content), name, content_type, extra_args={}):
+                raise GitlabError("An image could not be stored")
+            asset = FileAsset(
+                attributes={"name": filename, "type": content_type, "size": len(content)},
+                asset=name,
+                size=len(content),
+                workspace_id=self.project.workspace_id,
+                project=self.project,
+                issue=issue,
+                entity_type=entity_type,
+                is_uploaded=True,
+                external_source=EXTERNAL_SOURCE,
+                external_id=external_id,
+            )
+            asset.save(created_by_id=self.bot_id)
+            return asset.id
+
+        return import_upload
+
+    def _upload_asset(self, gitlab_project_id):
+        def upload_asset(asset_id):
+            try:
+                asset = FileAsset.objects.filter(pk=uuid.UUID(asset_id), project=self.project).first()
+            except ValueError:
+                return None
+            if asset is None or asset.size > settings.FILE_SIZE_LIMIT:
+                return None
+            # An image that is already in this GitLab project goes back as the same file
+            if asset.external_source == EXTERNAL_SOURCE and asset.external_id:
+                owner, _, path = asset.external_id.partition("/")
+                if owner == str(gitlab_project_id):
+                    return upload_markdown_path(path)
+            storage = S3Storage()
+            try:
+                stored = storage.s3_client.get_object(Bucket=storage.aws_storage_bucket_name, Key=asset.asset.name)
+            except storage.s3_client.exceptions.NoSuchKey:
+                return None
+            uploaded = self.client.upload(
+                gitlab_project_id,
+                asset.attributes.get("name") or "file",
+                stored["Body"].read(),
+                asset.attributes.get("type") or "application/octet-stream",
+            )
+            path = unquote(uploaded["url"].removeprefix("/uploads/"))
+            external_id = f"{gitlab_project_id}/{path}"
+            if not asset.external_source and len(external_id) <= 255:
+                FileAsset.objects.filter(pk=asset.pk).update(external_source=EXTERNAL_SOURCE, external_id=external_id)
+            return upload_markdown_path(path)
+
+        return upload_asset
+
+    def _to_html(self, markdown, gitlab_project_id, issue, entity_type):
+        """issue is None for one yet to be created; see _bind_images"""
+        return markdown_to_html(
+            markdown,
+            import_upload=self._import_upload(gitlab_project_id, issue, entity_type),
+            project_url=(self.projects.get(gitlab_project_id) or {}).get("web_url", ""),
+        )
+
+    def _bind_images(self, issue):
+        """Give a new work item the images imported before it existed"""
+        images = BeautifulSoup(issue.description_html, "html.parser").find_all("image-component")
+        FileAsset.objects.filter(
+            pk__in=[image["src"] for image in images],
+            project=self.project,
+            external_source=EXTERNAL_SOURCE,
+            issue__isnull=True,
+        ).update(issue=issue)
+
+    def _to_markdown(self, html, gitlab_project_id):
+        def mention(user_id):
+            gitlab_user = self.users(gitlab_project_id).get(user_id)
+            if gitlab_user:
+                return f"@{gitlab_user['username']}"
+            # Without the @, which would address whoever has that name in GitLab
+            try:
+                name = User.objects.filter(pk=uuid.UUID(user_id)).values_list("display_name", flat=True).first()
+            except ValueError:
+                return None
+            return (name or "").replace("@", " ").strip()
+
+        return html_to_markdown(html, upload_asset=self._upload_asset(gitlab_project_id), mention=mention)
+
+    # ---- Writing to GitLab
+
+    def _gitlab_payload(self, values, gitlab_project_id, old_values, gitlab_issue):
+        """values are the fields to write; old_values is what Plane held at the last sync"""
+        payload = {}
+        if "title" in values:
+            payload["title"] = values["title"]
+        if "description" in values:
+            payload["description"] = self._to_markdown(values["description"], gitlab_project_id)
+        if "labels" in values:
+            names = [name.replace(",", " ") for name in values["labels"]]
+            # Not visible to Plane users, so not theirs to remove
+            names += [name for name in gitlab_issue.get("labels") or [] if name.startswith(ROUTING_PREFIX)]
+            payload["labels"] = ",".join(names)
+        if "due_date" in values:
+            payload["due_date"] = values["due_date"] or ""
+        if "assignees" in values:
+            payload["assignee_ids"] = self._gitlab_assignees(
+                values["assignees"],
+                old_values.get("assignees", []),
+                [user["id"] for user in gitlab_issue.get("assignees") or []],
+                gitlab_project_id,
+            ) or [0]
+        if "milestone" in values:
+            title = values["milestone"]
+            payload["milestone_id"] = self._milestone_id(gitlab_project_id, title) if title else 0
+        return payload
+
+    def _gitlab_assignees(self, new, old, current, gitlab_project_id):
+        """
+        Apply what changed in Plane to GitLab's assignees, so that people unknown to Plane stay.
+        GitLab Free takes only the first one, hence the order.
+        """
+        ids = {user_id: user["id"] for user_id, user in self.users(gitlab_project_id).items()}
+        added = [ids[user_id] for user_id in new if user_id in ids and user_id not in old]
+        removed = {ids[user_id] for user_id in old if user_id in ids and user_id not in new}
+        stay = [gitlab_id for gitlab_id in current if gitlab_id not in removed]
+        others = [ids[user_id] for user_id in new if user_id in ids]
+        return list(dict.fromkeys(added + stay + others))
+
+    def _target_project_id(self, issue):
+        """The project a new work item goes to: its routing label, or else the default"""
+        chosen = set(
+            IssueLabel.objects.filter(issue=issue, label__name__startswith=ROUTING_PREFIX).values_list(
+                "label__name", flat=True
+            )
+        )
+        for gitlab_project_id, project in self.projects.items():
+            if routing_label(project) in chosen:
+                return gitlab_project_id
+        if self.sync.default_gitlab_project_id not in self.projects:
+            raise GitlabError("The default GitLab project is archived, has issues turned off or left the group")
+        return self.sync.default_gitlab_project_id
+
+    def _already_created(self, issue, gitlab_project_id):
+        """The GitLab issue of an earlier attempt that failed before the link was saved"""
+        # The clocks of the two servers may differ
+        for gitlab_issue in self.client.own_issues(gitlab_project_id, issue.created_at - timedelta(minutes=5)):
+            if (
+                gitlab_issue["title"] == issue.name.strip()
+                and not GitlabIssueSync.objects.filter(gitlab_issue_id=gitlab_issue["id"]).exists()
+            ):
+                return gitlab_issue
+        return None
+
+    def _create_gitlab_issue(self, issue):
+        values = self.plane_values(issue)
+        gitlab_project_id = self._target_project_id(issue)
+        filled = {key: value for key, value in values.items() if value and key != "state"}
+        payload = self._gitlab_payload(filled, gitlab_project_id, {}, {})
+        gitlab_issue = self._already_created(issue, gitlab_project_id)
+        if gitlab_issue:
+            gitlab_issue = self.client.update_issue(gitlab_project_id, gitlab_issue["iid"], payload)
+        else:
+            gitlab_issue = self.client.create_issue(gitlab_project_id, payload)
+        # Linked at once, so that a failure further on cannot create it a second time. An issue is
+        # always created open; closing it is a change like any other.
+        link = self._link(
+            issue, gitlab_issue, {**values, "state": gitlab_issue["state"]}, self.gitlab_values(gitlab_issue)
+        )
+        if values["state"] != gitlab_issue["state"]:
+            self._reconcile(link, gitlab_issue)
+        return link, gitlab_issue
+
+    # ---- Writing to Plane
+
+    def _state(self, state, current=None):
+        """The state for an open or closed issue; the current one if it already says so"""
+        if current and (current.group in CLOSED_GROUPS) == (state == "closed"):
+            return current
+        states = State.objects.filter(project=self.project).order_by("sequence")
+        if state == "closed":
+            return states.filter(group="completed").first() or states.filter(group="cancelled").first() or current
+        opened = states.exclude(group__in=CLOSED_GROUPS)
+        return opened.filter(default=True).first() or opened.first() or current
+
+    def _label_id(self, name):
+        name = name[:255]
+        label = Label.objects.filter(
+            Q(project=self.project) | Q(project__isnull=True, workspace_id=self.project.workspace_id), name=name
+        ).first()
+        if label is None:
+            label = Label(name=name, color="#6b7280", project=self.project, workspace_id=self.project.workspace_id)
+            label.save(created_by_id=self.bot_id)
+        return label.id
+
+    def _set_labels(self, issue, names):
+        current = IssueLabel.objects.filter(issue=issue).exclude(label__name__startswith=ROUTING_PREFIX)
+        wanted = {self._label_id(name) for name in names}
+        current.exclude(label_id__in=wanted).delete()
+        for label_id in wanted - set(current.values_list("label_id", flat=True)):
+            IssueLabel(issue=issue, label_id=label_id, project=self.project).save(created_by_id=self.bot_id)
+
+    def _set_assignees(self, issue, new, old, gitlab_project_id):
+        """Apply what changed in GitLab, so that people GitLab does not know or have room for stay"""
+        users = {user["id"]: user_id for user_id, user in self.users(gitlab_project_id).items()}
+        removed = {users[gitlab_id] for gitlab_id in old if gitlab_id in users and gitlab_id not in new}
+        added = {users[gitlab_id] for gitlab_id in new if gitlab_id in users}
+        current = IssueAssignee.objects.filter(issue=issue)
+        current.filter(assignee_id__in=removed).delete()
+        # Plane does not assign work items to guests
+        allowed = ProjectMember.objects.filter(
+            project=self.project, member_id__in=added, is_active=True, role__gte=ROLE.MEMBER.value
+        ).exclude(member_id__in=current.values("assignee_id"))
+        for user_id in allowed.values_list("member_id", flat=True):
+            IssueAssignee(issue=issue, assignee_id=user_id, project=self.project).save(created_by_id=self.bot_id)
+
+    def _set_milestone(self, issue, milestone, replaced):
+        """Move the work item to a milestone's module, out of the module named replaced"""
+        title = milestone["title"][:255] if milestone else None
+        if replaced and replaced != title:
+            ModuleIssue.objects.filter(issue=issue, module__name=replaced).delete()
+        if not milestone:
+            return
+        module = Module.objects.filter(project=self.project, name=title).first()
+        if module is None:
+            module = Module(
+                name=title,
+                description=milestone.get("description") or "",
+                start_date=parse_date(milestone.get("start_date") or ""),
+                target_date=parse_date(milestone.get("due_date") or ""),
+                project=self.project,
+                external_source=EXTERNAL_SOURCE,
+                external_id=str(milestone["id"]),
+            )
+            module.save(created_by_id=self.bot_id)
+            type(self.project).objects.filter(pk=self.project.pk, module_view=False).update(module_view=True)
+        if not ModuleIssue.objects.filter(issue=issue, module=module).exists():
+            ModuleIssue(issue=issue, module=module, project=self.project).save(created_by_id=self.bot_id)
+
+    def _set_fields(self, issue, values, description_html):
+        """Set the work item's own columns. Returns their names."""
+        fields = []
+        if "title" in values:
+            issue.name = values["title"][:255]
+            fields.append("name")
+        if "state" in values:
+            issue.state = self._state(values["state"], issue.state)
+            fields.append("state")
+        if "due_date" in values:
+            issue.target_date = parse_date(values["due_date"]) if values["due_date"] else None
+            fields.append("target_date")
+        if "description" in values:
+            issue.description_html = description_html
+            # The editor rebuilds both from the HTML
+            issue.description_json = {}
+            issue.description_binary = None
+            fields += ["description_html", "description_json", "description_binary", "description_stripped"]
+        return fields
+
+    def _create_plane_issue(self, gitlab_issue):
+        values = self.gitlab_values(gitlab_issue)
+        project_id = gitlab_issue["project_id"]
+        author = self._plane_user_id(project_id, gitlab_issue.get("author"))
+        # Before the transaction, which keeps others from creating work items: this fetches images
+        html = self._to_html(values["description"], project_id, None, FileAsset.EntityTypeContext.ISSUE_DESCRIPTION)
+        with transaction.atomic():
+            issue = Issue(
+                project=self.project,
+                workspace_id=self.project.workspace_id,
+                external_source=EXTERNAL_SOURCE,
+                external_id=str(gitlab_issue["id"]),
+            )
+            self._set_fields(issue, values, html)
+            issue.save(created_by_id=author or self.bot_id)
+            self._bind_images(issue)
+            self._set_labels(issue, values["labels"])
+            self._set_assignees(issue, values["assignees"], [], project_id)
+            self._set_milestone(issue, gitlab_issue.get("milestone"), None)
+            return self._link(issue, gitlab_issue, self.plane_values(issue, values["milestone"]), values)
+
+    def _update_plane_issue(self, issue, values, gitlab_issue, link, replaced_milestone):
+        project_id = gitlab_issue["project_id"]
+        html = None
+        if "description" in values:
+            html = self._to_html(
+                values["description"], project_id, issue, FileAsset.EntityTypeContext.ISSUE_DESCRIPTION
+            )
+        if "assignees" in values:
+            # Fetched now, rather than inside the transaction
+            self.users(project_id)
+        before = self._activity_values(issue)
+        with transaction.atomic():
+            # Only what changed: someone may have edited the rest since the work item was read
+            fields = self._set_fields(issue, values, html)
+            issue.updated_by_id = self.bot_id
+            # The automatic user would clear created_by in a background task
+            issue.save(disable_auto_set_user=True, update_fields=[*fields, "updated_by", "updated_at"])
+            if "labels" in values:
+                self._set_labels(issue, values["labels"])
+            if "assignees" in values:
+                old = link.snapshot["gitlab"].get("assignees") or []
+                self._set_assignees(issue, values["assignees"], old, project_id)
+            if "milestone" in values:
+                self._set_milestone(issue, gitlab_issue.get("milestone"), replaced_milestone)
+            # Saved with the edit, which would otherwise look like one made in Plane
+            written = self.plane_values(issue, self.gitlab_values(gitlab_issue)["milestone"])
+            self._update_snapshot(link, {key: written[key] for key in values}, values)
+        self._record_activity(issue, before)
+
+    def _activity_values(self, issue):
+        """What the activity log compares to describe a change"""
+        return {
+            "name": issue.name,
+            "description_html": issue.description_html,
+            "state_id": str(issue.state_id) if issue.state_id else None,
+            "target_date": issue.target_date.isoformat() if issue.target_date else None,
+            "label_ids": sorted(
+                str(pk) for pk in IssueLabel.objects.filter(issue=issue).values_list("label_id", flat=True)
+            ),
+            "assignee_ids": sorted(
+                str(pk) for pk in IssueAssignee.objects.filter(issue=issue).values_list("assignee_id", flat=True)
+            ),
+        }
+
+    def _record_activity(self, issue, before):
+        after = self._activity_values(issue)
+        changed = {key: value for key, value in after.items() if value != before[key]}
+        if changed:
+            issue_activity.delay(
+                type="issue.activity.updated",
+                requested_data=json.dumps(changed),
+                current_instance=json.dumps(before),
+                issue_id=str(issue.id),
+                actor_id=str(self.bot_id),
+                project_id=str(self.project.id),
+                epoch=int(timezone.now().timestamp()),
+                subscriber=False,
+                notification=True,
+            )
+
+    # ---- Links
+
+    def _link(self, issue, gitlab_issue, plane, gitlab):
+        link = GitlabIssueSync(
+            project=self.project,
+            project_sync=self.sync,
+            issue=issue,
+            gitlab_issue_id=gitlab_issue["id"],
+            gitlab_project_id=gitlab_issue["project_id"],
+            gitlab_iid=gitlab_issue["iid"],
+            url=gitlab_issue["web_url"],
+            snapshot={"plane": plane, "gitlab": gitlab},
+        )
+        link.save(created_by_id=self.bot_id)
+        return link
+
+    @staticmethod
+    def _save_link(link, **values):
+        # Not all of it: deleting the work item meanwhile clears link.issue
+        for key, value in values.items():
+            setattr(link, key, value)
+        link.save(disable_auto_set_user=True, update_fields=[*values, "updated_at"])
+
+    def _update_snapshot(self, link, plane, gitlab):
+        self._save_link(
+            link,
+            snapshot={
+                "plane": {**link.snapshot["plane"], **plane},
+                "gitlab": {**link.snapshot["gitlab"], **gitlab},
+            },
+        )
+
+    def _mark_synced(self, link, gitlab_issue, read_at):
+        self._save_link(
+            link,
+            synced_at=read_at,
+            gitlab_updated_at=parse_datetime(gitlab_issue["updated_at"]),
+            gitlab_notes_count=gitlab_issue.get("user_notes_count") or 0,
+            is_deleted_in_gitlab=False,
+        )
+
+    def _is_settled(self, link, gitlab_issue):
+        """Whether GitLab's side is as it was at the last sync, as far as its list of issues can tell"""
+        updated_at = parse_datetime(gitlab_issue["updated_at"])
+        return (
+            link.synced_at is not None
+            and link.gitlab_updated_at == updated_at
+            and link.synced_at > updated_at + SETTLED_AFTER
+            and link.gitlab_notes_count == (gitlab_issue.get("user_notes_count") or 0)
+            and link.snapshot["gitlab"] == self.gitlab_values(gitlab_issue)
+        )
+
+    # ---- Syncing one pair
+
+    def _reconcile(self, link, gitlab_issue):
+        issue = Issue.objects.select_related("state").get(pk=link.issue_id)
+        old_plane, old_gitlab = link.snapshot["plane"], link.snapshot["gitlab"]
+        plane = self.plane_values(issue, old_gitlab.get("milestone"))
+        gitlab = self.gitlab_values(gitlab_issue)
+        gitlab_is_newer = parse_datetime(gitlab_issue["updated_at"]) > issue.updated_at
+
+        pull, push = {}, {}
+        for field in plane:
+            plane_changed = plane[field] != old_plane.get(field)
+            gitlab_changed = gitlab[field] != old_gitlab.get(field)
+            if gitlab_changed and (gitlab_is_newer or not plane_changed):
+                pull[field] = gitlab[field]
+            elif plane_changed:
+                push[field] = plane[field]
+
+        if pull:
+            self._update_plane_issue(issue, pull, gitlab_issue, link, plane["milestone"])
+        if push:
+            payload = self._gitlab_payload(push, link.gitlab_project_id, old_plane, gitlab_issue)
+            if "state" in push and push["state"] != gitlab["state"]:
+                payload["state_event"] = "close" if push["state"] == "closed" else "reopen"
+            written = gitlab
+            if payload:
+                written = self.gitlab_values(self.client.update_issue(link.gitlab_project_id, link.gitlab_iid, payload))
+            # Only what was written: an edit made meanwhile must still look like one next time
+            self._update_snapshot(link, push, {field: written[field] for field in push})
+
+    # ---- Comments
+
+    def _note_body(self, comment, gitlab_project_id):
+        # A GitLab author's name was only added because the bot had to write for them
+        body = self._to_markdown(COMMENT_AUTHOR.sub("", comment.comment_html), gitlab_project_id)
+        author = comment.actor
+        if author is None or author.is_bot or comment.external_source == EXTERNAL_SOURCE:
+            # GitLab refuses an empty note
+            return body or "-"
+        name = re.sub(r"[*\n\\\[\]<>`@]", " ", author.display_name or author.first_name or "").strip()
+        return f"**{name or 'Plane'}** (Plane)\n\n{body}".strip()
+
+    def _comment_html(self, body, link):
+        return self._to_html(body, link.gitlab_project_id, link.issue, FileAsset.EntityTypeContext.COMMENT_DESCRIPTION)
+
+    def _sync_comments(self, link, gitlab_issue):
+        comments = {
+            comment.id: comment
+            for comment in IssueComment.objects.filter(issue_id=link.issue_id)
+            .select_related("actor")
+            .order_by("created_at")
+        }
+        comment_links = list(GitlabCommentSync.objects.filter(issue_sync=link))
+        if not comments and not comment_links and not gitlab_issue.get("user_notes_count"):
+            return
+        project_id, iid = link.gitlab_project_id, link.gitlab_iid
+        notes = {note["id"]: note for note in self.client.notes(project_id, iid) if not note["system"]}
+        hidden = {
+            note_id
+            for note_id, note in notes.items()
+            if not self.sync.include_confidential and (note.get("internal") or note.get("confidential"))
+        }
+        errors = []
+
+        for comment_link in comment_links:
+            if comment_link.note_id in hidden:
+                continue
+            note, comment = notes.get(comment_link.note_id), comments.get(comment_link.comment_id)
+            with collect_errors(errors, f"comment {comment_link.note_id}"):
+                if note and comment:
+                    self._reconcile_comment(link, comment_link, comment, note)
+                    continue
+                # Deleted on one side
+                if note:
+                    self.client.delete_note(project_id, iid, comment_link.note_id)
+                elif comment:
+                    comment.delete()
+                comment_link.delete(soft=False)
+
+        linked_notes = {comment_link.note_id for comment_link in comment_links} | hidden
+        new_notes = {note_id: note for note_id, note in notes.items() if note_id not in linked_notes}
+        linked_comments = {comment_link.comment_id for comment_link in comment_links}
+        # First, as a note among the new ones may be from an attempt that failed before it was linked
+        for comment_id, comment in comments.items():
+            if comment_id not in linked_comments:
+                with collect_errors(errors, f"comment {comment_id}"):
+                    body = self._note_body(comment, project_id)
+                    note = next(
+                        (
+                            note
+                            for note in new_notes.values()
+                            if note["body"] == body and note["author"]["id"] == self.connection.gitlab_user_id
+                        ),
+                        None,
+                    )
+                    if note:
+                        del new_notes[note["id"]]
+                    else:
+                        note = self.client.create_note(project_id, iid, body)
+                    self._link_comment(link, comment, note)
+        for note in new_notes.values():
+            with collect_errors(errors, f"comment {note['id']}"):
+                self._create_comment(link, note)
+        if errors:
+            raise errors[0][1]
+
+    def _create_comment(self, link, note):
+        author = self._plane_user_id(link.gitlab_project_id, note.get("author"))
+        html = self._comment_html(note["body"], link)
+        if author is None:
+            html = f"<p><strong>{escape(note['author']['name'])}</strong> (GitLab)</p>{html}"
+        with transaction.atomic():
+            comment = IssueComment(
+                issue_id=link.issue_id,
+                project=self.project,
+                actor_id=author or self.bot_id,
+                comment_html=html,
+                external_source=EXTERNAL_SOURCE,
+                external_id=str(note["id"]),
+            )
+            comment.save(created_by_id=author or self.bot_id)
+            self._link_comment(link, comment, note)
+
+    def _link_comment(self, link, comment, note):
+        GitlabCommentSync(
+            issue_sync=link,
+            comment=comment,
+            project=self.project,
+            note_id=note["id"],
+            plane_html=comment.comment_html,
+            gitlab_body=note["body"],
+        ).save(created_by_id=self.bot_id)
+
+    def _reconcile_comment(self, link, comment_link, comment, note):
+        plane_changed = comment.comment_html != comment_link.plane_html
+        gitlab_changed = note["body"] != comment_link.gitlab_body
+        if not plane_changed and not gitlab_changed:
+            return
+        if gitlab_changed and (not plane_changed or parse_datetime(note["updated_at"]) > comment.updated_at):
+            prefix = COMMENT_AUTHOR.match(comment.comment_html)
+            body = note["body"]
+            if comment.external_source != EXTERNAL_SOURCE:
+                body = NOTE_AUTHOR.sub("", body)
+            comment.comment_html = f"{prefix[0] if prefix else ''}{self._comment_html(body, link)}"
+            comment.comment_json = {}
+            comment.edited_at = timezone.now()
+            comment.save(
+                disable_auto_set_user=True,
+                update_fields=["comment_html", "comment_json", "comment_stripped", "edited_at", "updated_at"],
+            )
+        else:
+            body = self._note_body(comment, link.gitlab_project_id)
+            note = self.client.update_note(link.gitlab_project_id, link.gitlab_iid, comment_link.note_id, body)
+        self._save_link(comment_link, plane_html=comment.comment_html, gitlab_body=note["body"])
+
+    # ---- Entry points
+
+    def sync_gitlab_issue(self, gitlab_issue):
+        """Bring in one issue as GitLab lists it"""
+        link = (
+            GitlabIssueSync.objects.filter(project_sync=self.sync, gitlab_issue_id=gitlab_issue["id"])
+            .select_related("issue")
+            .first()
+        )
+        if link and not Issue.objects.filter(pk=link.issue_id).exists():
+            # Deleted in Plane: the issue does not come back
+            return
+        read_at = timezone.now()
+        if gitlab_issue.get("confidential") and not self.sync.include_confidential:
+            if link:
+                self._mark_synced(link, gitlab_issue, read_at)
+            return
+        if link is None:
+            if gitlab_issue.get("issue_type", "issue") not in ("issue", "incident"):
+                return
+            link = self._create_plane_issue(gitlab_issue)
+            read_at = timezone.now()
+        elif self._is_settled(link, gitlab_issue) and link.issue.updated_at <= link.synced_at:
+            return
+        else:
+            self._reconcile(link, gitlab_issue)
+        self._sync_comments(link, gitlab_issue)
+        self._mark_synced(link, gitlab_issue, read_at)
+
+    def sync_work_item(self, issue_id):
+        """Bring one work item to GitLab, if it has changed"""
+        issue = self.changed_work_items().filter(pk=issue_id).select_related("state").first()
+        if issue is None:
+            return
+        read_at = timezone.now()
+        link = GitlabIssueSync.objects.filter(project_sync=self.sync, issue=issue).first()
+        if link is None:
+            link, gitlab_issue = self._create_gitlab_issue(issue)
+            self._sync_comments(link, {})
+            self._mark_synced(link, gitlab_issue, read_at)
+            return
+        try:
+            gitlab_issue = self.client.issue(link.gitlab_project_id, link.gitlab_iid)
+        except GitlabError as e:
+            # The project is still in the mapping, so the issue itself is gone
+            if e.status_code != 404:
+                raise
+            self._save_link(link, is_deleted_in_gitlab=True)
+            return
+        self.sync_gitlab_issue(gitlab_issue)
+
+    def changed_work_items(self):
+        """Work items not yet in GitLab, or edited since they were last synced"""
+        links = GitlabIssueSync.objects.filter(project_sync=self.sync, issue=OuterRef("pk"))
+        # Links of a project that is archived, or belonged to an earlier choice of source, are at rest
+        active = links.filter(gitlab_project_id__in=list(self.projects), is_deleted_in_gitlab=False)
+        edited = active.filter(Q(synced_at__isnull=True) | Q(synced_at__lt=OuterRef("updated_at")))
+        return (
+            Issue.issue_objects.filter(project=self.project)
+            # What was there before the mapping stays in Plane
+            .filter((Q(created_at__gte=self.sync.created_at) & ~Exists(links)) | Exists(edited))
+            .order_by("created_at")
+        )
+
+    def _settings_unchanged(self):
+        """The mapping, unless it was turned off or edited since this sync began"""
+        fields = ("source_type", "source_id", "default_gitlab_project_id", "include_confidential")
+        return GitlabProjectSync.objects.filter(
+            pk=self.sync.pk, is_active=True, **{field: getattr(self.sync, field) for field in fields}
+        )
+
+    def run(self, full=False):
+        """
+        Sync everything that changed on either side. Returns the errors of single issues.
+
+        full reads every GitLab issue instead of the recently updated ones. It finds what GitLab gives
+        no date to: deleted comments, and issues that came with a project moved into the group.
+        """
+        errors = []
+        create_routing_labels(self.sync, self.projects.values())
+
+        # Before reading GitLab's issues, so that one left behind by a failed attempt is recognised
+        waiting = self.changed_work_items().filter(updated_at__lt=timezone.now() - QUIET_PERIOD)
+        for issue_id, sequence_id in list(waiting.values_list("id", "sequence_id")):
+            if not self._settings_unchanged().exists():
+                return []
+            with collect_errors(errors, f"{self.project.identifier}-{sequence_id}"):
+                self.sync_work_item(issue_id)
+
+        reached = self.sync.cursor
+        after = reached - OVERLAP if reached and not full else None
+        failed_before = len(errors)
+        try:
+            for gitlab_issue in self.client.issues(self.sync.source_type, self.sync.source_id, after):
+                if not self._settings_unchanged().exists():
+                    return []
+                with collect_errors(errors, gitlab_issue["web_url"]):
+                    self.sync_gitlab_issue(gitlab_issue)
+                # Stops at the first failure, so that it is read again next time
+                if len(errors) == failed_before:
+                    updated_at = parse_datetime(gitlab_issue["updated_at"])
+                    reached = max(reached, updated_at) if reached else updated_at
+        finally:
+            self._settings_unchanged().update(cursor=reached)
+        return [f"{subject}: {describe_error(error)}" for subject, error in errors]
+
+
+def create_routing_labels(project_sync, gitlab_projects):
+    """A label for each GitLab project of a group, to pick where a new work item goes"""
+    if project_sync.source_type != GitlabProjectSync.SourceType.GROUP:
+        return
+    names = {routing_label(gitlab_project) for gitlab_project in gitlab_projects}
+    known = Label.objects.filter(project_id=project_sync.project_id, name__in=names).values_list("name", flat=True)
+    for name in sorted(names - set(known)):
+        Label.objects.get_or_create(
+            project_id=project_sync.project_id,
+            name=name,
+            defaults={"workspace_id": project_sync.workspace_id, "color": "#fc6d26"},
+        )
