@@ -101,8 +101,11 @@ def _split_target(url):
     return scheme, hostname, port, path, auth
 
 
-def _request_to_ip(method, scheme, hostname, ip, port, path, *, headers, timeout, auth=None, **kwargs):
+def _request_to_ip(method, scheme, hostname, ip, port, path, *, headers, timeout, auth=None, ca_file=None, **kwargs):
     """Issue a single request whose socket is pinned to ``ip``.
+
+    ``ca_file`` names a CA bundle to verify the certificate against instead of the
+    default one. Verification itself cannot be turned off.
 
     With ``stream=True`` the session is kept open until the caller closes the
     response (closing the response also closes the session), so a streamed body
@@ -131,7 +134,7 @@ def _request_to_ip(method, scheme, hostname, ip, port, path, *, headers, timeout
             headers=request_headers,
             timeout=timeout,
             allow_redirects=False,
-            verify=True,
+            verify=ca_file or True,
             proxies=_NO_PROXIES,
             auth=auth,
             **kwargs,
