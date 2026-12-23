@@ -203,6 +203,13 @@ update_env_file(){
 
     update_env_value "API_KEY_RATE_LIMIT" "${API_KEY_RATE_LIMIT:-60/minute}"
 
+    # LDAP sign in and GitLab issue sync
+    local key
+    for key in IS_LDAP_ENABLED LDAP_SERVER_URL LDAP_BIND_DN LDAP_BIND_PASSWORD LDAP_BASE_DN LDAP_CA_CERT_FILE \
+               GITLAB_ALLOWED_HOSTS GITLAB_CA_CERT_FILE; do
+        update_env_value "$key" "${!key}"
+    done
+
     echo "✅ Environment file updated"
     echo ""
 }

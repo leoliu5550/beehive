@@ -118,6 +118,35 @@ In v1.4.0 to v1.4.2 a container started without `SECRET_KEY` received a generate
 
 - `API_KEY_RATE_LIMIT`: API key rate limit (default: `60/minute`)
 
+#### LDAP / Active Directory Sign In
+
+Off by default. When enabled, users sign in with their directory email (or UPN) and password, and local passwords only work for the instance admin (god mode).
+
+- `IS_LDAP_ENABLED`: Set to `1` to enable (default: `0`)
+- `LDAP_SERVER_URL`: Must be `ldaps://`, e.g. `ldaps://dc01.example.local:636`
+- `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD`: Read-only service account used to look users up
+- `LDAP_BASE_DN`: Where to search for users, e.g. `DC=example,DC=local`
+- `LDAP_CA_CERT_FILE`: Path inside the container to the CA (PEM) that signed the server certificate. Empty uses the system CAs. Mount the file with `-v`.
+
+Use single quotes in the shell, so that `$`, `#` and spaces reach the container unchanged:
+
+```bash
+    -v /path/to/ldap-ca.pem:/certs/ldap-ca.pem:ro \
+    -e IS_LDAP_ENABLED=1 \
+    -e LDAP_SERVER_URL=ldaps://dc01.example.local:636 \
+    -e LDAP_BIND_DN='CN=Plane Svc,OU=Service Accounts,DC=example,DC=local' \
+    -e LDAP_BIND_PASSWORD='pa$$word#1' \
+    -e LDAP_BASE_DN='DC=example,DC=local' \
+    -e LDAP_CA_CERT_FILE=/certs/ldap-ca.pem \
+```
+
+In `plane.env` (`variables.env`) and in a `docker run --env-file` file, write the values without quotes: there, quotes become part of the value.
+
+#### GitLab Issue Sync
+
+- `GITLAB_ALLOWED_HOSTS`: Comma-separated hostnames of GitLab servers that resolve to a private address, e.g. `gitlab.internal.example.com`. Any other GitLab address must be public.
+- `GITLAB_CA_CERT_FILE`: Path inside the container to a CA bundle (PEM), for a GitLab server with an internal CA. It replaces the public CAs. Mount the file with `-v`, for example `-v /path/to/gitlab-ca.pem:/certs/gitlab-ca.pem:ro -e GITLAB_CA_CERT_FILE=/certs/gitlab-ca.pem`.
+
 ## Port Mapping
 
 The following ports are exposed:

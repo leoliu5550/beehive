@@ -113,7 +113,7 @@ function getEnvValue() {
         grep -q "^$key=" "$file"
         if [ $? -eq 0 ]; then
             local value
-            value=$(grep "^$key=" "$file" | cut -d'=' -f2)
+            value=$(grep "^$key=" "$file" | cut -d'=' -f2-)
             echo "$value"
         else
             echo ""
@@ -137,12 +137,12 @@ function updateEnvFile() {
             echo "$key=$value" >> "$file"
             return
         else 
+            # escape what sed treats specially in a replacement, so the value is written verbatim
+            value=$(printf '%s' "$value" | sed 's/[\\&|]/\\&/g')
             if [ "$OS_NAME" == "Darwin" ]; then
-                value=$(echo "$value" | sed 's/|/\\|/g')
                 sed -i '' "s|^$key=.*|$key=$value|g" "$file"
             else
-                value=$(echo "$value" | sed 's/\//\\\//g')
-                sed -i "s/^$key=.*/$key=$value/g" "$file"
+                sed -i "s|^$key=.*|$key=$value|g" "$file"
             fi
         fi
     else
