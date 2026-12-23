@@ -9,7 +9,7 @@ import { GOD_MODE_URL } from "@plane/constants";
 import notReadyImage from "@/app/assets/instance/not-ready.webp?url";
 // layouts
 import DefaultLayout from "@/layouts/default-layout";
-import { BeehiveLogo } from "@plane/blocks/icons";
+import { BeehiveLogo } from "@plane/blocks/brand";
 import { Button } from "@makeplane/propel/components/button";
 
 export function InstanceNotReady() {

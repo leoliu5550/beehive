@@ -5,7 +5,7 @@
  */
 
 import { observer } from "mobx-react";
-import { BeehiveLogo } from "@plane/blocks/icons";
+import { BeehiveLogo } from "@plane/blocks/brand";
 // assets
 import UserLoggedInImage from "@/app/assets/user-logged-in.svg?url";
 // components

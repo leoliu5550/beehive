@@ -7,7 +7,7 @@
 import React from "react";
 import { Link } from "react-router";
 import { SITE_SHORT_NAME } from "@plane/constants";
-import { BeehiveLogo } from "@plane/blocks/icons";
+import { BeehiveLogo } from "@plane/blocks/brand";
 
 export function AuthHeader() {
   return (

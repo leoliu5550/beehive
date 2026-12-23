@@ -8,7 +8,7 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 // ui
 import { Button } from "@makeplane/propel/components/button";
-import { BeehiveLogo } from "@plane/blocks/icons";
+import { BeehiveLogo } from "@plane/blocks/brand";
 // hooks
 import { useTheme } from "@/hooks/store";
 // icons

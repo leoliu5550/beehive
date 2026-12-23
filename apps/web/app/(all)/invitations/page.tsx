@@ -18,7 +18,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { SourceCodeTextLink } from "@plane/blocks/common";
-import { BeehiveLogo } from "@plane/blocks/icons";
+import { BeehiveLogo } from "@plane/blocks/brand";
 import { setToast } from "@plane/blocks/toast";
 import type { IWorkspaceMemberInvitation } from "@plane/types";
 import { getFileURL, truncateText } from "@plane/utils";
@@ -81,12 +81,10 @@ function UserInvitationsPage() {
         mutate(USER_WORKSPACES_LIST);
         const firstInviteId = invitationsRespond[0];
         const redirectWorkspace = invitations?.find((i) => i.id === firstInviteId)?.workspace;
-        updateUserProfile({ last_workspace_id: redirectWorkspace?.id })
+        return updateUserProfile({ last_workspace_id: redirectWorkspace?.id })
           .then(() => {
             setIsJoiningWorkspaces(false);
-            fetchWorkspaces().then(() => {
-              router.push(`/${redirectWorkspace?.slug}`);
-            });
+            return fetchWorkspaces().then(() => router.push(`/${redirectWorkspace?.slug}`));
           })
           .catch(() => {
             setToast({

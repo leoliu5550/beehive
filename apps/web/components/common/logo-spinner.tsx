@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { BeehiveLogo } from "@plane/blocks/icons";
+import { BeehiveLogo } from "@plane/blocks/brand";
 
 export function LogoSpinner() {
   return (

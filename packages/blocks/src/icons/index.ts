@@ -11,7 +11,6 @@ export type { CycleGroup, TCycleGroups } from "./cycle/helper";
 export type { IntakeStateGroup, StateGroup, StateIconSize } from "./state/helper";
 export { BlockedIcon } from "./blocked-icon";
 export { BlockerIcon } from "./blocker-icon";
-export { BeehiveLogo } from "./brand/beehive-logo";
 export { CalendarAfterIcon } from "./calendar-after-icon";
 export { CalendarBeforeIcon } from "./calendar-before-icon";
 export { CircleDotFullIcon } from "./cycle/circle-dot-full-icon";

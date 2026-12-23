@@ -7,7 +7,7 @@
 import { SITE_SHORT_NAME, WEBSITE_URL } from "@plane/constants";
 import { SourceCodeTextLink } from "@plane/blocks/common";
 // assets
-import { BeehiveLogo } from "@plane/blocks/icons";
+import { BeehiveLogo } from "@plane/blocks/brand";
 
 type TPoweredBy = {
   disabled?: boolean;
