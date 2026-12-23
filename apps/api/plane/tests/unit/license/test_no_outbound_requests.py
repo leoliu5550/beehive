@@ -91,10 +91,19 @@ def test_schedule_has_only_known_local_tasks():
 
 @pytest.mark.unit
 @pytest.mark.django_db
-def test_scheduled_tasks_make_no_request(no_network, mock_celery, mock_redis):
+def test_scheduled_tasks_make_no_request(no_network, mock_celery, mock_redis, monkeypatch):
+    """As on a new instance: no GitLab connection, no mail to send, nothing exported."""
+    storage = MagicMock()
+    monkeypatch.setattr("boto3.client", storage)
+    queue = MagicMock()
+    monkeypatch.setattr("celery.app.task.Task.apply_async", queue)
     app.loader.import_default_modules()
     for task in sorted({entry["task"] for entry in app.conf.beat_schedule.values()}):
         app.tasks[task].run()
+    # queue_gitlab_syncs has no mapping to queue
+    queue.assert_not_called()
+    # delete_old_s3_link has no file to delete
+    storage.assert_not_called()
 
 
 @pytest.mark.unit

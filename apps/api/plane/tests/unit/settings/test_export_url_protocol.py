@@ -5,7 +5,7 @@
 """
 Unit tests for AWS_S3_URL_PROTOCOL, the scheme used to presign export downloads.
 
-plane.bgtasks.export_task builds its own boto3 client from AWS_S3_URL_PROTOCOL and
+plane.bgtasks.export_task signs export links with AWS_S3_URL_PROTOCOL and
 AWS_S3_CUSTOM_DOMAIN rather than going through S3Storage, so it does not pick up the
 MINIO_ENDPOINT_SSL handling in plane/settings/storage.py. The value is computed at
 import time from WEB_URL, which meant a deployment terminating TLS at a proxy and

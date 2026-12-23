@@ -19,6 +19,25 @@ from plane.utils.exception_logger import log_exception
 from storages.backends.s3boto3 import S3Boto3Storage
 
 
+def get_s3_client(endpoint_url=None):
+    """
+    A client for the storage the owner configured, for code that has no request to take a host from.
+    Without a configured endpoint it is Amazon S3. Pass endpoint_url only to sign URLs for another
+    address of the same storage.
+    """
+    endpoint_url = endpoint_url or settings.AWS_S3_ENDPOINT_URL or None
+    return boto3.client(
+        "s3",
+        endpoint_url=endpoint_url,
+        # boto3 won't infer the region from the endpoint, and presigned URLs are signed for it. Without
+        # an endpoint a blank one stays an error, so that a forgotten endpoint does not reach Amazon.
+        region_name=(settings.AWS_REGION or None) if endpoint_url else settings.AWS_REGION,
+        aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+        aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+        config=boto3.session.Config(signature_version="s3v4"),
+    )
+
+
 class S3Storage(S3Boto3Storage):
     # FileField uploads send no canned ACL: an object keeps the bucket's default access
     # and is read through presigned URLs. Takes precedence over AWS_DEFAULT_ACL.
