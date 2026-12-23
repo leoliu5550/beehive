@@ -16,7 +16,8 @@ import { DescriptionVersionsModal } from "./modal";
 
 export type TDescriptionVersionEntityInformation = {
   createdAt: Date;
-  createdByDisplayName: string;
+  /** `undefined` when the creator is unknown. */
+  createdByDisplayName: string | undefined;
   id: string;
   isRestoreDisabled: boolean;
 };

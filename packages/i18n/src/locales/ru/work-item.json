@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# голос против} few {# голоса против} many {# голосов против} other {# голоса против}}",
       "no_upvotes": "Пока нет голосов за",
       "no_downvotes": "Пока нет голосов против"
+    },
+    "gitlab": {
+      "issue": "Задача",
+      "open": "Открыть в GitLab",
+      "time_estimate": "Оценка времени",
+      "time_spent": "Затраченное время",
+      "edit_estimate": "Изменить оценку времени",
+      "add_time_spent": "Добавить затраченное время",
+      "estimate_hint": "Оставьте поле пустым, чтобы удалить оценку.",
+      "time_spent_hint": "Начните со знака минус, чтобы вычесть время.",
+      "duration_invalid": "Введите длительность, например {example}, используя mo, w, d, h и m."
     }
   },
   "sub_work_item": {

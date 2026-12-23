@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# negatieve stem} other {# negatieve stemmen}}",
       "no_upvotes": "Nog geen positieve stemmen",
       "no_downvotes": "Nog geen negatieve stemmen"
+    },
+    "gitlab": {
+      "issue": "Issue",
+      "open": "Openen in GitLab",
+      "time_estimate": "Geschatte tijd",
+      "time_spent": "Bestede tijd",
+      "edit_estimate": "Geschatte tijd bewerken",
+      "add_time_spent": "Bestede tijd toevoegen",
+      "estimate_hint": "Laat leeg om de schatting te verwijderen.",
+      "time_spent_hint": "Begin met een minteken om tijd af te trekken.",
+      "duration_invalid": "Voer een duur in zoals {example}, met mo, w, d, h en m."
     }
   },
   "sub_work_item": {

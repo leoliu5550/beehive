@@ -30,8 +30,8 @@ import { calculateTimeAgo, cn, getFileURL } from "@plane/utils";
 // components
 import { RichTextEditor } from "@/components/editor/rich-text";
 // hooks
-import { useMember } from "@/hooks/store/use-member";
 import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useUserDetails } from "@/hooks/use-user-details";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
 
@@ -66,14 +66,14 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
   // refs
   const editorRef = useRef<EditorRefApi>(null);
   // store hooks
-  const { getUserDetails } = useMember();
   const { getWorkspaceBySlug } = useWorkspace();
   // derived values
   const activeVersionId = activeVersionDetails?.id;
   const workspaceId = getWorkspaceBySlug(workspaceSlug)?.id;
-  const versionCreator = activeVersionDetails?.owned_by ? getUserDetails(activeVersionDetails.owned_by) : null;
+  const versionCreator = useUserDetails(activeVersionDetails?.owned_by, activeVersionDetails?.owned_by_detail);
   // translation
   const { t } = useTranslation();
+  const versionCreatorName = versionCreator?.display_name || t("common.deactivated_user");
 
   const handleCopyMarkdown = useCallback(() => {
     if (!editorRef.current) return;
@@ -107,8 +107,8 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
                 {t("description_versions.edited_by")}
                 <span className="flex-shrink-0">
                   <Avatar
-                    alt={versionCreator?.display_name}
-                    fallback={versionCreator?.display_name?.[0]?.toUpperCase()}
+                    alt={versionCreatorName}
+                    fallback={versionCreatorName[0].toUpperCase()}
                     size="2xs"
                     src={getFileURL(versionCreator?.avatar_url ?? "")}
                   />

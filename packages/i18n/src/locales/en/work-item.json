@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# downvote} other {# downvotes}}",
       "no_upvotes": "No upvotes yet",
       "no_downvotes": "No downvotes yet"
+    },
+    "gitlab": {
+      "issue": "Issue",
+      "open": "Open in GitLab",
+      "time_estimate": "Time estimate",
+      "time_spent": "Time spent",
+      "edit_estimate": "Edit time estimate",
+      "add_time_spent": "Add time spent",
+      "estimate_hint": "Leave empty to remove the estimate.",
+      "time_spent_hint": "Start with a minus sign to subtract time.",
+      "duration_invalid": "Enter a duration such as {example}, using mo, w, d, h and m."
     }
   },
   "sub_work_item": {

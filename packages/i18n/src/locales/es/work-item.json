@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# voto en contra} other {# votos en contra}}",
       "no_upvotes": "Aún no hay votos a favor",
       "no_downvotes": "Aún no hay votos en contra"
+    },
+    "gitlab": {
+      "issue": "Incidencia",
+      "open": "Abrir en GitLab",
+      "time_estimate": "Tiempo estimado",
+      "time_spent": "Tiempo dedicado",
+      "edit_estimate": "Editar el tiempo estimado",
+      "add_time_spent": "Agregar tiempo dedicado",
+      "estimate_hint": "Déjelo vacío para eliminar la estimación.",
+      "time_spent_hint": "Empiece con un signo menos para restar tiempo.",
+      "duration_invalid": "Introduzca una duración como {example}, con mo, w, d, h y m."
     }
   },
   "sub_work_item": {

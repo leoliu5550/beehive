@@ -4,12 +4,16 @@
  * See the LICENSE file for details.
  */
 
+import type { IUserLite } from "./users";
+
 export type TDescriptionVersion = {
   created_at: string;
   created_by: string | null;
   id: string;
   last_saved_at: string;
   owned_by: string;
+  /** Only part of the versions list. Names owners who are not workspace members. */
+  owned_by_detail?: IUserLite | null;
   project: string;
   updated_at: string;
   updated_by: string | null;

@@ -181,7 +181,7 @@ export const InboxIssueMainContent = observer(function InboxIssueMainContent(pro
                 createdByDisplayName:
                   inboxIssue.source === EInboxIssueSource.FORMS
                     ? "Intake Form user"
-                    : (getUserDetails(issue.created_by ?? "")?.display_name ?? ""),
+                    : getUserDetails(issue.created_by ?? "")?.display_name,
                 id: issue.id,
                 isRestoreDisabled: !isEditable,
               }}

@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# hlas dole} few {# hlasy dole} many {# hlasu dole} other {# hlasov dole}}",
       "no_upvotes": "Zatiaľ žiadne hlasy hore",
       "no_downvotes": "Zatiaľ žiadne hlasy dole"
+    },
+    "gitlab": {
+      "issue": "Issue",
+      "open": "Otvoriť v GitLabe",
+      "time_estimate": "Odhadovaný čas",
+      "time_spent": "Strávený čas",
+      "edit_estimate": "Upraviť odhadovaný čas",
+      "add_time_spent": "Pridať strávený čas",
+      "estimate_hint": "Ak chcete odhad odstrániť, nechajte pole prázdne.",
+      "time_spent_hint": "Ak chcete čas odpočítať, začnite znamienkom mínus.",
+      "duration_invalid": "Zadajte trvanie, napríklad {example}, pomocou mo, w, d, h a m."
     }
   },
   "sub_work_item": {

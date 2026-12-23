@@ -6,6 +6,7 @@
 
 import type { TIssuePriorities } from "../issues";
 import type { TStateGroups } from "../state";
+import type { IUserLite } from "../users";
 import type { TIssuePublicComment } from "./activity/issue_comment";
 import type { TIssueAttachment } from "./issue_attachment";
 import type { TIssueLink } from "./issue_link";
@@ -90,6 +91,8 @@ type IssueRelation = {
 export type TIssue = TBaseIssue & {
   description_html?: string;
   is_subscribed?: boolean;
+  /** Only part of the work item details. Names creators who are not workspace members. */
+  created_by_detail?: IUserLite | null;
   parent?: Partial<TBaseIssue>;
   issue_reactions?: TIssueReaction[];
   issue_attachments?: TIssueAttachment[];

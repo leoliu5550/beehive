@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# უარყოფითი ხმა} other {# უარყოფითი ხმა}}",
       "no_upvotes": "დადებითი ხმები ჯერ არ არის",
       "no_downvotes": "უარყოფითი ხმები ჯერ არ არის"
+    },
+    "gitlab": {
+      "issue": "ამოცანა",
+      "open": "GitLab-ში გახსნა",
+      "time_estimate": "სავარაუდო დრო",
+      "time_spent": "დახარჯული დრო",
+      "edit_estimate": "სავარაუდო დროის რედაქტირება",
+      "add_time_spent": "დახარჯული დროის დამატება",
+      "estimate_hint": "შეფასების წასაშლელად დატოვეთ ცარიელი.",
+      "time_spent_hint": "დროის გამოსაკლებად დაიწყეთ მინუს ნიშნით.",
+      "duration_invalid": "შეიყვანეთ ხანგრძლივობა, მაგალითად {example}, mo, w, d, h და m-ის გამოყენებით."
     }
   },
   "sub_work_item": {

@@ -47,3 +47,20 @@ export type TGitlabProjectSyncPayload = {
   include_confidential?: boolean;
   is_active?: boolean;
 };
+
+/** The GitLab issue of a work item. GitLab is where the times are kept; these are the last ones read. */
+export type TGitlabWorkItem = {
+  web_url: string;
+  /** In seconds, 0 when there is none. */
+  time_estimate: number;
+  /** In seconds, 0 when there is none. */
+  time_spent: number;
+};
+
+/** In whole minutes, given in seconds. */
+export type TGitlabWorkItemPayload = {
+  /** 0 removes the estimate. */
+  time_estimate?: number;
+  /** Added to the time spent, so a negative number corrects it. */
+  add_time_spent?: number;
+};

@@ -5,3 +5,4 @@
  */
 
 export * from "./url";
+export * from "./gitlab-duration";
