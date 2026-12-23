@@ -18,7 +18,7 @@ HEADER = """\
 # this file; never edit it by hand.
 #
 # A merge conflict here means another PR added a migration to the same app first:
-# merge preview, delete your migration, and run makemigrations again.
+# merge main, delete your migration, and run makemigrations again.
 """
 
 
