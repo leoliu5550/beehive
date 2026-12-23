@@ -8,7 +8,14 @@ import pytest
 import requests
 
 from plane.utils import url_security
-from plane.utils.gitlab.client import GitlabClient, GitlabError, GitlabUnavailable
+from plane.utils.gitlab.client import (
+    GitlabClient,
+    GitlabError,
+    GitlabTooLarge,
+    GitlabUnavailable,
+    GitlabUnsupported,
+)
+from plane.utils.gitlab.emoji import emoji_code, emoji_name
 
 pytestmark = pytest.mark.unit
 
@@ -106,3 +113,129 @@ def test_certificates_are_always_verified(mocker, ca_file, verify):
         "GET", "https", "gitlab.example.com", "192.0.2.1", 443, "/", headers={}, timeout=1, ca_file=ca_file
     )
     assert request.call_args.kwargs["verify"] == verify
+
+
+def json_response(answer, status=200):
+    return FakeResponse(status, json.dumps(answer).encode())
+
+
+class TestGraphql:
+    def test_request(self, fetch, client):
+        fetch.return_value = json_response({"data": {"x": 1}})
+        assert client.graphql("query { x }", path="a/b") == {"x": 1}
+        assert fetch.call_args.args[:2] == ("POST", "https://gitlab.example.com/api/graphql")
+        assert fetch.call_args.kwargs["json"] == {"query": "query { x }", "variables": {"path": "a/b"}}
+        assert fetch.call_args.kwargs["headers"] == {"PRIVATE-TOKEN": "glpat-secret"}
+
+    @pytest.mark.parametrize("code, error", [("undefinedField", GitlabUnsupported), (None, GitlabError)])
+    def test_errors(self, fetch, client, code, error):
+        fetch.return_value = json_response({"errors": [{"message": "because", "extensions": {"code": code}}]})
+        with pytest.raises(GitlabError, match="because") as raised:
+            client.graphql("query { x }")
+        assert type(raised.value) is error
+
+    def test_details_of_every_issue(self, client, mocker):
+        def awards(*found):
+            nodes = [{"name": name, "user": {"id": f"gid://gitlab/User/{user}"}} for user, name in found]
+            return {"nodes": [*nodes, {"name": "gone", "user": None}]}
+
+        def page(nodes, after=None):
+            return {"pageInfo": {"hasNextPage": bool(after), "endCursor": after}, "nodes": nodes}
+
+        def item(number, *widgets):
+            return {"id": f"gid://gitlab/WorkItem/{number}", "widgets": [{}, *widgets]}
+
+        def note(number, *found):
+            return {"id": f"gid://gitlab/Note/{number}", "awardEmoji": awards(*found)}
+
+        parent = {"parent": {"id": "gid://gitlab/WorkItem/1"}}
+        answers = [
+            {"group": {"workItems": page([item(1, {"awardEmoji": awards((5, "b"), (4, "a"))})], after="w")}},
+            {"group": {"workItems": page([item(2, parent), item(3)])}},
+            {"group": {"issues": page([{"id": "gid://gitlab/Issue/2", "notes": page([note(7)], after="n")}])}},
+            {"issue": {"notes": page([note(8, (4, "a"))])}},
+        ]
+        graphql = mocker.patch.object(client, "graphql", side_effect=answers)
+        assert client.all_issue_details("group", "a/b") == {
+            1: {"awards": [[4, "a"], [5, "b"]]},
+            2: {"parent": 1, "notes": {"8": [[4, "a"]]}},
+            3: {},
+        }
+        assert [call.kwargs.get("after") for call in graphql.call_args_list] == [None, "w", None, None]
+
+    def test_not_found_is_not_empty(self, client, mocker):
+        mocker.patch.object(client, "graphql", return_value={"project": None})
+        with pytest.raises(GitlabError):
+            client.issue_details("a/b", 1)
+        with pytest.raises(GitlabError):
+            client.all_issue_details("project", "a/b")
+
+
+@pytest.mark.parametrize("status, link_id", [(201, 9), (409, None), (422, None)])
+def test_create_link(fetch, client, status, link_id):
+    fetch.return_value = json_response({"id": 9, "message": "because"}, status)
+    assert client.create_link(1, 2, 3, 4) == link_id
+
+
+def test_delete_link_that_is_gone(fetch, client):
+    fetch.return_value = FakeResponse(404)
+    client.delete_link(1, 2, 3)
+
+
+@pytest.mark.parametrize(
+    "status, message, known",
+    [
+        (201, "", True),
+        (404, "404 Award Emoji Name has already been taken Not Found", True),
+        (404, "404 Award Emoji Name is not a valid emoji name Not Found", False),
+    ],
+)
+def test_add_award(fetch, client, status, message, known):
+    fetch.return_value = json_response({"message": message}, status)
+    assert client.add_award(1, 2, None, "heart") is known
+    assert fetch.call_args.args[1].endswith("/projects/1/issues/2/award_emoji")
+
+
+def test_add_award_to_what_is_gone(fetch, client):
+    fetch.return_value = json_response({"message": "404 Issue Not Found"}, 404)
+    with pytest.raises(GitlabError):
+        client.add_award(1, 2, 3, "heart")
+    assert fetch.call_args.args[1].endswith("/projects/1/issues/2/notes/3/award_emoji")
+
+
+def test_only_the_own_award_is_removed(client, mocker):
+    awards = [
+        {"id": 1, "name": "heart", "user": {"id": 8}},
+        {"id": 2, "name": "heart", "user": {"id": 7}},
+        {"id": 3, "name": "rocket", "user": {"id": 7}},
+    ]
+    request = mocker.patch.object(client, "request", return_value=awards)
+    client.remove_award(1, 2, None, "heart", 7)
+    deleted = [call.args[1] for call in request.call_args_list if call.args[0] == "DELETE"]
+    assert deleted == ["projects/1/issues/2/award_emoji/2"]
+
+
+def test_limits_of_a_download(fetch, client):
+    fetch.return_value = FakeResponse(body=b"12345")
+    assert client.download_upload(1, "s", "a b.txt", max_bytes=5) == b"12345"
+    assert fetch.call_args.args[1].endswith("/projects/1/uploads/s/a%20b.txt")
+    with pytest.raises(GitlabTooLarge):
+        client.download_upload(1, "s", "a", max_bytes=4)
+    fetch.return_value = FakeResponse(413, b"<html>")
+    with pytest.raises(GitlabTooLarge):
+        client.upload(1, "a", b"", "text/plain")
+
+
+@pytest.mark.parametrize("name", [".", ".."])
+def test_a_file_name_is_no_way_to_another_address(fetch, client, name):
+    with pytest.raises(GitlabError):
+        client.download_upload(1, "s", name)
+    fetch.assert_not_called()
+
+
+def test_emoji_names():
+    assert emoji_name("128077-65039") == emoji_name("128077") == "thumbsup"
+    assert emoji_name("not-a-number") == emoji_name("") == emoji_name("1114111") == ""
+    assert emoji_code("thumbsup") == "128077-65039" and emoji_code("company-logo") is None
+    for name in ("heart", "rocket", "thumbsup_tone3", "flag_tw"):
+        assert emoji_name(emoji_code(name)) == name

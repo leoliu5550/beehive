@@ -1,0 +1,40 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+# Python imports
+import logging
+import re
+from contextlib import contextmanager
+
+# Third party imports
+from redis.exceptions import RedisError
+
+# Module imports
+from plane.utils.gitlab.client import GitlabUnavailable
+
+logger = logging.getLogger("plane.worker")
+
+EXTERNAL_SOURCE = "gitlab"
+
+# Failures that are not about one issue. RedisError covers the loss of the lock.
+FATAL = (GitlabUnavailable, RedisError)
+
+MARKUP = re.compile(r"[*\n\\\[\]<>`@]")
+
+
+@contextmanager
+def collect_errors(errors, subject):
+    """Note the failure of one item and carry on with the next"""
+    try:
+        yield
+    except FATAL:
+        raise
+    except Exception as e:
+        logger.exception(f"GitLab sync: {subject} failed")
+        errors.append((subject, e))
+
+
+def plain_text(text):
+    """A name to write within a line of Markdown, where it must not format, link or mention anything"""
+    return MARKUP.sub(" ", text or "").strip()

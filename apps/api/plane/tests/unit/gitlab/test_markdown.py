@@ -7,7 +7,7 @@ import re
 import pytest
 from bs4 import BeautifulSoup
 
-from plane.utils.gitlab.markdown import html_to_markdown, markdown_to_html
+from plane.utils.gitlab.markdown import html_to_markdown, linked_uploads, markdown_to_html
 
 pytestmark = pytest.mark.unit
 
@@ -154,3 +154,13 @@ def test_images_are_imported_from_this_project_only():
 def test_other_uploads_link_to_gitlab():
     html = markdown_to_html(f"[log](/uploads/{SECRET}/log.txt)", project_url=PROJECT_URL)
     assert f'href="{PROJECT_URL}/uploads/{SECRET}/log.txt"' in html
+
+
+def test_linked_uploads():
+    text = (
+        f"[a](/uploads/{SECRET}/a%20b.pdf) ![film]({PROJECT_URL}/uploads/{SECRET}/film.mp4) "
+        f"![no type](/uploads/{SECRET}/image) [again](/uploads/{SECRET}/a%20b.pdf)\n\n"
+        f"`[code](/uploads/{SECRET}/code.pdf)` [other](https://elsewhere.example.com/uploads/{SECRET}/c.pdf)"
+    )
+    assert linked_uploads(text, PROJECT_URL) == [(SECRET, "a b.pdf"), (SECRET, "film.mp4")]
+    assert linked_uploads(None, PROJECT_URL) == linked_uploads("text") == []

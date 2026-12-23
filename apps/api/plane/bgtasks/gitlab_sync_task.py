@@ -55,13 +55,13 @@ def mapping_lock(project_sync_id):
             logger.warning(f"GitLab sync: the lock of mapping {project_sync_id} expired before the sync ended")
 
 
-def _syncer(project_sync_id, lock):
+def _syncer(project_sync_id, lock=None):
     # Imported here, as the engine imports issue_activity, which queues the push below
     from plane.utils.gitlab.sync import GitlabSyncer
 
     mapping = active_mappings().select_related("project", "connection").filter(pk=project_sync_id).first()
     # Fails when the lock is lost, which ends the sync
-    return GitlabSyncer(mapping, before_request=lock.reacquire) if mapping else None
+    return GitlabSyncer(mapping, before_request=lock and lock.reacquire) if mapping else None
 
 
 @shared_task
@@ -72,16 +72,36 @@ def queue_gitlab_syncs():
         sync_gitlab_mapping.apply_async((str(project_sync_id),), expires=60)
 
 
+def _read_all_details(project_sync_id):
+    """What a full sync compares beyond the lists of issues, and the error if it cannot be read"""
+    from plane.utils.gitlab.sync import describe_error
+
+    syncer = _syncer(project_sync_id)
+    try:
+        return (syncer.read_all_details() if syncer else None), []
+    except Exception as e:
+        # The rest can be synced without it
+        logger.warning(f"GitLab sync: reactions of mapping {project_sync_id} were not read", exc_info=True)
+        return None, [f"Reactions were not read: {describe_error(e)}"]
+
+
 @shared_task
 def sync_gitlab_mapping(project_sync_id):
+    full_sync_key = f"gitlab-full-sync:{project_sync_id}"
+    details, details_errors = None, []
+    is_due = bool(redis_instance().set(full_sync_key, 1, nx=True, ex=FULL_SYNC_SECONDS))
+    if is_due:
+        # Before the lock, as it takes long and pushes would have to wait for it
+        details, details_errors = _read_all_details(project_sync_id)
     with mapping_lock(project_sync_id) as lock:
         syncer = _syncer(project_sync_id, lock) if lock else None
         if syncer is None:
+            if is_due:
+                redis_instance().delete(full_sync_key)
             return
         result = {}
         try:
-            is_due = redis_instance().set(f"gitlab-full-sync:{project_sync_id}", 1, nx=True, ex=FULL_SYNC_SECONDS)
-            errors = syncer.run(full=bool(is_due))
+            errors = syncer.run(full=is_due, details=details) + details_errors
             result["last_synced_at"] = timezone.now()
         except Exception as e:
             from plane.utils.gitlab.sync import describe_error

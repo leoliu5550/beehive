@@ -20,7 +20,7 @@ from plane.bgtasks.gitlab_sync_task import (
 )
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.celery import app
-from plane.db.models import GitlabProjectSync, Issue
+from plane.db.models import CommentReaction, GitlabProjectSync, Issue, IssueComment
 from plane.settings.redis import redis_instance
 from plane.utils.gitlab.client import GitlabError, GitlabUnavailable
 
@@ -101,7 +101,7 @@ class TestSync:
         assert (mapping.last_error, mapping.last_synced_at) == (message, None)
 
     def test_settings_changed_meanwhile_are_kept(self, engine, mapping):
-        def change(full):
+        def change(full, details):
             GitlabProjectSync.objects.filter(pk=mapping.pk).update(source_path="new", include_confidential=True)
             return []
 
@@ -127,6 +127,23 @@ class TestSync:
         sync_gitlab_mapping(str(mapping.id))
         sync_gitlab_mapping(str(mapping.id))
         assert [call.kwargs["full"] for call in engine.run.call_args_list] == [True, False]
+        assert engine.read_all_details.call_count == 1
+        assert engine.run.call_args_list[0].kwargs["details"] is engine.read_all_details.return_value
+
+    def test_reactions_that_cannot_be_read_do_not_stop_it(self, engine, mapping):
+        engine.read_all_details.side_effect = GitlabUnavailable("GitLab could not be reached")
+        engine.run.return_value = ["one"]
+        sync_gitlab_mapping(str(mapping.id))
+        mapping.refresh_from_db()
+        assert mapping.last_error == "one\nReactions were not read: GitLab could not be reached"
+        assert engine.run.call_args.kwargs == {"full": True, "details": None}
+
+    def test_a_full_sync_that_was_locked_out_is_still_due(self, engine, mapping):
+        engine.run.return_value = []
+        with mapping_lock(mapping.id):
+            sync_gitlab_mapping(str(mapping.id))
+        sync_gitlab_mapping(str(mapping.id))
+        assert engine.run.call_args.kwargs["full"] is True
 
 
 class TestQueue:
@@ -234,3 +251,23 @@ class TestHook:
         push.side_effect = ConnectionError("no broker")
         self.record(new_work_item(), create_user)
         logged.assert_not_called()
+
+
+def test_a_reaction_to_a_comment_is_pushed(project, create_user, mocker):
+    """Its activity comes without the work item"""
+    issue = Issue.objects.create(project=project, name="Item")
+    comment = IssueComment.objects.create(issue=issue, project=project, actor=create_user)
+    CommentReaction.objects.create(comment=comment, project=project, actor=create_user, reaction="128640")
+    queue = mocker.patch("plane.bgtasks.issue_activities_task.queue_gitlab_push")
+    mocker.patch("celery.app.task.Task.apply_async")
+    issue_activity(
+        type="comment_reaction.activity.created",
+        requested_data='{"reaction": "128640"}',
+        actor_id=str(create_user.id),
+        issue_id=None,
+        project_id=str(project.id),
+        current_instance=None,
+        epoch=1,
+    )
+    comment_reaction = queue.call_args.kwargs
+    assert str(comment_reaction["issue_id"]) == str(issue.id)

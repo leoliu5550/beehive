@@ -5,6 +5,7 @@
 """Converts between the HTML of Plane's editor and GitLab's Markdown"""
 
 # Python imports
+import mimetypes
 import re
 from urllib.parse import quote, unquote
 
@@ -161,3 +162,25 @@ def markdown_to_html(markdown, import_upload=None, project_url=""):
 def upload_markdown_path(path):
     """The address of an upload, from its "<secret>/<filename>" """
     return f"/uploads/{quote(path)}"
+
+
+def linked_uploads(markdown, *addresses):
+    """
+    The (secret, file name) of each upload a text links to or shows. addresses are those GitLab serves the uploads
+    of the project under, next to the plain "/uploads/...".
+    """
+    if "/uploads/" not in (markdown or ""):
+        return []
+    found = {}
+    for element in BeautifulSoup(_markdown.render(markdown), "html.parser").find_all(["a", "img"]):
+        address = element.get("href") or element.get("src") or ""
+        for start in ("", *addresses):
+            upload = UPLOAD_PATH.fullmatch(address.removeprefix(start)) if address.startswith(start) else None
+            # Longer names do not exist
+            if upload and len(unquote(upload["name"]).encode()) <= 255:
+                if element.name == "img" and mimetypes.guess_type(unquote(upload["name"]))[0] is None:
+                    # Shown as an image, so taken for one. A video is written like this too.
+                    break
+                found[(upload["secret"], unquote(upload["name"]))] = None
+                break
+    return list(found)

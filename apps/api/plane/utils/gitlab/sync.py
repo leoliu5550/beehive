@@ -17,9 +17,7 @@ import logging
 import mimetypes
 import re
 import uuid
-from contextlib import contextmanager
 from datetime import timedelta
-from io import BytesIO
 from urllib.parse import unquote
 
 # Django imports
@@ -28,22 +26,24 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
-from django.utils.html import escape
+from django.utils.html import escape, strip_tags
 
 # Third party imports
 from bs4 import BeautifulSoup
-from redis.exceptions import RedisError
 
 # Module imports
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.issue_description_version_task import issue_description_version_task
 from plane.db.models import (
     FileAsset,
+    GitlabAttachmentSync,
     GitlabCommentSync,
     GitlabIssueSync,
     GitlabProjectSync,
     Issue,
     IssueAssignee,
     IssueComment,
+    IssueDescriptionVersion,
     IssueLabel,
     Label,
     Module,
@@ -54,13 +54,13 @@ from plane.db.models import (
 )
 from plane.db.models.project import ROLE
 from plane.license.utils.encryption import decrypt_data
-from plane.settings.storage import S3Storage
-from plane.utils.gitlab.client import GitlabClient, GitlabError, GitlabUnavailable
+from plane.utils.gitlab.client import GitlabClient, GitlabError, GitlabUnsupported
+from plane.utils.gitlab.common import EXTERNAL_SOURCE, FATAL, collect_errors
+from plane.utils.gitlab.extras import ExtrasMixin
 from plane.utils.gitlab.markdown import html_to_markdown, markdown_to_html, upload_markdown_path
 
 logger = logging.getLogger("plane.worker")
 
-EXTERNAL_SOURCE = "gitlab"
 # Labels that say which GitLab project a new work item goes to. They stay in Plane.
 ROUTING_PREFIX = "gitlab:"
 CLOSED_GROUPS = ("completed", "cancelled")
@@ -79,8 +79,8 @@ QUIET_PERIOD = timedelta(seconds=10)
 NOTE_AUTHOR = re.compile(r"\A\*\*[^\n]*\*\* \(Plane\)\n\n")
 COMMENT_AUTHOR = re.compile(r"\A<p[^>]*><strong[^>]*>[^<]*</strong> \(GitLab\)</p>")
 
-# Failures that are not about one issue. RedisError covers the loss of the lock.
-FATAL = (GitlabUnavailable, RedisError)
+# GitLab's types of work items that are not issues, but behave like them
+ISSUE_TYPES = ("issue", "incident", "task")
 
 
 def routing_label(gitlab_project):
@@ -92,19 +92,7 @@ def describe_error(error):
     return str(error) if isinstance(error, GitlabError) else f"Unexpected error ({type(error).__name__})"
 
 
-@contextmanager
-def collect_errors(errors, subject):
-    """Note the failure of one item and carry on with the next"""
-    try:
-        yield
-    except FATAL:
-        raise
-    except Exception as e:
-        logger.exception(f"GitLab sync: {subject} failed")
-        errors.append((subject, e))
-
-
-class GitlabSyncer:
+class GitlabSyncer(ExtrasMixin):
     def __init__(self, project_sync, before_request=None):
         self.sync = project_sync
         self.project = project_sync.project
@@ -114,6 +102,11 @@ class GitlabSyncer:
         self._projects = None
         self._users = {}
         self._milestones = {}
+        # Issues whose parent was not in Plane when they were synced
+        self._orphans = []
+        self._unsupported = None
+        # Nothing GitLab said in this sync is older than this
+        self._reading_since = timezone.now()
 
     # ---- Lookups
 
@@ -231,23 +224,7 @@ class GitlabSyncer:
                 return None
             if len(content) > settings.FILE_SIZE_LIMIT:
                 return None
-            name = f"{self.project.workspace_id}/{uuid.uuid4().hex}"
-            if not S3Storage().upload_file(BytesIO(content), name, content_type, extra_args={}):
-                raise GitlabError("An image could not be stored")
-            asset = FileAsset(
-                attributes={"name": filename, "type": content_type, "size": len(content)},
-                asset=name,
-                size=len(content),
-                workspace_id=self.project.workspace_id,
-                project=self.project,
-                issue=issue,
-                entity_type=entity_type,
-                is_uploaded=True,
-                external_source=EXTERNAL_SOURCE,
-                external_id=external_id,
-            )
-            asset.save(created_by_id=self.bot_id)
-            return asset.id
+            return self._store_asset(issue, entity_type, filename, content_type, content, external_id).id
 
         return import_upload
 
@@ -264,15 +241,13 @@ class GitlabSyncer:
                 owner, _, path = asset.external_id.partition("/")
                 if owner == str(gitlab_project_id):
                     return upload_markdown_path(path)
-            storage = S3Storage()
-            try:
-                stored = storage.s3_client.get_object(Bucket=storage.aws_storage_bucket_name, Key=asset.asset.name)
-            except storage.s3_client.exceptions.NoSuchKey:
+            content = self._read_asset(asset)
+            if content is None:
                 return None
             uploaded = self.client.upload(
                 gitlab_project_id,
                 asset.attributes.get("name") or "file",
-                stored["Body"].read(),
+                content,
                 asset.attributes.get("type") or "application/octet-stream",
             )
             path = unquote(uploaded["url"].removeprefix("/uploads/"))
@@ -516,7 +491,7 @@ class GitlabSyncer:
         if "assignees" in values:
             # Fetched now, rather than inside the transaction
             self.users(project_id)
-        before = self._activity_values(issue)
+        before = {**self._activity_values(issue), "edited_by": issue.updated_by_id}
         with transaction.atomic():
             # Only what changed: someone may have edited the rest since the work item was read
             fields = self._set_fields(issue, values, html)
@@ -534,6 +509,30 @@ class GitlabSyncer:
             written = self.plane_values(issue, self.gitlab_values(gitlab_issue)["milestone"])
             self._update_snapshot(link, {key: written[key] for key in values}, values)
         self._record_activity(issue, before)
+        if html is not None:
+            self._record_version(issue, before)
+
+    def _record_version(self, issue, before):
+        """Keep the new description as a version of the bot's, and the one it replaced as its author's"""
+        old = before["description_html"]
+        if old == issue.description_html:
+            return
+        author_id = before["edited_by"] or issue.created_by_id
+        versions = IssueDescriptionVersion.objects.filter(issue=issue)
+        # Not every edit leaves a version: those through the external API do not, nor does an import. Not needed
+        # for a text of the bot's, which GitLab has in its history.
+        if author_id not in (None, self.bot_id) and not versions.filter(description_html=old).exists():
+            replaced = Issue(
+                pk=issue.pk,
+                workspace_id=issue.workspace_id,
+                project_id=issue.project_id,
+                description_html=old,
+                description_stripped=strip_tags(old),
+            )
+            IssueDescriptionVersion.log_issue_description_version(replaced, author_id)
+        issue_description_version_task.delay(
+            updated_issue=json.dumps({"description_html": old}), issue_id=str(issue.id), user_id=str(self.bot_id)
+        )
 
     def _activity_values(self, issue):
         """What the activity log compares to describe a change"""
@@ -542,6 +541,7 @@ class GitlabSyncer:
             "description_html": issue.description_html,
             "state_id": str(issue.state_id) if issue.state_id else None,
             "target_date": issue.target_date.isoformat() if issue.target_date else None,
+            "parent_id": str(issue.parent_id) if issue.parent_id else None,
             "label_ids": sorted(
                 str(pk) for pk in IssueLabel.objects.filter(issue=issue).values_list("label_id", flat=True)
             ),
@@ -557,7 +557,7 @@ class GitlabSyncer:
             issue_activity.delay(
                 type="issue.activity.updated",
                 requested_data=json.dumps(changed),
-                current_instance=json.dumps(before),
+                current_instance=json.dumps({key: before[key] for key in after}),
                 issue_id=str(issue.id),
                 actor_id=str(self.bot_id),
                 project_id=str(self.project.id),
@@ -598,17 +598,36 @@ class GitlabSyncer:
             },
         )
 
-    def _mark_synced(self, link, gitlab_issue, read_at):
+    def _mark_synced(self, link, gitlab_issue, read_at, details=None):
+        """details are None when they were not read"""
+        self._store_time(link, gitlab_issue)
         self._save_link(
             link,
             synced_at=read_at,
             gitlab_updated_at=parse_datetime(gitlab_issue["updated_at"]),
             gitlab_notes_count=gitlab_issue.get("user_notes_count") or 0,
             is_deleted_in_gitlab=False,
+            is_confidential=bool(gitlab_issue.get("confidential")),
+            **({} if details is None else {"gitlab_details": details}),
         )
 
-    def _is_settled(self, link, gitlab_issue):
-        """Whether GitLab's side is as it was at the last sync, as far as its list of issues can tell"""
+    @staticmethod
+    def _time_values(gitlab_issue):
+        stats = gitlab_issue.get("time_stats") or {}
+        return stats.get("time_estimate") or 0, stats.get("total_time_spent") or 0
+
+    def _store_time(self, link, gitlab_issue):
+        time_estimate, time_spent = self._time_values(gitlab_issue)
+        if (link.time_estimate, link.time_spent) == (time_estimate, time_spent):
+            return
+        # Not over what someone entered in Plane after the issue was read. The next sync stores what came after.
+        up_to_date = Q(time_written_at__isnull=True) | Q(time_written_at__lt=self._reading_since)
+        GitlabIssueSync.objects.filter(up_to_date, pk=link.pk).update(
+            time_estimate=time_estimate, time_spent=time_spent
+        )
+
+    def _is_settled(self, link, gitlab_issue, details):
+        """Whether GitLab's side is as it was at the last sync, as far as its lists can tell"""
         updated_at = parse_datetime(gitlab_issue["updated_at"])
         return (
             link.synced_at is not None
@@ -616,6 +635,9 @@ class GitlabSyncer:
             and link.synced_at > updated_at + SETTLED_AFTER
             and link.gitlab_notes_count == (gitlab_issue.get("user_notes_count") or 0)
             and link.snapshot["gitlab"] == self.gitlab_values(gitlab_issue)
+            and link.is_confidential == bool(gitlab_issue.get("confidential"))
+            and (link.time_estimate, link.time_spent) == self._time_values(gitlab_issue)
+            and (details is None or link.gitlab_details == details)
         )
 
     # ---- Syncing one pair
@@ -657,13 +679,29 @@ class GitlabSyncer:
         if author is None or author.is_bot or comment.external_source == EXTERNAL_SOURCE:
             # GitLab refuses an empty note
             return body or "-"
-        name = re.sub(r"[*\n\\\[\]<>`@]", " ", author.display_name or author.first_name or "").strip()
-        return f"**{name or 'Plane'}** (Plane)\n\n{body}".strip()
+        return f"**{self._author_name(author)}** (Plane)\n\n{body}".strip()
 
     def _comment_html(self, body, link):
         return self._to_html(body, link.gitlab_project_id, link.issue, FileAsset.EntityTypeContext.COMMENT_DESCRIPTION)
 
-    def _sync_comments(self, link, gitlab_issue):
+    def _read_notes(self, link, gitlab_issue):
+        """The notes of an issue that are not of the system. Not asked for when there can be none."""
+        if not (
+            gitlab_issue.get("user_notes_count")
+            or GitlabCommentSync.objects.filter(issue_sync=link).exists()
+            or GitlabAttachmentSync.objects.filter(issue_sync=link, is_from_plane=True).exists()
+        ):
+            return {}
+        notes = self.client.notes(link.gitlab_project_id, link.gitlab_iid)
+        return {note["id"]: note for note in notes if not note["system"]}
+
+    def _hidden_notes(self, notes):
+        if self.sync.include_confidential:
+            return set()
+        return {note_id for note_id, note in notes.items() if note.get("internal") or note.get("confidential")}
+
+    def _sync_comments(self, link, notes, hidden):
+        """notes are the ones that are comments, hidden the ids of those that may not be shown in Plane"""
         comments = {
             comment.id: comment
             for comment in IssueComment.objects.filter(issue_id=link.issue_id)
@@ -671,15 +709,7 @@ class GitlabSyncer:
             .order_by("created_at")
         }
         comment_links = list(GitlabCommentSync.objects.filter(issue_sync=link))
-        if not comments and not comment_links and not gitlab_issue.get("user_notes_count"):
-            return
         project_id, iid = link.gitlab_project_id, link.gitlab_iid
-        notes = {note["id"]: note for note in self.client.notes(project_id, iid) if not note["system"]}
-        hidden = {
-            note_id
-            for note_id, note in notes.items()
-            if not self.sync.include_confidential and (note.get("internal") or note.get("confidential"))
-        }
         errors = []
 
         for comment_link in comment_links:
@@ -775,8 +805,48 @@ class GitlabSyncer:
 
     # ---- Entry points
 
-    def sync_gitlab_issue(self, gitlab_issue):
-        """Bring in one issue as GitLab lists it"""
+    def _read_details(self, link):
+        """What only GraphQL tells of an issue, or None when this GitLab cannot"""
+        project = self.projects.get(link.gitlab_project_id)
+        if self._unsupported or not project:
+            return None
+        try:
+            return self.client.issue_details(project["path_with_namespace"], link.gitlab_iid)
+        except GitlabUnsupported as e:
+            self._unsupported = e
+            return None
+
+    def _sync_beyond_fields(self, link, gitlab_issue, details):
+        """
+        Sync comments, attachments, relations, reactions and the parent. One that fails does not hold up the others.
+        details are those of all issues if they were read. Returns the ones now synced, or None.
+        """
+        errors = []
+        notes = self._read_notes(link, gitlab_issue)
+        hidden = self._hidden_notes(notes)
+        attachment_notes = self._attachment_notes(link, notes)
+        with collect_errors(errors, "comments"):
+            comments = {note_id: note for note_id, note in notes.items() if note_id not in attachment_notes}
+            self._sync_comments(link, comments, hidden)
+        with collect_errors(errors, "attachments"):
+            visible = {note_id: note for note_id, note in notes.items() if note_id not in hidden}
+            self._sync_attachments(link, gitlab_issue, visible)
+        with collect_errors(errors, "relations"):
+            self._sync_relations(link)
+        with collect_errors(errors, "reactions"):
+            if details is None or details != link.gitlab_details or self._has_unsent_extras(link):
+                # Read again: writing after an outdated answer would undo what was done since
+                read = self._read_details(link)
+                details = None if read is None else self._known_details(link, read)
+                if details is not None:
+                    self._sync_parent(link, details.get("parent"))
+                    self._sync_reactions(link, details, hidden)
+        if errors:
+            raise errors[0][1]
+        return details
+
+    def sync_gitlab_issue(self, gitlab_issue, details=None):
+        """Bring in one issue as GitLab lists it. details are what read_all_details had for it."""
         link = (
             GitlabIssueSync.objects.filter(project_sync=self.sync, gitlab_issue_id=gitlab_issue["id"])
             .select_related("issue")
@@ -791,28 +861,35 @@ class GitlabSyncer:
                 self._mark_synced(link, gitlab_issue, read_at)
             return
         if link is None:
-            if gitlab_issue.get("issue_type", "issue") not in ("issue", "incident"):
+            if gitlab_issue.get("issue_type", "issue") not in ISSUE_TYPES:
                 return
             link = self._create_plane_issue(gitlab_issue)
             read_at = timezone.now()
-        elif self._is_settled(link, gitlab_issue) and link.issue.updated_at <= link.synced_at:
-            return
+            details = None if details is None else self._known_details(link, details)
         else:
+            details = None if details is None else self._known_details(link, details)
+            if (
+                self._is_settled(link, gitlab_issue, details)
+                and link.issue.updated_at <= link.synced_at
+                and not self._has_unsent_extras(link)
+            ):
+                return
             self._reconcile(link, gitlab_issue)
-        self._sync_comments(link, gitlab_issue)
-        self._mark_synced(link, gitlab_issue, read_at)
+        details = self._sync_beyond_fields(link, gitlab_issue, details)
+        self._mark_synced(link, gitlab_issue, read_at, details)
 
     def sync_work_item(self, issue_id):
         """Bring one work item to GitLab, if it has changed"""
         issue = self.changed_work_items().filter(pk=issue_id).select_related("state").first()
         if issue is None:
             return
-        read_at = timezone.now()
+        read_at = self._reading_since = timezone.now()
         link = GitlabIssueSync.objects.filter(project_sync=self.sync, issue=issue).first()
         if link is None:
             link, gitlab_issue = self._create_gitlab_issue(issue)
-            self._sync_comments(link, {})
-            self._mark_synced(link, gitlab_issue, read_at)
+            # Nobody has reacted to it yet
+            details = self._sync_beyond_fields(link, gitlab_issue, {})
+            self._mark_synced(link, gitlab_issue, read_at, details)
             return
         try:
             gitlab_issue = self.client.issue(link.gitlab_project_id, link.gitlab_iid)
@@ -825,7 +902,7 @@ class GitlabSyncer:
         self.sync_gitlab_issue(gitlab_issue)
 
     def changed_work_items(self):
-        """Work items not yet in GitLab, or edited since they were last synced"""
+        """Work items not yet in GitLab, or edited since they were last synced, or with something yet to be sent"""
         links = GitlabIssueSync.objects.filter(project_sync=self.sync, issue=OuterRef("pk"))
         # Links of a project that is archived, or belonged to an earlier choice of source, are at rest
         active = links.filter(gitlab_project_id__in=list(self.projects), is_deleted_in_gitlab=False)
@@ -833,7 +910,7 @@ class GitlabSyncer:
         return (
             Issue.issue_objects.filter(project=self.project)
             # What was there before the mapping stays in Plane
-            .filter((Q(created_at__gte=self.sync.created_at) & ~Exists(links)) | Exists(edited))
+            .filter((Q(created_at__gte=self.sync.created_at) & ~Exists(links)) | Exists(edited) | self.unsent_extras())
             .order_by("created_at")
         )
 
@@ -844,15 +921,30 @@ class GitlabSyncer:
             pk=self.sync.pk, is_active=True, **{field: getattr(self.sync, field) for field in fields}
         )
 
-    def run(self, full=False):
+    def read_all_details(self):
+        """
+        Reactions and parents of every issue, for a full run. Only read to be compared, so it needs no lock and does
+        not hold up other syncs. Raises GitlabError.
+        """
+        path = self.sync.source_path
+        if self.sync.source_type == GitlabProjectSync.SourceType.GROUP:
+            # It may have been renamed
+            path = self.client.source("group", self.sync.source_id)["full_path"]
+        elif self.sync.source_id in self.projects:
+            path = self.projects[self.sync.source_id]["path_with_namespace"]
+        return self.client.all_issue_details(self.sync.source_type, path)
+
+    def run(self, full=False, details=None):
         """
         Sync everything that changed on either side. Returns the errors of single issues.
 
         full reads every GitLab issue instead of the recently updated ones. It finds what GitLab gives
-        no date to: deleted comments, and issues that came with a project moved into the group.
+        no date to: deleted comments, and issues that came with a project moved into the group. With details,
+        from read_all_details, also reactions.
         """
         errors = []
         create_routing_labels(self.sync, self.projects.values())
+        self._settings_unchanged().update(gitlab_project_ids=list(self.projects))
 
         # Before reading GitLab's issues, so that one left behind by a failed attempt is recognised
         waiting = self.changed_work_items().filter(updated_at__lt=timezone.now() - QUIET_PERIOD)
@@ -865,19 +957,27 @@ class GitlabSyncer:
         reached = self.sync.cursor
         after = reached - OVERLAP if reached and not full else None
         failed_before = len(errors)
+        self._reading_since = timezone.now()
         try:
             for gitlab_issue in self.client.issues(self.sync.source_type, self.sync.source_id, after):
                 if not self._settings_unchanged().exists():
                     return []
                 with collect_errors(errors, gitlab_issue["web_url"]):
-                    self.sync_gitlab_issue(gitlab_issue)
+                    self.sync_gitlab_issue(gitlab_issue, (details or {}).get(gitlab_issue["id"]))
                 # Stops at the first failure, so that it is read again next time
                 if len(errors) == failed_before:
                     updated_at = parse_datetime(gitlab_issue["updated_at"])
                     reached = max(reached, updated_at) if reached else updated_at
         finally:
             self._settings_unchanged().update(cursor=reached)
-        return [f"{subject}: {describe_error(error)}" for subject, error in errors]
+        for link, known in list(self._orphans):
+            # A task can come before its parent
+            with collect_errors(errors, link.url):
+                self._sync_parent(link, self._known_details(link, known).get("parent"))
+        messages = [f"{subject}: {describe_error(error)}" for subject, error in errors]
+        if self._unsupported:
+            messages.append(f"This GitLab is too old to sync reactions and parents. {self._unsupported}")
+        return messages + self._report_skipped_files()
 
 
 def create_routing_labels(project_sync, gitlab_projects):
