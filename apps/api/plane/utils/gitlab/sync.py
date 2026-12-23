@@ -57,7 +57,13 @@ from plane.license.utils.encryption import decrypt_data
 from plane.utils.gitlab.client import GitlabClient, GitlabError, GitlabUnsupported
 from plane.utils.gitlab.common import EXTERNAL_SOURCE, FATAL, collect_errors
 from plane.utils.gitlab.extras import ExtrasMixin
-from plane.utils.gitlab.markdown import html_to_markdown, markdown_to_html, upload_markdown_path
+from plane.utils.gitlab.markdown import (
+    html_to_markdown,
+    is_same_content,
+    keep_source,
+    markdown_to_html,
+    upload_markdown_path,
+)
 
 logger = logging.getLogger("plane.worker")
 
@@ -263,8 +269,11 @@ class GitlabSyncer(ExtrasMixin):
         return markdown_to_html(
             markdown,
             import_upload=self._import_upload(gitlab_project_id, issue, entity_type),
-            project_url=(self.projects.get(gitlab_project_id) or {}).get("web_url", ""),
+            project_url=self._project_url(gitlab_project_id),
         )
+
+    def _project_url(self, gitlab_project_id):
+        return (self.projects.get(gitlab_project_id) or {}).get("web_url", "")
 
     def _bind_images(self, issue):
         """Give a new work item the images imported before it existed"""
@@ -288,7 +297,12 @@ class GitlabSyncer(ExtrasMixin):
                 return None
             return (name or "").replace("@", " ").strip()
 
-        return html_to_markdown(html, upload_asset=self._upload_asset(gitlab_project_id), mention=mention)
+        return html_to_markdown(
+            html,
+            upload_asset=self._upload_asset(gitlab_project_id),
+            mention=mention,
+            project_url=self._project_url(gitlab_project_id),
+        )
 
     # ---- Writing to GitLab
 
@@ -298,7 +312,11 @@ class GitlabSyncer(ExtrasMixin):
         if "title" in values:
             payload["title"] = values["title"]
         if "description" in values:
-            payload["description"] = self._to_markdown(values["description"], gitlab_project_id)
+            payload["description"] = keep_source(
+                gitlab_issue.get("description"),
+                self._to_markdown(values["description"], gitlab_project_id),
+                self._project_url(gitlab_project_id),
+            )
         if "labels" in values:
             names = [name.replace(",", " ") for name in values["labels"]]
             # Not visible to Plane users, so not theirs to remove
@@ -652,6 +670,9 @@ class GitlabSyncer(ExtrasMixin):
         pull, push = {}, {}
         for field in plane:
             plane_changed = plane[field] != old_plane.get(field)
+            if plane_changed and field == "description":
+                # The editor rewrites the HTML of a text without anyone editing it
+                plane_changed = not is_same_content(old_plane.get(field), plane[field])
             gitlab_changed = gitlab[field] != old_gitlab.get(field)
             if gitlab_changed and (gitlab_is_newer or not plane_changed):
                 pull[field] = gitlab[field]

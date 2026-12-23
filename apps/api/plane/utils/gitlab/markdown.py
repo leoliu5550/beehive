@@ -7,11 +7,13 @@
 # Python imports
 import mimetypes
 import re
+from difflib import SequenceMatcher
 from urllib.parse import quote, unquote
 
 # Third party imports
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
+from markdown_it.renderer import RendererHTML
 from markdownify import MarkdownConverter
 
 # Module imports
@@ -30,9 +32,27 @@ UPLOAD_PATH = re.compile(r"/uploads/(?P<secret>[0-9a-f]{32})/(?P<name>[^/?#]+)")
 # ![image](/uploads/...){width=600 height=400}
 IMAGE_SIZE = re.compile(r"\A\{(?:width|height)=[^}\n]*\}")
 TASK_MARKER = re.compile(r"\A\s*\[([ xX])\]\s+")
+# Text that would end the description of an image, or format it
+IMAGE_TEXT_SYNTAX = re.compile(r"[\\\[\]*`<]")
+
+HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6")
+IMAGES = ("img", "image-component")
+BLOCKS = ("p", *HEADINGS, "ul", "ol", "li", "blockquote", "pre", "table", "hr")
+# What an image can be in, but not when it is a block
+TEXT_CONTAINERS = ("p", *HEADINGS, "a", "strong", "em", "s", "u", "span")
+
+
+class _Renderer(RendererHTML):
+    def renderInlineAsText(self, tokens, options, env):
+        # The text of an image. The default leaves out characters that are escaped.
+        render = super().renderInlineAsText
+        return "".join(
+            token.content if token.type == "text_special" else render([token], options, env) for token in tokens or []
+        )
+
 
 # Raw HTML in the Markdown is shown as text, never rendered
-_markdown = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"])
+_markdown = MarkdownIt("commonmark", {"html": False}, renderer_cls=_Renderer).enable(["table", "strikethrough"])
 
 
 def _code_language(pre):
@@ -51,7 +71,14 @@ class _Converter(MarkdownConverter):
 
     def convert_img(self, el, text, parent_tags):
         # Also inside headings and table cells, where the default keeps only the alt text
-        return f"![{el.get('alt') or ''}]({el.get('src') or ''})"
+        alt = IMAGE_TEXT_SYNTAX.sub(r"\\\g<0>", " ".join((el.get("alt") or "").split()))
+        return f"![{alt}]({el.get('src') or ''})"
+
+    def convert_td(self, el, text, parent_tags):
+        return super().convert_td(el, text.replace("|", r"\|"), parent_tags)
+
+    def convert_th(self, el, text, parent_tags):
+        return super().convert_th(el, text.replace("|", r"\|"), parent_tags)
 
     def convert_li(self, el, text, parent_tags):
         if el.get("data-type") == "taskItem":
@@ -87,12 +114,81 @@ def _escape_quick_actions(markdown):
     return "\n".join(line if number in code else QUICK_ACTION.sub(r"\\/", line) for number, line in enumerate(lines))
 
 
-def html_to_markdown(html, upload_asset=None, mention=None):
+def _drop_size(image):
+    following = image.next_sibling
+    if isinstance(following, str) and IMAGE_SIZE.match(following):
+        rest = IMAGE_SIZE.sub("", following)
+        following.replace_with(rest) if rest.strip() else following.extract()
+
+
+def _is_blank(node):
+    return node.name == "br" or (isinstance(node, str) and not node.strip())
+
+
+def _lift_image(soup, image):
+    """Move an image out of the paragraph or heading it is in, which is split in two"""
+    while image.parent.name in TEXT_CONTAINERS:
+        parent = image.parent
+        rest = soup.new_tag(parent.name, attrs=dict(parent.attrs))
+        rest.extend(list(image.next_siblings))
+        parent.insert_after(image, rest)
+        for part in (parent, rest):
+            if not part.get_text(strip=True) and not part.find(IMAGES):
+                part.decompose()
+    image.wrap(soup.new_tag("p"))
+
+
+def _strip_end(block):
+    while block.contents and _is_blank(block.contents[-1]):
+        block.contents[-1].extract()
+
+
+def _normalize(soup, lift_all_images=False):
+    """
+    Bring the HTML of an import and what the editor makes of it to the same form. The editor puts the text of list
+    items in paragraphs and images outside of them, and has its own markup for rules and tasks.
+    """
+    for rule in soup.find_all("div", attrs={"data-type": "horizontalRule"}):
+        rule.replace_with(soup.new_tag("hr"))
+    for item in soup.find_all("li", attrs={"data-type": "taskItem"}):
+        for label in item.find_all("label", recursive=False):
+            label.decompose()
+        for content in item.find_all("div", recursive=False):
+            content.unwrap()
+    for image in soup.find_all(IMAGES):
+        # Every image is a block in the editor. Only what never was in it has one within a text.
+        if lift_all_images or image.name != "img" or image.parent.name not in TEXT_CONTAINERS:
+            _lift_image(soup, image)
+    for block in soup.find_all(BLOCKS):
+        while block.previous_sibling is not None and _is_blank(block.previous_sibling):
+            block.previous_sibling.extract()
+        if block.name != "pre":
+            _strip_end(block)
+    for item in soup.find_all("li"):
+        first, second = (*item.contents, None, None)[:2]
+        # A tight list. Text after another block has to stay a paragraph.
+        if first is not None and first.name == "p" and (second is None or second.name != "p"):
+            first.unwrap()
+    for item_list in soup.find_all(["ul", "ol"]):
+        previous = item_list.previous_sibling
+        if previous is not None and previous.name == item_list.name:
+            # Markdown has no two lists in a row
+            previous.extend(list(item_list.contents))
+            item_list.decompose()
+
+
+def html_to_markdown(html, upload_asset=None, mention=None, project_url=""):
     """
     upload_asset(asset id) returns the GitLab path of an image of the editor, or None.
     mention(user id) returns the text a mention of a Plane user becomes.
+    project_url is the address of the GitLab project, which upload paths are made relative to.
     """
     soup = BeautifulSoup(html or "", "html.parser")
+    return _escape_quick_actions(_convert(soup, upload_asset, mention, project_url).strip())
+
+
+def _convert(soup, upload_asset=None, mention=None, project_url=""):
+    _normalize(soup)
     for element in soup.find_all("mention-component"):
         user_id = element.get("entity_identifier")
         element.replace_with((mention(user_id) if mention and user_id else None) or "someone")
@@ -101,14 +197,124 @@ def html_to_markdown(html, upload_asset=None, mention=None):
         if not source.startswith(("http://", "https://")):
             source = upload_asset(source) if upload_asset and source else None
         if source:
-            # In a paragraph, as it is a block of its own in the editor
-            paragraph = soup.new_tag("p")
-            paragraph.append(soup.new_tag("img", src=source, alt="image"))
-            image.replace_with(paragraph)
+            image.replace_with(soup.new_tag("img", src=source, alt=image.get("alt") or "image"))
         else:
             image.decompose()
-    converter = _Converter(heading_style="ATX", bullets="-", escape_underscores=False)
-    return _escape_quick_actions(converter.convert_soup(soup).strip())
+    for element, attribute in [(link, "href") for link in soup.find_all("a")] + [
+        (image, "src") for image in soup.find_all("img")
+    ]:
+        path = (element.get(attribute) or "").removeprefix(project_url)
+        if project_url and UPLOAD_PATH.fullmatch(path):
+            element[attribute] = path
+    return _Converter(heading_style="ATX", bullets="-", escape_underscores=False).convert_soup(soup)
+
+
+def _content_of(html, project_url="", is_gitlabs=False):
+    """
+    The Markdown of each block, without what the editor drops on its own: two texts with the same say the same.
+    is_gitlabs is for HTML straight from GitLab's Markdown. What Plane has no place for is left out of it.
+    """
+    soup = BeautifulSoup(html or "", "html.parser")
+    for link in soup.find_all("a"):
+        del link["title"]
+    if is_gitlabs:
+        for image in soup.find_all("img"):
+            # Work items imported before images had one do not have it either
+            del image["alt"]
+            _drop_size(image)
+    # A line break of the text is a <br> in the editor
+    for text in soup.find_all(string=lambda value: "\n" in value):
+        if text.find_parent(["pre", "code"]) or not text.strip():
+            continue
+        lines = text.split("\n")
+        if text.previous_sibling is not None and text.previous_sibling.name == "br" and not lines[0].strip():
+            lines = lines[1:]
+        nodes = [soup.new_string(lines[0])]
+        for line in lines[1:]:
+            nodes += [soup.new_tag("br"), soup.new_string(line)]
+        text.replace_with(*nodes)
+    _normalize(soup, lift_all_images=True)
+    blocks = []
+    for node in list(soup.contents):
+        block = BeautifulSoup("", "html.parser")
+        block.append(node.extract())
+        markdown = _convert(block, lambda asset_id: asset_id, lambda user_id: f"@{user_id}", project_url).strip()
+        if markdown:
+            blocks.append(markdown)
+    return blocks
+
+
+def is_same_content(html, other):
+    """Whether two descriptions of Plane are the same text to GitLab, however different their HTML is"""
+    return html == other or _content_of(html) == _content_of(other)
+
+
+def _source_blocks(markdown, project_url):
+    """(first line, line after the last, contents) of each block of a Markdown text"""
+    env, blocks, group, lines = {}, [], [], markdown.split("\n")
+    for token in _markdown.parse(markdown, env):
+        group.append(token)
+        if token.level == 0 and token.nesting <= 0:
+            html = _markdown.renderer.render(group, _markdown.options, env)
+            start, end = group[0].map
+            while end > start + 1 and not lines[end - 1].strip():
+                end -= 1
+            blocks.append((start, end, _content_of(html, project_url, is_gitlabs=True)))
+            group = []
+    return blocks
+
+
+def keep_source(source, markdown, project_url=""):
+    """
+    The Markdown of an edited text, with the blocks nobody edited as they were written in GitLab. Plane knows no raw
+    HTML, for example, and writes lists and tables in its own way.
+    """
+    source, markdown = (source or "").replace("\r\n", "\n"), markdown or ""
+    old_lines, new_lines = source.split("\n"), markdown.split("\n")
+    old, new = _source_blocks(source, project_url), _source_blocks(markdown, project_url)
+    # One block of GitLab can be several in Plane, when there is an image in it
+    old_contents = [(content, index) for index, block in enumerate(old) for content in block[2]]
+    new_contents = [(content, index) for index, block in enumerate(new) for content in block[2]]
+    matcher = SequenceMatcher(None, [content for content, _ in old_contents], [content for content, _ in new_contents])
+    counterparts = {}
+    for old_at, new_at, size in matcher.get_matching_blocks():
+        for offset in range(size):
+            counterparts[old_contents[old_at + offset][1], old_at + offset] = new_contents[new_at + offset][1]
+
+    # {the first new block: (the old block in its place, the last new block)}
+    kept, position = {}, 0
+    for index, (start, end, contents) in enumerate(old):
+        found = [counterparts.get((index, at)) for at in range(position, position + len(contents))]
+        position += len(contents)
+        # GitLab would run a command in it as the token's user
+        if not found or None in found or QUICK_ACTION.search("\n".join(old_lines[start:end])):
+            continue
+        covered = range(found[0], found[-1] + 1)
+        if sum(len(new[at][2]) for at in covered) == len(contents):
+            kept[found[0]] = (index, found[-1])
+
+    # What is between the blocks: empty lines, and the addresses of links like [this][1]
+    starts, ends = [start for start, *_ in old], [end for _, end, _ in old]
+    between = [old_lines[slice(*lines)] for lines in zip([0, *ends], [*starts, len(old_lines)])]
+    result, previous, at = "", None, 0
+    while at < len(new):
+        index, last = kept.get(at, (None, at))
+        start, end, _ = new[at] if index is None else old[index]
+        if index is not None and index - 1 == previous:
+            # As close to each other as they were
+            result += "\n".join(["", *between[index], ""])
+            between[index] = []
+        elif result:
+            result += "\n\n"
+        result += "\n".join((new_lines if index is None else old_lines)[start:end])
+        previous, at = index, last + 1
+    for lines in between:
+        addresses = "\n".join(lines).strip()
+        if addresses and not QUICK_ACTION.search(addresses):
+            result += f"\n\n{addresses}"
+    # Blocks can mean something else next to each other
+    kept_content, content = (_content_of(_markdown.render(text), project_url, True) for text in (result, markdown))
+    return result if kept_content == content else markdown
 
 
 def markdown_to_html(markdown, import_upload=None, project_url=""):
@@ -133,14 +339,13 @@ def markdown_to_html(markdown, import_upload=None, project_url=""):
         item.parent["data-type"] = "taskList"
         text.replace_with(TASK_MARKER.sub("", text, count=1))
     for image in soup.find_all("img"):
-        following = image.next_sibling
-        if isinstance(following, str) and IMAGE_SIZE.match(following):
-            rest = IMAGE_SIZE.sub("", following)
-            following.replace_with(rest) if rest.strip() else following.extract()
+        _drop_size(image)
         upload = upload_of(image.get("src"))
         asset_id = import_upload(upload["secret"], unquote(upload["name"])) if upload and import_upload else None
         if asset_id:
             component = soup.new_tag("image-component", id=str(asset_id), src=str(asset_id))
+            if image.get("alt"):
+                component["alt"] = image["alt"]
             # An image is a block of its own in the editor
             parent = image.parent
             if parent.name == "p" and len(parent.contents) == 1:
