@@ -24,6 +24,7 @@ from plane.app.serializers import (
     GitlabConnectionWriteSerializer,
     GitlabProjectSyncSerializer,
     GitlabProjectSyncWriteSerializer,
+    GitlabStateLabelsWriteSerializer,
     GitlabTimeWriteSerializer,
     GitlabWorkItemSerializer,
 )
@@ -33,6 +34,7 @@ from plane.db.models import (
     GitlabConnection,
     GitlabIssueSync,
     GitlabProjectSync,
+    GitlabStateLabel,
     Issue,
     Project,
     ProjectMember,
@@ -42,6 +44,8 @@ from plane.db.models import (
 )
 from plane.license.utils.encryption import decrypt_data, encrypt_data
 from plane.utils.gitlab.client import GitlabClient, GitlabError
+from plane.utils.gitlab.labels import ROUTING_PREFIX
+from plane.utils.gitlab.states import StateLabels
 from plane.utils.gitlab.sync import create_routing_labels
 from ..base import BaseAPIView
 
@@ -295,6 +299,116 @@ class GitlabProjectSyncRunEndpoint(BaseAPIView):
             return error_response("The sync is turned off")
         sync_gitlab_mapping.delay(str(mapping.id))
         return Response(status=status.HTTP_202_ACCEPTED)
+
+
+class GitlabProjectLabelsEndpoint(BaseAPIView):
+    """Labels in GitLab that a state can be shown by"""
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    def get(self, request, slug, project_id):
+        mapping = GitlabProjectSync.objects.get(workspace__slug=slug, project_id=project_id)
+        connection = connected(slug)
+        if connection is None:
+            return error_response("The workspace is not connected to GitLab")
+        search = request.query_params.get("search", "").strip()
+        try:
+            found = client_of(connection).search_labels(mapping.source_type, mapping.source_id, search)
+        except GitlabError as e:
+            return error_response(str(e))
+        labels = {}
+        for label in found:
+            if label["name"].startswith(ROUTING_PREFIX):
+                continue
+            # Projects can have one of the same name each. It counts as inherited when all of them are.
+            known = labels.setdefault(
+                label["name"], {"name": label["name"], "color": label["color"], "is_inherited": label["is_inherited"]}
+            )
+            known["is_inherited"] = known["is_inherited"] and label["is_inherited"]
+        return Response(list(labels.values()), status=status.HTTP_200_OK)
+
+
+class GitlabProjectStatesEndpoint(BaseAPIView):
+    """The GitLab label that stands for each state"""
+
+    @staticmethod
+    def _answer(mapping):
+        labels = StateLabels(mapping)
+        return Response(
+            [
+                {
+                    "state_id": str(state.id),
+                    "label": labels.labels.get(state.id),
+                    "is_default": state.id not in labels.chosen,
+                }
+                for state in labels.states
+            ],
+            status=status.HTTP_200_OK,
+        )
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    def get(self, request, slug, project_id):
+        return self._answer(GitlabProjectSync.objects.get(workspace__slug=slug, project_id=project_id))
+
+    @allow_permission([ROLE.ADMIN])
+    def patch(self, request, slug, project_id):
+        mapping = GitlabProjectSync.objects.get(workspace__slug=slug, project_id=project_id)
+        serializer = GitlabStateLabelsWriteSerializer(data=request.data)
+        if not serializer.is_valid():
+            messages = serializer.errors.get("states")
+            is_text = isinstance(messages, list) and messages and isinstance(messages[0], str)
+            return error_response(str(messages[0]) if is_text else "Give the id of each state and a label, or null")
+        choices = {choice["state_id"]: choice["label"] for choice in serializer.validated_data["states"]}
+        for label in choices.values():
+            if label and label.startswith(ROUTING_PREFIX):
+                return error_response(f"{label} says where new work items go, so it cannot stand for a state")
+
+        current = StateLabels(mapping)
+        states = {state.id: state for state in current.states}
+        if not choices.keys() <= states.keys():
+            return error_response("The project has no such state")
+        wanted = StateLabels(mapping, choices)
+        if wanted.shared:
+            return error_response(f"Two states cannot share the label {wanted.shared}")
+        # A default one is created when it is needed
+        unknown = {
+            label
+            for state_id, label in choices.items()
+            if state_id in wanted.chosen and label != current.labels.get(state_id)
+        }
+        connection = connected(slug)
+        if unknown and connection is None:
+            return error_response("The workspace is not connected to GitLab")
+        try:
+            for label in sorted(unknown):
+                if client_of(connection).find_label(mapping.source_type, mapping.source_id, label) is None:
+                    return error_response(f"GitLab has no label {label}")
+        except GitlabError as e:
+            return error_response(str(e))
+
+        with transaction.atomic():
+            # Another admin may have chosen meanwhile
+            GitlabProjectSync.objects.select_for_update().get(pk=mapping.pk)
+            wanted = StateLabels(mapping, choices)
+            if wanted.shared:
+                return error_response(f"Two states cannot share the label {wanted.shared}")
+            for state_id, label in choices.items():
+                row = current.rows.get(state_id)
+                if state_id in wanted.chosen:
+                    values = {"label": label, "is_chosen": True}
+                elif row is None or not row.is_chosen:
+                    # It is the default already
+                    continue
+                else:
+                    values = {"label": "", "is_chosen": False}
+                GitlabStateLabel.objects.update_or_create(
+                    project_sync=mapping,
+                    state_id=state_id,
+                    defaults={**values, "state_name": states[state_id].name},
+                    create_defaults={**values, "state_name": states[state_id].name, "project_id": mapping.project_id},
+                )
+        if mapping.is_active and connection:
+            sync_gitlab_mapping.delay(str(mapping.id))
+        return self._answer(mapping)
 
 
 class GitlabWorkItemEndpoint(BaseAPIView):

@@ -12,14 +12,17 @@ from plane.db.models import (
     GitlabConnection,
     GitlabIssueSync,
     GitlabProjectSync,
+    GitlabStateLabel,
     Issue,
     Label,
     Project,
     ProjectMember,
+    State,
     User,
     Workspace,
     WorkspaceMember,
 )
+from plane.db.models.state import DEFAULT_STATES
 from plane.license.utils.encryption import decrypt_data
 from plane.tests.factories import UserFactory
 from plane.utils.gitlab.client import GitlabError
@@ -387,3 +390,155 @@ def test_the_bot_can_own_comments(session_client, mapping, workspace, project):
     )
     assert response.status_code == 200
     assert response.data[0]["actor_detail"]["display_name"] == "GitLab"
+
+
+class TestLabels:
+    @pytest.fixture
+    def url(self, mapping_url, mapping):
+        return f"{mapping_url}labels/"
+
+    def test_list(self, session_client, gitlab, url):
+        gitlab.search_labels.return_value = [
+            {"id": 1, "name": "Doing", "color": "#ff0000", "is_inherited": True, "description": "x"},
+            {"id": 2, "name": "Doing", "color": "#00ff00", "is_inherited": False, "description": "x"},
+            {"id": 3, "name": "corporate", "color": "#0000ff", "is_inherited": True, "description": "x"},
+            {"id": 4, "name": "gitlab:team", "color": "#0000ff", "is_inherited": False, "description": "x"},
+        ]
+        response = session_client.get(url, {"search": " do "})
+        assert response.status_code == 200
+        assert response.json() == [
+            {"name": "Doing", "color": "#ff0000", "is_inherited": False},
+            {"name": "corporate", "color": "#0000ff", "is_inherited": True},
+        ]
+        gitlab.search_labels.assert_called_once_with("group", 7, "do")
+
+    def test_unreachable(self, session_client, gitlab, url):
+        gitlab.search_labels.side_effect = GitlabError("GitLab could not be reached")
+        response = session_client.get(url)
+        assert (response.status_code, response.json()) == (400, {"error": "GitLab could not be reached"})
+
+    def test_not_connected(self, session_client, gitlab, url, connection):
+        GitlabConnection.objects.update(token="")
+        assert session_client.get(url).status_code == 400
+        gitlab.search_labels.assert_not_called()
+
+
+class TestStates:
+    @pytest.fixture
+    def states(self, project):
+        return {values["name"]: State.objects.create(project=project, **values) for values in DEFAULT_STATES}
+
+    @pytest.fixture
+    def url(self, mapping_url, mapping, states):
+        return f"{mapping_url}states/"
+
+    @staticmethod
+    def read(response, states):
+        assert response.status_code == 200, response.json()
+        names = {str(state.id): name for name, state in states.items()}
+        return [(names[item["state_id"]], item["label"], item["is_default"]) for item in response.json()]
+
+    DEFAULTS = [
+        ("Backlog", None, True),
+        ("Todo", "status::Todo", True),
+        ("In Progress", "status::In Progress", True),
+        ("Done", None, True),
+        ("Cancelled", "status::Cancelled", True),
+    ]
+
+    def patch(self, client, url, states, **labels):
+        choices = [
+            {"state_id": str(states[name.replace("_", " ")].id), "label": label} for name, label in labels.items()
+        ]
+        return client.patch(url, {"states": choices}, format="json")
+
+    def test_defaults(self, session_client, url, states):
+        assert self.read(session_client.get(url), states) == self.DEFAULTS
+
+    def test_choose_and_go_back(self, session_client, gitlab, url, states, sync_task, mapping):
+        gitlab.find_label.return_value = {"id": 1, "name": "Doing"}
+        response = self.patch(session_client, url, states, In_Progress="Doing", Backlog="Later")
+        assert self.read(response, states) == [
+            ("Backlog", "Later", False),
+            self.DEFAULTS[1],
+            ("In Progress", "Doing", False),
+            *self.DEFAULTS[3:],
+        ]
+        assert self.read(session_client.get(url), states)[2] == ("In Progress", "Doing", False)
+        sync_task.assert_called_once_with(str(mapping.id))
+        # Two trade labels
+        response = self.patch(session_client, url, states, In_Progress="Later", Backlog="Doing")
+        assert self.read(response, states)[0] == ("Backlog", "Doing", False)
+        response = self.patch(session_client, url, states, In_Progress=None, Backlog=None)
+        assert self.read(response, states) == self.DEFAULTS
+
+    def test_the_default_name_is_the_default(self, session_client, gitlab, url, states):
+        response = self.patch(session_client, url, states, Todo="status::Todo", Cancelled=None)
+        assert self.read(response, states) == self.DEFAULTS
+        assert not GitlabStateLabel.objects.exists()
+        gitlab.find_label.assert_not_called()
+
+    @pytest.mark.parametrize(
+        "labels, error",
+        [
+            ({"Todo": "Doing", "Backlog": "Doing"}, "share"),
+            ({"Backlog": "status::Todo"}, "share"),
+            ({"Todo": "gitlab:group/app"}, "where new work items go"),
+            ({"Todo": "unknown"}, "GitLab has no label unknown"),
+            ({"Todo": ""}, "Give the id"),
+            ({"Todo": "a,b"}, "Give the id"),
+            ({"Todo": "x" * 256}, "Give the id"),
+        ],
+    )
+    def test_refused(self, session_client, gitlab, url, states, sync_task, labels, error):
+        gitlab.find_label.return_value = None
+        response = self.patch(session_client, url, states, **labels)
+        assert response.status_code == 400 and error in response.json()["error"]
+        assert not GitlabStateLabel.objects.exists()
+        sync_task.assert_not_called()
+
+    @pytest.mark.parametrize("data", [{}, {"states": []}, {"states": "x"}, {"states": [{"label": "x"}]}, []])
+    def test_invalid(self, session_client, url, data):
+        response = session_client.patch(url, data, format="json")
+        assert response.status_code == 400 and isinstance(response.json()["error"], str)
+
+    def test_a_state_of_another_project(self, session_client, gitlab, url, workspace):
+        other = Project.objects.create(name="Other", identifier="OTH", workspace=workspace)
+        state = State.objects.create(project=other, name="Theirs", color="#000000")
+        response = session_client.patch(url, {"states": [{"state_id": str(state.id), "label": "x"}]}, format="json")
+        assert (response.status_code, response.json()) == (400, {"error": "The project has no such state"})
+
+    def test_unreachable(self, session_client, gitlab, url, states):
+        gitlab.find_label.side_effect = GitlabError("GitLab could not be reached")
+        response = self.patch(session_client, url, states, Todo="Doing")
+        assert (response.status_code, response.json()) == (400, {"error": "GitLab could not be reached"})
+
+
+@pytest.mark.parametrize("path", ["labels/", "states/"])
+def test_who_may_use_labels_and_states(gitlab, mapping, mapping_url, workspace, project, path):
+    gitlab.search_labels.return_value = []
+    url = mapping_url + path
+    outsider = client_for(workspace, 15)
+    guest = client_for(workspace, 5, project, 5)
+    member = client_for(workspace, 15, project, 15)
+    assert outsider.get(url).status_code == 403
+    assert guest.get(url).status_code == 403
+    response = member.get(url)
+    assert response.status_code == 200 and TOKEN not in response.content.decode()
+    if path == "states/":
+        for client in (outsider, guest, member):
+            assert client.patch(url, {"states": []}, format="json").status_code == 403
+    assert APIClient().get(url).status_code in (401, 403)
+
+
+@pytest.mark.parametrize("path", ["labels/", "states/"])
+def test_labels_and_states_without_a_mapping(session_client, connection, mapping_url, path):
+    assert session_client.get(mapping_url + path).status_code == 404
+
+
+def test_labels_and_states_under_another_workspace(session_client, mapping, project, create_user):
+    other = Workspace.objects.create(name="Other", slug="other", owner=create_user)
+    WorkspaceMember.objects.create(workspace=other, member=create_user, role=20)
+    for path in ("labels/", "states/"):
+        response = session_client.get(f"/api/workspaces/other/projects/{project.id}/gitlab-sync/{path}")
+        assert response.status_code in (403, 404)
