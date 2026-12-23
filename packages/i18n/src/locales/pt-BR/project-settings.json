@@ -38,7 +38,8 @@
       "label_max_char": "O nome da etiqueta não deve exceder 255 caracteres",
       "toast": {
         "error": "Erro ao atualizar a etiqueta"
-      }
+      },
+      "gitlab_delete_note": "Este projeto é sincronizado com o GitLab. A etiqueta também é excluída lá se pertencer a {source}. Uma etiqueta de um grupo superior permanece no GitLab."
     },
     "estimates": {
       "heading": "Estimativas",
@@ -241,6 +242,21 @@
         "description": "Os itens de trabalho vinculados a issues fora da nova origem permanecem no Plane, mas deixam de ser sincronizados e não são criados na nova origem. Todas as issues existentes da nova origem são importadas.",
         "button": "Alterar origem",
         "loading": "Salvando"
+      },
+      "state_labels": {
+        "heading": "Etiquetas dos estados",
+        "description": "No GitLab, uma etiqueta mostra o estado de um item de trabalho. Ao alterar essa etiqueta no GitLab, inclusive movendo a issue em um quadro, o item de trabalho passa para o estado correspondente. Se você escolher outra etiqueta aqui, as issues a receberão na próxima sincronização.",
+        "picker": "Etiqueta do GitLab para {state}",
+        "just_open": "Sem etiqueta, apenas aberta",
+        "just_closed": "Sem etiqueta, apenas fechada",
+        "reset": "Voltar ao padrão para {state}",
+        "inherited": "Grupo superior",
+        "empty": "Ainda não há etiquetas no GitLab.",
+        "no_states": "Este projeto não tem estados.",
+        "load_error": "Não foi possível carregar as etiquetas dos estados.",
+        "save": "Salvar etiquetas",
+        "saved": "Etiquetas dos estados salvas",
+        "save_error": "Não foi possível salvar as etiquetas"
       },
       "toast": {
         "started": "Sincronização iniciada",

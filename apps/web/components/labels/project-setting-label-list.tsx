@@ -87,11 +87,13 @@ export const ProjectSettingsLabelList = observer(function ProjectSettingsLabelLi
 
   return (
     <>
-      <DeleteLabelModal
-        isOpen={!!selectDeleteLabel}
-        data={selectDeleteLabel ?? null}
-        onClose={() => setSelectDeleteLabel(null)}
-      />
+      {isEditable && (
+        <DeleteLabelModal
+          isOpen={!!selectDeleteLabel}
+          data={selectDeleteLabel ?? null}
+          onClose={() => setSelectDeleteLabel(null)}
+        />
+      )}
       <SettingsHeading
         title={t("project_settings.labels.heading")}
         description={t("project_settings.labels.description")}
@@ -185,7 +187,7 @@ export const ProjectSettingsLabelList = observer(function ProjectSettingsLabelLi
                       key={label.id}
                       label={label}
                       labelChildren={label.children || []}
-                      handleLabelDelete={(label: IIssueLabel) => setSelectDeleteLabel(label)}
+                      handleLabelDelete={setSelectDeleteLabel}
                       isUpdating={isUpdating}
                       setIsUpdating={setIsUpdating}
                       isLastChild={index === projectLabelsTree.length - 1}
@@ -200,7 +202,7 @@ export const ProjectSettingsLabelList = observer(function ProjectSettingsLabelLi
                     label={label}
                     key={label.id}
                     setIsUpdating={setIsUpdating}
-                    handleLabelDelete={(label) => setSelectDeleteLabel(label)}
+                    handleLabelDelete={setSelectDeleteLabel}
                     isChild={false}
                     isLastChild={index === projectLabelsTree.length - 1}
                     onDrop={onDrop}

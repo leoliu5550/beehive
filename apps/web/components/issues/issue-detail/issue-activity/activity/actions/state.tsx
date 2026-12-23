@@ -5,8 +5,10 @@
  */
 
 import { observer } from "mobx-react";
-// hooks
+// plane imports
 import { StateOutline } from "@makeplane/propel/icons";
+import { getGitlabStateActor } from "@plane/services";
+// hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
 import { IssueActivityBlockComponent, IssueLink } from "./";
@@ -29,6 +31,7 @@ export const IssueStateActivity = observer(function IssueStateActivity(props: TI
       icon={<StateOutline className="h-4 w-4 flex-shrink-0 text-secondary" />}
       activityId={activityId}
       ends={ends}
+      customUserName={getGitlabStateActor(activity.comment)}
     >
       <>
         set the state to <span className="font-medium text-primary">{activity.new_value}</span>

@@ -38,7 +38,8 @@
       "label_max_char": "标签名称不应超过255个字符",
       "toast": {
         "error": "更新标签时出错"
-      }
+      },
+      "gitlab_delete_note": "此项目会与 GitLab 同步。如果此标签属于 {source}，也会一并从 GitLab 中删除；来自上级群组的标签则会保留在 GitLab 中。"
     },
     "estimates": {
       "heading": "估算",
@@ -241,6 +242,21 @@
         "description": "如果工作项关联的议题不在新的同步对象中，这些工作项会保留在 Plane 中，但会停止同步，也不会在新的同步对象中创建。新同步对象的所有现有议题都会导入。",
         "button": "更改同步对象",
         "loading": "正在保存"
+      },
+      "state_labels": {
+        "heading": "状态对应的标签",
+        "description": "GitLab 会用标签显示工作项的状态。在 GitLab 中更改该标签，或在议题看板上移动议题，工作项就会移到对应的状态。如果在此改选其他标签，下次同步时会更新议题的标签。",
+        "picker": "{state} 的 GitLab 标签",
+        "just_open": "无标签，仅显示为打开",
+        "just_closed": "无标签，仅显示为关闭",
+        "reset": "将 {state} 恢复为默认值",
+        "inherited": "上级群组",
+        "empty": "GitLab 中还没有任何标签。",
+        "no_states": "此项目没有任何状态。",
+        "load_error": "无法加载状态对应的标签。",
+        "save": "保存标签",
+        "saved": "已保存状态对应的标签",
+        "save_error": "无法保存标签"
       },
       "toast": {
         "started": "已开始同步",

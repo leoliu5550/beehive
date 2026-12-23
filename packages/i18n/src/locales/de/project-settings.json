@@ -38,7 +38,8 @@
       "label_max_char": "Der Labelname darf nicht mehr als 255 Zeichen enthalten",
       "toast": {
         "error": "Fehler beim Aktualisieren des Labels"
-      }
+      },
+      "gitlab_delete_note": "Dieses Projekt wird mit GitLab synchronisiert. Das Label wird auch dort gelöscht, wenn es zu {source} gehört. Ein Label aus einer übergeordneten Gruppe bleibt in GitLab erhalten."
     },
     "estimates": {
       "heading": "Schätzungen",
@@ -241,6 +242,21 @@
         "description": "Arbeitselemente, die mit Issues außerhalb der neuen Quelle verknüpft sind, bleiben in Plane, werden aber nicht mehr synchronisiert und nicht in der neuen Quelle angelegt. Alle vorhandenen Issues der neuen Quelle werden importiert.",
         "button": "Quelle ändern",
         "loading": "Wird gespeichert"
+      },
+      "state_labels": {
+        "heading": "Labels für Status",
+        "description": "In GitLab zeigt ein Label den Status eines Arbeitselements. Wird dieses Label in GitLab geändert, auch durch Verschieben des Issues auf einem Board, wechselt das Arbeitselement in den passenden Status. Wird hier ein anderes Label gewählt, erhalten die Issues es bei der nächsten Synchronisierung.",
+        "picker": "GitLab-Label für {state}",
+        "just_open": "Kein Label, nur offen",
+        "just_closed": "Kein Label, nur geschlossen",
+        "reset": "{state} auf den Standard zurücksetzen",
+        "inherited": "Übergeordnete Gruppe",
+        "empty": "In GitLab gibt es noch keine Labels.",
+        "no_states": "Dieses Projekt hat keine Status.",
+        "load_error": "Die Labels für die Status konnten nicht geladen werden.",
+        "save": "Labels speichern",
+        "saved": "Labels für Status gespeichert",
+        "save_error": "Die Labels konnten nicht gespeichert werden"
       },
       "toast": {
         "started": "Synchronisierung gestartet",

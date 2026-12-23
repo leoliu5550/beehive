@@ -38,7 +38,8 @@
       "label_max_char": "Il nome dell'etichetta non deve superare i 255 caratteri",
       "toast": {
         "error": "Errore durante l'aggiornamento dell'etichetta"
-      }
+      },
+      "gitlab_delete_note": "Questo progetto è sincronizzato con GitLab. L'etichetta viene eliminata anche lì se appartiene a {source}. Un'etichetta di un gruppo superiore resta in GitLab."
     },
     "estimates": {
       "heading": "Stime",
@@ -241,6 +242,21 @@
         "description": "Gli elementi di lavoro collegati a issue esterne alla nuova origine restano in Plane, ma non vengono più sincronizzati e non vengono creati nella nuova origine. Tutte le issue esistenti della nuova origine vengono importate.",
         "button": "Cambia origine",
         "loading": "Salvataggio in corso"
+      },
+      "state_labels": {
+        "heading": "Etichette degli stati",
+        "description": "In GitLab un'etichetta mostra lo stato di un elemento di lavoro. Se l'etichetta viene cambiata in GitLab, anche spostando la issue su una board, l'elemento di lavoro passa allo stato corrispondente. Se qui sceglie un'altra etichetta, le issue la ricevono alla prossima sincronizzazione.",
+        "picker": "Etichetta GitLab per {state}",
+        "just_open": "Nessuna etichetta, solo aperta",
+        "just_closed": "Nessuna etichetta, solo chiusa",
+        "reset": "Ripristina il valore predefinito per {state}",
+        "inherited": "Gruppo superiore",
+        "empty": "In GitLab non ci sono ancora etichette.",
+        "no_states": "Questo progetto non ha stati.",
+        "load_error": "Impossibile caricare le etichette degli stati.",
+        "save": "Salva etichette",
+        "saved": "Etichette degli stati salvate",
+        "save_error": "Impossibile salvare le etichette"
       },
       "toast": {
         "started": "Sincronizzazione avviata",
