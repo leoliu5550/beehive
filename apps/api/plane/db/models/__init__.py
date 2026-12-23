@@ -20,6 +20,10 @@ from .exporter import ExporterHistory
 from .importer import Importer
 from .intake import Intake, IntakeIssue
 from .integration import (
+    GitlabCommentSync,
+    GitlabConnection,
+    GitlabIssueSync,
+    GitlabProjectSync,
     GithubCommentSync,
     GithubIssueSync,
     GithubRepository,
