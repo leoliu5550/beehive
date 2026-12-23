@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 // helpers
 import { EAuthModes } from "@/types/auth";
 
@@ -27,12 +28,14 @@ const Titles: TAuthHeaderDetails = {
   },
   [EAuthModes.SIGN_UP]: {
     header: "View, comment, and do more",
-    subHeader: "Sign up or log in to work with Plane work items and Pages.",
+    subHeader: "auth.common.work_with_beehive",
   },
 };
 
 export function AuthHeader(props: TAuthHeader) {
   const { authMode } = props;
+  // plane hooks
+  const { t } = useTranslation();
 
   const getHeaderSubHeader = (mode: EAuthModes | null): TAuthHeaderContent => {
     if (mode) {
@@ -41,7 +44,7 @@ export function AuthHeader(props: TAuthHeader) {
 
     return {
       header: "Comment or react to work items",
-      subHeader: "Use plane to add your valuable inputs to features.",
+      subHeader: "auth.common.work_with_beehive",
     };
   };
 
@@ -51,7 +54,7 @@ export function AuthHeader(props: TAuthHeader) {
     <>
       <div className="flex flex-col gap-1">
         <span className="text-h4-semibold text-primary">{header}</span>
-        <span className="text-h4-semibold text-placeholder">{subHeader}</span>
+        <span className="text-h4-semibold text-placeholder">{t(subHeader)}</span>
       </div>
     </>
   );

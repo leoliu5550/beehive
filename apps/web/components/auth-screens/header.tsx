@@ -7,8 +7,9 @@
 import React from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
+import { SITE_SHORT_NAME } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { PlaneLockup } from "@plane/blocks/icons";
+import { BeehiveLogo } from "@plane/blocks/icons";
 import { PageHead } from "@/components/core/page-title";
 import { EAuthModes, withNextPath } from "@/helpers/authentication.helper";
 import { useInstance } from "@/hooks/store/use-instance";
@@ -68,11 +69,10 @@ export function AuthHeaderBase(props: TAuthHeaderBase) {
   const { pageTitle, additionalAction } = props;
   return (
     <>
-      <PageHead title={pageTitle + " - Plane"} />
+      <PageHead title={`${pageTitle} - ${SITE_SHORT_NAME}`} />
       <div className="sticky top-0 flex w-full flex-shrink-0 items-center justify-between gap-6">
-        {/* i18n-ignore: product name, matches the logo text */}
-        <Link href="/" aria-label="Plane">
-          <PlaneLockup height={20} width={95} className="text-primary" />
+        <Link href="/" aria-label={SITE_SHORT_NAME}>
+          <BeehiveLogo height={20} width={83} className="text-primary" />
         </Link>
         {additionalAction}
       </div>

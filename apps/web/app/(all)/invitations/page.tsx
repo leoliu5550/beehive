@@ -11,13 +11,14 @@ import Link from "next/link";
 import useSWR, { mutate } from "swr";
 import { TickCircleOutline } from "@makeplane/propel/icons";
 // plane imports
-import { ROLE } from "@plane/constants";
+import { ROLE, SITE_SHORT_NAME } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // types
 import { Button } from "@makeplane/propel/components/button";
 import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
-import { PlaneLogo } from "@plane/blocks/icons";
+import { SourceCodeTextLink } from "@plane/blocks/common";
+import { BeehiveLogo } from "@plane/blocks/icons";
 import { setToast } from "@plane/blocks/toast";
 import type { IWorkspaceMemberInvitation } from "@plane/types";
 import { getFileURL, truncateText } from "@plane/utils";
@@ -113,11 +114,10 @@ function UserInvitationsPage() {
           <div className="absolute top-1/2 left-0 h-[0.5px] w-full -translate-y-1/2 border-b-[0.5px] border-subtle sm:top-0 sm:left-1/2 sm:h-screen sm:w-[0.5px] sm:-translate-x-1/2 sm:translate-y-0 sm:border-r-[0.5px] md:left-1/3" />
           <Link
             href="/"
-            // i18n-ignore: product name, matches the logo text
-            aria-label="Plane"
+            aria-label={SITE_SHORT_NAME}
             className="absolute top-1/2 left-5 z-10 grid -translate-y-1/2 place-items-center px-3 sm:top-12 sm:left-1/2 sm:-translate-x-[15px] sm:translate-y-0 sm:px-0 sm:py-5 md:left-1/3"
           >
-            <PlaneLogo className="h-9 w-auto text-primary" />
+            <BeehiveLogo variant="mark" className="h-9 w-auto text-primary" />
           </Link>
           <div className="absolute top-1/4 right-4 -translate-y-1/2 text-body-xs-regular text-primary sm:fixed sm:top-12 sm:right-16 sm:translate-y-0 sm:py-5">
             {currentUser?.email}
@@ -201,6 +201,7 @@ function UserInvitationsPage() {
             </div>
           )
         ) : null}
+        <SourceCodeTextLink className="fixed right-4 bottom-4 z-10 sm:right-16" />
       </div>
     </AuthenticationWrapper>
   );

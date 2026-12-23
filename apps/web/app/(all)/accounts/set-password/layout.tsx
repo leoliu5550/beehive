@@ -5,10 +5,13 @@
  */
 
 import { Outlet } from "react-router";
+import { SITE_SHORT_NAME } from "@plane/constants";
 import type { Route } from "./+types/layout";
 
 export default function SetPasswordLayout() {
   return <Outlet />;
 }
 
-export const meta: Route.MetaFunction = () => [{ title: "Set Password - Plane" }];
+export const meta: Route.MetaFunction = () => [
+  { title: `Set Password - ${SITE_SHORT_NAME}` }, // i18n-ignore: route meta, built before translations load
+];

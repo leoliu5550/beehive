@@ -5,10 +5,11 @@
  */
 
 import { Outlet } from "react-router";
+import { SITE_SHORT_NAME } from "@plane/constants";
 import type { Route } from "./+types/layout";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Sign up - Plane" },
+  { title: `Sign up - ${SITE_SHORT_NAME}` }, // i18n-ignore: route meta, built before translations load
   { name: "robots", content: "index, nofollow" },
 ];
 

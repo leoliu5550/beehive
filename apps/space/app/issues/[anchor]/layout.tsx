@@ -8,6 +8,8 @@ import { observer } from "mobx-react";
 import { Outlet } from "react-router";
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 import useSWR from "swr";
+// plane imports
+import { SITE_SHORT_NAME, SPACE_SITE_DESCRIPTION } from "@plane/constants";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 import { PoweredBy } from "@/components/common/powered-by";
@@ -18,9 +20,6 @@ import { PageNotFound } from "@/components/ui/not-found";
 import { usePublish, usePublishList } from "@/hooks/store/publish";
 import { useIssueFilter } from "@/hooks/store/use-issue-filter";
 import type { Route } from "./+types/layout";
-
-const DEFAULT_TITLE = "Plane";
-const DEFAULT_DESCRIPTION = "Made with Plane, an AI-powered work management platform with publishing capabilities.";
 
 interface IssueMetadata {
   name?: string;
@@ -57,8 +56,8 @@ export async function loader({ params }: Route.LoaderArgs) {
 export function meta({ loaderData }: Route.MetaArgs) {
   const metadata = loaderData?.metadata;
 
-  const title = metadata?.name || DEFAULT_TITLE;
-  const description = metadata?.description || DEFAULT_DESCRIPTION;
+  const title = metadata?.name || SITE_SHORT_NAME;
+  const description = metadata?.description || SPACE_SITE_DESCRIPTION;
   const coverImage = metadata?.cover_image;
 
   const metaTags = [

@@ -1,167 +1,145 @@
-<br /><br />
+# Beehive
 
-<p align="center">
-<a href="https://plane.so">
-  <img src="https://media.docs.plane.so/logo/plane_github_readme.png" alt="Plane Logo" width="400">
-</a>
-</p>
-<p align="center"><b>Modern project management for all teams</b></p>
+Beehive is a project management tool that you run on your own server. Teams use it to track work items, plan them in cycles and modules, look at them in saved views, and write pages next to them.
 
-<p align="center">
-    <a href="https://plane.so/"><b>Website</b></a> •
-    <a href="https://forum.plane.so"><b>Forum</b></a> •
-    <a href="https://x.com/planepowers"><b>X</b></a> •
-    <a href="https://docs.plane.so/"><b>Documentation</b></a>
-</p>
+> **Beehive is a modified version of [Plane](https://github.com/makeplane/plane) Community Edition.** It is based on version 1.5.2 (upstream commit `eb31f147f`) and has been modified since December 2026. It is not affiliated with or endorsed by Plane Software, Inc. See [NOTICE.md](./NOTICE.md) for its origin and changes.
 
-<p>
-    <a href="https://app.plane.so/#gh-light-mode-only" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-top.webp"
-        alt="Plane Screens"
-        width="100%"
-      />
-    </a>
-</p>
+The user interface, some names in the code and the emails still say "Plane" in places.
 
-Meet [Plane](https://plane.so/), an open-source project management tool to track issues, run ~sprints~ cycles, and manage product roadmaps without the chaos of managing the tool itself. 🧘‍♀️
+## What is in it
 
-> Plane is evolving every day. Your suggestions, ideas, and reported bugs help us immensely. Do not hesitate to join in the conversation on [Forum](https://forum.plane.so) or raise a GitHub issue. We read everything and respond to most.
+- **Work items** with states, labels, priorities, estimates, relations, comments and attachments
+- **Cycles** and **modules** to group work items by time or by topic
+- **Views**: saved filters, shown as a list, board, calendar, table or timeline
+- **Pages**: a rich text editor in which several people can write at once
+- **Intake**: requests that a project accepts or declines before they become work items
+- **Analytics** for workspaces and projects
+- **Public boards**: publish a project's work items for people without an account
+- A REST **API** with keys, and **webhooks**
 
-## 🚀 Installation
+[Plane's product documentation](https://docs.plane.so/) explains most features. It is written for Plane, including its paid editions, so not everything in it exists here.
 
-Getting started with Plane is simple. Choose the setup that works best for you:
+## Install
 
-- **Plane Cloud**
-  Sign up for a free account on [Plane Cloud](https://app.plane.so)—it's the fastest way to get up and running without worrying about infrastructure.
+Beehive is run from its source code: you clone this repository and Docker builds everything. There are no ready-made Docker images. Images named `makeplane/...` contain Plane, not Beehive.
 
-- **Self-host Plane**
-  Prefer full control over your data and infrastructure? Install and run Plane on your own servers. Follow our detailed [deployment guides](https://developers.plane.so/self-hosting/overview) to get started.
+### Requirements
 
-| Installation methods | Docs link                                                                                                                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Docker               | [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)](https://developers.plane.so/self-hosting/methods/docker-compose)         |
-| Kubernetes           | [![Kubernetes](https://img.shields.io/badge/kubernetes-%23326ce5.svg?style=for-the-badge&logo=kubernetes&logoColor=white)](https://developers.plane.so/self-hosting/methods/kubernetes) |
-| All-in-one Docker    | [deployments/aio/community](./deployments/aio/community/README.md) · [docs](https://developers.plane.so/self-hosting/methods/docker-aio)                                                |
+- [Docker Engine](https://docs.docker.com/engine/install/) with the Compose plugin (`docker compose`), and Git
+- 12 GB of memory is recommended for the build; with 8 GB it may fail
+- Ports 80 and 443 free, or other ports of your choice
+- Internet access during the build
 
-`Instance admins` can configure instance settings with [God mode](https://developers.plane.so/self-hosting/govern/instance-admin).
+Node.js is not needed.
 
-## 🌟 Features
+### Start it
 
-- **Work Items**
-  Efficiently create and manage tasks with a robust rich text editor that supports file uploads. Enhance organization and tracking by adding sub-properties and referencing related issues.
+```bash
+git clone https://github.com/leoliu5550/beehive.git
+cd beehive
+./setup.sh
+docker compose up --build -d
+```
 
-- **Cycles**
-  Maintain your team’s momentum with Cycles. Track progress effortlessly using burn-down charts and other insightful tools.
+`setup.sh` creates the `.env` files and generates the secrets. You can run it again at any time: it keeps the files and secrets that exist and adds only what is missing.
 
-- **Modules**
-  Simplify complex projects by dividing them into smaller, manageable modules.
+The first build takes a while. When it is done, and the database is set up:
 
-- **Views**
-  Customize your workflow by creating filters to display only the most relevant issues. Save and share these views with ease.
+1. Open <http://localhost/god-mode/> and create the first admin.
+2. Open <http://localhost> and sign in with the same account.
 
-- **Pages**
-  Capture and organize ideas using Plane Pages, complete with AI capabilities and a rich text editor. Format text, insert images, add hyperlinks, or convert your notes into actionable items.
+`docker compose ps` shows what is running, and `docker compose logs -f api migrator` what the server is doing.
 
-- **Analytics**
-  Access real-time insights across all your Plane data. Visualize trends, remove blockers, and keep your projects moving forward.
+### On a server
 
-## 🛠️ Local development
+Edit the `.env` file in the root folder before the first start. After a later change, run `docker compose up -d` again.
 
-See [CONTRIBUTING](./CONTRIBUTING.md)
+| Setting                                  | What to set                                                                                                                                        |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WEB_URL`                                | The address people type in their browser, without a slash at the end, e.g. `https://beehive.example.com`. Include the port if it is not 80 or 443. |
+| `SITE_ADDRESS`                           | For HTTPS: your domain, e.g. `beehive.example.com`. The proxy then gets a certificate by itself. The default `:80` serves plain HTTP.              |
+| `CERT_EMAIL`                             | For HTTPS: the word `email` and an address for the certificate account, e.g. `"email <EMAIL_ADDRESS>"`.                                            |
+| `LISTEN_HTTP_PORT`, `LISTEN_HTTPS_PORT`  | The ports to use on this machine. Automatic certificates need 80 and 443.                                                                          |
+| `POSTGRES_PASSWORD`, `RABBITMQ_PASSWORD` | Optional, and only before the first start. Both services can be reached only by the other containers.                                              |
+| `FILE_SIZE_LIMIT`                        | The largest upload, in bytes. The default is 5 MB.                                                                                                 |
 
-## ⚙️ Built with
+The browser origins that the API accepts (CORS) follow from `WEB_URL`; set `CORS_ALLOWED_ORIGINS` only if you need others.
 
-[![React Router](https://img.shields.io/badge/-React%20Router-CA4245?logo=react-router&style=for-the-badge&logoColor=white)](https://reactrouter.com/)
-[![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=green)](https://www.djangoproject.com/)
-[![Node JS](https://img.shields.io/badge/node.js-339933?style=for-the-badge&logo=Node.js&logoColor=white)](https://nodejs.org/en)
+- **Your own HTTPS proxy in front:** set `WEB_URL` to the `https://` address and leave `SITE_ADDRESS` at `:80`. Set `MINIO_ENDPOINT_SSL=1` if that proxy does not send `X-Forwarded-Proto`. For rate limits to see the right client address, set `TRUSTED_PROXIES` in `.env` to the address range of your proxy, and `NUM_PROXIES=2` in `apps/api/.env`.
+- **Your own database, queue or storage:** set `DATABASE_URL`, `AMQP_URL` or `REDIS_URL` in `.env`, or `USE_MINIO=0` with the `AWS_*` values.
+- **Mail:** set it up in the app, at `/god-mode/` under Email. While no sender is set, emails come from the user name of the mail server if that is an address, otherwise from `no-reply@` your domain.
+- `apps/api/.env` holds `SECRET_KEY`. Keep a copy: without it, secrets stored in the database cannot be read. The addresses, database and storage settings in that file are for development only; `docker-compose.yml` replaces them with those of the root `.env`.
 
-## 📸 Screenshots
+### Update
 
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-work-items.webp"
-        alt="Plane Views"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-cycles.webp"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-modules.webp"
-        alt="Plane Cycles and Modules"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-views.webp"
-        alt="Plane Analytics"
-        width="100%"
-      />
-    </a>
-  </p>
-   <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-analytics.webp"
-        alt="Plane Pages"
-        width="100%"
-      />
-    </a>
-  </p>
-</p>
+Make a backup of the database first. It is stored in the `pgdata` volume, and uploaded files in the `uploads` volume.
 
-## 📝 Documentation
+```bash
+docker compose exec -T plane-db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > beehive-backup.dump
+```
 
-Explore Plane's [product documentation](https://docs.plane.so/) and [developer documentation](https://developers.plane.so/) to learn about features, setup, and usage.
+Then get the new version and build it again:
 
-## ❤️ Community
+```bash
+git pull
+./setup.sh
+docker compose up --build -d
+```
 
-Join the Plane community on our [Forum](https://forum.plane.so), and use [GitHub issues](https://github.com/makeplane/plane/issues) for bug reports and feature requests. We follow a [Code of conduct](./CODE_OF_CONDUCT.md) in all our community channels.
+The `migrator` container updates the database, and the other services wait for it. Look at `docker compose logs migrator` if something does not start.
 
-Feel free to ask questions, report bugs, participate in discussions, share ideas, request features, or showcase your projects. We’d love to hear from you!
+To go back to a backup, check out the version it was made with, stop the services that use the database (`docker compose stop api worker beat-worker`), and run:
 
-## 🛡️ Security
+```bash
+docker compose exec -T plane-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' < beehive-backup.dump
+```
 
-If you discover a security vulnerability in Plane, please report it responsibly instead of opening a public issue. We take all legitimate reports seriously and will investigate them promptly. See [Security policy](./SECURITY.md) for more info.
+### Data that is sent to Plane
 
-To disclose any security issues, please [report them privately on GitHub](https://github.com/makeplane/plane/security/advisories/new) or email us at security@plane.so.
+As in Plane, telemetry is on by default. Every six hours, and each time the API starts, the server sends numbers (users, workspaces, projects, work items and so on), the domain of `WEB_URL`, and the ids and URL names of the workspaces to Plane's server `telemetry.plane.so`.
 
-## 🤝 Contributing
+- Turn it off at `/god-mode/` under General, or in the form that creates the first admin.
+- The first report is sent before that form can be filled in. To prevent it too, add `OTLP_ENDPOINT=http://127.0.0.1:9` to `apps/api/.env` before the first start.
 
-There are many ways you can contribute to Plane:
+## Develop
 
-- Report [bugs](https://github.com/makeplane/plane/issues/new?template=--bug-report.yaml) or submit [feature requests](https://github.com/makeplane/plane/issues/new?template=--feature-request.yaml).
-- Review the [documentation](https://docs.plane.so/) and tell us on the [Forum](https://forum.plane.so) or in a GitHub issue where it is wrong or incomplete.
-- Add or update [translations](./CONTRIBUTING.md#contributing-to-language-support).
-- Talk or write about Plane or any other ecosystem integration and [let us know](https://forum.plane.so)!
-- Show your support by upvoting [popular feature requests](https://github.com/makeplane/plane/issues).
+In development, Docker runs the API and its services, and the web apps run on your machine. This needs Node.js 22.22.0 or newer and pnpm.
 
-Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for details on the process for submitting pull requests to us.
+```bash
+./setup.sh
+docker compose -f docker-compose-local.yml up -d
+pnpm dev
+```
 
-### Repo activity
+Then open <http://localhost:3001/god-mode/> to create an admin, and <http://localhost:3000> to sign in.
 
-![Plane Repo Activity](https://repobeats.axiom.co/api/embed/2523c6ed2f77c082b7908c33e2ab208981d76c39.svg "Repobeats analytics image")
+- [CONTRIBUTING.md](./CONTRIBUTING.md): setup in detail, coding guidelines, translations and pull requests
+- [AGENTS.md](./AGENTS.md): commands, code style, migrations and tests
 
-### We couldn't have done this without you.
+| Folder       | Contents                                        |
+| ------------ | ----------------------------------------------- |
+| `apps/web`   | The main app (React)                            |
+| `apps/admin` | The admin app at `/god-mode/`                   |
+| `apps/space` | The public boards at `/spaces/`                 |
+| `apps/api`   | The API and background jobs (Django)            |
+| `apps/live`  | The server for writing pages together (Node.js) |
+| `apps/proxy` | The web server in front of all of them (Caddy)  |
+| `packages/`  | Code shared by the web apps                     |
 
-<a href="https://github.com/makeplane/plane/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=makeplane/plane" />
-</a>
+Packages, folders, services and settings keep their names from Plane, such as `@plane/blocks` or `plane-db`, so that changes from Plane can still be merged.
+
+## Help and security
+
+- Report bugs and ask for features in [Beehive's issues](https://github.com/leoliu5550/beehive/issues), not at Plane.
+- Report security problems as [SECURITY.md](./SECURITY.md) describes, not in a public issue.
 
 ## License
 
-This project is licensed under the [GNU Affero General Public License v3.0](./LICENSE.txt).
+Copyright (c) 2023-present Plane Software, Inc. and contributors. The changes made for Beehive are copyright of their authors.
+
+Beehive is licensed under the [GNU Affero General Public License v3.0](./LICENSE.txt) (AGPL-3.0-only), like Plane. It comes without any warranty.
+
+- Source code of Beehive: <https://github.com/leoliu5550/beehive>
+- Source code of Plane: <https://github.com/makeplane/plane>
+
+The app links to its source code: "Source code" in the top bar, on the sign-in and setup pages, in the help menu of the admin app, and on public boards. If you change Beehive and let others use it over a network, the AGPL asks you to offer them the source code of your version. Set `VITE_SOURCE_CODE_URL` in `.env` to your repository and build again, and the links point there.

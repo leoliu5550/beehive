@@ -1,19 +1,20 @@
-# Contributing to Plane
+# Contributing to Beehive
 
-Thank you for showing an interest in contributing to Plane! All kinds of contributions are valuable to us. In this guide, we will cover how you can quickly onboard and make your first contribution.
+Thank you for your interest in Beehive. This guide covers how to report a problem, set up the project and send a change.
+
+Beehive is a modified version of [Plane](https://github.com/makeplane/plane) and a separate project (see [NOTICE.md](./NOTICE.md)). Send issues and pull requests about Beehive to this repository, not to Plane.
 
 ## Submitting an issue
 
-Before submitting a new issue, please search the [issues](https://github.com/makeplane/plane/issues) tab. Maybe an issue or a [Forum](https://forum.plane.so) thread already exists and might inform you of workarounds. Otherwise, you can give new information.
+Search the [issues](https://github.com/leoliu5550/beehive/issues) first: the problem may be known already. Otherwise, [open a new issue](https://github.com/leoliu5550/beehive/issues/new/choose).
 
-While we want to fix all the [issues](https://github.com/makeplane/plane/issues), before fixing a bug we need to be able to reproduce and confirm it. Please provide us with a minimal reproduction scenario using a repository or [Gist](https://gist.github.com/). Having a live, reproducible scenario gives us the information without asking questions back & forth with additional questions like:
+To fix a bug we need to reproduce it. Please describe:
 
-- 3rd-party libraries being used and their versions
-- a use-case that fails
+- the steps that lead to it, starting from a new installation if possible
+- what you expected, and what happened instead
+- the commit or version of Beehive, and how you run it
 
-Without said minimal reproduction, we won't be able to investigate all [issues](https://github.com/makeplane/plane/issues), and the issue might not be resolved.
-
-You can open a new issue with this [issue form](https://github.com/makeplane/plane/issues/new).
+Report security problems privately, as [SECURITY.md](./SECURITY.md) describes.
 
 ### Naming conventions for issues
 
@@ -26,8 +27,6 @@ The issue forms pre-fill a title prefix. Keep it and follow it with a clear, con
 
 - `[bug]: API token expiry time not saving correctly`
 - `[feature]: Allow custom time selection for token expiration`
-
-This helps us triage and manage issues more efficiently.
 
 ## Projects setup and Architecture
 
@@ -49,9 +48,8 @@ The backend is a django project which is kept inside apps/api
 1. Clone the repo
 
 ```bash
-git clone https://github.com/makeplane/plane.git [folder-name]
-cd [folder-name]
-chmod +x setup.sh
+git clone https://github.com/leoliu5550/beehive.git
+cd beehive
 ```
 
 2. Run setup.sh
@@ -60,7 +58,7 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
-`setup.sh` copies each service’s `.env.example` to `.env` (root, `apps/api`, `apps/web`, `apps/admin`, `apps/space`, `apps/live`), generates a Django `SECRET_KEY` for the API and object-storage (MinIO) credentials shared by the root and API env files, then enables pnpm through Corepack and runs `pnpm install`. Review those files if you need custom values; the defaults work with the local Docker Compose stack.
+`setup.sh` copies each service’s `.env.example` to `.env` (root, `apps/api`, `apps/web`, `apps/admin`, `apps/space`, `apps/live`), generates a Django `SECRET_KEY` for the API, object-storage (MinIO) credentials shared by the root and API env files, and a `LIVE_SERVER_SECRET_KEY` shared by the API and live env files, then enables pnpm through Corepack and runs `pnpm install`. Files and secrets that exist already are kept. Review the files if you need custom values; the defaults work with the local Docker Compose stack.
 
 #### Environment variables
 
@@ -97,12 +95,12 @@ pnpm dev
 5. Open your browser to http://localhost:3001/god-mode/ and register yourself as instance admin
 6. Open up your browser to http://localhost:3000 then log in using the same credentials from the previous step
 
-That’s it! You’re all set to begin coding. Remember to refresh your browser if changes don’t auto-reload. Happy contributing! 🎉
+That’s it! You’re all set to begin coding. Remember to refresh your browser if changes don’t auto-reload. 🎉
 
 ## Missing a Feature?
 
-If a feature is missing, you can directly _request_ a new one [here](https://github.com/makeplane/plane/issues/new?template=--feature-request.yaml). You also can do the same by choosing "Feature request" when raising a [New Issue](https://github.com/makeplane/plane/issues/new/choose) on our GitHub Repository.
-If you would like to _implement_ it, an issue with your proposal must be submitted first, to be sure that we can use it. Please consider the guidelines given below.
+If a feature is missing, you can directly _request_ a new one [here](https://github.com/leoliu5550/beehive/issues/new?template=--feature-request.yaml). You also can do the same by choosing "Feature request" when raising a [New Issue](https://github.com/leoliu5550/beehive/issues/new/choose) on our GitHub Repository.
+If you would like to _implement_ it, an issue with your proposal must be submitted first, to be sure that we can use it. Please consider the guidelines given below. The change is published under the license of the project, AGPL-3.0-only.
 
 ## Coding guidelines
 
@@ -123,15 +121,11 @@ To ensure consistency throughout the source code, please keep these rules in min
 
 ## Ways to contribute
 
-- Try Plane Cloud and the self hosting platform and give feedback
-- Add new integrations
+- Run Beehive and tell us what does not work
 - Add or update translations
-- Help with open [issues](https://github.com/makeplane/plane/issues) or [create your own](https://github.com/makeplane/plane/issues/new/choose)
-- Share your thoughts and suggestions with us
-- Help create tutorials and blog posts
+- Help with open [issues](https://github.com/leoliu5550/beehive/issues) or [create your own](https://github.com/leoliu5550/beehive/issues/new/choose)
 - Request a feature by submitting a proposal
-- Report a bug
-- **Improve documentation** - fix incomplete or missing [docs](https://docs.plane.so/), bad wording, examples or explanations.
+- Improve the documentation in this repository
 
 ## Contributing to language support
 
@@ -301,4 +295,4 @@ Happy translating! 🌍✨
 
 ## Need help? Questions and suggestions
 
-Questions, suggestions, and thoughts are most welcome. We can also be reached in our [Forum](https://forum.plane.so).
+Questions and suggestions are welcome in the [issues](https://github.com/leoliu5550/beehive/issues).

@@ -1,7 +1,7 @@
 [project]
 name = "Plane"
 version = "1.5.2"
-description = "Open-source project management that unlocks customer value"
+description = "API server of Beehive, a modified version of Plane Community Edition"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     # django

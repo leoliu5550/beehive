@@ -9,14 +9,14 @@ import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Github } from "@makeplane/propel/icons";
+import { SOURCE_CODE_URL } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 
-const GITHUB_REPO_URL = "https://github.com/makeplane/plane";
-
-export function StarUsOnGitHubLink() {
+/** Offers users of the running app its source code, as section 13 of the AGPL asks. Do not hide it. */
+export function SourceCodeLink() {
   // plane hooks
   const { t } = useTranslation();
-  const label = t("home.star_us_on_github");
+  const label = t("source_code");
 
   return (
     <>
@@ -27,7 +27,7 @@ export function StarUsOnGitHubLink() {
           size="md"
           stretch="auto"
           nativeButton={false}
-          render={<a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={label} />}
+          render={<a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer" aria-label={label} />}
           icon={<Icon icon={Github} />}
           label={label}
         />
@@ -37,7 +37,7 @@ export function StarUsOnGitHubLink() {
           variant="tertiary"
           size="md"
           nativeButton={false}
-          render={<a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={label} />}
+          render={<a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer" aria-label={label} />}
           icon={<Icon icon={Github} />}
           aria-label={label}
           showTooltip={false}

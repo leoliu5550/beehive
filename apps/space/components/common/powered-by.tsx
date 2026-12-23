@@ -4,9 +4,10 @@
  * See the LICENSE file for details.
  */
 
-import { WEBSITE_URL } from "@plane/constants";
+import { SITE_SHORT_NAME, WEBSITE_URL } from "@plane/constants";
+import { SourceCodeTextLink } from "@plane/blocks/common";
 // assets
-import { PlaneLogo } from "@plane/blocks/icons";
+import { BeehiveLogo } from "@plane/blocks/icons";
 
 type TPoweredBy = {
   disabled?: boolean;
@@ -16,19 +17,17 @@ export function PoweredBy(props: TPoweredBy) {
   // props
   const { disabled = false } = props;
 
-  if (disabled || !WEBSITE_URL) return null;
-
   return (
-    <a
-      href={WEBSITE_URL}
-      className="fixed right-5 bottom-2.5 !z-[999999] flex items-center gap-1 rounded-sm border border-subtle bg-layer-3 px-2 py-1 shadow-raised-100"
-      target="_blank"
-      rel="noreferrer noopener"
-    >
-      <PlaneLogo className="h-3 w-auto text-primary" />
-      <div className="text-caption-sm-regular">
-        Powered by <span className="font-semibold">Plane Publish</span>
-      </div>
-    </a>
+    <div className="fixed right-5 bottom-2.5 !z-[999999] flex items-center gap-2 rounded-sm border border-subtle bg-layer-3 px-2 py-1 text-caption-sm-regular shadow-raised-100">
+      {!disabled && WEBSITE_URL && (
+        <a href={WEBSITE_URL} className="flex items-center gap-1" target="_blank" rel="noreferrer noopener">
+          <BeehiveLogo variant="mark" className="h-3 w-auto text-primary" aria-hidden />
+          <div>
+            Powered by <span className="font-semibold">{SITE_SHORT_NAME}</span>
+          </div>
+        </a>
+      )}
+      <SourceCodeTextLink />
+    </div>
   );
 }

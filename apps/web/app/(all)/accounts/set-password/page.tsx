@@ -5,6 +5,7 @@
  */
 
 // plane imports
+import { SourceCodeTextLink } from "@plane/blocks/common";
 import { EAuthModes } from "@plane/constants";
 // components
 import { SetPasswordForm } from "@/components/account/auth-forms/set-password";
@@ -22,6 +23,7 @@ function SetPasswordPage() {
         <div className="relative z-10 flex h-screen w-screen flex-col items-center overflow-hidden overflow-y-auto px-8 pt-6 pb-10">
           <AuthHeader type={EAuthModes.SIGN_IN} />
           <SetPasswordForm />
+          <SourceCodeTextLink />
         </div>
       </AuthenticationWrapper>
     </DefaultLayout>
