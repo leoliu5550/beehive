@@ -121,5 +121,5 @@ def test_migration_deletes_the_stored_schedule():
 
 @pytest.mark.unit
 def test_no_reporting_libraries_are_installed():
-    for name in ("opentelemetry", "posthog", "analytics"):
+    for name in ("opentelemetry", "posthog", "analytics", "scout_apm"):
         assert importlib.util.find_spec(name) is None

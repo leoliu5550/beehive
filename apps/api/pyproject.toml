@@ -37,12 +37,12 @@ dependencies = [
     "uvicorn==0.29.0",
     # sockets
     "channels==4.3.2",
+    # request-scoped storage (plane/utils/core/request_scope.py)
+    "asgiref==3.12.1",
     # ai
     "openai==1.63.2",
     # slack
     "slack-sdk==3.27.1",
-    # apm
-    "scout-apm==3.5.3",
     # xlsx generation
     "openpyxl==3.1.2",
     # logging

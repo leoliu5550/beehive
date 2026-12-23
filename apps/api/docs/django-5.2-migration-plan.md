@@ -126,7 +126,6 @@ Policy: **latest stable**, with **evidence-based safe overrides** where "latest"
 | django_celery_beat           | 2.6.0   | **2.9.0**                        | 2.8.1       | **Skip 2.8.0** (shipped a regression, fixed in 2.8.1). 2.9 adds Django 6.0.                                                                                                                             |
 | django-celery-results        | 2.5.1   | **2.6.0**                        | 2.6.0       | Note: `django_celery_results` is **not** in `INSTALLED_APPS` here (packaged result backend only), so its DB migrations don't apply — no `migrate` action needed. Result-expiry timing changed slightly. |
 | drf-spectacular              | 0.28.0  | **0.29.0**                       | 0.29.0      | First version with the Django 5.2 classifier. **Regenerate & commit the OpenAPI schema** after upgrade.                                                                                                 |
-| scout-apm                    | 3.1.0   | **3.5.3**                        | 3.5.0       | Additive; no consumer breaking changes.                                                                                                                                                                 |
 | django-debug-toolbar _(dev)_ | 4.3.0   | **6.0.0** (not 7.0.0)            | 5.1.0       | **Override:** 7.0 drops Django 4.2 and moves to shadow-DOM rendering (can break custom panels/CSS). 6.0 gives the widest window. Dev-only.                                                              |
 | pytest-django _(test)_       | 4.5.2   | **4.12.0**                       | 4.11.0      | 4.12 needs Python ≥3.10 (have 3.12) and adds Django 6.0. `pytest==9.0.3` already satisfies its floor.                                                                                                   |
 
@@ -157,7 +156,7 @@ Policy: **latest stable**, with **evidence-based safe overrides** where "latest"
 > Single PR. Treat the deprecation-warning audit as part of the test phase (folds the "run on 4.2 first" safety net into the 5.2 verification).
 
 1. **Branch.** `git checkout -b chore/<work-item-id>-django-5.2-upgrade` off `preview`. Include this plan doc in the branch.
-2. **Edit `requirements/base.txt`** per §5.1 + §5.2 (Django, DRF, channels, cors-headers, filter, storages, redis, celery-beat, celery-results, drf-spectacular, scout-apm, psycopg ×3, whitenoise, celery, dj-database-url). Leave the OTel set, django-crum, pytz untouched.
+2. **Edit `requirements/base.txt`** per §5.1 + §5.2 (Django, DRF, channels, cors-headers, filter, storages, redis, celery-beat, celery-results, drf-spectacular, psycopg ×3, whitenoise, celery, dj-database-url). Leave the OTel set, django-crum, pytz untouched.
 3. **Edit `requirements/local.txt`** → `django-debug-toolbar==6.0.0`.
 4. **Edit `requirements/test.txt`** → `pytest-django==4.12.0`.
 5. **(Optional)** apply §4.2 hardening (`FORMS_URLFIELD_ASSUME_HTTPS`, STORAGES collapse, asgi.py cleanup).
