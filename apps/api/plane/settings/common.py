@@ -424,6 +424,7 @@ CELERY_IMPORTS = (
     # background tasks
     "plane.bgtasks.logger_task",
     "plane.bgtasks.webhook_task",
+    "plane.bgtasks.gitlab_sync_task",
 )
 
 FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))
