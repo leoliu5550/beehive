@@ -11,6 +11,7 @@ from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
 )
+from plane.authentication.provider.credentials.ldap import is_ldap_enabled
 from plane.db.models import User
 from plane.license.utils.instance_value import get_configuration_value
 
@@ -31,7 +32,8 @@ class EmailProvider(CredentialAdapter):
             }
         ])
 
-        if ENABLE_EMAIL_PASSWORD == "0":
+        # With LDAP the directory is the only source of passwords, so local ones must not bypass it
+        if ENABLE_EMAIL_PASSWORD == "0" or is_ldap_enabled():
             raise AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["EMAIL_PASSWORD_AUTHENTICATION_DISABLED"],
                 error_message="EMAIL_PASSWORD_AUTHENTICATION_DISABLED",

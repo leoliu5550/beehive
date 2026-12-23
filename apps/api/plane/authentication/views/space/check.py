@@ -22,6 +22,7 @@ from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
 )
+from plane.authentication.provider.credentials.ldap import is_ldap_enabled
 from plane.authentication.rate_limit import AuthenticationThrottle
 from plane.license.utils.instance_value import get_configuration_value
 
@@ -76,6 +77,10 @@ class EmailCheckSpaceEndpoint(APIView):
                 error_message="INVALID_EMAIL",
             )
             return Response(exc.get_error_dict(), status=status.HTTP_400_BAD_REQUEST)
+        # With LDAP everyone signs in with their directory password, first-time users included
+        if is_ldap_enabled():
+            return Response({"existing": True, "status": "CREDENTIAL"}, status=status.HTTP_200_OK)
+
         # Check if a user already exists with the given email
         existing_user = User.objects.filter(email=email).first()
 

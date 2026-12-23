@@ -11,6 +11,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 # Module imports
 from plane.authentication.provider.credentials.email import EmailProvider
+from plane.authentication.provider.credentials.ldap import LDAPProvider, is_ldap_enabled
 from plane.authentication.utils.login import user_login
 from plane.authentication.rate_limit import throttle_auth_redirect
 from plane.license.models import Instance
@@ -77,7 +78,9 @@ class SignInAuthSpaceEndpoint(View):
         # Existing User
         existing_user = User.objects.filter(email=email).first()
 
-        if not existing_user:
+        # With LDAP, an unknown user may still exist in the directory
+        ldap_enabled = is_ldap_enabled()
+        if not existing_user and not ldap_enabled:
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["USER_DOES_NOT_EXIST"],
                 error_message="USER_DOES_NOT_EXIST",
@@ -90,7 +93,10 @@ class SignInAuthSpaceEndpoint(View):
             return HttpResponseRedirect(url)
 
         try:
-            provider = EmailProvider(request=request, key=email, code=password, is_signup=False)
+            if ldap_enabled:
+                provider = LDAPProvider(request=request, key=email, code=password)
+            else:
+                provider = EmailProvider(request=request, key=email, code=password, is_signup=False)
             user = provider.authenticate()
             # Login the user and record his device info
             user_login(request=request, user=user, is_space=True)
