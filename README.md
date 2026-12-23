@@ -14,6 +14,8 @@ The user interface, some names in the code and the emails still say "Plane" in p
 - **Pages**: a rich text editor in which several people can write at once
 - **Intake**: requests that a project accepts or declines before they become work items
 - **Analytics** for workspaces and projects
+- **GitLab issue sync**: keep a project's work items and GitLab issues the same, in both directions
+- **LDAP / Active Directory** sign-in
 - **Public boards**: publish a project's work items for people without an account
 - A REST **API** with keys, and **webhooks**
 
@@ -68,6 +70,7 @@ The browser origins that the API accepts (CORS) follow from `WEB_URL`; set `CORS
 - **Your own HTTPS proxy in front:** set `WEB_URL` to the `https://` address and leave `SITE_ADDRESS` at `:80`. Set `MINIO_ENDPOINT_SSL=1` if that proxy does not send `X-Forwarded-Proto`. For rate limits to see the right client address, set `TRUSTED_PROXIES` in `.env` to the address range of your proxy, and `NUM_PROXIES=2` in `apps/api/.env`.
 - **Your own database, queue or storage:** set `DATABASE_URL`, `AMQP_URL` or `REDIS_URL` in `.env`, or `USE_MINIO=0` with the `AWS_*` values.
 - **Mail:** set it up in the app, at `/god-mode/` under Email. While no sender is set, emails come from the user name of the mail server if that is an address, otherwise from `no-reply@` your domain.
+- **LDAP / Active Directory sign-in, and GitLab issue sync:** see [docs/ldap-and-gitlab.md](./docs/ldap-and-gitlab.md), also for a CA certificate of your own.
 - `apps/api/.env` holds `SECRET_KEY`. Keep a copy: without it, secrets stored in the database cannot be read. The addresses, database and storage settings in that file are for development only; `docker-compose.yml` replaces them with those of the root `.env`.
 
 ### Update
