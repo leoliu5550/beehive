@@ -233,6 +233,14 @@ from .webhook.base import (
     WebhookSecretRegenerateEndpoint,
 )
 
+from .gitlab.base import (
+    GitlabConnectionEndpoint,
+    GitlabGroupProjectsEndpoint,
+    GitlabProjectSyncEndpoint,
+    GitlabProjectSyncRunEndpoint,
+    GitlabSourcesEndpoint,
+)
+
 from .error_404 import custom_404_view
 
 from .notification.base import MarkAllReadNotificationViewSet

@@ -135,3 +135,10 @@ from .draft import (
     DraftIssueSerializer,
     DraftIssueDetailSerializer,
 )
+
+from .gitlab import (
+    GitlabConnectionSerializer,
+    GitlabConnectionWriteSerializer,
+    GitlabProjectSyncSerializer,
+    GitlabProjectSyncWriteSerializer,
+)

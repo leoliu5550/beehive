@@ -1,0 +1,42 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+from django.urls import path
+
+from plane.app.views import (
+    GitlabConnectionEndpoint,
+    GitlabGroupProjectsEndpoint,
+    GitlabProjectSyncEndpoint,
+    GitlabProjectSyncRunEndpoint,
+    GitlabSourcesEndpoint,
+)
+
+
+urlpatterns = [
+    path(
+        "workspaces/<str:slug>/gitlab/connection/",
+        GitlabConnectionEndpoint.as_view(),
+        name="gitlab-connection",
+    ),
+    path(
+        "workspaces/<str:slug>/gitlab/sources/",
+        GitlabSourcesEndpoint.as_view(),
+        name="gitlab-sources",
+    ),
+    path(
+        "workspaces/<str:slug>/gitlab/groups/<int:group_id>/projects/",
+        GitlabGroupProjectsEndpoint.as_view(),
+        name="gitlab-group-projects",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/gitlab-sync/",
+        GitlabProjectSyncEndpoint.as_view(),
+        name="gitlab-project-sync",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/gitlab-sync/run/",
+        GitlabProjectSyncRunEndpoint.as_view(),
+        name="gitlab-project-sync-run",
+    ),
+]
