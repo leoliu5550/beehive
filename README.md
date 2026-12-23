@@ -94,12 +94,9 @@ To go back to a backup, check out the version it was made with, stop the service
 docker compose exec -T plane-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' < beehive-backup.dump
 ```
 
-### Data that is sent to Plane
+### Data that leaves your server
 
-As in Plane, telemetry is on by default. Every six hours, and each time the API starts, the server sends numbers (users, workspaces, projects, work items and so on), the domain of `WEB_URL`, and the ids and URL names of the workspaces to Plane's server `telemetry.plane.so`.
-
-- Turn it off at `/god-mode/` under General, or in the form that creates the first admin.
-- The first report is sent before that form can be filled in. To prevent it too, add `OTLP_ENDPOINT=http://127.0.0.1:9` to `apps/api/.env` before the first start.
+Beehive reports nothing to its authors, to Plane or to anyone else: it contacts other servers only for features that you set up, such as email, single sign-on, storage, webhooks, AI or Unsplash, and to fetch the titles and icons of links that people add to work items.
 
 ## Develop
 

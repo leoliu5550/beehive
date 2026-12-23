@@ -32,6 +32,8 @@ export const SOURCE_CODE_URL = (process.env.VITE_SOURCE_CODE_URL || "https://git
   /\/+$/,
   ""
 );
+// What changed in Beehive, version by version
+export const RELEASE_NOTES_URL = `${SOURCE_CODE_URL}/blob/HEAD/NOTICE.md`;
 export const REPORT_BUG_URL = `${SOURCE_CODE_URL}/issues`;
 // product website url
 export const WEBSITE_URL = process.env.VITE_WEBSITE_URL || SOURCE_CODE_URL;

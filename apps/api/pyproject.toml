@@ -69,12 +69,6 @@ dependencies = [
     "pytz==2024.1",
     # jwt
     "PyJWT==2.15.1",
-    # OpenTelemetry
-    "opentelemetry-api==1.45.2",
-    "opentelemetry-sdk==1.45.2",
-    "opentelemetry-instrumentation-django==0.66b2",
-    "opentelemetry-exporter-otlp==1.45.2",
-    "opentelemetry-exporter-otlp-proto-grpc==1.45.2",
     # OpenAPI Specification
     "drf-spectacular==0.29.0",
     # html sanitizer
