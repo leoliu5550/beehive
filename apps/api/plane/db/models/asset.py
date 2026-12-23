@@ -104,6 +104,16 @@ class FileAsset(BaseModel):
 
         return None
 
+    def is_unbound_upload_of(self, user):
+        """Return whether ``user`` uploaded this asset and it is not bound to anything yet.
+
+        Says nothing about access to the project: callers still check that the uploader is
+        an active member of it (``can_modify_asset`` does).
+        """
+        return self.created_by_id == user.id and not (
+            self.issue_id or self.comment_id or self.page_id or self.draft_issue_id
+        )
+
     def is_project_accessible_to(self, user):
         """Return whether ``user`` may read this asset within its project.
 

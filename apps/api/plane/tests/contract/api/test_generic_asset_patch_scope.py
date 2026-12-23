@@ -6,6 +6,9 @@
 
 ``patch`` follows the web app's rule (``can_modify_asset``): the uploader, or an
 admin of the entity the asset belongs to. It only marks the asset as uploaded.
+
+A restricted guest (``guest_view_all_features`` off) may confirm their own upload while it
+is bound to nothing. They still cannot read it, nor confirm any other asset hidden from them.
 """
 
 from unittest import mock
@@ -14,7 +17,7 @@ from uuid import uuid4
 import pytest
 from rest_framework import status
 
-from plane.db.models import FileAsset, Project, ProjectMember, WorkspaceMember
+from plane.db.models import FileAsset, Issue, IssueComment, Page, Project, ProjectMember, ProjectPage, WorkspaceMember
 from plane.tests.factories import UserFactory
 
 
@@ -31,7 +34,7 @@ def guest_project(db, workspace, create_user):
     return project
 
 
-def _attachment(workspace, project, creator, is_uploaded):
+def _attachment(workspace, project, creator, is_uploaded, **bound):
     asset = FileAsset(
         attributes={"name": "file.pdf", "type": "application/pdf", "size": 1024},
         asset=f"{workspace.id}/{uuid4().hex}-file.pdf",
@@ -42,6 +45,7 @@ def _attachment(workspace, project, creator, is_uploaded):
         is_uploaded=is_uploaded,
         # Pre-populated so the handler does not enqueue the metadata task
         storage_metadata={"size": 1024},
+        **bound,
     )
     # Outside a request BaseModel.save() clears created_by unless it is passed here
     asset.save(created_by_id=creator.id)
@@ -93,3 +97,67 @@ class TestGenericAssetPatchScope:
         assert response.status_code == status.HTTP_204_NO_CONTENT, getattr(response, "data", None)
         asset.refresh_from_db()
         assert asset.is_uploaded is True
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestRestrictedGuestConfirm:
+    """What stays denied to a guest who may confirm their own unbound upload."""
+
+    def _assert_confirm_denied(self, client, workspace, asset):
+        response = client.patch(asset_detail_url(workspace.slug, asset.id), {"is_uploaded": True}, format="json")
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN, getattr(response, "data", None)
+        asset.refresh_from_db()
+        assert asset.is_uploaded is False
+
+    def _foreign_issue(self, workspace, project):
+        issue = Issue(name="Someone else's work item", project=project, workspace=workspace)
+        issue.save(created_by_id=UserFactory().id)
+        return issue
+
+    def test_unbound_asset_of_another_user_is_denied(self, api_key_client, workspace, guest_project):
+        asset = _attachment(workspace, guest_project, UserFactory(), is_uploaded=False)
+        self._assert_confirm_denied(api_key_client, workspace, asset)
+
+    def test_guest_removed_from_project_is_denied(self, api_key_client, workspace, guest_project, create_user):
+        asset = _attachment(workspace, guest_project, create_user, is_uploaded=False)
+        ProjectMember.objects.filter(project=guest_project, member=create_user).update(is_active=False)
+        self._assert_confirm_denied(api_key_client, workspace, asset)
+
+    def test_own_upload_bound_to_foreign_issue_is_denied(self, api_key_client, workspace, guest_project, create_user):
+        issue = self._foreign_issue(workspace, guest_project)
+        asset = _attachment(workspace, guest_project, create_user, is_uploaded=False, issue=issue)
+        self._assert_confirm_denied(api_key_client, workspace, asset)
+
+    def test_own_upload_bound_to_comment_on_foreign_issue_is_denied(
+        self, api_key_client, workspace, guest_project, create_user
+    ):
+        comment = IssueComment.objects.create(
+            issue=self._foreign_issue(workspace, guest_project),
+            project=guest_project,
+            workspace=workspace,
+            comment_html="<p>c</p>",
+        )
+        asset = _attachment(workspace, guest_project, create_user, is_uploaded=False, comment=comment)
+        self._assert_confirm_denied(api_key_client, workspace, asset)
+
+    @pytest.mark.parametrize("access", [Page.PRIVATE_ACCESS, Page.PUBLIC_ACCESS])
+    def test_own_upload_bound_to_another_users_page_is_denied(
+        self, api_key_client, workspace, guest_project, create_user, access
+    ):
+        page = Page.objects.create(name="Page", workspace=workspace, owned_by=UserFactory(), access=access)
+        ProjectPage.objects.create(workspace=workspace, project=guest_project, page=page)
+        asset = _attachment(workspace, guest_project, create_user, is_uploaded=False, page=page)
+        self._assert_confirm_denied(api_key_client, workspace, asset)
+
+    def test_confirmed_unbound_upload_stays_unreadable(self, api_key_client, workspace, guest_project, create_user):
+        asset = _attachment(workspace, guest_project, create_user, is_uploaded=True)
+
+        with mock.patch("plane.api.views.asset.S3Storage") as mock_storage:
+            mock_storage.return_value.generate_presigned_url.return_value = "https://example.com/s"
+            response = api_key_client.get(asset_detail_url(workspace.slug, asset.id))
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN, getattr(response, "data", None)
+        mock_storage.return_value.generate_presigned_url.assert_not_called()
+        assert asset.is_project_accessible_to(create_user) is False
