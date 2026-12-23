@@ -11,6 +11,7 @@ import type { MarkdownStorage } from "tiptap-markdown";
 import { CoreEditorExtensions } from "@/extensions";
 // helpers
 import { getEditorRefHelpers } from "@/helpers/editor-ref";
+import { isNormalization } from "@/helpers/normalization";
 // props
 import { CoreEditorProps } from "@/props";
 // types
@@ -89,9 +90,9 @@ export const useEditor = (props: TEditorHookProps) => {
         onTransaction?.();
       },
       onUpdate: ({ editor: updatedEditor, transaction }) => {
-        // Check if this update is only due to migration update
-        const isMigrationUpdate = transaction?.getMeta("uniqueIdOnlyChange") === true;
-        onChange?.(updatedEditor.getJSON(), updatedEditor.getHTML(), { isMigrationUpdate });
+        // Opening a document must not save it
+        if (isNormalization(transaction)) return;
+        onChange?.(updatedEditor.getJSON(), updatedEditor.getHTML());
       },
       onDestroy: () => handleEditorReady?.(false),
       onFocus: onEditorFocus,

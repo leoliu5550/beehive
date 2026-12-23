@@ -6,6 +6,8 @@
 
 import { findChildren } from "@tiptap/core";
 import type { EditorView } from "@tiptap/pm/view";
+// helpers
+import { markAsNormalization } from "@/helpers/normalization";
 // types
 import type { UniqueIDOptions } from "./extension";
 
@@ -35,8 +37,5 @@ export const createIdsForView = (view: EditorView, options: UniqueIDOptions) => 
     });
   });
 
-  tr.setMeta("addToHistory", false);
-  tr.setMeta("uniqueIdOnlyChange", true);
-
-  view.dispatch(tr);
+  view.dispatch(markAsNormalization(tr));
 };
