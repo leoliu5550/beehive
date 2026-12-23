@@ -11,7 +11,8 @@
 2. ``IssueDetailIdentifierEndpoint``
    (``/workspaces/<slug>/work-items/<PROJ>-<n>/``) limits a guest without
    ``guest_view_all_features`` to work items they created. The check is inline
-   in ``get``; these tests pin it.
+   in ``get``; these tests pin it. A project the caller is not a member of
+   answers 404, exactly like a project that does not exist.
 """
 
 from uuid import uuid4
@@ -169,7 +170,8 @@ class TestWorkItemByIdentifierGuestScope:
 
     @pytest.mark.django_db
     def test_non_member_is_refused(self, workspace, project, foreign_issue):
-        """A user with no project membership must still be refused outright."""
+        """A user with no project membership gets the answer for a missing project: a 404
+        that reveals neither the work item nor that the project exists."""
         outsider = _make_user("outsider")
         WorkspaceMember.objects.create(workspace=workspace, member=outsider, role=15)
 
@@ -178,11 +180,22 @@ class TestWorkItemByIdentifierGuestScope:
             project_identifier=project.identifier,
             sequence_id=foreign_issue.sequence_id,
         )
-        response = _client_for(outsider).get(url)
+        client = _client_for(outsider)
+        response = client.get(url)
+        missing = client.get(
+            WORK_ITEM_BY_IDENTIFIER_URL.format(
+                slug=workspace.slug, project_identifier="NOPE", sequence_id=foreign_issue.sequence_id
+            )
+        )
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN, (
+        assert response.status_code == status.HTTP_404_NOT_FOUND, (
             f"Got {response.status_code}: {getattr(response, 'data', None)!r}"
         )
+        assert missing.status_code == status.HTTP_404_NOT_FOUND
+        assert response.data == missing.data
+        body = response.content.decode()
+        for secret in (foreign_issue.name, str(foreign_issue.id), project.name, str(project.id)):
+            assert secret not in body
 
 
 @pytest.fixture
