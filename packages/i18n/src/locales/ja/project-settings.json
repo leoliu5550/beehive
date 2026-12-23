@@ -182,6 +182,80 @@
         "toggle_title": "受付を有効にする",
         "toggle_description": "プロジェクトメンバーがアプリ内で受付リクエストを作成できるようにします。"
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "GitLab 同期",
+      "description": "このプロジェクトの作業項目と GitLab イシューを双方向で同期します。",
+      "no_connection": {
+        "title": "GitLab はまだ接続されていません",
+        "admin_description": "先にワークスペース設定で GitLab を接続してから、このプロジェクトの同期先を選択してください。",
+        "member_description": "ワークスペース設定で GitLab を接続するよう、ワークスペースの管理者に依頼してください。",
+        "action": "ワークスペース設定を開く"
+      },
+      "load_error": "GitLab の設定を読み込めませんでした。",
+      "source_type": {
+        "label": "同期先",
+        "project": "GitLab プロジェクト",
+        "project_description": "そのプロジェクトのすべてのイシュー。",
+        "group": "GitLab グループ",
+        "group_description": "サブグループを含む、グループ内の全プロジェクトのイシュー。"
+      },
+      "source": {
+        "project_label": "GitLab プロジェクト",
+        "project_placeholder": "GitLab プロジェクトを選択",
+        "group_label": "GitLab グループ",
+        "group_placeholder": "GitLab グループを選択",
+        "search": "GitLab を検索",
+        "searching": "検索中……",
+        "error": "GitLab を検索できませんでした。"
+      },
+      "default_project": {
+        "label": "デフォルトの GitLab プロジェクト",
+        "description": "新しい作業項目はこのプロジェクトに作成されます。{label} のように別のプロジェクトを示すラベルを付けると、そのプロジェクトに作成されます。Plane はグループ内の各プロジェクトのラベルを追加します。",
+        "empty": "このグループにはプロジェクトがありません。",
+        "error": "このグループのプロジェクトを読み込めませんでした。"
+      },
+      "confidential": {
+        "label": "非公開イシューを含める",
+        "description": "この Plane プロジェクトのすべてのメンバーに、非公開イシューと内部メモが表示されます。"
+      },
+      "import_note": "既存の GitLab イシューはすべてインポートされます。このプロジェクトにすでにある作業項目は Plane にのみ残ります。",
+      "start": "同期を開始",
+      "run": "今すぐ同期",
+      "status": {
+        "active": "同期中",
+        "stopped": "停止中",
+        "last_synced": "最終同期：{time}",
+        "never_synced": "まだ同期されていません",
+        "last_error": "前回の同期に失敗しました"
+      },
+      "stop": {
+        "button": "同期を停止",
+        "title": "GitLab との同期を停止しますか？",
+        "description": "Plane と GitLab の間で変更が反映されなくなります。作業項目と GitLab イシューは保持され、いつでも同期を再開できます。",
+        "loading": "停止中"
+      },
+      "change_source": {
+        "title": "このプロジェクトの同期先を変更しますか？",
+        "description": "新しい同期先に含まれないイシューに紐づく作業項目は、Plane に残りますが同期されなくなり、新しい同期先にも作成されません。新しい同期先の既存イシューはすべてインポートされます。",
+        "button": "同期先を変更",
+        "loading": "保存中"
+      },
+      "toast": {
+        "started": "同期を開始しました",
+        "started_message": "変更はまもなく表示されます。",
+        "stopped": "同期を停止しました",
+        "save_error": "GitLab 同期を保存できませんでした",
+        "run_error": "同期を開始できませんでした",
+        "stop_error": "同期を停止できませんでした"
+      },
+      "create_step": {
+        "title": "このプロジェクトを GitLab に連携しますか？",
+        "description": "{project} を作成しました。今すぐ連携することも、後でプロジェクト設定から連携することもできます。",
+        "skip": "スキップ",
+        "link": "GitLab に連携"
+      }
     }
   }
 }

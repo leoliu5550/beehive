@@ -1,0 +1,106 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { API_BASE_URL } from "@plane/constants";
+import type {
+  TGitlabConnection,
+  TGitlabConnectionPayload,
+  TGitlabProjectSync,
+  TGitlabProjectSyncPayload,
+  TGitlabSource,
+  TGitlabSourceType,
+} from "@plane/types";
+import { APIService } from "@/services/api.service";
+
+export class GitlabService extends APIService {
+  constructor() {
+    super(API_BASE_URL);
+  }
+
+  async getConnection(workspaceSlug: string): Promise<TGitlabConnection | null> {
+    return this.get(`/api/workspaces/${workspaceSlug}/gitlab/connection/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async createConnection(workspaceSlug: string, data: TGitlabConnectionPayload): Promise<TGitlabConnection> {
+    return this.post(`/api/workspaces/${workspaceSlug}/gitlab/connection/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async updateConnection(workspaceSlug: string, data: Partial<TGitlabConnectionPayload>): Promise<TGitlabConnection> {
+    return this.patch(`/api/workspaces/${workspaceSlug}/gitlab/connection/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async deleteConnection(workspaceSlug: string): Promise<void> {
+    return this.delete(`/api/workspaces/${workspaceSlug}/gitlab/connection/`)
+      .then(() => undefined)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async searchSources(workspaceSlug: string, type: TGitlabSourceType, search: string): Promise<TGitlabSource[]> {
+    return this.get(`/api/workspaces/${workspaceSlug}/gitlab/sources/`, { params: { type, search } })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async getGroupProjects(workspaceSlug: string, groupId: number): Promise<TGitlabSource[]> {
+    return this.get(`/api/workspaces/${workspaceSlug}/gitlab/groups/${groupId}/projects/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async getProjectSync(workspaceSlug: string, projectId: string): Promise<TGitlabProjectSync | null> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async saveProjectSync(
+    workspaceSlug: string,
+    projectId: string,
+    data: TGitlabProjectSyncPayload
+  ): Promise<TGitlabProjectSync> {
+    return this.put(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async stopProjectSync(workspaceSlug: string, projectId: string): Promise<void> {
+    return this.delete(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/`)
+      .then(() => undefined)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async runProjectSync(workspaceSlug: string, projectId: string): Promise<void> {
+    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/run/`)
+      .then(() => undefined)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+}

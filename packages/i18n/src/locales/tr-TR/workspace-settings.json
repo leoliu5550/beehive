@@ -152,6 +152,34 @@
         },
         "expired": "Süresi doldu",
         "not_used_yet": "Henüz kullanılmadı"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "Projelerin iş öğelerini GitLab konularıyla eşitleyebilmesi için GitLab sunucunuzu bağlayın.",
+        "url_label": "GitLab URL'si",
+        "url_invalid": "http:// veya https:// ile başlayan bir URL girin.",
+        "token_label": "Erişim tokenı",
+        "token_description": "Token için api kapsamı ve eşitlemek istediğiniz her GitLab projesinde Maintainer rolü gerekir.",
+        "token_keep": "Mevcut tokenı korumak için boş bırakın.",
+        "token_required": "Erişim tokenı gereklidir.",
+        "token_required_for_url": "URL'yi değiştirmek için erişim tokenını yeniden girin.",
+        "connect": "Bağla",
+        "connected_as": "{username} olarak bağlandı",
+        "edit": "Bağlantıyı düzenle",
+        "load_error": "GitLab bağlantısı yüklenemedi.",
+        "toast": {
+          "connected": "GitLab bağlandı",
+          "updated": "GitLab bağlantısı güncellendi",
+          "save_error": "GitLab bağlantısı kaydedilemedi",
+          "disconnected": "GitLab bağlantısı kesildi",
+          "disconnect_error": "GitLab bağlantısı kesilemedi"
+        },
+        "disconnect": {
+          "button": "Bağlantıyı kes",
+          "title": "GitLab bağlantısı kesilsin mi?",
+          "description": "Bu çalışma alanındaki tüm projelerde eşitleme durur. İş öğeleri ve GitLab konuları korunur. Yeniden bağlandıktan sonra eşitlemeyi her projede tekrar başlatın.",
+          "loading": "Bağlantı kesiliyor"
+        }
       }
     }
   }

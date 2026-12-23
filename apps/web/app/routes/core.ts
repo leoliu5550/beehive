@@ -282,6 +282,10 @@ export const coreRoutes: RouteConfigEntry[] = [
             ":workspaceSlug/settings/webhooks/:webhookId",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/webhooks/[webhookId]/page.tsx"
           ),
+          route(
+            ":workspaceSlug/settings/gitlab",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/gitlab/page.tsx"
+          ),
         ]),
 
         // --------------------------------------------------------------------
@@ -345,6 +349,11 @@ export const coreRoutes: RouteConfigEntry[] = [
                 "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/automations/page.tsx"
               ),
             ]),
+            // Project GitLab sync
+            route(
+              ":workspaceSlug/settings/projects/:projectId/gitlab",
+              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/gitlab/page.tsx"
+            ),
           ]),
         ]),
       ]),

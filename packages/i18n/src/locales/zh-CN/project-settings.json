@@ -182,6 +182,80 @@
         "toggle_title": "启用接收",
         "toggle_description": "允许项目成员在应用中创建接收请求。"
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "GitLab 同步",
+      "description": "让此项目的工作项与 GitLab 议题保持双向同步。",
+      "no_connection": {
+        "title": "尚未连接 GitLab",
+        "admin_description": "请先在工作区设置中连接 GitLab，然后选择此项目的同步对象。",
+        "member_description": "请联系工作区管理员，在工作区设置中连接 GitLab。",
+        "action": "打开工作区设置"
+      },
+      "load_error": "无法加载 GitLab 设置。",
+      "source_type": {
+        "label": "同步对象",
+        "project": "单个 GitLab 项目",
+        "project_description": "该项目的所有议题。",
+        "group": "整个 GitLab 群组",
+        "group_description": "群组内所有项目的议题，包括子群组。"
+      },
+      "source": {
+        "project_label": "GitLab 项目",
+        "project_placeholder": "选择 GitLab 项目",
+        "group_label": "GitLab 群组",
+        "group_placeholder": "选择 GitLab 群组",
+        "search": "搜索 GitLab",
+        "searching": "正在搜索……",
+        "error": "无法搜索 GitLab。"
+      },
+      "default_project": {
+        "label": "默认 GitLab 项目",
+        "description": "新的工作项默认会创建在这个 GitLab 项目中；如需改为其他项目，请添加对应的标签，例如 {label}。Plane 会为群组中的每个项目创建一个这样的标签。",
+        "empty": "此群组没有任何项目。",
+        "error": "无法加载此群组的项目。"
+      },
+      "confidential": {
+        "label": "包含机密议题",
+        "description": "此 Plane 项目的所有成员都会看到机密议题和内部备注。"
+      },
+      "import_note": "所有现有的 GitLab 议题都会导入。此项目中原有的工作项仅保留在 Plane 中。",
+      "start": "开始同步",
+      "run": "立即同步",
+      "status": {
+        "active": "同步中",
+        "stopped": "已停止",
+        "last_synced": "上次同步时间：{time}",
+        "never_synced": "尚未同步",
+        "last_error": "上次同步失败"
+      },
+      "stop": {
+        "button": "停止同步",
+        "title": "要停止与 GitLab 同步吗？",
+        "description": "Plane 与 GitLab 之间的更改将不再相互同步。工作项和 GitLab 议题都会保留，您可以随时重新开始同步。",
+        "loading": "正在停止"
+      },
+      "change_source": {
+        "title": "要更改此项目的同步对象吗？",
+        "description": "如果工作项关联的议题不在新的同步对象中，这些工作项会保留在 Plane 中，但会停止同步，也不会在新的同步对象中创建。新同步对象的所有现有议题都会导入。",
+        "button": "更改同步对象",
+        "loading": "正在保存"
+      },
+      "toast": {
+        "started": "已开始同步",
+        "started_message": "更改很快就会显示。",
+        "stopped": "已停止同步",
+        "save_error": "无法保存 GitLab 同步设置",
+        "run_error": "无法开始同步",
+        "stop_error": "无法停止同步"
+      },
+      "create_step": {
+        "title": "要将此项目关联到 GitLab 吗？",
+        "description": "已创建 {project}。您可以现在关联，也可以稍后在项目设置中关联。",
+        "skip": "跳过",
+        "link": "关联到 GitLab"
+      }
     }
   }
 }

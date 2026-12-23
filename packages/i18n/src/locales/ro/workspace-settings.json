@@ -152,6 +152,34 @@
         },
         "expired": "Expirat",
         "not_used_yet": "Încă neutilizat"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "Conectați serverul GitLab pentru ca proiectele să își poată sincroniza activitățile cu tichetele GitLab.",
+        "url_label": "URL GitLab",
+        "url_invalid": "Introduceți un URL care începe cu http:// sau https://.",
+        "token_label": "Token de acces",
+        "token_description": "Tokenul are nevoie de domeniul api și de rolul Maintainer în fiecare proiect GitLab pe care doriți să îl sincronizați.",
+        "token_keep": "Lăsați necompletat pentru a păstra tokenul actual.",
+        "token_required": "Tokenul de acces este obligatoriu.",
+        "token_required_for_url": "Introduceți din nou tokenul de acces pentru a schimba URL-ul.",
+        "connect": "Conectează",
+        "connected_as": "Conectat ca {username}",
+        "edit": "Editează conexiunea",
+        "load_error": "Conexiunea GitLab nu a putut fi încărcată.",
+        "toast": {
+          "connected": "GitLab a fost conectat",
+          "updated": "Conexiunea GitLab a fost actualizată",
+          "save_error": "Conexiunea GitLab nu a putut fi salvată",
+          "disconnected": "GitLab a fost deconectat",
+          "disconnect_error": "GitLab nu a putut fi deconectat"
+        },
+        "disconnect": {
+          "button": "Deconectează",
+          "title": "Deconectați GitLab?",
+          "description": "Sincronizarea se oprește în toate proiectele din acest spațiu de lucru. Activitățile și tichetele GitLab sunt păstrate. După reconectare, porniți din nou sincronizarea în fiecare proiect.",
+          "loading": "Se deconectează"
+        }
       }
     }
   }

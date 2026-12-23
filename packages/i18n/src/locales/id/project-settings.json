@@ -182,6 +182,80 @@
         "toggle_title": "Aktifkan penerimaan",
         "toggle_description": "Izinkan anggota proyek membuat permintaan penerimaan dalam aplikasi."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "Sinkronisasi GitLab",
+      "description": "Jaga agar item kerja proyek ini dan issue GitLab tetap sinkron dua arah.",
+      "no_connection": {
+        "title": "GitLab belum terhubung",
+        "admin_description": "Hubungkan GitLab terlebih dahulu di pengaturan ruang kerja, lalu pilih tujuan sinkronisasi proyek ini.",
+        "member_description": "Minta admin ruang kerja untuk menghubungkan GitLab di pengaturan ruang kerja.",
+        "action": "Buka pengaturan ruang kerja"
+      },
+      "load_error": "Pengaturan GitLab tidak dapat dimuat.",
+      "source_type": {
+        "label": "Sinkronkan dengan",
+        "project": "Satu proyek GitLab",
+        "project_description": "Semua issue dari proyek tersebut.",
+        "group": "Satu grup GitLab",
+        "group_description": "Issue dari setiap proyek dalam grup, termasuk subgrupnya."
+      },
+      "source": {
+        "project_label": "Proyek GitLab",
+        "project_placeholder": "Pilih proyek GitLab",
+        "group_label": "Grup GitLab",
+        "group_placeholder": "Pilih grup GitLab",
+        "search": "Cari di GitLab",
+        "searching": "Mencari…",
+        "error": "Pencarian di GitLab gagal."
+      },
+      "default_project": {
+        "label": "Proyek GitLab default",
+        "description": "Item kerja baru masuk ke proyek ini, kecuali memiliki label yang menyebutkan proyek lain, misalnya {label}. Plane menambahkan satu label untuk setiap proyek dalam grup.",
+        "empty": "Grup ini tidak memiliki proyek.",
+        "error": "Proyek dalam grup ini tidak dapat dimuat."
+      },
+      "confidential": {
+        "label": "Sertakan issue rahasia",
+        "description": "Semua anggota proyek Plane ini akan melihat issue rahasia dan catatan internal."
+      },
+      "import_note": "Semua issue GitLab yang ada akan diimpor. Item kerja yang sudah ada di proyek ini tetap hanya berada di Plane.",
+      "start": "Mulai sinkronisasi",
+      "run": "Sinkronkan sekarang",
+      "status": {
+        "active": "Menyinkronkan",
+        "stopped": "Dihentikan",
+        "last_synced": "Terakhir disinkronkan: {time}",
+        "never_synced": "Belum disinkronkan",
+        "last_error": "Sinkronisasi terakhir gagal"
+      },
+      "stop": {
+        "button": "Hentikan sinkronisasi",
+        "title": "Hentikan sinkronisasi dengan GitLab?",
+        "description": "Perubahan tidak lagi disalin antara Plane dan GitLab. Item kerja dan issue GitLab tetap disimpan, dan Anda dapat memulai sinkronisasi lagi kapan saja.",
+        "loading": "Menghentikan"
+      },
+      "change_source": {
+        "title": "Ubah sumber sinkronisasi proyek ini?",
+        "description": "Item kerja yang tertaut ke issue di luar sumber baru tetap berada di Plane, tetapi tidak lagi disinkronkan dan tidak dibuat di sumber baru. Semua issue yang ada di sumber baru akan diimpor.",
+        "button": "Ubah sumber",
+        "loading": "Menyimpan"
+      },
+      "toast": {
+        "started": "Sinkronisasi dimulai",
+        "started_message": "Perubahan akan segera muncul.",
+        "stopped": "Sinkronisasi dihentikan",
+        "save_error": "Sinkronisasi GitLab tidak dapat disimpan",
+        "run_error": "Sinkronisasi tidak dapat dimulai",
+        "stop_error": "Sinkronisasi tidak dapat dihentikan"
+      },
+      "create_step": {
+        "title": "Tautkan proyek ini ke GitLab?",
+        "description": "{project} telah dibuat. Anda dapat menautkannya sekarang, atau nanti di pengaturan proyek.",
+        "skip": "Lewati",
+        "link": "Tautkan ke GitLab"
+      }
     }
   }
 }

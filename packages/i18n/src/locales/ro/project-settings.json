@@ -182,6 +182,80 @@
         "toggle_title": "Activați recepția",
         "toggle_description": "Permiteți membrilor proiectului să creeze solicitări de recepție în aplicație."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "Sincronizare GitLab",
+      "description": "Păstrați activitățile acestui proiect și tichetele GitLab sincronizate, în ambele sensuri.",
+      "no_connection": {
+        "title": "GitLab nu este conectat încă",
+        "admin_description": "Conectați mai întâi GitLab în setările spațiului de lucru, apoi alegeți cu ce se sincronizează acest proiect.",
+        "member_description": "Cereți unui administrator al spațiului de lucru să conecteze GitLab în setările spațiului de lucru.",
+        "action": "Deschide setările spațiului de lucru"
+      },
+      "load_error": "Setările GitLab nu au putut fi încărcate.",
+      "source_type": {
+        "label": "Sincronizare cu",
+        "project": "Un proiect GitLab",
+        "project_description": "Toate tichetele acelui proiect.",
+        "group": "Un grup GitLab",
+        "group_description": "Tichetele tuturor proiectelor din grup, inclusiv ale subgrupurilor."
+      },
+      "source": {
+        "project_label": "Proiect GitLab",
+        "project_placeholder": "Alegeți un proiect GitLab",
+        "group_label": "Grup GitLab",
+        "group_placeholder": "Alegeți un grup GitLab",
+        "search": "Căutare în GitLab",
+        "searching": "Se caută…",
+        "error": "Căutarea în GitLab nu a reușit."
+      },
+      "default_project": {
+        "label": "Proiect GitLab implicit",
+        "description": "Activitățile noi ajung în acest proiect, cu excepția celor care au o etichetă ce indică alt proiect, de exemplu {label}. Plane adaugă câte o etichetă pentru fiecare proiect din grup.",
+        "empty": "Acest grup nu are proiecte.",
+        "error": "Proiectele acestui grup nu au putut fi încărcate."
+      },
+      "confidential": {
+        "label": "Include tichetele confidențiale",
+        "description": "Toți membrii acestui proiect Plane vor vedea tichetele confidențiale și notele interne."
+      },
+      "import_note": "Toate tichetele GitLab existente sunt importate. Activitățile aflate deja în acest proiect rămân doar în Plane.",
+      "start": "Pornește sincronizarea",
+      "run": "Sincronizează acum",
+      "status": {
+        "active": "Se sincronizează",
+        "stopped": "Oprită",
+        "last_synced": "Ultima sincronizare: {time}",
+        "never_synced": "Nesincronizat încă",
+        "last_error": "Ultima sincronizare a eșuat"
+      },
+      "stop": {
+        "button": "Oprește sincronizarea",
+        "title": "Opriți sincronizarea cu GitLab?",
+        "description": "Modificările nu mai sunt copiate între Plane și GitLab. Activitățile și tichetele GitLab sunt păstrate, iar sincronizarea poate fi pornită din nou oricând.",
+        "loading": "Se oprește"
+      },
+      "change_source": {
+        "title": "Schimbați sursa de sincronizare a acestui proiect?",
+        "description": "Activitățile asociate cu tichete din afara noii surse rămân în Plane, dar nu mai sunt sincronizate și nu sunt create în noua sursă. Toate tichetele existente din noua sursă sunt importate.",
+        "button": "Schimbă sursa",
+        "loading": "Se salvează"
+      },
+      "toast": {
+        "started": "Sincronizarea a pornit",
+        "started_message": "Modificările vor apărea în scurt timp.",
+        "stopped": "Sincronizarea a fost oprită",
+        "save_error": "Sincronizarea GitLab nu a putut fi salvată",
+        "run_error": "Sincronizarea nu a putut fi pornită",
+        "stop_error": "Sincronizarea nu a putut fi oprită"
+      },
+      "create_step": {
+        "title": "Asociați acest proiect cu GitLab?",
+        "description": "Proiectul {project} a fost creat. Îl puteți asocia acum sau mai târziu, din setările proiectului.",
+        "skip": "Omite",
+        "link": "Asociază cu GitLab"
+      }
     }
   }
 }

@@ -182,6 +182,80 @@
         "toggle_title": "Bật tiếp nhận",
         "toggle_description": "Cho phép thành viên dự án tạo yêu cầu tiếp nhận trong ứng dụng."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "Đồng bộ GitLab",
+      "description": "Đồng bộ hai chiều các mục công việc của dự án này với issue trên GitLab.",
+      "no_connection": {
+        "title": "GitLab chưa được kết nối",
+        "admin_description": "Trước tiên hãy kết nối GitLab trong cài đặt không gian làm việc, sau đó chọn đối tượng đồng bộ cho dự án này.",
+        "member_description": "Hãy nhờ quản trị viên không gian làm việc kết nối GitLab trong cài đặt không gian làm việc.",
+        "action": "Mở cài đặt không gian làm việc"
+      },
+      "load_error": "Không thể tải cài đặt GitLab.",
+      "source_type": {
+        "label": "Đồng bộ với",
+        "project": "Một dự án GitLab",
+        "project_description": "Tất cả issue của dự án đó.",
+        "group": "Một nhóm GitLab",
+        "group_description": "Issue của mọi dự án trong nhóm, bao gồm cả các nhóm con."
+      },
+      "source": {
+        "project_label": "Dự án GitLab",
+        "project_placeholder": "Chọn một dự án GitLab",
+        "group_label": "Nhóm GitLab",
+        "group_placeholder": "Chọn một nhóm GitLab",
+        "search": "Tìm trên GitLab",
+        "searching": "Đang tìm kiếm…",
+        "error": "Không thể tìm kiếm trên GitLab."
+      },
+      "default_project": {
+        "label": "Dự án GitLab mặc định",
+        "description": "Mục công việc mới sẽ được tạo trong dự án này, trừ khi có nhãn chỉ định dự án khác, chẳng hạn {label}. Plane thêm một nhãn cho mỗi dự án trong nhóm.",
+        "empty": "Nhóm này không có dự án nào.",
+        "error": "Không thể tải các dự án của nhóm này."
+      },
+      "confidential": {
+        "label": "Bao gồm issue bảo mật",
+        "description": "Mọi thành viên của dự án Plane này sẽ thấy các issue bảo mật và ghi chú nội bộ."
+      },
+      "import_note": "Tất cả issue hiện có trên GitLab sẽ được nhập. Các mục công việc đã có trong dự án này chỉ nằm trong Plane.",
+      "start": "Bắt đầu đồng bộ",
+      "run": "Đồng bộ ngay",
+      "status": {
+        "active": "Đang đồng bộ",
+        "stopped": "Đã dừng",
+        "last_synced": "Đồng bộ lần cuối: {time}",
+        "never_synced": "Chưa đồng bộ",
+        "last_error": "Lần đồng bộ gần nhất không thành công"
+      },
+      "stop": {
+        "button": "Dừng đồng bộ",
+        "title": "Dừng đồng bộ với GitLab?",
+        "description": "Các thay đổi sẽ không còn được sao chép giữa Plane và GitLab. Các mục công việc và issue trên GitLab được giữ lại, và bạn có thể bắt đầu đồng bộ lại bất cứ lúc nào.",
+        "loading": "Đang dừng"
+      },
+      "change_source": {
+        "title": "Thay đổi nguồn đồng bộ của dự án này?",
+        "description": "Các mục công việc liên kết với issue nằm ngoài nguồn mới vẫn ở lại Plane nhưng ngừng đồng bộ và không được tạo trong nguồn mới. Tất cả issue hiện có của nguồn mới sẽ được nhập.",
+        "button": "Thay đổi nguồn",
+        "loading": "Đang lưu"
+      },
+      "toast": {
+        "started": "Đã bắt đầu đồng bộ",
+        "started_message": "Các thay đổi sẽ sớm xuất hiện.",
+        "stopped": "Đã dừng đồng bộ",
+        "save_error": "Không thể lưu cấu hình đồng bộ GitLab",
+        "run_error": "Không thể bắt đầu đồng bộ",
+        "stop_error": "Không thể dừng đồng bộ"
+      },
+      "create_step": {
+        "title": "Liên kết dự án này với GitLab?",
+        "description": "Đã tạo {project}. Bạn có thể liên kết ngay bây giờ hoặc sau này trong cài đặt dự án.",
+        "skip": "Bỏ qua",
+        "link": "Liên kết với GitLab"
+      }
     }
   }
 }

@@ -152,6 +152,34 @@
         },
         "expired": "Kedaluwarsa",
         "not_used_yet": "Belum digunakan"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "Hubungkan server GitLab Anda agar proyek dapat menyinkronkan item kerja dengan issue GitLab.",
+        "url_label": "URL GitLab",
+        "url_invalid": "Masukkan URL yang diawali dengan http:// atau https://.",
+        "token_label": "Token akses",
+        "token_description": "Token memerlukan cakupan api dan peran Maintainer di setiap proyek GitLab yang ingin Anda sinkronkan.",
+        "token_keep": "Biarkan kosong untuk tetap memakai token saat ini.",
+        "token_required": "Token akses wajib diisi.",
+        "token_required_for_url": "Masukkan kembali token akses untuk mengubah URL.",
+        "connect": "Hubungkan",
+        "connected_as": "Terhubung sebagai {username}",
+        "edit": "Edit koneksi",
+        "load_error": "Koneksi GitLab tidak dapat dimuat.",
+        "toast": {
+          "connected": "GitLab terhubung",
+          "updated": "Koneksi GitLab diperbarui",
+          "save_error": "Koneksi GitLab tidak dapat disimpan",
+          "disconnected": "Koneksi GitLab diputus",
+          "disconnect_error": "Koneksi GitLab tidak dapat diputus"
+        },
+        "disconnect": {
+          "button": "Putuskan koneksi",
+          "title": "Putuskan koneksi GitLab?",
+          "description": "Sinkronisasi berhenti di semua proyek dalam ruang kerja ini. Item kerja dan issue GitLab tetap disimpan. Setelah terhubung kembali, mulai lagi sinkronisasi di setiap proyek.",
+          "loading": "Memutuskan koneksi"
+        }
       }
     }
   }

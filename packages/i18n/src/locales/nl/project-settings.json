@@ -182,6 +182,80 @@
         "toggle_title": "Intake inschakelen",
         "toggle_description": "Laat projectleden in-app intakeverzoeken aanmaken."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "GitLab-synchronisatie",
+      "description": "Houd de werkitems van dit project en GitLab-issues in beide richtingen gesynchroniseerd.",
+      "no_connection": {
+        "title": "GitLab is nog niet verbonden",
+        "admin_description": "Verbind eerst GitLab in de werkruimte-instellingen en kies daarna waarmee dit project synchroniseert.",
+        "member_description": "Vraag een beheerder van de werkruimte om GitLab te verbinden in de werkruimte-instellingen.",
+        "action": "Werkruimte-instellingen openen"
+      },
+      "load_error": "De GitLab-instellingen konden niet worden geladen.",
+      "source_type": {
+        "label": "Synchroniseren met",
+        "project": "Een GitLab-project",
+        "project_description": "Alle issues van dat project.",
+        "group": "Een GitLab-groep",
+        "group_description": "De issues van alle projecten in de groep, inclusief subgroepen."
+      },
+      "source": {
+        "project_label": "GitLab-project",
+        "project_placeholder": "Kies een GitLab-project",
+        "group_label": "GitLab-groep",
+        "group_placeholder": "Kies een GitLab-groep",
+        "search": "Zoeken in GitLab",
+        "searching": "Zoeken…",
+        "error": "Er kon niet in GitLab worden gezocht."
+      },
+      "default_project": {
+        "label": "Standaard GitLab-project",
+        "description": "Nieuwe werkitems gaan naar dit project, tenzij ze een label hebben dat een ander project noemt, zoals {label}. Plane voegt een label toe voor elk project in de groep.",
+        "empty": "Deze groep heeft geen projecten.",
+        "error": "De projecten van deze groep konden niet worden geladen."
+      },
+      "confidential": {
+        "label": "Vertrouwelijke issues opnemen",
+        "description": "Alle leden van dit Plane-project krijgen vertrouwelijke issues en interne notities te zien."
+      },
+      "import_note": "Alle bestaande GitLab-issues worden geïmporteerd. Werkitems die al in dit project staan, blijven alleen in Plane.",
+      "start": "Synchronisatie starten",
+      "run": "Nu synchroniseren",
+      "status": {
+        "active": "Synchroniseert",
+        "stopped": "Gestopt",
+        "last_synced": "Laatst gesynchroniseerd: {time}",
+        "never_synced": "Nog niet gesynchroniseerd",
+        "last_error": "De laatste synchronisatie is mislukt"
+      },
+      "stop": {
+        "button": "Synchronisatie stoppen",
+        "title": "Synchronisatie met GitLab stoppen?",
+        "description": "Wijzigingen worden niet meer gekopieerd tussen Plane en GitLab. Werkitems en GitLab-issues blijven behouden en je kunt de synchronisatie altijd opnieuw starten.",
+        "loading": "Bezig met stoppen"
+      },
+      "change_source": {
+        "title": "De synchronisatiebron van dit project wijzigen?",
+        "description": "Werkitems die gekoppeld zijn aan issues buiten de nieuwe bron blijven in Plane, maar worden niet meer gesynchroniseerd en niet in de nieuwe bron aangemaakt. Alle bestaande issues van de nieuwe bron worden geïmporteerd.",
+        "button": "Bron wijzigen",
+        "loading": "Bezig met opslaan"
+      },
+      "toast": {
+        "started": "Synchronisatie gestart",
+        "started_message": "De wijzigingen verschijnen binnenkort.",
+        "stopped": "Synchronisatie gestopt",
+        "save_error": "De GitLab-synchronisatie kon niet worden opgeslagen",
+        "run_error": "De synchronisatie kon niet worden gestart",
+        "stop_error": "De synchronisatie kon niet worden gestopt"
+      },
+      "create_step": {
+        "title": "Dit project aan GitLab koppelen?",
+        "description": "{project} is aangemaakt. Je kunt het nu koppelen, of later in de projectinstellingen.",
+        "skip": "Overslaan",
+        "link": "Aan GitLab koppelen"
+      }
     }
   }
 }

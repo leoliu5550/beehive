@@ -182,6 +182,80 @@
         "toggle_title": "Alımı etkinleştir",
         "toggle_description": "Proje üyelerinin uygulama içinde alım talepleri oluşturmasına izin verin."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "GitLab eşitlemesi",
+      "description": "Bu projenin iş öğelerini ve GitLab konularını iki yönlü olarak eşitleyin.",
+      "no_connection": {
+        "title": "GitLab henüz bağlı değil",
+        "admin_description": "Önce çalışma alanı ayarlarında GitLab'ı bağlayın, ardından bu projenin neyle eşitleneceğini seçin.",
+        "member_description": "Bir çalışma alanı yöneticisinden çalışma alanı ayarlarında GitLab'ı bağlamasını isteyin.",
+        "action": "Çalışma alanı ayarlarını aç"
+      },
+      "load_error": "GitLab ayarları yüklenemedi.",
+      "source_type": {
+        "label": "Eşitleme hedefi",
+        "project": "Bir GitLab projesi",
+        "project_description": "Bu projenin tüm konuları.",
+        "group": "Bir GitLab grubu",
+        "group_description": "Alt gruplar dahil, gruptaki tüm projelerin konuları."
+      },
+      "source": {
+        "project_label": "GitLab projesi",
+        "project_placeholder": "Bir GitLab projesi seçin",
+        "group_label": "GitLab grubu",
+        "group_placeholder": "Bir GitLab grubu seçin",
+        "search": "GitLab'da ara",
+        "searching": "Aranıyor…",
+        "error": "GitLab'da arama yapılamadı."
+      },
+      "default_project": {
+        "label": "Varsayılan GitLab projesi",
+        "description": "Yeni iş öğeleri, {label} gibi başka bir projeyi belirten bir etiket taşımadıkça bu projeye eklenir. Plane, gruptaki her proje için bir etiket ekler.",
+        "empty": "Bu grupta proje yok.",
+        "error": "Bu grubun projeleri yüklenemedi."
+      },
+      "confidential": {
+        "label": "Gizli konuları dahil et",
+        "description": "Bu Plane projesinin tüm üyeleri gizli konuları ve dahili notları görür."
+      },
+      "import_note": "Mevcut tüm GitLab konuları içe aktarılır. Bu projede zaten bulunan iş öğeleri yalnızca Plane'de kalır.",
+      "start": "Eşitlemeyi başlat",
+      "run": "Şimdi eşitle",
+      "status": {
+        "active": "Eşitleniyor",
+        "stopped": "Durduruldu",
+        "last_synced": "Son eşitleme: {time}",
+        "never_synced": "Henüz eşitlenmedi",
+        "last_error": "Son eşitleme başarısız oldu"
+      },
+      "stop": {
+        "button": "Eşitlemeyi durdur",
+        "title": "GitLab ile eşitleme durdurulsun mu?",
+        "description": "Değişiklikler artık Plane ile GitLab arasında kopyalanmaz. İş öğeleri ve GitLab konuları korunur; eşitlemeyi istediğiniz zaman yeniden başlatabilirsiniz.",
+        "loading": "Durduruluyor"
+      },
+      "change_source": {
+        "title": "Bu projenin eşitleme kaynağı değiştirilsin mi?",
+        "description": "Yeni kaynağın dışındaki konulara bağlı iş öğeleri Plane'de kalır ancak artık eşitlenmez ve yeni kaynakta oluşturulmaz. Yeni kaynaktaki mevcut tüm konular içe aktarılır.",
+        "button": "Kaynağı değiştir",
+        "loading": "Kaydediliyor"
+      },
+      "toast": {
+        "started": "Eşitleme başlatıldı",
+        "started_message": "Değişiklikler kısa süre içinde görünecek.",
+        "stopped": "Eşitleme durduruldu",
+        "save_error": "GitLab eşitlemesi kaydedilemedi",
+        "run_error": "Eşitleme başlatılamadı",
+        "stop_error": "Eşitleme durdurulamadı"
+      },
+      "create_step": {
+        "title": "Bu proje GitLab'a bağlansın mı?",
+        "description": "{project} oluşturuldu. Şimdi veya daha sonra proje ayarlarından bağlayabilirsiniz.",
+        "skip": "Atla",
+        "link": "GitLab'a bağla"
+      }
     }
   }
 }

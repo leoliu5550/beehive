@@ -182,6 +182,80 @@
         "toggle_title": "Enable intake",
         "toggle_description": "Let project members create in app intake requests."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "GitLab sync",
+      "description": "Keep the work items of this project and GitLab issues in sync, in both directions.",
+      "no_connection": {
+        "title": "GitLab is not connected yet",
+        "admin_description": "Connect GitLab in the workspace settings first, then choose what this project syncs with.",
+        "member_description": "Ask a workspace admin to connect GitLab in the workspace settings.",
+        "action": "Open workspace settings"
+      },
+      "load_error": "The GitLab settings could not be loaded.",
+      "source_type": {
+        "label": "Sync with",
+        "project": "A GitLab project",
+        "project_description": "All issues of that project.",
+        "group": "A GitLab group",
+        "group_description": "The issues of every project in the group, including its subgroups."
+      },
+      "source": {
+        "project_label": "GitLab project",
+        "project_placeholder": "Choose a GitLab project",
+        "group_label": "GitLab group",
+        "group_placeholder": "Choose a GitLab group",
+        "search": "Search GitLab",
+        "searching": "Searching…",
+        "error": "GitLab could not be searched."
+      },
+      "default_project": {
+        "label": "Default GitLab project",
+        "description": "New work items go to this project unless they carry a label that names another one, such as {label}. Plane adds a label for each project in the group.",
+        "empty": "This group has no projects.",
+        "error": "The projects of this group could not be loaded."
+      },
+      "confidential": {
+        "label": "Include confidential issues",
+        "description": "Every member of this Plane project will see confidential issues and internal notes."
+      },
+      "import_note": "All existing GitLab issues are imported. Work items that are already in this project stay in Plane only.",
+      "start": "Start syncing",
+      "run": "Sync now",
+      "status": {
+        "active": "Syncing",
+        "stopped": "Stopped",
+        "last_synced": "Last synced {time}",
+        "never_synced": "Not synced yet",
+        "last_error": "The last sync failed"
+      },
+      "stop": {
+        "button": "Stop syncing",
+        "title": "Stop syncing with GitLab?",
+        "description": "Changes are no longer copied between Plane and GitLab. Work items and GitLab issues are kept, and you can start syncing again at any time.",
+        "loading": "Stopping"
+      },
+      "change_source": {
+        "title": "Change what this project syncs with?",
+        "description": "Work items linked to issues outside the new source stay in Plane but stop syncing, and they are not created in the new source. All existing issues of the new source are imported.",
+        "button": "Change source",
+        "loading": "Saving"
+      },
+      "toast": {
+        "started": "Sync started",
+        "started_message": "Changes will show up shortly.",
+        "stopped": "Sync stopped",
+        "save_error": "The GitLab sync could not be saved",
+        "run_error": "The sync could not be started",
+        "stop_error": "The sync could not be stopped"
+      },
+      "create_step": {
+        "title": "Link this project to GitLab?",
+        "description": "{project} has been created. You can link it now, or later in the project settings.",
+        "skip": "Skip",
+        "link": "Link to GitLab"
+      }
     }
   }
 }

@@ -182,6 +182,80 @@
         "toggle_title": "Włącz odbiór",
         "toggle_description": "Pozwól członkom projektu tworzyć żądania odbioru w aplikacji."
       }
+    },
+    "gitlab": {
+      "label": "GitLab",
+      "heading": "Synchronizacja z GitLab",
+      "description": "Synchronizuj elementy pracy tego projektu i zgłoszenia GitLab w obu kierunkach.",
+      "no_connection": {
+        "title": "GitLab nie jest jeszcze połączony",
+        "admin_description": "Najpierw połącz GitLab w ustawieniach przestrzeni roboczej, a następnie wybierz, z czym synchronizować ten projekt.",
+        "member_description": "Poproś administratora przestrzeni roboczej o połączenie GitLab w ustawieniach przestrzeni roboczej.",
+        "action": "Otwórz ustawienia przestrzeni roboczej"
+      },
+      "load_error": "Nie udało się wczytać ustawień GitLab.",
+      "source_type": {
+        "label": "Synchronizuj z",
+        "project": "Projekt GitLab",
+        "project_description": "Wszystkie zgłoszenia tego projektu.",
+        "group": "Grupa GitLab",
+        "group_description": "Zgłoszenia ze wszystkich projektów w grupie, łącznie z podgrupami."
+      },
+      "source": {
+        "project_label": "Projekt GitLab",
+        "project_placeholder": "Wybierz projekt GitLab",
+        "group_label": "Grupa GitLab",
+        "group_placeholder": "Wybierz grupę GitLab",
+        "search": "Szukaj w GitLab",
+        "searching": "Wyszukiwanie…",
+        "error": "Nie udało się przeszukać GitLab."
+      },
+      "default_project": {
+        "label": "Domyślny projekt GitLab",
+        "description": "Nowe elementy pracy trafiają do tego projektu, chyba że mają etykietę wskazującą inny, na przykład {label}. Plane dodaje etykietę dla każdego projektu w grupie.",
+        "empty": "Ta grupa nie ma żadnych projektów.",
+        "error": "Nie udało się wczytać projektów tej grupy."
+      },
+      "confidential": {
+        "label": "Uwzględnij poufne zgłoszenia",
+        "description": "Wszyscy członkowie tego projektu Plane zobaczą poufne zgłoszenia i notatki wewnętrzne."
+      },
+      "import_note": "Wszystkie istniejące zgłoszenia GitLab zostaną zaimportowane. Elementy pracy, które już są w tym projekcie, pozostaną tylko w Plane.",
+      "start": "Rozpocznij synchronizację",
+      "run": "Synchronizuj teraz",
+      "status": {
+        "active": "Synchronizacja aktywna",
+        "stopped": "Zatrzymana",
+        "last_synced": "Ostatnia synchronizacja: {time}",
+        "never_synced": "Jeszcze nie zsynchronizowano",
+        "last_error": "Ostatnia synchronizacja nie powiodła się"
+      },
+      "stop": {
+        "button": "Zatrzymaj synchronizację",
+        "title": "Zatrzymać synchronizację z GitLab?",
+        "description": "Zmiany nie będą już kopiowane między Plane a GitLab. Elementy pracy i zgłoszenia GitLab zostaną zachowane, a synchronizację można w każdej chwili uruchomić ponownie.",
+        "loading": "Zatrzymywanie"
+      },
+      "change_source": {
+        "title": "Zmienić źródło synchronizacji tego projektu?",
+        "description": "Elementy pracy powiązane ze zgłoszeniami spoza nowego źródła pozostaną w Plane, ale nie będą już synchronizowane ani tworzone w nowym źródle. Wszystkie istniejące zgłoszenia z nowego źródła zostaną zaimportowane.",
+        "button": "Zmień źródło",
+        "loading": "Zapisywanie"
+      },
+      "toast": {
+        "started": "Rozpoczęto synchronizację",
+        "started_message": "Zmiany pojawią się wkrótce.",
+        "stopped": "Zatrzymano synchronizację",
+        "save_error": "Nie udało się zapisać synchronizacji z GitLab",
+        "run_error": "Nie udało się rozpocząć synchronizacji",
+        "stop_error": "Nie udało się zatrzymać synchronizacji"
+      },
+      "create_step": {
+        "title": "Powiązać ten projekt z GitLab?",
+        "description": "Utworzono projekt {project}. Można powiązać go teraz lub później w ustawieniach projektu.",
+        "skip": "Pomiń",
+        "link": "Powiąż z GitLab"
+      }
     }
   }
 }

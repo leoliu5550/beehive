@@ -152,6 +152,34 @@
         },
         "expired": "期限切れ",
         "not_used_yet": "未使用"
+      },
+      "gitlab": {
+        "title": "GitLab",
+        "description": "GitLab サーバーを接続すると、プロジェクトの作業項目を GitLab イシューと同期できます。",
+        "url_label": "GitLab の URL",
+        "url_invalid": "http:// または https:// で始まる URL を入力してください。",
+        "token_label": "アクセストークン",
+        "token_description": "トークンには api スコープと、同期するすべての GitLab プロジェクトでの Maintainer ロールが必要です。",
+        "token_keep": "現在のトークンを維持する場合は空欄のままにしてください。",
+        "token_required": "アクセストークンは必須です。",
+        "token_required_for_url": "URL を変更するには、アクセストークンをもう一度入力してください。",
+        "connect": "接続",
+        "connected_as": "{username} として接続済み",
+        "edit": "接続を編集",
+        "load_error": "GitLab の接続を読み込めませんでした。",
+        "toast": {
+          "connected": "GitLab を接続しました",
+          "updated": "GitLab の接続を更新しました",
+          "save_error": "GitLab の接続を保存できませんでした",
+          "disconnected": "GitLab の接続を解除しました",
+          "disconnect_error": "GitLab の接続を解除できませんでした"
+        },
+        "disconnect": {
+          "button": "接続を解除",
+          "title": "GitLab の接続を解除しますか？",
+          "description": "このワークスペースのすべてのプロジェクトで同期が停止します。作業項目と GitLab イシューは保持されます。再接続後、各プロジェクトで同期を再開してください。",
+          "loading": "接続を解除中"
+        }
       }
     }
   }
