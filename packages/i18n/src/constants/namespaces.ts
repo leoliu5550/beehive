@@ -21,6 +21,7 @@ export const NAMESPACES = [
   "notification",
   "onboarding",
   "page",
+  "planning",
   "power-k",
   "project",
   "project-settings",

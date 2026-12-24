@@ -199,6 +199,10 @@
         "member_description": "Požiadajte správcu pracovného priestoru, aby pripojil GitLab v nastaveniach pracovného priestoru.",
         "action": "Otvoriť nastavenia pracovného priestoru"
       },
+      "not_linked": {
+        "title": "Tento projekt ešte nie je prepojený s GitLabom",
+        "description": "Požiadajte správcu pracovného priestoru, aby vybral projekt alebo skupinu v GitLabe."
+      },
       "load_error": "Nastavenia GitLabu sa nepodarilo načítať.",
       "source_type": {
         "label": "Synchronizovať s",
@@ -214,7 +218,8 @@
         "group_placeholder": "Vyberte skupinu GitLabu",
         "search": "Hľadať v GitLabe",
         "searching": "Vyhľadáva sa…",
-        "error": "V GitLabe sa nepodarilo vyhľadávať."
+        "error": "V GitLabe sa nepodarilo vyhľadávať.",
+        "admin_only": "S čím sa tento projekt synchronizuje, určuje správca pracovného priestoru."
       },
       "default_project": {
         "label": "Predvolený projekt GitLabu",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Zahrnúť dôverné issues",
-        "description": "Všetci členovia tohto projektu Beehive uvidia dôverné issues a interné poznámky."
+        "description": "Všetci členovia tohto projektu Beehive uvidia dôverné issues a interné poznámky.",
+        "admin_only": "Zapnúť to môže iba správca pracovného priestoru."
       },
       "import_note": "Všetky existujúce issues z GitLabu sa importujú. Pracovné položky, ktoré už v tomto projekte sú, zostanú iba v Beehive.",
       "start": "Spustiť synchronizáciu",
@@ -275,7 +281,10 @@
         "title": "Prepojiť tento projekt s GitLabom?",
         "description": "Projekt {project} bol vytvorený. Môžete ho prepojiť teraz alebo neskôr v nastaveniach projektu.",
         "skip": "Preskočiť",
-        "link": "Prepojiť s GitLabom"
+        "link": "Prepojiť s GitLabom",
+        "connect_title": "Pripojiť GitLab?",
+        "connect_description": "Pripojte svoj server GitLab, aby sa pracovné položky projektu {project} a issues z GitLabu synchronizovali. Môžete to urobiť aj neskôr v nastaveniach pracovného priestoru.",
+        "ask_admin": "Ak chcete tento projekt prepojiť s GitLabom, obráťte sa na správcu pracovného priestoru."
       }
     }
   }

@@ -35,34 +35,48 @@ export function GitlabSyncFields(props: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <RadioGroupField<TGitlabSourceType>
-        name="gitlab-source-type"
-        size="lg"
-        density="comfortable"
-        label={t("project_settings.gitlab.source_type.label")}
-        value={form.sourceType}
-        onValueChange={form.changeSourceType}
-        disabled={form.isSubmitting}
-      >
-        <RadioGroupFieldOption
-          value="project"
-          label={t("project_settings.gitlab.source_type.project")}
-          description={t("project_settings.gitlab.source_type.project_description")}
-        />
-        <RadioGroupFieldOption
-          value="group"
-          label={t("project_settings.gitlab.source_type.group")}
-          description={t("project_settings.gitlab.source_type.group_description")}
-        />
-      </RadioGroupField>
-      <GitlabSourceSelect
-        key={form.sourceType}
-        workspaceSlug={form.workspaceSlug}
-        type={form.sourceType}
-        value={form.source}
-        onChange={form.changeSource}
-        disabled={form.isSubmitting}
-      />
+      {form.canChooseSource ? (
+        <>
+          <RadioGroupField<TGitlabSourceType>
+            name="gitlab-source-type"
+            size="lg"
+            density="comfortable"
+            label={t("project_settings.gitlab.source_type.label")}
+            value={form.sourceType}
+            onValueChange={form.changeSourceType}
+            disabled={form.isSubmitting}
+          >
+            <RadioGroupFieldOption
+              value="project"
+              label={t("project_settings.gitlab.source_type.project")}
+              description={t("project_settings.gitlab.source_type.project_description")}
+            />
+            <RadioGroupFieldOption
+              value="group"
+              label={t("project_settings.gitlab.source_type.group")}
+              description={t("project_settings.gitlab.source_type.group_description")}
+            />
+          </RadioGroupField>
+          <GitlabSourceSelect
+            key={form.sourceType}
+            workspaceSlug={form.workspaceSlug}
+            type={form.sourceType}
+            value={form.source}
+            onChange={form.changeSource}
+            disabled={form.isSubmitting}
+          />
+        </>
+      ) : (
+        <div className="flex flex-col gap-1">
+          <p className="text-body-sm-medium text-primary">
+            {form.sourceType === "group"
+              ? t("project_settings.gitlab.source.group_label")
+              : t("project_settings.gitlab.source.project_label")}
+          </p>
+          <p className="text-body-sm-regular break-all text-secondary">{form.source?.full_path}</p>
+          <p className="text-body-xs-regular text-tertiary">{t("project_settings.gitlab.source.admin_only")}</p>
+        </div>
+      )}
       {form.sourceType === "group" && form.source && (
         <ComboboxField<number, TGitlabSource>
           label={t("project_settings.gitlab.default_project.label")}
@@ -97,7 +111,8 @@ export function GitlabSyncFields(props: Props) {
         description={t("project_settings.gitlab.confidential.description")}
         checked={form.includeConfidential}
         onCheckedChange={form.setIncludeConfidential}
-        disabled={form.isSubmitting}
+        hint={form.canIncludeConfidential ? undefined : t("project_settings.gitlab.confidential.admin_only")}
+        disabled={form.isSubmitting || !form.canIncludeConfidential}
       />
       <p className="text-body-xs-regular text-tertiary">{t("project_settings.gitlab.import_note")}</p>
     </div>

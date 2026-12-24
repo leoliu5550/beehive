@@ -199,6 +199,10 @@
         "member_description": "請聯絡工作區管理員，在工作區設定中連接 GitLab。",
         "action": "開啟工作區設定"
       },
+      "not_linked": {
+        "title": "此專案尚未連結到 GitLab",
+        "description": "請聯絡工作區管理員，選擇要同步的 GitLab 專案或群組。"
+      },
       "load_error": "無法載入 GitLab 設定。",
       "source_type": {
         "label": "同步對象",
@@ -214,7 +218,8 @@
         "group_placeholder": "選擇 GitLab 群組",
         "search": "搜尋 GitLab",
         "searching": "搜尋中……",
-        "error": "無法搜尋 GitLab。"
+        "error": "無法搜尋 GitLab。",
+        "admin_only": "由工作區管理員選擇此專案的同步對象。"
       },
       "default_project": {
         "label": "預設 GitLab 專案",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "包含機密議題",
-        "description": "此 Beehive 專案的所有成員都會看到機密議題和內部備註。"
+        "description": "此 Beehive 專案的所有成員都會看到機密議題和內部備註。",
+        "admin_only": "只有工作區管理員可以開啟此選項。"
       },
       "import_note": "所有現有的 GitLab 議題都會匯入。此專案中原有的工作事項只會保留在 Beehive 中。",
       "start": "開始同步",
@@ -275,7 +281,10 @@
         "title": "要將此專案連結到 GitLab 嗎？",
         "description": "已建立 {project}。您可以現在連結，也可以稍後在專案設定中連結。",
         "skip": "略過",
-        "link": "連結到 GitLab"
+        "link": "連結到 GitLab",
+        "connect_title": "要連接 GitLab 嗎？",
+        "connect_description": "連接您的 GitLab 伺服器，讓 {project} 的工作事項與 GitLab 議題保持同步。您也可以稍後在工作區設定中連接。",
+        "ask_admin": "若要將此專案連結到 GitLab，請聯絡工作區管理員。"
       }
     }
   }

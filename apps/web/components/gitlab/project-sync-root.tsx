@@ -147,6 +147,16 @@ export const GitlabProjectSyncRoot = observer(function GitlabProjectSyncRoot(pro
     );
   }
 
+  if (!sync && !isWorkspaceAdmin)
+    return (
+      <EmptyStateCompact
+        assetKey="link"
+        title={t("project_settings.gitlab.not_linked.title")}
+        description={t("project_settings.gitlab.not_linked.description")}
+        rootClassName="rounded-lg border border-subtle bg-surface-1 py-10"
+      />
+    );
+
   return (
     <div className="flex flex-col gap-8">
       {sync && (

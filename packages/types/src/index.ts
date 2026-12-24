@@ -37,6 +37,7 @@ export * from "./layout";
 export * from "./module";
 export * from "./navigation-preferences";
 export * from "./page";
+export * from "./planning";
 export * from "./pragmatic";
 export * from "./project";
 export * from "./publish";

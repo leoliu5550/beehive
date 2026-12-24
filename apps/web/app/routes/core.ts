@@ -82,6 +82,11 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/notifications", "./(all)/[workspaceSlug]/(projects)/notifications/page.tsx"),
         ]),
 
+        // Team overview
+        layout("./(all)/[workspaceSlug]/(projects)/planning/layout.tsx", [
+          route(":workspaceSlug/planning", "./(all)/[workspaceSlug]/(projects)/planning/page.tsx"),
+        ]),
+
         // Profile
         layout("./(all)/[workspaceSlug]/(projects)/profile/[userId]/layout.tsx", [
           route(":workspaceSlug/profile/:userId", "./(all)/[workspaceSlug]/(projects)/profile/[userId]/page.tsx"),
@@ -202,6 +207,13 @@ export const coreRoutes: RouteConfigEntry[] = [
             route(
               ":workspaceSlug/projects/:projectId/pages",
               "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/pages/(list)/page.tsx"
+            ),
+          ]),
+          // Planning
+          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/planning/layout.tsx", [
+            route(
+              ":workspaceSlug/projects/:projectId/planning",
+              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/planning/page.tsx"
             ),
           ]),
           // Intake list

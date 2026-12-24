@@ -199,6 +199,10 @@
         "member_description": "Hãy nhờ quản trị viên không gian làm việc kết nối GitLab trong cài đặt không gian làm việc.",
         "action": "Mở cài đặt không gian làm việc"
       },
+      "not_linked": {
+        "title": "Dự án này chưa được liên kết với GitLab",
+        "description": "Hãy nhờ quản trị viên không gian làm việc chọn dự án hoặc nhóm GitLab."
+      },
       "load_error": "Không thể tải cài đặt GitLab.",
       "source_type": {
         "label": "Đồng bộ với",
@@ -214,7 +218,8 @@
         "group_placeholder": "Chọn một nhóm GitLab",
         "search": "Tìm trên GitLab",
         "searching": "Đang tìm kiếm…",
-        "error": "Không thể tìm kiếm trên GitLab."
+        "error": "Không thể tìm kiếm trên GitLab.",
+        "admin_only": "Quản trị viên không gian làm việc chọn nguồn mà dự án này đồng bộ."
       },
       "default_project": {
         "label": "Dự án GitLab mặc định",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Bao gồm issue bảo mật",
-        "description": "Mọi thành viên của dự án Beehive này sẽ thấy các issue bảo mật và ghi chú nội bộ."
+        "description": "Mọi thành viên của dự án Beehive này sẽ thấy các issue bảo mật và ghi chú nội bộ.",
+        "admin_only": "Chỉ quản trị viên không gian làm việc mới có thể bật tùy chọn này."
       },
       "import_note": "Tất cả issue hiện có trên GitLab sẽ được nhập. Các mục công việc đã có trong dự án này chỉ nằm trong Beehive.",
       "start": "Bắt đầu đồng bộ",
@@ -275,7 +281,10 @@
         "title": "Liên kết dự án này với GitLab?",
         "description": "Đã tạo {project}. Bạn có thể liên kết ngay bây giờ hoặc sau này trong cài đặt dự án.",
         "skip": "Bỏ qua",
-        "link": "Liên kết với GitLab"
+        "link": "Liên kết với GitLab",
+        "connect_title": "Kết nối GitLab?",
+        "connect_description": "Kết nối máy chủ GitLab của bạn để đồng bộ các mục công việc của {project} với issue trên GitLab. Bạn cũng có thể thực hiện sau trong cài đặt không gian làm việc.",
+        "ask_admin": "Để liên kết dự án này với GitLab, hãy liên hệ quản trị viên không gian làm việc."
       }
     }
   }

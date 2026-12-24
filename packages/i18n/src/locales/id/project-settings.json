@@ -199,6 +199,10 @@
         "member_description": "Minta admin ruang kerja untuk menghubungkan GitLab di pengaturan ruang kerja.",
         "action": "Buka pengaturan ruang kerja"
       },
+      "not_linked": {
+        "title": "Proyek ini belum ditautkan ke GitLab",
+        "description": "Minta admin ruang kerja untuk memilih proyek atau grup GitLab."
+      },
       "load_error": "Pengaturan GitLab tidak dapat dimuat.",
       "source_type": {
         "label": "Sinkronkan dengan",
@@ -214,7 +218,8 @@
         "group_placeholder": "Pilih grup GitLab",
         "search": "Cari di GitLab",
         "searching": "Mencari…",
-        "error": "Pencarian di GitLab gagal."
+        "error": "Pencarian di GitLab gagal.",
+        "admin_only": "Admin ruang kerja memilih sumber sinkronisasi proyek ini."
       },
       "default_project": {
         "label": "Proyek GitLab default",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Sertakan issue rahasia",
-        "description": "Semua anggota proyek Beehive ini akan melihat issue rahasia dan catatan internal."
+        "description": "Semua anggota proyek Beehive ini akan melihat issue rahasia dan catatan internal.",
+        "admin_only": "Hanya admin ruang kerja yang dapat mengaktifkan ini."
       },
       "import_note": "Semua issue GitLab yang ada akan diimpor. Item kerja yang sudah ada di proyek ini tetap hanya berada di Beehive.",
       "start": "Mulai sinkronisasi",
@@ -275,7 +281,10 @@
         "title": "Tautkan proyek ini ke GitLab?",
         "description": "{project} telah dibuat. Anda dapat menautkannya sekarang, atau nanti di pengaturan proyek.",
         "skip": "Lewati",
-        "link": "Tautkan ke GitLab"
+        "link": "Tautkan ke GitLab",
+        "connect_title": "Hubungkan GitLab?",
+        "connect_description": "Hubungkan server GitLab Anda agar item kerja {project} dan issue GitLab tetap sinkron. Anda juga dapat melakukannya nanti di pengaturan ruang kerja.",
+        "ask_admin": "Untuk menautkan proyek ini ke GitLab, hubungi admin ruang kerja."
       }
     }
   }

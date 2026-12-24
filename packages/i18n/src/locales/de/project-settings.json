@@ -199,6 +199,10 @@
         "member_description": "Bitten Sie einen Admin des Arbeitsbereichs, GitLab in den Einstellungen des Arbeitsbereichs zu verbinden.",
         "action": "Einstellungen des Arbeitsbereichs öffnen"
       },
+      "not_linked": {
+        "title": "Dieses Projekt ist noch nicht mit GitLab verknüpft",
+        "description": "Bitten Sie einen Admin des Arbeitsbereichs, das GitLab-Projekt oder die GitLab-Gruppe auszuwählen."
+      },
       "load_error": "Die GitLab-Einstellungen konnten nicht geladen werden.",
       "source_type": {
         "label": "Synchronisieren mit",
@@ -214,7 +218,8 @@
         "group_placeholder": "GitLab-Gruppe auswählen",
         "search": "GitLab durchsuchen",
         "searching": "Suche läuft…",
-        "error": "GitLab konnte nicht durchsucht werden."
+        "error": "GitLab konnte nicht durchsucht werden.",
+        "admin_only": "Womit dieses Projekt synchronisiert wird, legt ein Admin des Arbeitsbereichs fest."
       },
       "default_project": {
         "label": "Standardprojekt in GitLab",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Vertrauliche Issues einschließen",
-        "description": "Alle Mitglieder dieses Beehive-Projekts sehen dann vertrauliche Issues und interne Notizen."
+        "description": "Alle Mitglieder dieses Beehive-Projekts sehen dann vertrauliche Issues und interne Notizen.",
+        "admin_only": "Nur ein Admin des Arbeitsbereichs kann dies einschalten."
       },
       "import_note": "Alle vorhandenen GitLab-Issues werden importiert. Bereits vorhandene Arbeitselemente dieses Projekts bleiben nur in Beehive.",
       "start": "Synchronisierung starten",
@@ -275,7 +281,10 @@
         "title": "Dieses Projekt mit GitLab verknüpfen?",
         "description": "{project} wurde erstellt. Sie können das Projekt jetzt oder später in den Projekteinstellungen verknüpfen.",
         "skip": "Überspringen",
-        "link": "Mit GitLab verknüpfen"
+        "link": "Mit GitLab verknüpfen",
+        "connect_title": "GitLab verbinden?",
+        "connect_description": "Verbinden Sie Ihren GitLab-Server, um die Arbeitselemente von {project} und GitLab-Issues synchron zu halten. Das ist auch später in den Einstellungen des Arbeitsbereichs möglich.",
+        "ask_admin": "Um dieses Projekt mit GitLab zu verknüpfen, wenden Sie sich an einen Admin des Arbeitsbereichs."
       }
     }
   }

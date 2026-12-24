@@ -4,6 +4,10 @@ What people who use or run Beehive notice, newest first. Add a line for each suc
 
 The Git history has every change, with its author and date.
 
+- 2026-12-24: Hours can be planned. The new "Planning" page of a project shows who is planned for what and when, also for positions that nobody is assigned to yet. Whoever plans a person sees at once who has time, and which project and project manager already took it. Only a workspace admin can book more than 8 hours a day.
+- 2026-12-24: Workspace admins have a "Team overview" in the sidebar: for every person the hours per project and day, and who is free, full or overbooked.
+- 2026-12-24: Only a workspace admin can search GitLab, choose what a project syncs with, and include confidential issues. Project admins still change the other settings, run the sync and stop it. Workspace admins can connect GitLab while creating a project.
+- 2026-12-24: New projects are private unless somebody chooses otherwise. Existing projects do not change.
 - 2026-12-24: Beehive has no editions: the billing page, prices, upgrade buttons and "Pro" badges are gone, and so is the "Active cycles" page, which only advertised a paid feature.
 - 2026-12-24: The interface, emails and documents call the product Beehive. Links to documentation, a forum, a status page and sales contacts of others were removed, and new users are no longer asked to agree to marketing emails.
 - 2026-12-24: Projects can be kept in sync with GitLab issues, in both directions.

@@ -13,6 +13,8 @@
     "cycles": "주기",
     "modules": "모듈",
     "intake": "접수",
-    "drafts": "초안"
+    "drafts": "초안",
+    "planning": "인력 계획",
+    "team_overview": "팀 개요"
   }
 }

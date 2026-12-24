@@ -199,6 +199,10 @@
         "member_description": "Ask a workspace admin to connect GitLab in the workspace settings.",
         "action": "Open workspace settings"
       },
+      "not_linked": {
+        "title": "This project is not linked to GitLab yet",
+        "description": "Ask a workspace admin to choose the GitLab project or group."
+      },
       "load_error": "The GitLab settings could not be loaded.",
       "source_type": {
         "label": "Sync with",
@@ -214,7 +218,8 @@
         "group_placeholder": "Choose a GitLab group",
         "search": "Search GitLab",
         "searching": "Searching…",
-        "error": "GitLab could not be searched."
+        "error": "GitLab could not be searched.",
+        "admin_only": "A workspace admin chooses what this project syncs with."
       },
       "default_project": {
         "label": "Default GitLab project",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Include confidential issues",
-        "description": "Every member of this Beehive project will see confidential issues and internal notes."
+        "description": "Every member of this Beehive project will see confidential issues and internal notes.",
+        "admin_only": "Only a workspace admin can switch this on."
       },
       "import_note": "All existing GitLab issues are imported. Work items that are already in this project stay in Beehive only.",
       "start": "Start syncing",
@@ -275,7 +281,10 @@
         "title": "Link this project to GitLab?",
         "description": "{project} has been created. You can link it now, or later in the project settings.",
         "skip": "Skip",
-        "link": "Link to GitLab"
+        "link": "Link to GitLab",
+        "connect_title": "Connect GitLab?",
+        "connect_description": "Connect your GitLab server to keep the work items of {project} and GitLab issues in sync. You can also do this later in the workspace settings.",
+        "ask_admin": "To link this project to GitLab, ask a workspace admin."
       }
     }
   }

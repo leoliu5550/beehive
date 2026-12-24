@@ -12,6 +12,7 @@ import {
   IntakeOutline,
   ModuleOutline,
   PagesOutline,
+  TimelineLayoutOutline,
   ViewsOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
@@ -99,6 +100,16 @@ export const useNavigationItems = ({
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: !!project?.inbox_view,
         sortOrder: 6,
+      },
+      {
+        i18n_key: "sidebar.planning",
+        key: "planning",
+        name: "Planning",
+        href: `/${workspaceSlug}/projects/${projectId}/planning`,
+        icon: TimelineLayoutOutline,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+        shouldRender: true,
+        sortOrder: 7,
       },
     ],
     [project]

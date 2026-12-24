@@ -1,0 +1,106 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { API_BASE_URL } from "@plane/constants";
+import type {
+  TBookingAvailability,
+  TBookingSchedule,
+  TPlainDate,
+  TPlanningOverview,
+  TResourceBooking,
+  TResourceBookingCreatePayload,
+  TResourceBookingUpdatePayload,
+} from "@plane/types";
+import { APIService } from "@/services/api.service";
+
+export class PlanningService extends APIService {
+  constructor() {
+    super(API_BASE_URL);
+  }
+
+  async getBookings(
+    workspaceSlug: string,
+    projectId: string,
+    from: TPlainDate,
+    to: TPlainDate
+  ): Promise<TResourceBooking[]> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bookings/`, { params: { from, to } })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async createBookings(
+    workspaceSlug: string,
+    projectId: string,
+    data: TResourceBookingCreatePayload
+  ): Promise<TResourceBooking[]> {
+    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bookings/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async updateBooking(
+    workspaceSlug: string,
+    projectId: string,
+    bookingId: string,
+    data: TResourceBookingUpdatePayload
+  ): Promise<TResourceBooking> {
+    return this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bookings/${bookingId}/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async deleteBooking(workspaceSlug: string, projectId: string, bookingId: string): Promise<void> {
+    return this.delete(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bookings/${bookingId}/`)
+      .then(() => undefined)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  /** Who in the project has time for a schedule. `exclude` is a booking whose own hours do not count. */
+  async getAvailability(
+    workspaceSlug: string,
+    projectId: string,
+    schedule: TBookingSchedule,
+    exclude?: string
+  ): Promise<TBookingAvailability[]> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bookings/availability/`, {
+      params: {
+        from: schedule.start_date,
+        to: schedule.end_date,
+        weekdays: schedule.weekdays.join(","),
+        hours_per_day: schedule.hours_per_day,
+        exclude,
+      },
+    })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async getOverview(
+    workspaceSlug: string,
+    from: TPlainDate,
+    to: TPlainDate,
+    projectId?: string
+  ): Promise<TPlanningOverview> {
+    return this.get(`/api/workspaces/${workspaceSlug}/bookings/overview/`, {
+      params: { from, to, project_id: projectId },
+    })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+}

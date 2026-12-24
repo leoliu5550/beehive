@@ -27,10 +27,11 @@ type Props = {
   connection: TGitlabConnection | null;
   onSaved: (connection: TGitlabConnection) => void;
   onCancel?: () => void;
+  cancelLabel?: string;
 };
 
 export function GitlabConnectionForm(props: Props) {
-  const { workspaceSlug, connection, onSaved, onCancel } = props;
+  const { workspaceSlug, connection, onSaved, onCancel, cancelLabel } = props;
   // plane hooks
   const { t } = useTranslation();
   // form info
@@ -149,7 +150,7 @@ export function GitlabConnectionForm(props: Props) {
             variant="secondary"
             size="md"
             stretch="auto"
-            label={t("common.cancel")}
+            label={cancelLabel ?? t("common.cancel")}
             onClick={onCancel}
             disabled={isSubmitting}
           />
