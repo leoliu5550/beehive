@@ -21,12 +21,14 @@ type Props = {
   workspaceSlug: string;
   projectId: string | null;
   onClose: () => void;
+  /** Goes to another step, instead of closing or opening the project. */
+  onNext?: () => void;
   /** Shown below the features. */
   note?: string;
 };
 
 export const ProjectFeatureUpdate = observer(function ProjectFeatureUpdate(props: Props) {
-  const { workspaceSlug, projectId, onClose, note } = props;
+  const { workspaceSlug, projectId, onClose, onNext, note } = props;
   // store hooks
   const { t } = useTranslation();
   const { getProjectById } = useProject();
@@ -51,15 +53,21 @@ export const ProjectFeatureUpdate = observer(function ProjectFeatureUpdate(props
             {t("created").toLowerCase()}.
           </div>
         </DialogInfo>
-        <Button variant="secondary" size="md" stretch="auto" onClick={onClose} label={t("close")} />
-        <Button
-          variant="primary"
-          size="md"
-          stretch="auto"
-          nativeButton={false}
-          render={<Link href={`/${workspaceSlug}/projects/${projectId}/issues`} onClick={onClose} />}
-          label={t("open_project")}
-        />
+        {onNext ? (
+          <Button variant="primary" size="md" stretch="auto" onClick={onNext} label={t("common.continue")} />
+        ) : (
+          <>
+            <Button variant="secondary" size="md" stretch="auto" onClick={onClose} label={t("close")} />
+            <Button
+              variant="primary"
+              size="md"
+              stretch="auto"
+              nativeButton={false}
+              render={<Link href={`/${workspaceSlug}/projects/${projectId}/issues`} onClick={onClose} />}
+              label={t("open_project")}
+            />
+          </>
+        )}
       </DialogActions>
     </>
   );

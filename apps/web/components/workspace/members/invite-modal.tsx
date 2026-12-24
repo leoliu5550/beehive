@@ -16,6 +16,7 @@ import { InvitationModalActions } from "@/components/workspace/invite-modal/acti
 import { InvitationFields } from "@/components/workspace/invite-modal/fields";
 import { InvitationForm } from "@/components/workspace/invite-modal/form";
 // hooks
+import { useUserPermissions } from "@/hooks/store/user";
 import { useWorkspaceInvitationActions } from "@/hooks/use-workspace-invitation";
 
 export type TSendWorkspaceInvitationModalProps = {
@@ -28,8 +29,10 @@ export const SendWorkspaceInvitationModal = observer(function SendWorkspaceInvit
   props: TSendWorkspaceInvitationModalProps
 ) {
   const { isOpen, onClose, onSubmit } = props;
-  // store hooks
+  // plane hooks
   const { t } = useTranslation();
+  // store hooks
+  const { workspaceInfoBySlug } = useUserPermissions();
   // router
   const { workspaceSlug } = useParams();
   // derived values
@@ -52,7 +55,11 @@ export const SendWorkspaceInvitationModal = observer(function SendWorkspaceInvit
       <DialogContent size="md">
         <InvitationForm
           title={t("workspace_settings.settings.members.modal.title")}
-          description={t("workspace_settings.settings.members.modal.description")}
+          description={
+            workspaceInfoBySlug(workspaceSlug.toString())?.directory_enabled
+              ? t("workspace_settings.settings.directory.added_by_hand")
+              : t("workspace_settings.settings.members.modal.description")
+          }
           onSubmit={onFormSubmit}
           actions={
             <InvitationModalActions

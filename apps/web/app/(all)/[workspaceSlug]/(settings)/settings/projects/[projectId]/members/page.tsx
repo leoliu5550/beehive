@@ -11,6 +11,7 @@ import { useTranslation } from "@plane/i18n";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { PageHead } from "@/components/core/page-title";
+import { ProjectDirectorySection } from "@/components/project/directory-groups";
 import { ProjectMemberList } from "@/components/project/member-list";
 import { ProjectSettingsMemberDefaults } from "@/components/project/project-settings-member-defaults";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
@@ -18,6 +19,7 @@ import { SettingsHeading } from "@/components/settings/heading";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectDirectory } from "@/hooks/use-directory";
 // local imports
 import type { Route } from "./+types/page";
 import { MembersProjectSettingsHeader } from "./header";
@@ -29,26 +31,36 @@ function MembersSettingsPage({ params }: Route.ComponentProps) {
   const { t } = useTranslation();
   // store hooks
   const { currentProjectDetails } = useProject();
-  const { workspaceUserInfo, allowPermissions } = useUserPermissions();
+  const { workspaceUserInfo, allowPermissions, canManageDirectoryGroups, workspaceInfoBySlug } = useUserPermissions();
   // derived values
-  const pageTitle = currentProjectDetails?.name ? `${currentProjectDetails?.name} - Members` : undefined;
   const isProjectMemberOrAdmin = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
     EUserPermissionsLevel.PROJECT
   );
-  const isWorkspaceAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
-  const canPerformProjectMemberActions = isProjectMemberOrAdmin || isWorkspaceAdmin;
+  const canManageGroups = canManageDirectoryGroups(workspaceSlug);
+  const isAuthorized = isProjectMemberOrAdmin || canManageGroups;
+  // data
+  // who is not in the project may not know it from the list of projects
+  const { data: directory } = useProjectDirectory(
+    workspaceSlug,
+    !isProjectMemberOrAdmin && canManageGroups ? projectId : null
+  );
+  const projectName = currentProjectDetails?.name ?? directory?.project?.name;
+  const pageTitle = projectName ? `${projectName} - Members` : undefined;
 
-  if (workspaceUserInfo && !canPerformProjectMemberActions) {
+  if (workspaceUserInfo && !isAuthorized) {
     return <NotAuthorizedView section="settings" isProjectView className="h-auto" />;
   }
 
   return (
     <SettingsContentWrapper header={<MembersProjectSettingsHeader />} hugging>
       <PageHead title={pageTitle} />
-      <SettingsHeading title={t("common.members")} />
-      <ProjectSettingsMemberDefaults projectId={projectId} workspaceSlug={workspaceSlug} />
-      <ProjectMemberList projectId={projectId} workspaceSlug={workspaceSlug} />
+      <SettingsHeading title={t("common.members")} description={isProjectMemberOrAdmin ? undefined : projectName} />
+      {isProjectMemberOrAdmin && <ProjectSettingsMemberDefaults projectId={projectId} workspaceSlug={workspaceSlug} />}
+      {workspaceInfoBySlug(workspaceSlug)?.directory_enabled && (
+        <ProjectDirectorySection key={projectId} projectId={projectId} workspaceSlug={workspaceSlug} />
+      )}
+      {isProjectMemberOrAdmin && <ProjectMemberList projectId={projectId} workspaceSlug={workspaceSlug} />}
     </SettingsContentWrapper>
   );
 }

@@ -71,7 +71,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
   // plane hooks
   const { t } = useTranslation();
   // store hooks
-  const { getProjectAbilities } = useUserPermissions();
+  const { getProjectAbilities, isDirectoryProject } = useUserPermissions();
   const {
     project: { getProjectMemberDetails, bulkAddMembersToProject },
     workspace: { workspaceMemberIds, getWorkspaceMemberDetails },
@@ -191,7 +191,11 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
             <DialogHeader>
               <DialogHeading>
                 <DialogTitle>{t("project_settings.members.invite_members.title")}</DialogTitle>
-                <DialogDescription>{t("project_settings.members.invite_members.sub_heading")}</DialogDescription>
+                <DialogDescription>
+                  {isDirectoryProject(workspaceSlug, projectId)
+                    ? t("workspace_settings.settings.directory.project.added_by_hand")
+                    : t("project_settings.members.invite_members.sub_heading")}
+                </DialogDescription>
               </DialogHeading>
             </DialogHeader>
             <DialogBody>

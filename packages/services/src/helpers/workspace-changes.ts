@@ -6,6 +6,8 @@
 
 import { ROLE_DETAILS, WORKSPACE_RIGHTS } from "@plane/constants";
 import type {
+  TDirectoryChangeData,
+  TDirectoryLogEntry,
   TGitlabChangeData,
   TMemberRoleSnapshot,
   TNotification,
@@ -14,6 +16,14 @@ import type {
   TWorkspaceRight,
   TWorkspaceRoleName,
 } from "@plane/types";
+// local imports
+import {
+  DIRECTORY_NAME,
+  getDirectoryProjectRoleName,
+  getDirectoryRoleName,
+  getRoleSnapshotName,
+  listDirectoryEntries,
+} from "./directory";
 
 type TTranslate = (key: string, values?: Record<string, string>) => string;
 
@@ -37,8 +47,11 @@ export function getMemberRoleName(role: number, customRole: TWorkspaceRoleName |
   return details ? t(details.i18n_title) : "";
 }
 
-const getSnapshotName = (snapshot: TMemberRoleSnapshot, t: TTranslate) =>
-  snapshot ? getMemberRoleName(snapshot.role, snapshot.custom_role, t) : "";
+const getSnapshotName = (snapshot: TMemberRoleSnapshot, t: TTranslate) => {
+  if (!snapshot) return "";
+  const { role, custom_role, custom_roles } = snapshot;
+  return getRoleSnapshotName({ role, custom_roles: custom_roles ?? (custom_role ? [custom_role] : []) }, t);
+};
 
 const listRights = (rights: TWorkspaceRight[], t: TTranslate): string =>
   rights
@@ -72,6 +85,53 @@ function describeMapping(
     details.push(t(`${KEY}.states_changed`, { states: states.map(({ name }) => name).join(t(`${KEY}.separator`)) }));
   return { sentence, details };
 }
+
+const describeGroups = <TRole>(
+  added: TDirectoryLogEntry<TRole>[],
+  removed: TDirectoryLogEntry<TRole>[],
+  getName: (role: TRole) => string,
+  t: TTranslate
+): string[] => [
+  ...(added.length > 0 ? [t(`${KEY}.groups_added`, { groups: listDirectoryEntries(added, getName, t) })] : []),
+  ...(removed.length > 0 ? [t(`${KEY}.groups_removed`, { groups: listDirectoryEntries(removed, getName, t) })] : []),
+];
+
+/** How many people a line of the log names, before it only counts them. */
+const MAX_NAMES = 10;
+
+function describeDirectoryMembers(
+  { project, added, removed, added_count, removed_count }: TDirectoryChangeData["directory_members_changed"],
+  actor: string,
+  t: TTranslate
+): TChangeText {
+  const tell = (what: "added" | "removed", people: { name: string }[], count: number): string[] => {
+    if (count === 0) return [];
+    const names = people.slice(0, MAX_NAMES).map(({ name }) => name);
+    const list = names.join(t(`${KEY}.separator`));
+    const others = count - names.length;
+    const values = {
+      actor,
+      people: others > 0 ? t(`${KEY}.people_more`, { people: list, count: String(others) }) : list,
+    };
+    return [
+      project
+        ? t(`${KEY}.project_people_${what}`, { ...values, project: project.name })
+        : t(`${KEY}.people_${what}`, values),
+    ];
+  };
+  const [sentence = "", ...details] = [
+    ...tell("added", added, added_count),
+    ...tell("removed", removed, removed_count),
+  ];
+  return { sentence, details };
+}
+
+/** Who did it: the sync with the Active Directory has no person. */
+export const getChangeActorName = (
+  data: { source?: string } | undefined,
+  person: { display_name?: string } | null | undefined,
+  t: TTranslate
+): string => (data?.source === "directory" ? DIRECTORY_NAME : person?.display_name || t("planning.unknown_person"));
 
 /** An entry of the log in words. `readerId` is the user who reads it, to whom "you" says more than a name. */
 export function describeChange(
@@ -139,6 +199,23 @@ export function describeChange(
       };
     case "gitlab_mapping_changed":
       return describeMapping(change.data, actor, t);
+    case "directory_changed": {
+      const { enabled, added, removed } = change.data;
+      const what = enabled.from === enabled.to ? "changed" : enabled.to ? "on" : "off";
+      return {
+        sentence: t(`${KEY}.directory_${what}`, { actor }),
+        details: describeGroups(added, removed, (role) => getDirectoryRoleName(role, t), t),
+      };
+    }
+    case "directory_members_changed":
+      return describeDirectoryMembers(change.data, actor, t);
+    case "directory_project_changed": {
+      const { project, added, removed } = change.data;
+      return {
+        sentence: t(`${KEY}.directory_project_changed`, { actor, project: project.name }),
+        details: describeGroups(added, removed, (role) => getDirectoryProjectRoleName(role, t), t),
+      };
+    }
     default:
       // from a newer server
       return { sentence: t(`${KEY}.unknown`, { actor }), details: [] };
@@ -168,6 +245,10 @@ export function describeNotificationEvent(
 ): TChangeText {
   if (event.kind === "joined_project")
     return { sentence: t("notification.joined_project", { actor, project: event.project.name }), details: [] };
+  if (event.kind === "project_without_lead")
+    return { sentence: t("notification.project_without_lead", { project: event.project.name }), details: [] };
+  if (event.kind === "last_admin_kept")
+    return { sentence: t("notification.last_admin_kept", { member: event.member.display_name }), details: [] };
   // the change has its fields next to the kind here
   return describeChange({ kind: event.kind, data: event } as TWorkspaceChangeEvent, actor, t, readerId);
 }

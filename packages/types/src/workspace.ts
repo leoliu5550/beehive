@@ -94,6 +94,11 @@ export interface IWorkspaceMember {
   is_active?: boolean;
   /** The id of the custom role, only with the role of a member. */
   custom_role?: string | null;
+  /** All custom roles: the groups of the Active Directory can give several. */
+  custom_roles?: string[];
+  /** Whether the role comes from groups of the Active Directory, and so cannot be changed by hand. */
+  is_from_directory?: boolean;
+  directory_groups?: string[];
 }
 
 export interface IWorkspaceMemberMe {
@@ -110,7 +115,12 @@ export interface IWorkspaceMemberMe {
   workspace: string;
   draft_issue_count: number;
   custom_role: string | null;
+  custom_roles?: string[];
   rights: TWorkspaceRight[];
+  /** Whether people sign in with the Active Directory, so that its groups can give the roles. */
+  directory_available?: boolean;
+  /** Whether the groups of the Active Directory give the roles. */
+  directory_enabled?: boolean;
 }
 
 export interface ILastActiveWorkspaceDetails {

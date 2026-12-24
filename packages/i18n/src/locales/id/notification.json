@@ -55,6 +55,8 @@
         "no_available_time": "Tidak ada waktu yang tersedia untuk tanggal ini"
       }
     },
-    "joined_project": "{actor} bergabung ke proyek {project}"
+    "joined_project": "{actor} bergabung ke proyek {project}",
+    "project_without_lead": "Proyek {project} tidak lagi memiliki pemimpin proyek. Tambahkan seseorang ke grup AD untuk pemimpin proyek.",
+    "last_admin_kept": "{member} tetap menjadi admin platform karena tidak ada orang lain. Periksa grup AD untuk admin platform."
   }
 }

@@ -210,6 +210,74 @@
         "fixed_description": "固定角色一律存在，無法變更。",
         "custom": "自訂角色",
         "custom_description": "除了一般成員可以做的事之外，還可以做下列事項。"
+      },
+      "directory": {
+        "title": "AD 群組",
+        "description": "由公司 Active Directory（AD）的群組決定誰可以使用系統，以及擔任什麼角色。",
+        "load_error": "無法載入 AD 群組。",
+        "save_error": "無法儲存 AD 群組",
+        "saved": "已儲存 AD 群組",
+        "running": "正在與 AD 同步",
+        "off_description": "尚未啟用，人員與角色由手動管理。",
+        "last_sync": "上次同步：{time}",
+        "never_synced": "尚未同步過",
+        "last_sync_failed": "上次同步失敗，所有人的存取權都沒有變動。",
+        "groups_title": "各角色的群組",
+        "groups_description": "同時屬於多個群組的人會取得最高的角色，自訂角色則會累加。",
+        "preview_changes": "預覽變更",
+        "preview_enable": "預覽並啟用",
+        "save_only": "只儲存，先不啟用",
+        "add_group": "新增群組",
+        "search_groups": "搜尋群組",
+        "group_gone": "找不到",
+        "no_groups": "沒有群組",
+        "managed_by": "由 AD 管理：{groups}",
+        "added_by_hand": "目前使用 AD 群組管理人員。不在任何群組中的人，只能使用到下次同步為止。",
+        "turn_off": {
+          "title": "要停用 AD 群組嗎？",
+          "description": "已選的群組會保留，所有人的存取權和角色都不變。停用後，所有人都可以重新手動管理。",
+          "button": "停用"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "此工作區尚未啟用 AD 群組。",
+          "DIRECTORY_REFUSED": "AD 拒絕了服務帳號，請檢查伺服器設定中的帳號與密碼。",
+          "DIRECTORY_UNREACHABLE": "無法連線到 AD，或 AD 的回應不完整，請稍後再試。",
+          "FAILED": "無法完成同步，請稍後再試。",
+          "FROM_DIRECTORY": "此人員由 AD 群組管理，請在 AD 中變更。",
+          "NO_ADMIN": "平台管理的群組中沒有任何人，這樣就沒有人能管理平台。請選擇有成員的群組。",
+          "NO_LEAD_GROUP": "請至少為專案主持選擇一個群組。",
+          "GROUP_NOT_FOUND": "在 AD 中找不到這些群組：{groups}",
+          "role_has_groups": "有 AD 群組使用此角色，請先從該角色移除群組。"
+        },
+        "skipped": {
+          "title": "未納入的人員",
+          "NO_MAIL": "AD 中沒有電子郵件地址",
+          "ACCOUNT_TAKEN": "電子郵件地址屬於另一個帳號"
+        },
+        "preview": {
+          "title": "確認誰會加入、誰會被移除",
+          "description": "目前尚未變更任何內容，確認後會立即套用。",
+          "you_removed": "您自己也會被移除，因為您的帳號不在任何已選的群組中。",
+          "nobody_removed": "沒有人會被移除。",
+          "removed": "將從工作區移除",
+          "leads": "此人主持的專案：{projects}",
+          "project_removed": "將離開專案 {project}",
+          "changed": "角色將變更",
+          "from_to": "從「{from}」改為「{to}」",
+          "added": "將取得存取權",
+          "roles": "各角色的人員",
+          "confirm_change": "套用變更",
+          "confirm_enable": "啟用"
+        },
+        "project": {
+          "description": "在這些群組中的人就是專案成員。沒有設定群組時，成員由手動管理。",
+          "confirm_title": "要變更專案的成員嗎？",
+          "confirm_description": "儲存後，不在這些群組中的人都會離開專案，手動加入的人和您自己也一樣。",
+          "remove_description": "專案將不再使用 AD 群組。所有成員都會保留，之後由手動管理。",
+          "step_description": "可略過。如果選擇了群組，只有群組中的人會留在專案，您自己也一樣。",
+          "added_by_hand": "此專案由 AD 群組管理。不在任何群組中的人，下次同步時會被移除。",
+          "no_access": "此專案的成員由 AD 群組管理。請聯絡 MIS 將您加入對應的群組。"
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{actor} 將 {member} 設為 {project} 的系統工程師",
       "member_engineer_taken": "{actor} 取消了 {member} 在 {project} 的系統工程師角色",
       "your_engineer_given": "{actor} 將您設為 {project} 的系統工程師",
-      "your_engineer_taken": "{actor} 取消了您在 {project} 的系統工程師角色"
+      "your_engineer_taken": "{actor} 取消了您在 {project} 的系統工程師角色",
+      "directory_changed": "{actor} 變更了工作區的 AD 群組",
+      "directory_on": "{actor} 啟用了 AD 群組",
+      "directory_off": "{actor} 停用了 AD 群組",
+      "directory_project_changed": "{actor} 變更了 {project} 的 AD 群組",
+      "groups_added": "新增群組：{groups}",
+      "groups_removed": "移除群組：{groups}",
+      "role_group": "{role}：{group}",
+      "people_added": "{actor} 加入了 {people}",
+      "people_removed": "{actor} 移除了 {people}",
+      "project_people_added": "{actor} 將 {people} 加入 {project}",
+      "project_people_removed": "{actor} 將 {people} 從 {project} 移除",
+      "people_more": "{people}，以及另外 {count} 人"
     },
     "title": "工作區設定"
   }

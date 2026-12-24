@@ -27,6 +27,9 @@ export interface IWorkspaceMembership {
   role: EUserPermissions;
   is_active?: boolean;
   custom_role?: string | null;
+  custom_roles?: string[];
+  is_from_directory?: boolean;
+  directory_groups?: string[];
 }
 
 /** What somebody is in the workspace. A custom role only goes with the role of a member. */
@@ -214,6 +217,9 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
       member: this.memberRoot?.memberMap?.[workspaceMember.member],
       is_active: workspaceMember.is_active,
       custom_role: workspaceMember.custom_role,
+      custom_roles: workspaceMember.custom_roles,
+      is_from_directory: workspaceMember.is_from_directory,
+      directory_groups: workspaceMember.directory_groups,
     };
     return memberDetails;
   });
@@ -240,6 +246,8 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
   fetchWorkspaceMembers = async (workspaceSlug: string) =>
     await this.workspaceService.fetchWorkspaceMembers(workspaceSlug).then((response) => {
       runInAction(() => {
+        // who is no longer in the answer has left
+        set(this.workspaceMemberMap, [workspaceSlug], {});
         response.forEach((member) => {
           set(this.memberRoot?.memberMap, member.member.id, { ...member.member, joining_date: member.created_at });
           set(this.workspaceMemberMap, [workspaceSlug, member.member.id], {
@@ -248,6 +256,9 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
             role: member.role,
             is_active: member.is_active,
             custom_role: member.custom_role,
+            custom_roles: member.custom_roles,
+            is_from_directory: member.is_from_directory,
+            directory_groups: member.directory_groups,
           });
         });
       });

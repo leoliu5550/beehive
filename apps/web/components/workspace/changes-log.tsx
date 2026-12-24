@@ -11,7 +11,7 @@ import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
 import { Loader } from "@plane/blocks/skeleton";
 import { useTranslation } from "@plane/i18n";
-import { describeChange } from "@plane/services";
+import { describeChange, getChangeActorName } from "@plane/services";
 import type { TWorkspaceChangeTopic } from "@plane/types";
 import { getFileURL } from "@plane/utils";
 // components
@@ -81,7 +81,7 @@ export const WorkspaceChangesLog = observer(function WorkspaceChangesLog(props: 
       <>
         <ol className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle">
           {changes.map((change) => {
-            const actor = change.actor?.display_name || t("planning.unknown_person");
+            const actor = getChangeActorName(change.data, change.actor, t);
             const { sentence, details } = describeChange(change, actor, t, currentUser?.id);
             return (
               <li key={change.id} className="flex gap-3 px-4 py-3">

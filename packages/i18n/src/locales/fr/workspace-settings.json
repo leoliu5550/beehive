@@ -210,6 +210,74 @@
         "fixed_description": "Ils existent toujours et ne peuvent pas être modifiés.",
         "custom": "Rôles de votre entreprise",
         "custom_description": "Ils permettent ce que peut faire un membre, et aussi ce qui figure ici."
+      },
+      "directory": {
+        "title": "Groupes AD",
+        "description": "Les groupes de votre Active Directory (AD) déterminent qui a accès et avec quel rôle.",
+        "load_error": "Impossible de charger les groupes AD.",
+        "save_error": "Impossible d’enregistrer les groupes AD",
+        "saved": "Les groupes AD ont été enregistrés",
+        "running": "Synchronisation avec AD en cours",
+        "off_description": "Non utilisés. Les personnes et les rôles sont gérés à la main.",
+        "last_sync": "Dernière synchronisation : {time}",
+        "never_synced": "Aucune synchronisation pour le moment",
+        "last_sync_failed": "La dernière synchronisation a échoué. Aucun accès n’a été modifié.",
+        "groups_title": "Groupes pour chaque rôle",
+        "groups_description": "Une personne présente dans plusieurs groupes reçoit le rôle le plus élevé. Les rôles personnalisés s’additionnent.",
+        "preview_changes": "Prévisualiser les modifications",
+        "preview_enable": "Prévisualiser et activer",
+        "save_only": "Enregistrer sans activer",
+        "add_group": "Ajouter un groupe",
+        "search_groups": "Rechercher un groupe",
+        "group_gone": "Introuvable",
+        "no_groups": "Aucun groupe",
+        "managed_by": "Géré par AD : {groups}",
+        "added_by_hand": "Les groupes AD sont utilisés. Une personne qui n’est dans aucun d’eux n’a accès que jusqu’à la prochaine synchronisation.",
+        "turn_off": {
+          "title": "Ne plus utiliser les groupes AD ?",
+          "description": "Les groupes choisis sont conservés, et aucun accès ni rôle ne change. Ensuite, tout le monde peut de nouveau être géré à la main.",
+          "button": "Désactiver"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "Les groupes AD ne sont pas utilisés dans cet espace de travail.",
+          "DIRECTORY_REFUSED": "AD a refusé le compte de service. Vérifiez son nom et son mot de passe dans les paramètres du serveur.",
+          "DIRECTORY_UNREACHABLE": "AD est injoignable ou n’a pas répondu entièrement. Réessayez plus tard.",
+          "FAILED": "La synchronisation n’a pas pu se terminer. Réessayez plus tard.",
+          "FROM_DIRECTORY": "Cette personne est gérée par des groupes AD. Modifiez son appartenance dans AD.",
+          "NO_ADMIN": "Il n’y a personne dans les groupes des administrateurs de la plateforme, et personne ne pourrait la gérer. Choisissez un groupe qui a des membres.",
+          "NO_LEAD_GROUP": "Choisissez au moins un groupe pour le responsable de projet.",
+          "GROUP_NOT_FOUND": "Ces groupes sont introuvables dans AD : {groups}",
+          "role_has_groups": "Un groupe AD attribue ce rôle. Retirez d’abord le groupe du rôle."
+        },
+        "skipped": {
+          "title": "Personnes ignorées",
+          "NO_MAIL": "Aucune adresse e-mail dans AD",
+          "ACCOUNT_TAKEN": "L’adresse e-mail appartient à un autre compte"
+        },
+        "preview": {
+          "title": "Vérifier qui obtient et qui perd l’accès",
+          "description": "Rien n’a encore été modifié. Après votre confirmation, tout s’applique immédiatement.",
+          "you_removed": "Vous perdriez vous-même l’accès. Votre compte n’est dans aucun des groupes choisis.",
+          "nobody_removed": "Personne ne perd l’accès.",
+          "removed": "Perdent l’accès à l’espace de travail",
+          "leads": "Responsable de ces projets : {projects}",
+          "project_removed": "Quittent le projet {project}",
+          "changed": "Changent de rôle",
+          "from_to": "De {from} à {to}",
+          "added": "Obtiennent l’accès",
+          "roles": "Personnes pour chaque rôle",
+          "confirm_change": "Appliquer les modifications",
+          "confirm_enable": "Activer"
+        },
+        "project": {
+          "description": "Les personnes de ces groupes sont dans le projet. Sans groupe, les membres sont gérés à la main.",
+          "confirm_title": "Modifier qui est dans le projet ?",
+          "confirm_description": "Après l’enregistrement, toute personne qui n’est dans aucun de ces groupes quitte le projet. Cela vaut aussi pour les personnes ajoutées à la main et pour vous.",
+          "remove_description": "Le projet n’utilise plus de groupes AD. Tous les membres restent et sont désormais gérés à la main.",
+          "step_description": "Facultatif. Si vous choisissez des groupes, seules leurs personnes restent dans le projet. Cela vaut aussi pour vous.",
+          "added_by_hand": "Ce projet est géré par des groupes AD. Une personne qui n’est dans aucun d’eux le quitte à la prochaine synchronisation.",
+          "no_access": "Des groupes AD déterminent qui est dans ce projet. Demandez à votre service informatique de vous ajouter à l’un d’eux."
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{actor} a désigné {member} comme ingénieur système de {project}",
       "member_engineer_taken": "{actor} a retiré à {member} le rôle d’ingénieur système de {project}",
       "your_engineer_given": "{actor} vous a désigné comme ingénieur système de {project}",
-      "your_engineer_taken": "{actor} vous a retiré le rôle d’ingénieur système de {project}"
+      "your_engineer_taken": "{actor} vous a retiré le rôle d’ingénieur système de {project}",
+      "directory_changed": "{actor} a modifié les groupes AD de l’espace de travail",
+      "directory_on": "{actor} a activé les groupes AD",
+      "directory_off": "{actor} a désactivé les groupes AD",
+      "directory_project_changed": "{actor} a modifié les groupes AD de {project}",
+      "groups_added": "Groupes ajoutés : {groups}",
+      "groups_removed": "Groupes retirés : {groups}",
+      "role_group": "{role} : {group}",
+      "people_added": "{actor} a ajouté {people}",
+      "people_removed": "{actor} a retiré {people}",
+      "project_people_added": "{actor} a ajouté à {project} : {people}",
+      "project_people_removed": "{actor} a retiré de {project} : {people}",
+      "people_more": "{people} et {count} de plus"
     },
     "title": "Paramètres de l’espace de travail"
   }

@@ -55,6 +55,8 @@
         "no_available_time": "Für dieses Datum ist keine Uhrzeit verfügbar"
       }
     },
-    "joined_project": "{actor} ist dem Projekt {project} beigetreten"
+    "joined_project": "{actor} ist dem Projekt {project} beigetreten",
+    "project_without_lead": "Das Projekt {project} hat keine Projektleitung mehr. Fügen Sie jemanden zur AD-Gruppe für die Projektleitung hinzu.",
+    "last_admin_kept": "{member} bleibt Plattform-Admin, weil es sonst niemanden gäbe. Prüfen Sie die AD-Gruppe für Plattform-Admins."
   }
 }

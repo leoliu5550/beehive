@@ -55,6 +55,8 @@
         "no_available_time": "Geen beschikbare tijd voor deze datum"
       }
     },
-    "joined_project": "{actor} neemt nu deel aan het project {project}"
+    "joined_project": "{actor} neemt nu deel aan het project {project}",
+    "project_without_lead": "Het project {project} heeft geen projectleider meer. Voeg iemand toe aan de AD-groep voor projectleiders.",
+    "last_admin_kept": "{member} blijft platformbeheerder, omdat er anders niemand zou zijn. Controleer de AD-groep voor platformbeheerders."
   }
 }

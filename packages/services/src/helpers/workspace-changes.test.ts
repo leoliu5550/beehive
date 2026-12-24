@@ -9,6 +9,7 @@ import type { TGitlabMappingSnapshot, TNotification, TWorkspaceChangeEvent } fro
 import {
   describeChange,
   describeNotificationEvent,
+  getChangeActorName,
   getMemberRoleName,
   getNotificationEvent,
   getRoleName,
@@ -185,5 +186,67 @@ describe("notifications", () => {
   it("does not break on a kind of a newer server", () => {
     const event = getNotificationEvent(notification("workspace_role", { kind: "something_new" }));
     expect(event && describeNotificationEvent(event, "Mei", t).sentence).toBe('unknown {"actor":"Mei"}');
+  });
+});
+
+const people = (count: number) => Array.from({ length: count }, (_, id) => ({ id: `${id}`, name: `P${id}` }));
+
+describe("the sync with the Active Directory", () => {
+  it("is the actor of what it did", () => {
+    expect(getChangeActorName({ source: "directory" }, null, t)).toBe("AD");
+    expect(getChangeActorName({}, { display_name: "Mei" }, t)).toBe("Mei");
+    expect(getChangeActorName({}, null, t)).toBe("planning.unknown_person");
+  });
+
+  it("says whether it was turned on or off, or only got other groups", () => {
+    const change = (from: boolean, to: boolean) =>
+      tell({
+        kind: "directory_changed",
+        data: { enabled: { from, to }, added: [{ role: { kind: "admin" }, group: "IT" }], removed: [] },
+      });
+    expect(change(false, true).sentence).toContain("directory_on");
+    expect(change(true, false).sentence).toContain("directory_off");
+    expect(change(true, true).sentence).toContain("directory_changed");
+    expect(change(true, true).details).toHaveLength(1);
+    expect(change(true, true).details[0]).toContain("IT");
+  });
+
+  it("names whom it added and removed, and counts who is beyond ten", () => {
+    const change = (project: { id: string; name: string } | null, added: number, removed: number) =>
+      tell({
+        kind: "directory_members_changed",
+        data: {
+          project,
+          added: people(Math.min(added, 20)),
+          removed: people(removed),
+          added_count: added,
+          removed_count: removed,
+        },
+      });
+    expect(change(null, 2, 0)).toEqual({ sentence: 'people_added {"actor":"Mei","people":"P0, P1"}', details: [] });
+    expect(change(null, 10, 0).sentence).not.toContain("people_more");
+    const { sentence, details } = change({ id: "p", name: "Website" }, 30, 1);
+    expect(sentence).toContain("project_people_added");
+    expect(sentence).toContain("Website");
+    expect(sentence).toContain("P9");
+    expect(sentence).not.toContain("P10");
+    expect(sentence).toMatch(/count.*20/);
+    expect(details).toHaveLength(1);
+    expect(details[0]).toContain("project_people_removed");
+    expect(change(null, 0, 1).sentence).toContain("people_removed");
+  });
+
+  it("names the project of a changed mapping", () => {
+    const { sentence, details } = tell({
+      kind: "directory_project_changed",
+      data: { project: { id: "p", name: "Website" }, added: [], removed: [{ role: "lead", group: "PM" }] },
+    });
+    expect(sentence).toContain("Website");
+    expect(details[0]).toContain("PM");
+  });
+
+  it("tells about a project without a lead", () => {
+    const event = { kind: "project_without_lead" as const, project: { id: "p", name: "Website" } };
+    expect(describeNotificationEvent(event, "", t).sentence).toContain("Website");
   });
 });

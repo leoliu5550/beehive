@@ -50,8 +50,13 @@ export const ProjectAuthWrapper = observer(function ProjectAuthWrapper(props: IP
   // states
   const [isJoiningProject, setIsJoiningProject] = useState(false);
   // store hooks
-  const { fetchUserProjectInfo, allowPermissions, hasRight, getProjectRoleByWorkspaceSlugAndProjectId } =
-    useUserPermissions();
+  const {
+    fetchUserProjectInfo,
+    allowPermissions,
+    hasRight,
+    getProjectRoleByWorkspaceSlugAndProjectId,
+    isDirectoryProject,
+  } = useUserPermissions();
   const { fetchProjectDetails } = useProject();
   const { joinProject } = useUserPermissions();
   const { fetchAllCycles } = useCycle();
@@ -150,6 +155,7 @@ export const ProjectAuthWrapper = observer(function ProjectAuthWrapper(props: IP
     return (
       <ProjectAccessRestriction
         errorStatusCode={projectDetailsError?.status}
+        isDirectoryProject={isDirectoryProject(workspaceSlug, projectId)}
         canJoinPrivateProjects={hasRight(workspaceSlug, "projects.join")}
         handleJoinProject={handleJoinProject}
         isJoinButtonDisabled={isJoiningProject}

@@ -7,9 +7,13 @@
 import { observer } from "mobx-react";
 import { usePathname } from "next/navigation";
 import { Outlet } from "react-router";
+// plane imports
+import { PROJECT_SETTINGS } from "@plane/constants";
 // components
 import { getProjectActivePath } from "@/components/settings/helper";
 import { SettingsMobileNav } from "@/components/settings/mobile/nav";
+// hooks
+import { useUserPermissions } from "@/hooks/store/user";
 // layouts
 import { ProjectAuthWrapper } from "@/layouts/auth-layout/project-wrapper";
 // types
@@ -20,6 +24,13 @@ function ProjectDetailSettingsLayout({ params }: Route.ComponentProps) {
   const { workspaceSlug, projectId } = params;
   // router
   const pathname = usePathname();
+  // store hooks
+  const { canManageDirectoryGroups, getProjectRoleByWorkspaceSlugAndProjectId } = useUserPermissions();
+  // derived values
+  // the groups of a project are also chosen by those who are not in it, and could not join it
+  const isOutsider =
+    canManageDirectoryGroups(workspaceSlug) && !getProjectRoleByWorkspaceSlugAndProjectId(workspaceSlug, projectId);
+  const isMembersPage = pathname.replace(/\/$/, "").endsWith(`/${projectId}${PROJECT_SETTINGS.members.href}`);
 
   return (
     <>
@@ -32,9 +43,13 @@ function ProjectDetailSettingsLayout({ params }: Route.ComponentProps) {
           <div className="hidden h-full shrink-0 md:block">
             <ProjectSettingsSidebarRoot projectId={projectId} />
           </div>
-          <ProjectAuthWrapper workspaceSlug={workspaceSlug} projectId={projectId}>
+          {isOutsider && isMembersPage ? (
             <Outlet />
-          </ProjectAuthWrapper>
+          ) : (
+            <ProjectAuthWrapper workspaceSlug={workspaceSlug} projectId={projectId}>
+              <Outlet />
+            </ProjectAuthWrapper>
+          )}
         </div>
       </div>
     </>

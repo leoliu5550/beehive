@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+export * from "./directory";
 export * from "./url";
 export * from "./gitlab-duration";
 export * from "./gitlab-sync";

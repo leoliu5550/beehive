@@ -55,6 +55,8 @@
         "no_available_time": "No available time for this date"
       }
     },
-    "joined_project": "{actor} joined the project {project}"
+    "joined_project": "{actor} joined the project {project}",
+    "project_without_lead": "The project {project} no longer has a project lead. Add somebody to its AD group for project leads.",
+    "last_admin_kept": "{member} stays platform admin, because nobody else would be. Check the AD group for platform admins."
   }
 }

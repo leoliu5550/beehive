@@ -12,7 +12,14 @@ import { EUserProjectRoles, EUserWorkspaceRoles } from "@plane/types";
 const PUBLIC_PROJECT_NETWORK = 2;
 
 /** What the server says about the user in a workspace. */
-export type TWorkspaceMembership = { role: number; rights?: TWorkspaceRight[] } | undefined;
+export type TWorkspaceMembership =
+  | {
+      role: number;
+      rights?: TWorkspaceRight[];
+      directory_available?: boolean;
+      directory_enabled?: boolean;
+    }
+  | undefined;
 
 export const isPlatformAdmin = (member: TWorkspaceMembership): boolean => member?.role === EUserWorkspaceRoles.ADMIN;
 
@@ -25,9 +32,9 @@ export function hasRight(member: TWorkspaceMembership, right: TWorkspaceRight): 
 /** Whether a page of the workspace settings opens: by the role, or by a right. */
 export function canOpenWorkspaceSetting(
   member: TWorkspaceMembership,
-  setting: Pick<TWorkspaceSettingsItem, "access" | "right">
+  setting: Pick<TWorkspaceSettingsItem, "access" | "right" | "needsDirectory">
 ): boolean {
-  if (!member) return false;
+  if (!member || (setting.needsDirectory && !member.directory_available)) return false;
   return setting.access.includes(member.role) || (!!setting.right && hasRight(member, setting.right));
 }
 
@@ -84,10 +91,21 @@ export function getProjectAbilities(member: TWorkspaceMembership, project: TOwnP
   };
 }
 
+export type TJoinableProject = { network?: number; has_directory_groups?: boolean } | undefined;
+
+/** Whether groups of the Active Directory say who is in the project, so that nobody joins or leaves by oneself. */
+export const isDirectoryProject = (member: TWorkspaceMembership, project: TJoinableProject): boolean =>
+  !!member?.directory_enabled && !!project?.has_directory_groups;
+
 /** Whether somebody who is not in a project may join it by oneself: any project with the right, or else a public one. */
-export const canJoinProject = (member: TWorkspaceMembership, network: number | undefined): boolean =>
-  hasRight(member, "projects.join") ||
-  (member?.role === EUserWorkspaceRoles.MEMBER && network === PUBLIC_PROJECT_NETWORK);
+export const canJoinProject = (member: TWorkspaceMembership, project: TJoinableProject): boolean =>
+  !isDirectoryProject(member, project) &&
+  (hasRight(member, "projects.join") ||
+    (member?.role === EUserWorkspaceRoles.MEMBER && project?.network === PUBLIC_PROJECT_NETWORK));
+
+/** Whether the user may choose the groups of any project, also without being in it. Without the sync they do nothing. */
+export const canManageDirectoryGroups = (member: TWorkspaceMembership): boolean =>
+  !!member?.directory_enabled && hasRight(member, "projects.create");
 
 /** The roles in a project that the user may give, the lead first. */
 export const getAssignableProjectRoles = (canManageLeads: boolean): EUserProjectRoles[] => [

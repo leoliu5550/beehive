@@ -103,7 +103,7 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
         />
       ),
       tdRender: (rowData: RowData) => (
-        <div className="w-40 truncate text-secondary" title={rowData.member.email}>
+        <div className="w-36 truncate text-secondary" title={rowData.member.email}>
           {rowData.member.email}
         </div>
       ),

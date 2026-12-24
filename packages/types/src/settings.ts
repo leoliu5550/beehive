@@ -11,7 +11,7 @@ import type { TWorkspaceRight } from "./workspace-role";
 
 export type TProfileSettingsTabs = "general" | "preferences" | "notifications" | "security" | "api-tokens";
 
-export type TWorkspaceSettingsTabs = "general" | "members" | "roles" | "export" | "webhooks";
+export type TWorkspaceSettingsTabs = "general" | "members" | "roles" | "directory" | "export" | "webhooks";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;
@@ -19,6 +19,8 @@ export type TWorkspaceSettingsItem = {
   access: EUserWorkspaceRoles[];
   /** Also opens for custom roles with this right. */
   right?: TWorkspaceRight;
+  /** Only there when people sign in with the Active Directory. */
+  needsDirectory?: boolean;
   highlight: (pathname: string, baseUrl: string) => boolean;
 };
 

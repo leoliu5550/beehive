@@ -23,6 +23,8 @@ import type { IUser, IWorkspaceMember } from "@plane/types";
 import { Select } from "@plane/blocks/select";
 // helpers
 import { getFileURL } from "@plane/utils";
+// components
+import { DirectoryManagedRole } from "@/components/directory/managed-role";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
@@ -34,6 +36,9 @@ export interface RowData {
   role: EUserPermissions;
   is_active: boolean;
   custom_role?: string | null;
+  custom_roles?: string[];
+  is_from_directory?: boolean;
+  directory_groups?: string[];
 }
 
 type NameProps = {
@@ -78,7 +83,7 @@ export function NameColumn(props: NameProps) {
           </span>
         </div>
 
-        {!isSuspended && (isAdmin || id === currentUser?.id) && (
+        {!isSuspended && !rowData.is_from_directory && (isAdmin || id === currentUser?.id) && (
           <div className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-[[data-popup-open]]:opacity-100">
             <Menu>
               <MenuTrigger
@@ -169,6 +174,17 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
         <Badge variant="neutral" size="sm" label="Suspended" />
       </div>
     );
+  if (rowData.is_from_directory) {
+    const customRoleIds = rowData.custom_roles ?? [];
+    const names =
+      customRoleIds.length > 0 ? customRoleIds.map((id) => getMemberRoleName(rowData.role, id)) : [roleName];
+    return (
+      <DirectoryManagedRole
+        role={names.join(t("workspace_settings.changes.separator"))}
+        groups={rowData.directory_groups}
+      />
+    );
+  }
   if (isRoleNonEditable) return <div className="w-40 truncate">{roleName}</div>;
 
   return (

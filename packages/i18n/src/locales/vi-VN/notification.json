@@ -55,6 +55,8 @@
         "no_available_time": "Không có giờ khả dụng cho ngày này"
       }
     },
-    "joined_project": "{actor} đã tham gia dự án {project}"
+    "joined_project": "{actor} đã tham gia dự án {project}",
+    "project_without_lead": "Dự án {project} không còn trưởng dự án. Hãy thêm người vào nhóm AD dành cho trưởng dự án.",
+    "last_admin_kept": "{member} vẫn là quản trị viên nền tảng vì nếu không sẽ không còn ai. Hãy kiểm tra nhóm AD dành cho quản trị viên nền tảng."
   }
 }

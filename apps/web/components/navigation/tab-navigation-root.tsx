@@ -57,7 +57,7 @@ export const TabNavigationRoot = observer(function TabNavigationRoot(props: TTab
 
   // Store hooks
   const { getPartialProjectById } = useProject();
-  const { allowPermissions, getProjectAbilities } = useUserPermissions();
+  const { allowPermissions, getProjectAbilities, isDirectoryProject } = useUserPermissions();
   const {
     issue: { getIssueIdByIdentifier, getIssueById },
   } = useIssueDetail();
@@ -180,6 +180,7 @@ export const TabNavigationRoot = observer(function TabNavigationRoot(props: TTab
               project={project}
               canPublish={canPublish}
               isAuthorized={isAuthorized}
+              canLeave={!isAuthorized && !isDirectoryProject(workspaceSlug, projectId)}
               onCopyText={handleCopyText}
               onLeaveProject={handleLeaveProject}
               onPublishModal={() => handlePublishModal(true)}

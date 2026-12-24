@@ -27,6 +27,7 @@ type Props = {
   };
   canPublish: boolean;
   isAuthorized: boolean;
+  canLeave: boolean;
   onCopyText: () => void;
   onLeaveProject: () => void;
   onPublishModal: () => void;
@@ -37,6 +38,7 @@ export function ProjectActionsMenu({
   project,
   canPublish,
   isAuthorized,
+  canLeave,
   onCopyText,
   onLeaveProject,
   onPublishModal,
@@ -84,7 +86,7 @@ export function ProjectActionsMenu({
             }}
           />
           {/* Leave project */}
-          {!isAuthorized && (
+          {canLeave && (
             <MenuItem icon={<Icon icon={LogOutOutline} />} label={t("leave_project")} onClick={onLeaveProject} />
           )}
         </MenuContent>

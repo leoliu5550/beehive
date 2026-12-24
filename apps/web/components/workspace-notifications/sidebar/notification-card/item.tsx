@@ -10,7 +10,12 @@ import { ClockOutline } from "@makeplane/propel/icons";
 // plane imports
 import { PROJECT_SETTINGS, WORKSPACE_SETTINGS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { describeNotificationEvent, getNotificationEvent, isEventNotification } from "@plane/services";
+import {
+  describeNotificationEvent,
+  getChangeActorName,
+  getNotificationEvent,
+  isEventNotification,
+} from "@plane/services";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Row } from "@plane/blocks/layout";
 import { cn, calculateTimeAgo, renderFormattedDate, renderFormattedTime, getFileURL } from "@plane/utils";
@@ -41,7 +46,7 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
   const { getIsIssuePeeked, setPeekIssue } = useIssueDetail();
   const { getWorkspaceBySlug } = useWorkspace();
   const { data: currentUser } = useUser();
-  const { canOpenWorkspaceSetting } = useUserPermissions();
+  const { canManageDirectoryGroups, canOpenWorkspaceSetting } = useUserPermissions();
   // states
   const [isSnoozeStateModalOpen, setIsSnoozeStateModalOpen] = useState(false);
   const [customSnoozeModal, setCustomSnoozeModal] = useState(false);
@@ -59,7 +64,13 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
   const isEvent = isEventNotification(notification);
   const event = getNotificationEvent(notification);
   const eventText =
-    event && describeNotificationEvent(event, notificationTriggeredBy?.display_name ?? "", t, currentUser?.id);
+    event &&
+    describeNotificationEvent(
+      event,
+      getChangeActorName("source" in event ? event : undefined, notificationTriggeredBy, t),
+      t,
+      currentUser?.id
+    );
 
   const handleEventOpen = () => {
     if (isSnoozeStateModalOpen || customSnoozeModal) return;
@@ -71,6 +82,10 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
       event.member.id === currentUser?.id
     )
       router.push(`/${workspaceSlug}/settings/projects/${event.project.id}${PROJECT_SETTINGS.gitlab.href}/`);
+    else if (event?.kind === "project_without_lead" && canManageDirectoryGroups(workspaceSlug))
+      router.push(`/${workspaceSlug}/settings/projects/${event.project.id}${PROJECT_SETTINGS.members.href}/`);
+    else if (event?.kind === "last_admin_kept" && canOpenWorkspaceSetting(workspaceSlug, WORKSPACE_SETTINGS.directory))
+      router.push(`/${workspaceSlug}${WORKSPACE_SETTINGS.directory.href}/`);
     else if (canOpenWorkspaceSetting(workspaceSlug, WORKSPACE_SETTINGS.roles))
       router.push(`/${workspaceSlug}${WORKSPACE_SETTINGS.roles.href}/`);
   };

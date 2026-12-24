@@ -8,6 +8,7 @@ import type { IconGlyph } from "@makeplane/propel/components/icon";
 import {
   BuildingOutline,
   ExportOutline,
+  GroupSyncOutline,
   MembersOutline,
   ShieldOutline,
   WebhooksOutline,
@@ -20,6 +21,7 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   general: BuildingOutline,
   members: MembersOutline,
   roles: ShieldOutline,
+  directory: GroupSyncOutline,
   export: ExportOutline,
   webhooks: WebhooksOutline,
 };

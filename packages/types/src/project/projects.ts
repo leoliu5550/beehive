@@ -25,6 +25,8 @@ export interface IPartialProject {
   member_role?: TUserPermissions | EUserProjectRoles | null;
   /** Whether the user is a system engineer of the project. */
   is_system_engineer?: boolean;
+  /** Whether groups of the Active Directory say who is in the project. */
+  has_directory_groups?: boolean;
   archived_at: string | null;
   workspace: IWorkspace | string;
   cycle_view: boolean;
@@ -101,6 +103,9 @@ export type TProjectMembership = {
   role: TUserPermissions | EUserProjectRoles;
   /** Sets up GitLab for the project, next to the role. Never for a guest. */
   is_system_engineer: boolean;
+  /** Whether the role comes from groups of the Active Directory, and so cannot be changed by hand. */
+  is_from_directory?: boolean;
+  directory_groups?: string[];
 } & (
   | {
       id: string;

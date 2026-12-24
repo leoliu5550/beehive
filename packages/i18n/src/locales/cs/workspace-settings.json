@@ -210,6 +210,74 @@
         "fixed_description": "Existují vždy a nelze je změnit.",
         "custom": "Role vaší firmy",
         "custom_description": "Umožňují totéž co člen a navíc to, co je uvedeno zde."
+      },
+      "directory": {
+        "title": "Skupiny AD",
+        "description": "Skupiny ve vašem Active Directory (AD) určují, kdo má přístup a s jakou rolí.",
+        "load_error": "Skupiny AD se nepodařilo načíst.",
+        "save_error": "Skupiny AD se nepodařilo uložit",
+        "saved": "Skupiny AD byly uloženy",
+        "running": "Probíhá synchronizace s AD",
+        "off_description": "Nepoužívají se. Osoby a role se spravují ručně.",
+        "last_sync": "Poslední synchronizace: {time}",
+        "never_synced": "Zatím bez synchronizace",
+        "last_sync_failed": "Poslední synchronizace se nezdařila. Přístup se nikomu nezměnil.",
+        "groups_title": "Skupiny pro každou roli",
+        "groups_description": "Kdo je ve více skupinách, získá nejvyšší roli. Vlastní role se sčítají.",
+        "preview_changes": "Zobrazit náhled změn",
+        "preview_enable": "Zobrazit náhled a zapnout",
+        "save_only": "Uložit bez zapnutí",
+        "add_group": "Přidat skupinu",
+        "search_groups": "Hledat skupinu",
+        "group_gone": "Nenalezeno",
+        "no_groups": "Žádné skupiny",
+        "managed_by": "Spravuje AD: {groups}",
+        "added_by_hand": "Skupiny AD se používají. Kdo není v žádné z nich, má přístup jen do příští synchronizace.",
+        "turn_off": {
+          "title": "Přestat používat skupiny AD?",
+          "description": "Vybrané skupiny zůstanou uložené a přístup ani role se nikomu nezmění. Poté lze všechny opět spravovat ručně.",
+          "button": "Vypnout"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "Skupiny AD se v tomto pracovním prostoru nepoužívají.",
+          "DIRECTORY_REFUSED": "AD odmítlo servisní účet. Zkontrolujte jeho jméno a heslo v nastavení serveru.",
+          "DIRECTORY_UNREACHABLE": "AD není dostupné nebo neodpovědělo úplně. Zkuste to později.",
+          "FAILED": "Synchronizaci se nepodařilo dokončit. Zkuste to později.",
+          "FROM_DIRECTORY": "Tuto osobu spravují skupiny AD. Změňte její členství v AD.",
+          "NO_ADMIN": "Ve skupinách pro správce platformy nikdo není, takže by platformu nikdo nemohl spravovat. Vyberte skupinu, která má členy.",
+          "NO_LEAD_GROUP": "Vyberte alespoň jednu skupinu pro vedoucího projektu.",
+          "GROUP_NOT_FOUND": "Tyto skupiny nebyly v AD nalezeny: {groups}",
+          "role_has_groups": "Tuto roli přiděluje skupina AD. Nejprve skupinu z role odeberte."
+        },
+        "skipped": {
+          "title": "Vynechané osoby",
+          "NO_MAIL": "V AD není e-mailová adresa",
+          "ACCOUNT_TAKEN": "E-mailová adresa patří jinému účtu"
+        },
+        "preview": {
+          "title": "Zkontrolujte, kdo přístup získá a kdo ztratí",
+          "description": "Zatím se nic nezměnilo. Po potvrzení se změny projeví ihned.",
+          "you_removed": "Přístup byste ztratili i vy. Váš účet není v žádné z vybraných skupin.",
+          "nobody_removed": "Nikdo přístup neztratí.",
+          "removed": "Ztratí přístup k pracovnímu prostoru",
+          "leads": "Vede tyto projekty: {projects}",
+          "project_removed": "Opustí projekt {project}",
+          "changed": "Získají jinou roli",
+          "from_to": "Z {from} na {to}",
+          "added": "Získají přístup",
+          "roles": "Osoby pro každou roli",
+          "confirm_change": "Použít změny",
+          "confirm_enable": "Zapnout"
+        },
+        "project": {
+          "description": "Kdo je v těchto skupinách, je v projektu. Bez skupin se členové spravují ručně.",
+          "confirm_title": "Změnit, kdo je v projektu?",
+          "confirm_description": "Po uložení projekt opustí každý, kdo není v žádné z těchto skupin. Platí to i pro ručně přidané osoby a pro vás.",
+          "remove_description": "Projekt už nebude používat skupiny AD. Všichni členové zůstanou a dále se budou spravovat ručně.",
+          "step_description": "Volitelné. Pokud vyberete skupiny, v projektu zůstanou jen osoby z nich. Platí to i pro vás.",
+          "added_by_hand": "Tento projekt spravují skupiny AD. Kdo není v žádné z nich, při příští synchronizaci jej opustí.",
+          "no_access": "Kdo je v tomto projektu, určují skupiny AD. Požádejte oddělení IT, aby vás do některé z nich přidalo."
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{member}: přidělena role systémového inženýra v projektu {project} ({actor})",
       "member_engineer_taken": "{member}: odebrána role systémového inženýra v projektu {project} ({actor})",
       "your_engineer_given": "Byla vám přidělena role systémového inženýra v projektu {project} ({actor})",
-      "your_engineer_taken": "Byla vám odebrána role systémového inženýra v projektu {project} ({actor})"
+      "your_engineer_taken": "Byla vám odebrána role systémového inženýra v projektu {project} ({actor})",
+      "directory_changed": "Změněny skupiny AD pracovního prostoru ({actor})",
+      "directory_on": "Zapnuty skupiny AD ({actor})",
+      "directory_off": "Vypnuty skupiny AD ({actor})",
+      "directory_project_changed": "Změněny skupiny AD projektu {project} ({actor})",
+      "groups_added": "Přidané skupiny: {groups}",
+      "groups_removed": "Odebrané skupiny: {groups}",
+      "role_group": "{role}: {group}",
+      "people_added": "Přidáni: {people} ({actor})",
+      "people_removed": "Odebráni: {people} ({actor})",
+      "project_people_added": "Přidáni do projektu {project}: {people} ({actor})",
+      "project_people_removed": "Odebráni z projektu {project}: {people} ({actor})",
+      "people_more": "{people} a další ({count})"
     },
     "title": "Nastavení pracovního prostoru"
   }

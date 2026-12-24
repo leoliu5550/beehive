@@ -85,7 +85,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
   const { t } = useTranslation();
   const { getPartialProjectById } = useProject();
   const { isMobile } = usePlatformOS();
-  const { allowPermissions, getProjectAbilities } = useUserPermissions();
+  const { allowPermissions, getProjectAbilities, isDirectoryProject } = useUserPermissions();
   const { getIsProjectListOpen, toggleProjectListOpen } = useCommandPalette();
   const { preferences: projectPreferences } = useProjectNavigationPreferences();
   const { toggleSidebar, isExtendedProjectSidebarOpened, toggleExtendedProjectSidebar, toggleAnySidebarDropdown } =
@@ -414,7 +414,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                         }}
                       />
                       {/* leave project */}
-                      {!isAuthorized && (
+                      {!isAuthorized && !isDirectoryProject(workspaceSlug?.toString(), project.id) && (
                         <MenuItem
                           icon={<Icon icon={LogOutOutline} />}
                           label={t("leave_project")}

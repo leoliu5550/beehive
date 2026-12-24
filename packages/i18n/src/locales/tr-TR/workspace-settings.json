@@ -210,6 +210,74 @@
         "fixed_description": "Bunlar her zaman vardır ve değiştirilemez.",
         "custom": "Şirketinizin rolleri",
         "custom_description": "Bir üyenin yapabildiklerini ve ayrıca burada listelenenleri yapabilirler."
+      },
+      "directory": {
+        "title": "AD grupları",
+        "description": "Active Directory (AD) grupları, kimin hangi rolle erişebileceğini belirler.",
+        "load_error": "AD grupları yüklenemedi.",
+        "save_error": "AD grupları kaydedilemedi",
+        "saved": "AD grupları kaydedildi",
+        "running": "AD ile eşitleniyor",
+        "off_description": "Kullanılmıyor. Kişiler ve roller elle yönetiliyor.",
+        "last_sync": "Son eşitleme: {time}",
+        "never_synced": "Henüz eşitleme yapılmadı",
+        "last_sync_failed": "Son eşitleme başarısız oldu. Kimsenin erişimi değişmedi.",
+        "groups_title": "Her rol için gruplar",
+        "groups_description": "Birden çok grupta olan kişi en yüksek rolü alır. Özel roller birbirine eklenir.",
+        "preview_changes": "Değişiklikleri önizle",
+        "preview_enable": "Önizle ve aç",
+        "save_only": "Açmadan kaydet",
+        "add_group": "Grup ekle",
+        "search_groups": "Grup ara",
+        "group_gone": "Bulunamadı",
+        "no_groups": "Grup yok",
+        "managed_by": "AD tarafından yönetiliyor: {groups}",
+        "added_by_hand": "AD grupları kullanılıyor. Hiçbir grupta olmayan kişiler yalnızca bir sonraki eşitlemeye kadar erişebilir.",
+        "turn_off": {
+          "title": "AD gruplarının kullanımı durdurulsun mu?",
+          "description": "Seçilen gruplar saklanır, kimsenin erişimi veya rolü değişmez. Sonrasında herkes yeniden elle yönetilebilir.",
+          "button": "Kapat"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "Bu çalışma alanında AD grupları kullanılmıyor.",
+          "DIRECTORY_REFUSED": "AD hizmet hesabını reddetti. Sunucu ayarlarındaki adını ve parolasını kontrol edin.",
+          "DIRECTORY_UNREACHABLE": "AD’ye ulaşılamadı veya yanıt eksik geldi. Daha sonra yeniden deneyin.",
+          "FAILED": "Eşitleme tamamlanamadı. Daha sonra yeniden deneyin.",
+          "FROM_DIRECTORY": "Bu kişiyi AD grupları yönetiyor. Üyeliğini AD’de değiştirin.",
+          "NO_ADMIN": "Platform yöneticisi gruplarında kimse yok, bu durumda platformu kimse yönetemez. Üyesi olan bir grup seçin.",
+          "NO_LEAD_GROUP": "Proje lideri için en az bir grup seçin.",
+          "GROUP_NOT_FOUND": "Şu gruplar AD’de bulunamadı: {groups}",
+          "role_has_groups": "Bu rolü bir AD grubu veriyor. Önce grubu rolden kaldırın."
+        },
+        "skipped": {
+          "title": "Dışarıda bırakılan kişiler",
+          "NO_MAIL": "AD’de e-posta adresi yok",
+          "ACCOUNT_TAKEN": "E-posta adresi başka bir hesaba ait"
+        },
+        "preview": {
+          "title": "Kimin erişim kazanacağını ve kaybedeceğini kontrol edin",
+          "description": "Henüz hiçbir şey değişmedi. Onayladığınızda hemen uygulanır.",
+          "you_removed": "Siz de erişiminizi kaybedersiniz. Hesabınız seçilen grupların hiçbirinde yok.",
+          "nobody_removed": "Kimse erişimini kaybetmiyor.",
+          "removed": "Çalışma alanına erişimini kaybedenler",
+          "leads": "Şu projelere liderlik ediyor: {projects}",
+          "project_removed": "{project} projesinden ayrılanlar",
+          "changed": "Rolü değişenler",
+          "from_to": "{from} yerine {to}",
+          "added": "Erişim kazananlar",
+          "roles": "Her rol için kişiler",
+          "confirm_change": "Değişiklikleri uygula",
+          "confirm_enable": "Aç"
+        },
+        "project": {
+          "description": "Bu gruplardaki kişiler projede yer alır. Grup yoksa üyeler elle yönetilir.",
+          "confirm_title": "Projede kimlerin olduğu değiştirilsin mi?",
+          "confirm_description": "Kaydettikten sonra bu grupların hiçbirinde olmayan herkes projeden ayrılır. Bu, elle eklenen kişiler ve sizin için de geçerlidir.",
+          "remove_description": "Proje artık AD gruplarını kullanmayacak. Tüm üyeler kalır ve bundan sonra elle yönetilir.",
+          "step_description": "İsteğe bağlı. Grup seçerseniz projede yalnızca o gruplardaki kişiler kalır. Bu sizin için de geçerlidir.",
+          "added_by_hand": "Bu projeyi AD grupları yönetiyor. Hiçbir grupta olmayan kişiler bir sonraki eşitlemede projeden ayrılır.",
+          "no_access": "Bu projede kimlerin olduğunu AD grupları belirler. Sizi bir gruba eklemesini BT bölümünden isteyin."
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{actor}, {member} kişisini {project} projesinin sistem mühendisi yaptı",
       "member_engineer_taken": "{actor}, {member} kişisinin {project} projesindeki sistem mühendisi rolünü kaldırdı",
       "your_engineer_given": "{actor} sizi {project} projesinin sistem mühendisi yaptı",
-      "your_engineer_taken": "{actor}, {project} projesindeki sistem mühendisi rolünüzü kaldırdı"
+      "your_engineer_taken": "{actor}, {project} projesindeki sistem mühendisi rolünüzü kaldırdı",
+      "directory_changed": "{actor}, çalışma alanının AD gruplarını değiştirdi",
+      "directory_on": "{actor}, AD gruplarını açtı",
+      "directory_off": "{actor}, AD gruplarını kapattı",
+      "directory_project_changed": "{actor}, {project} projesinin AD gruplarını değiştirdi",
+      "groups_added": "Eklenen gruplar: {groups}",
+      "groups_removed": "Kaldırılan gruplar: {groups}",
+      "role_group": "{role}: {group}",
+      "people_added": "{actor} şu kişileri ekledi: {people}",
+      "people_removed": "{actor} şu kişileri çıkardı: {people}",
+      "project_people_added": "{actor}, {project} projesine şu kişileri ekledi: {people}",
+      "project_people_removed": "{actor}, {project} projesinden şu kişileri çıkardı: {people}",
+      "people_more": "{people} ve {count} kişi daha"
     },
     "title": "Çalışma alanı ayarları"
   }
