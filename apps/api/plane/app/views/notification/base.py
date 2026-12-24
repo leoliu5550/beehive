@@ -19,6 +19,7 @@ from plane.db.models import (
     IssueAssignee,
     IssueSubscriber,
     Notification,
+    ProjectMember,
     UserNotificationPreference,
     WorkspaceMember,
 )
@@ -30,6 +31,14 @@ from plane.app.permissions import allow_permission, ROLE
 from ..base import BaseAPIView, BaseViewSet
 
 
+def notifications_of(user, slug):
+    """The user's notifications, without those of projects they have left: they tell what work items were called"""
+    member = ProjectMember.objects.filter(project_id=OuterRef("project_id"), member=user, is_active=True)
+    return Notification.objects.filter(
+        Q(project__isnull=True) | Exists(member), workspace__slug=slug, receiver_id=user.id
+    )
+
+
 class NotificationViewSet(BaseViewSet, BasePaginator):
     model = Notification
     serializer_class = NotificationSerializer
@@ -38,10 +47,7 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
         return (
             super()
             .get_queryset()
-            .filter(
-                workspace__slug=self.kwargs.get("slug"),
-                receiver_id=self.request.user.id,
-            )
+            .filter(id__in=notifications_of(self.request.user, self.kwargs.get("slug")).values("id"))
             .select_related("workspace", "project", "triggered_by", "receiver")
         )
 
@@ -62,7 +68,7 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
         )
 
         notifications = (
-            Notification.objects.filter(workspace__slug=slug, receiver_id=request.user.id)
+            notifications_of(request.user, slug)
             .filter(entity_name="issue")
             .annotate(is_inbox_issue=Exists(intake_issue))
             .annotate(is_intake_issue=Exists(intake_issue))
@@ -155,7 +161,7 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def partial_update(self, request, slug, pk):
-        notification = Notification.objects.get(workspace__slug=slug, pk=pk, receiver=request.user)
+        notification = notifications_of(request.user, slug).get(pk=pk)
         # Only read_at and snoozed_till can be updated
         notification_data = {"snoozed_till": request.data.get("snoozed_till", None)}
         serializer = NotificationSerializer(notification, data=notification_data, partial=True)
@@ -167,7 +173,7 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def mark_read(self, request, slug, pk):
-        notification = Notification.objects.get(receiver=request.user, workspace__slug=slug, pk=pk)
+        notification = notifications_of(request.user, slug).get(pk=pk)
         notification.read_at = timezone.now()
         notification.save()
         serializer = NotificationSerializer(notification)
@@ -175,7 +181,7 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def mark_unread(self, request, slug, pk):
-        notification = Notification.objects.get(receiver=request.user, workspace__slug=slug, pk=pk)
+        notification = notifications_of(request.user, slug).get(pk=pk)
         notification.read_at = None
         notification.save()
         serializer = NotificationSerializer(notification)
@@ -183,7 +189,7 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def archive(self, request, slug, pk):
-        notification = Notification.objects.get(receiver=request.user, workspace__slug=slug, pk=pk)
+        notification = notifications_of(request.user, slug).get(pk=pk)
         notification.archived_at = timezone.now()
         notification.save()
         serializer = NotificationSerializer(notification)
@@ -191,7 +197,7 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def unarchive(self, request, slug, pk):
-        notification = Notification.objects.get(receiver=request.user, workspace__slug=slug, pk=pk)
+        notification = notifications_of(request.user, slug).get(pk=pk)
         notification.archived_at = None
         notification.save()
         serializer = NotificationSerializer(notification)
@@ -205,9 +211,8 @@ class UnreadNotificationEndpoint(BaseAPIView):
     def get(self, request, slug):
         # Watching Issues Count
         unread_notifications_count = (
-            Notification.objects.filter(
-                workspace__slug=slug,
-                receiver_id=request.user.id,
+            notifications_of(request.user, slug)
+            .filter(
                 read_at__isnull=True,
                 archived_at__isnull=True,
                 snoozed_till__isnull=True,
@@ -216,14 +221,16 @@ class UnreadNotificationEndpoint(BaseAPIView):
             .count()
         )
 
-        mention_notifications_count = Notification.objects.filter(
-            workspace__slug=slug,
-            receiver_id=request.user.id,
-            read_at__isnull=True,
-            archived_at__isnull=True,
-            snoozed_till__isnull=True,
-            sender__icontains="mentioned",
-        ).count()
+        mention_notifications_count = (
+            notifications_of(request.user, slug)
+            .filter(
+                read_at__isnull=True,
+                archived_at__isnull=True,
+                snoozed_till__isnull=True,
+                sender__icontains="mentioned",
+            )
+            .count()
+        )
 
         return Response(
             {
@@ -242,7 +249,8 @@ class MarkAllReadNotificationViewSet(BaseViewSet):
         type = request.data.get("type", "all")
 
         notifications = (
-            Notification.objects.filter(workspace__slug=slug, receiver_id=request.user.id, read_at__isnull=True)
+            notifications_of(request.user, slug)
+            .filter(read_at__isnull=True)
             .select_related("workspace", "project", "triggered_by", "receiver")
             .order_by("snoozed_till", "-created_at")
         )

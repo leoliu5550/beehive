@@ -252,11 +252,33 @@ class TestSources:
 
     @pytest.mark.parametrize(
         "workspace_role, project_role, expected",
-        [(20, None, 200), (15, 20, 200), (15, 15, 403), (15, None, 403), (None, None, 403)],
+        [(20, None, 200), (15, 20, 403), (15, 15, 403), (15, None, 403), (None, None, 403)],
     )
-    def test_permissions(self, connection, workspace, project, urls, workspace_role, project_role, expected):
+    def test_permissions(self, gitlab, connection, workspace, project, urls, workspace_role, project_role, expected):
+        """The token sees the groups of all projects, so a project admin may not look through them"""
         client = client_for(workspace, workspace_role, project, project_role)
         assert [client.get(url).status_code for url in urls] == [expected, expected]
+        assert gitlab.search_sources.called is gitlab.projects.called is (expected == 200)
+
+    def test_a_project_admin_gets_the_projects_of_their_own_group(self, workspace, project, mapping, urls):
+        client = client_for(workspace, 15, project, 20)
+        response = client.get(urls[1])
+        assert [found["id"] for found in response.data] == [100, 200]
+        assert client.get(urls[0]).status_code == 403
+        assert client.get(f"/api/workspaces/{workspace.slug}/gitlab/groups/8/projects/").status_code == 403
+        # Neither the members of the project nor the admins of other projects
+        assert client_for(workspace, 15, project, 15).get(urls[1]).status_code == 403
+        other = Project.objects.create(name="Other", identifier="OTH", workspace=workspace)
+        assert client_for(workspace, 15, other, 20).get(urls[1]).status_code == 403
+        # The source is a project that has the number of the group
+        GitlabProjectSync.objects.update(source_type="project")
+        assert client.get(urls[1]).status_code == 403
+
+    @pytest.mark.parametrize("model", [ProjectMember, WorkspaceMember])
+    def test_a_project_admin_who_left(self, workspace, project, mapping, urls, model):
+        client = client_for(workspace, 15, project, 20)
+        model.objects.exclude(member=workspace.owner).update(is_active=False)
+        assert client.get(urls[1]).status_code == 403
 
     def test_admin_of_a_project_elsewhere(self, connection, urls):
         other = Workspace.objects.create(name="Other", slug="other", owner=UserFactory())
@@ -354,6 +376,75 @@ class TestMapping:
         assert client.put(mapping_url, GROUP_MAPPING, format="json").status_code == write
         assert client.post(f"{mapping_url}run/").status_code == (202 if role == 20 else 403)
         assert client.delete(mapping_url).status_code == (204 if role == 20 else 403)
+
+    @pytest.mark.parametrize(
+        "source",
+        [{"source_id": 8}, {"source_type": "project"}, {"source_type": "project", "source_id": 100}],
+    )
+    def test_a_project_admin_cannot_choose_the_source(
+        self, gitlab, workspace, project, mapping, mapping_url, sync_task, source
+    ):
+        client = client_for(workspace, 15, project, 20)
+        gitlab.reset_mock()
+        for is_active in (True, False):
+            GitlabProjectSync.objects.update(is_active=is_active)
+            response = client.put(mapping_url, {**GROUP_MAPPING, **source}, format="json")
+            assert response.status_code == 403
+        # GitLab's answer would tell whether the source exists
+        gitlab.source.assert_not_called()
+        sync_task.assert_not_called()
+        mapping.refresh_from_db()
+        assert (mapping.source_type, mapping.source_id, mapping.source_path) == ("group", 7, "group")
+
+    def test_a_project_admin_cannot_connect_the_project(
+        self, gitlab, connection, workspace, project, mapping_url, sync_task
+    ):
+        client = client_for(workspace, 15, project, 20)
+        assert client.put(mapping_url, GROUP_MAPPING, format="json").status_code == 403
+        assert not GitlabProjectSync.objects.exists()
+        # A workspace admin who is only a member of the project can
+        admin = client_for(workspace, 20, project, 15)
+        assert admin.put(mapping_url, GROUP_MAPPING, format="json").status_code == 200
+
+    def test_a_project_admin_can_change_the_other_options(self, workspace, project, mapping, mapping_url, sync_task):
+        client = client_for(workspace, 15, project, 20)
+        changed = {**GROUP_MAPPING, "default_gitlab_project_id": 200, "is_active": False}
+        assert client.put(mapping_url, changed, format="json").status_code == 200
+        mapping.refresh_from_db()
+        assert (mapping.default_gitlab_project_id, mapping.is_active) == (200, False)
+        # Start it again, run it and stop it
+        assert client.put(mapping_url, GROUP_MAPPING, format="json").data["is_active"] is True
+        assert client.post(f"{mapping_url}run/").status_code == 202
+        assert client.delete(mapping_url).status_code == 204
+        assert client.put(mapping_url, GROUP_MAPPING, format="json").data["is_active"] is True
+
+    def test_a_project_admin_can_only_switch_confidential_off(
+        self, session_client, workspace, project, mapping, mapping_url, sync_task
+    ):
+        client = client_for(workspace, 15, project, 20)
+        confidential = {**GROUP_MAPPING, "include_confidential": True}
+        assert client.put(mapping_url, confidential, format="json").status_code == 403
+        assert GitlabProjectSync.objects.get().include_confidential is False
+        assert session_client.put(mapping_url, confidential, format="json").status_code == 200
+        # It is on, so they can change other options without switching it off
+        assert client.put(mapping_url, confidential, format="json").status_code == 200
+        assert client.put(mapping_url, GROUP_MAPPING, format="json").data["include_confidential"] is False
+        assert client.put(mapping_url, confidential, format="json").status_code == 403
+
+    def test_the_source_changed_while_a_project_admin_saved(
+        self, gitlab, workspace, project, mapping, mapping_url, sync_task
+    ):
+        """They would have put back what a workspace admin had just taken from them"""
+
+        def change_the_source(source_type, source_id):
+            GitlabProjectSync.objects.update(source_id=8, source_path="new")
+            return GROUP
+
+        gitlab.source.side_effect = change_the_source
+        client = client_for(workspace, 15, project, 20)
+        assert client.put(mapping_url, GROUP_MAPPING, format="json").status_code == 403
+        mapping.refresh_from_db()
+        assert (mapping.source_id, mapping.source_path) == (8, "new")
 
     def test_another_workspaces_project(self, session_client, mapping, workspace, sync_task):
         """Neither through the project's own workspace nor through one's own"""

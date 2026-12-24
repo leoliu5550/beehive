@@ -146,3 +146,9 @@ from .gitlab import (
     GitlabTimeWriteSerializer,
     GitlabWorkItemSerializer,
 )
+
+from .resource_booking import (
+    BookingPatternSerializer,
+    ResourceBookingSerializer,
+    ResourceBookingWriteSerializer,
+)
