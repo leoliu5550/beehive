@@ -336,7 +336,7 @@ export function CustomImageBlock(props: CustomImageBlockProps) {
           />
         )}
         {selected && displayedImageSrc === resolvedImageSrc && (
-          <div className="pointer-events-none absolute inset-0 size-full bg-accent-primary/30" />
+          <div className="pointer-events-none absolute inset-0 size-full bg-accent-subtle-active/40" />
         )}
         {showImageResizer && (
           <>

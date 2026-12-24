@@ -7,13 +7,14 @@
  * and a superset of our keyframes, and it keys light/dark off the same
  * [data-theme*="dark"] / [data-theme="dark-contrast"] selectors we already use.
  *
- * Token *values* are propel's, not ours: many differ from what this package
- * shipped. See the migration notes for the drift that needs a visual pass.
+ * The color scales are ours: ./colors.css replaces propel's --neutral-* and
+ * --brand-*. All other token values are propel's.
  *
  * Styles barrel (tokens + animations + `@source` of propel dist) so component
  * utilities emit. propel's CSS does not import tailwindcss itself.
  */
 @import "@makeplane/propel/styles";
+@import "./colors.css";
 @source "../**/*.{ts,tsx}";
 
 * {

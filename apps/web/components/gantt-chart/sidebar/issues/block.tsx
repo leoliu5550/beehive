@@ -57,8 +57,8 @@ export const IssuesSidebarBlock = observer(function IssuesSidebarBlock(props: Pr
           "group flex w-full items-center gap-2 bg-layer-transparent pr-4 hover:bg-layer-transparent-hover",
           {
             "bg-layer-transparent-hover": isBlockHoveredOn,
-            "bg-accent-primary/5 hover:bg-accent-primary/10": isIssueSelected,
-            "bg-accent-primary/10": isIssueSelected && isBlockHoveredOn,
+            "bg-accent-subtle/60 hover:bg-accent-subtle": isIssueSelected,
+            "bg-accent-subtle": isIssueSelected && isBlockHoveredOn,
           }
         )}
         style={{

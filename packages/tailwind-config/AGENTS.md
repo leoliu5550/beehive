@@ -4,7 +4,7 @@
 
 This guide explains the semantic design system philosophy for building consistent, maintainable UIs. The system is built on three core concepts: **Canvas**, **Surface**, and **Layer**.
 
-The tokens behind these classes come from the published `@makeplane/propel` package: `packages/tailwind-config/index.css` imports `@makeplane/propel/styles`, which defines the colors. This package only wires them into Tailwind.
+The tokens behind these classes come from the published `@makeplane/propel` package: `packages/tailwind-config/index.css` imports `@makeplane/propel/styles`, which defines the tokens and builds the semantic ones from two scales, `--neutral-*` and `--brand-*`. `packages/tailwind-config/colors.css` replaces those scales with Beehive's colors; change colors there, not in components.
 
 ## Core Concepts
 

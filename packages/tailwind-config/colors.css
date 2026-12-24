@@ -1,0 +1,144 @@
+/*
+ * Beehive's colors: honey, cream and navy ink, taken from the artwork.
+ *
+ * propel builds every semantic token (--bg-*, --txt-*, --border-*) from two scales, --neutral-* and
+ * --brand-*. This file replaces those scales; the few semantic tokens below are the ones where the
+ * same step cannot serve both honey and readable text.
+ *
+ * - These rules are outside any cascade layer on purpose. propel's tokens are in `@layer base`, and
+ *   apps/admin imports them a second time after this file, so order alone would not be enough.
+ * - The custom theme sets its scales inline on <html>, which wins over everything here.
+ * - Contrast is tested in packages/blocks/src/__tests__/theme-colors.test.ts.
+ */
+
+/* -------------------- Light -------------------- */
+:root {
+  /* Paper: white work surfaces on a cream canvas (300) */
+  --neutral-white: oklch(1 0 0);
+  --neutral-100: oklch(0.9911 0.003 88);
+  --neutral-200: oklch(0.9821 0.006 88);
+  --neutral-300: oklch(0.9614 0.011 88);
+  --neutral-400: oklch(0.9396 0.012 86);
+  --neutral-500: oklch(0.9123 0.014 85);
+  --neutral-600: oklch(0.8782 0.016 84);
+  --neutral-700: oklch(0.8466 0.018 82);
+  /* Ink: warm grays, then the navy of the outlines */
+  --neutral-800: oklch(0.5819 0.018 75);
+  --neutral-900: oklch(0.4928 0.018 72);
+  --neutral-1000: oklch(0.4176 0.016 70);
+  --neutral-1100: oklch(0.32 0.025 250);
+  --neutral-1200: oklch(0.235 0.03 250);
+  --neutral-black: oklch(0.1149 0.01 250);
+
+  --brand-50: oklch(0.992 0.006 90);
+  --brand-100: oklch(0.985 0.012 90);
+  --brand-200: oklch(0.967 0.032 88);
+  --brand-300: oklch(0.935 0.066 87);
+  --brand-400: oklch(0.9 0.098 87);
+  --brand-500: oklch(0.8619 0.1535 86.9); /* honey, #fdca46 */
+  --brand-600: oklch(0.8175 0.15 82);
+  --brand-700: oklch(0.7038 0.1406 67); /* deep honey, #d98c2b */
+  --brand-800: oklch(0.6 0.12 72);
+  --brand-900: oklch(0.43 0.088 76);
+  --brand-1000: oklch(0.345 0.068 75);
+  --brand-1100: oklch(0.27 0.05 74);
+  --brand-1200: oklch(0.215 0.036 74);
+  --brand-default: oklch(0.5 0.104 77); /* readable amber: links, icons, focus, controls */
+
+  /* Text and icons on --bg-accent-primary */
+  --txt-on-accent: var(--txt-on-color);
+}
+
+:root:not([data-theme*="dark"], [data-theme="custom"]) {
+  /* Hover, pressed and selected rows: warm instead of gray */
+  --alpha-black-100: oklch(0.35 0.05 75 / 6%);
+  --alpha-black-200: oklch(0.35 0.05 75 / 8.5%);
+  --alpha-black-300: oklch(0.35 0.05 75 / 10.5%);
+
+  --txt-icon-accent-subtle: var(--brand-800);
+}
+
+/* -------------------- Dark -------------------- */
+:root[data-theme*="dark"] {
+  /* The navy-black ground of the dark artwork */
+  --neutral-black: oklch(0.185 0.016 260);
+  --neutral-100: oklch(0.215 0.018 260);
+  --neutral-200: oklch(0.236 0.019 260);
+  --neutral-300: oklch(0.256 0.02 259);
+  --neutral-400: oklch(0.277 0.021 258);
+  --neutral-500: oklch(0.318 0.023 257);
+  --neutral-600: oklch(0.358 0.024 256);
+  --neutral-700: oklch(0.415 0.025 255);
+  --neutral-800: oklch(0.62 0.02 255);
+  --neutral-900: oklch(0.705 0.018 255);
+  --neutral-1000: oklch(0.78 0.014 255);
+  --neutral-1100: oklch(0.855 0.01 250);
+  --neutral-1200: oklch(0.93 0.005 240);
+  --neutral-white: oklch(0.9851 0 0);
+
+  --brand-50: oklch(0.18 0.022 80);
+  --brand-100: oklch(0.21 0.028 80);
+  --brand-200: oklch(0.262 0.04 80);
+  --brand-300: oklch(0.33 0.058 80);
+  --brand-400: oklch(0.4 0.073 80);
+  --brand-500: oklch(0.46 0.088 80);
+  --brand-600: oklch(0.61 0.115 78);
+  --brand-700: oklch(0.88 0.125 88);
+  --brand-800: oklch(0.91 0.1 89);
+  --brand-900: oklch(0.935 0.07 89);
+  --brand-1000: oklch(0.955 0.045 90);
+  --brand-1100: oklch(0.975 0.022 90);
+  --brand-1200: oklch(0.988 0.01 90);
+  --brand-default: oklch(0.845 0.145 86); /* honey reads well on navy, so it is the accent itself */
+
+  --txt-on-accent: var(--neutral-black);
+  /* Ticks of checkboxes and thumbs of switches */
+  --txt-icon-on-color: var(--txt-on-accent);
+}
+
+/* -------------------- High contrast: no pair below propel's -------------------- */
+:root[data-theme="light-contrast"] {
+  --neutral-800: oklch(0.575 0.018 75);
+  --neutral-900: oklch(0.485 0.018 72);
+  --neutral-1000: oklch(0.41 0.016 70);
+  --neutral-1100: oklch(0.315 0.02 250);
+  --neutral-1200: oklch(0.12 0.015 250);
+  --brand-900: oklch(0.42 0.086 76);
+  --brand-default: oklch(0.475 0.098 77);
+}
+
+:root[data-theme="dark-contrast"] {
+  --neutral-black: oklch(0.165 0.012 260);
+  --neutral-100: oklch(0.187 0.014 260);
+  --neutral-200: oklch(0.211 0.016 260);
+  --neutral-300: oklch(0.233 0.017 259);
+  --neutral-400: oklch(0.254 0.018 258);
+  --neutral-500: oklch(0.296 0.02 257);
+  --neutral-600: oklch(0.336 0.021 256);
+  --neutral-700: oklch(0.394 0.022 255);
+  --neutral-1200: oklch(0.935 0.005 240);
+}
+
+/* -------------------- Fills that carry text -------------------- */
+/*
+ * White on honey is unreadable, and honey on white is too weak for a progress bar, a switch or a
+ * checkbox. So in the light themes --bg-accent-primary is the readable amber with white on it, and
+ * only a fill that carries its own text (buttons, badges, "today") is honey with navy ink. Pressed
+ * toggles keep the amber: there the fill itself is the information.
+ */
+:root:not([data-theme="custom"]) :is(.bg-accent-primary, .bg-accent-primary\/80) {
+  --txt-on-color: var(--txt-on-accent);
+}
+
+:root:not([data-theme*="dark"], [data-theme="custom"])
+  :is(.bg-accent-primary, .bg-accent-primary\/80):is(.text-inverse, .text-on-color):not([aria-pressed="true"]) {
+  --bg-accent-primary: var(--brand-500);
+  --bg-accent-primary-hover: var(--brand-600);
+  --bg-accent-primary-active: oklch(0.775 0.146 78);
+  --txt-inverse: var(--neutral-1200);
+  --txt-on-color: var(--neutral-1200);
+}
+
+::selection {
+  background-color: color-mix(in oklab, var(--brand-500) 40%, transparent);
+}

@@ -124,7 +124,7 @@
   /* Selected status */
   &.ProseMirror-selectednode {
     table {
-      background-color: color-mix(in srgb, var(--background-color-accent-primary) 20%, transparent);
+      background-color: color-mix(in srgb, var(--background-color-accent-subtle-active) 40%, transparent);
     }
   }
   /* End selected status */
@@ -175,7 +175,7 @@
     &.dragging {
       opacity: 1;
       pointer-events: auto;
-      background-color: color-mix(in srgb, var(--background-color-accent-primary) 20%, transparent);
+      background-color: color-mix(in srgb, var(--background-color-accent-subtle-active) 40%, transparent);
       @apply text-primary;
     }
 

@@ -103,7 +103,7 @@ export const triggerVariants = cva(
     variants: {
       variant: {
         "table-cell":
-          "w-full justify-start rounded-none px-page-x text-caption-md-regular leading-4 group-[.selected-issue-row]:bg-accent-primary/5 hover:bg-layer-transparent-hover group-[.selected-issue-row]:hover:bg-accent-primary/10",
+          "w-full justify-start rounded-none px-page-x text-caption-md-regular leading-4 group-[.selected-issue-row]:bg-accent-subtle/60 hover:bg-layer-transparent-hover group-[.selected-issue-row]:hover:bg-accent-subtle",
       },
       isActive: { true: "", false: "" },
     },

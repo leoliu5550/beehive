@@ -162,9 +162,9 @@ export function ColumnDragHandle(props: ColumnDragHandleProps) {
           let tr = editor.state.tr;
           const selection = editor.state.selection;
           if (isCellSelection(selection)) {
-            const table = findTable(selection);
-            if (table) {
-              tr = moveSelectedColumns(editor, table, selection, dropIndex, tr);
+            const selectedTable = findTable(selection);
+            if (selectedTable) {
+              tr = moveSelectedColumns(editor, selectedTable, selection, dropIndex, tr);
             }
           }
           editor.view.dispatch(tr);
@@ -240,7 +240,7 @@ export function ColumnDragHandle(props: ColumnDragHandleProps) {
             }
           )}
         >
-          <MoreHorizontalOutline className="size-4 text-primary" />
+          <MoreHorizontalOutline className={cn("size-4", isDropdownOpen ? "text-on-color" : "text-primary")} />
         </button>
       </div>
       {isDropdownOpen && (

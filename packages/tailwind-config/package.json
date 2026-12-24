@@ -9,6 +9,7 @@
   ],
   "main": "tailwind.config.js",
   "exports": {
+    "./colors.css": "./colors.css",
     "./index.css": "./index.css",
     "./postcss.config.js": "./postcss.config.js"
   },
