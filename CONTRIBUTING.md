@@ -2,8 +2,6 @@
 
 Thank you for your interest in Beehive. This guide covers how to report a problem, set up the project and send a change.
 
-Beehive is a modified version of [Plane](https://github.com/makeplane/plane) and a separate project (see [NOTICE.md](./NOTICE.md)). Send issues and pull requests about Beehive to this repository, not to Plane.
-
 ## Submitting an issue
 
 Search the [issues](https://github.com/leoliu5550/beehive/issues) first: the problem may be known already. Otherwise, [open a new issue](https://github.com/leoliu5550/beehive/issues/new/choose).
@@ -226,7 +224,7 @@ To fix a failure, add the string to `locales/en/` (see [Adding new translation k
 If a string must not be translated (a standalone product name such as `Wiki`, a code sample), mark it with `i18n-ignore` and a reason:
 
 ```tsx
-const app = { title: "Plane" }; // i18n-ignore: product name
+const app = { title: "Beehive" }; // i18n-ignore: product name
 
 <nav>
   {/* i18n-ignore: product name */}

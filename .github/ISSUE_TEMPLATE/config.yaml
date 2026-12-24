@@ -2,6 +2,3 @@ contact_links:
   - name: Security problem
     url: https://github.com/leoliu5550/beehive/security/advisories/new
     about: Report it privately, not in a public issue.
-  - name: Plane's documentation
-    url: https://docs.plane.so/
-    about: Beehive is based on Plane, and most features work as described there. Do not report Beehive problems to Plane.

@@ -2,9 +2,9 @@
 
 Beehive is a project management tool that you run on your own server. Teams use it to track work items, plan them in cycles and modules, look at them in saved views, and write pages next to them.
 
-> **Beehive is a modified version of [Plane](https://github.com/makeplane/plane) Community Edition.** It is based on version 1.5.2 (upstream commit `eb31f147f`) and has been modified since December 2026. It is not affiliated with or endorsed by Plane Software, Inc. See [NOTICE.md](./NOTICE.md) for its origin and changes.
+> **Beehive is a modified version of [Plane](https://github.com/makeplane/plane) Community Edition.** It is based on version 1.5.2 (upstream commit `eb31f147f`) and has been modified since 23 December 2026. [CHANGELOG.md](./CHANGELOG.md) lists the changes, and the Git history after that commit is the complete record.
 
-The user interface, some names in the code and the emails still say "Plane" in places.
+The pages about paid plans still describe Plane's plans.
 
 ## What is in it
 
@@ -18,8 +18,6 @@ The user interface, some names in the code and the emails still say "Plane" in p
 - **LDAP / Active Directory** sign-in
 - **Public boards**: publish a project's work items for people without an account
 - A REST **API** with keys, and **webhooks**
-
-[Plane's product documentation](https://docs.plane.so/) explains most features. It is written for Plane, including its paid editions, so not everything in it exists here.
 
 ## Install
 
@@ -135,11 +133,17 @@ Packages, folders, services and settings keep their names from Plane, such as `@
 
 ## License
 
-Copyright (c) 2023-present Plane Software, Inc. and contributors. The changes made for Beehive are copyright of their authors.
+Copyright (c) 2023-present Plane Software, Inc. and contributors. The changes made for Beehive are copyright of their authors; the Git history shows who made each one and when.
 
-Beehive is licensed under the [GNU Affero General Public License v3.0](./LICENSE.txt) (AGPL-3.0-only), like Plane. It comes without any warranty.
+Beehive is licensed under the [GNU Affero General Public License v3.0](./LICENSE.txt) (AGPL-3.0-only), like Plane. It comes without any warranty. Third-party packages come under their own licenses.
 
 - Source code of Beehive: <https://github.com/leoliu5550/beehive>
 - Source code of Plane: <https://github.com/makeplane/plane>
 
 The app links to its source code: "Source code" in the top bar, on the sign-in and setup pages, in the help menu of the admin app, and on public boards. If you change Beehive and let others use it over a network, the AGPL asks you to offer them the source code of your version. Set `VITE_SOURCE_CODE_URL` in `.env` to your repository and build again, and the links point there.
+
+## Names and logos
+
+"Plane", its logo and its other marks belong to their owner, and the license of the code gives no right to them. The Beehive logo, icons and illustrations, the pictures of the bee, belong to their owner.
+
+Beehive is not affiliated with, sponsored by or endorsed by Plane Software, Inc.

@@ -1,6 +1,6 @@
 # Agent Development Guide
 
-Beehive is a modified version of Plane Community Edition (see [NOTICE.md](./NOTICE.md)). In text for users and in documentation the product is called Beehive. Internal names stay as they are: the `plane` Python package, `@plane/*` packages, database names, environment variables, and Docker service and volume names. Never change copyright headers, `LICENSE.txt` or `COPYRIGHT.txt`. When a change is visible to users or to people who run Beehive, add a line to "Changes" in `NOTICE.md`.
+In text for users and in documentation the product is called Beehive. Only [README.md](./README.md) says which project it comes from; do not repeat that anywhere else. Internal names stay as they are: the `plane` Python package, `@plane/*` packages, database names, environment variables, and Docker service and volume names. Never change copyright headers, `LICENSE.txt` or `COPYRIGHT.txt`. When a change is visible to users or to people who run Beehive, add a line to [CHANGELOG.md](./CHANGELOG.md).
 
 ## Commands
 
@@ -22,7 +22,7 @@ Beehive is a modified version of Plane Community Edition (see [NOTICE.md](./NOTI
 - **Error Handling**: Use try-catch with proper error types, log errors appropriately
 - **State Management**: MobX stores live in each app's `store/` folder (`apps/web/store`, `apps/space/store`, `apps/admin/store`); stores shared across apps go in `packages/shared-state`
 - **Testing**: All features require unit tests, use existing test framework per package
-- **Components**: Primitives come from the published `@makeplane/propel` npm package (`@makeplane/propel/components/*`, `elements/*`, `icons`); composite/Plane-specific components live in `@plane/blocks` (`packages/blocks`, subpath imports only, e.g. `@plane/blocks/toast`)
+- **Components**: Primitives come from the published `@makeplane/propel` npm package (`@makeplane/propel/components/*`, `elements/*`, `icons`); composite/app-specific components live in `@plane/blocks` (`packages/blocks`, subpath imports only, e.g. `@plane/blocks/toast`)
 
 ## Backend dependencies (uv)
 
