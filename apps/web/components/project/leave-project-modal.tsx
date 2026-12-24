@@ -13,6 +13,7 @@ import { useTranslation } from "@plane/i18n";
 import type { IProject } from "@plane/types";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { usePermissionErrorMessage } from "@/hooks/use-workspace-roles";
 import { useAppRouter } from "@/hooks/use-app-router";
 
 export interface ILeaveProjectModal {
@@ -30,6 +31,8 @@ export const LeaveProjectModal = observer(function LeaveProjectModal(props: ILea
   const { t } = useTranslation();
   // store hooks
   const { leaveProject } = useUserPermissions();
+  // hooks
+  const getErrorMessage = usePermissionErrorMessage();
 
   const onSubmit = async () => {
     if (!workspaceSlug) return;
@@ -39,11 +42,11 @@ export const LeaveProjectModal = observer(function LeaveProjectModal(props: ILea
       onClose();
       // Navigate only once the leave succeeded; a failure keeps the user here with the dialog open.
       router.push(`/${workspaceSlug}/projects`);
-    } catch (_err) {
+    } catch (err) {
       setToast({
         type: "error",
         title: t("toast.error"),
-        message: t("something_went_wrong_please_try_again"),
+        message: getErrorMessage(err),
       });
     }
   };

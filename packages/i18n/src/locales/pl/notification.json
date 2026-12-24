@@ -54,6 +54,7 @@
         "select_time": "Wybierz godzinę",
         "no_available_time": "Brak dostępnych godzin dla tej daty"
       }
-    }
+    },
+    "joined_project": "{actor}: dołączenie do projektu {project}"
   }
 }

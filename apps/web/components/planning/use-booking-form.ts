@@ -6,7 +6,6 @@
 
 import { useState } from "react";
 // plane imports
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import {
@@ -103,11 +102,10 @@ export const useBookingForm = (params: Params) => {
   // plane hooks
   const { t } = useTranslation();
   // store hooks
-  const { allowPermissions } = useUserPermissions();
+  const { hasRight } = useUserPermissions();
   // hooks
   const refreshPlanning = useRefreshPlanning(workspaceSlug);
   // derived values
-  const isWorkspaceAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   const schedule: TBookingSchedule = {
     start_date: draft.startDate,
     end_date: draft.endDate,
@@ -214,10 +212,9 @@ export const useBookingForm = (params: Params) => {
     conflict,
     isConflictListed,
     isStranger,
-    isWorkspaceAdmin,
     isSubmitting,
     canSubmit: hasChanges && !conflict && !isStranger && !(target.mode === "assign" && draft.memberId === null),
-    canForce: Boolean(conflict) && isWorkspaceAdmin,
+    canForce: Boolean(conflict) && hasRight(workspaceSlug, "bookings.manage"),
     submit,
   };
 };

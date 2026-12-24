@@ -17,13 +17,15 @@ import type { TGitlabProjectSync } from "@plane/types";
 // components
 import { SettingsBoxedControlItem } from "@/components/settings/boxed-control-item";
 // hooks
+import { useDateTimeFormat } from "@/hooks/use-date-time-format";
 import { getGitlabErrorMessage, gitlabService } from "@/hooks/use-gitlab";
 
 type Props = {
   workspaceSlug: string;
   projectId: string;
   sync: TGitlabProjectSync;
-  onStopped: () => void;
+  /** Without it, the sync can only be started, not stopped. */
+  onStopped?: () => void;
 };
 
 export function GitlabSyncStatus(props: Props) {
@@ -33,14 +35,13 @@ export function GitlabSyncStatus(props: Props) {
   const [isStopOpen, setIsStopOpen] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
   // plane hooks
-  const { t, currentLocale } = useTranslation();
+  const { t } = useTranslation();
+  // hooks
+  const formatDateTime = useDateTimeFormat();
   // derived values
   const lastSynced = sync.last_synced_at
     ? t("project_settings.gitlab.status.last_synced", {
-        time: new Intl.DateTimeFormat(currentLocale === "ua" ? "uk" : currentLocale, {
-          dateStyle: "medium",
-          timeStyle: "short",
-        }).format(new Date(sync.last_synced_at)),
+        time: formatDateTime(sync.last_synced_at),
       })
     : t("project_settings.gitlab.status.never_synced");
 
@@ -68,7 +69,7 @@ export function GitlabSyncStatus(props: Props) {
     setIsStopping(true);
     try {
       await gitlabService.stopProjectSync(workspaceSlug, projectId);
-      onStopped();
+      onStopped?.();
       setIsStopOpen(false);
       setToast({ type: "success", title: t("project_settings.gitlab.toast.stopped") });
     } catch (error) {
@@ -120,13 +121,15 @@ export function GitlabSyncStatus(props: Props) {
                 loading={isRunning}
                 onClick={() => void handleRun()}
               />
-              <Button
-                variant="danger-outline"
-                size="md"
-                stretch="auto"
-                label={t("project_settings.gitlab.stop.button")}
-                onClick={() => setIsStopOpen(true)}
-              />
+              {onStopped && (
+                <Button
+                  variant="danger-outline"
+                  size="md"
+                  stretch="auto"
+                  label={t("project_settings.gitlab.stop.button")}
+                  onClick={() => setIsStopOpen(true)}
+                />
+              )}
             </div>
           ) : undefined
         }

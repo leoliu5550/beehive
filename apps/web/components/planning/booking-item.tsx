@@ -51,6 +51,7 @@ export const BookingItem = observer(function BookingItem(props: Props) {
       {booking.note && (
         <p className="text-body-xs-regular break-words whitespace-pre-wrap text-tertiary">{booking.note}</p>
       )}
+      {booking.is_other && <p className="text-body-xs-regular text-tertiary">{t("planning.other_project")}</p>}
       {(booking.is_forced || booking.is_member_active === false) && (
         <div className="flex flex-wrap gap-2">
           {booking.is_forced && (

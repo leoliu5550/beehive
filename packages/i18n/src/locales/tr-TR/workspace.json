@@ -79,7 +79,8 @@
       "public": {
         "title": "Herkese Açık",
         "description": "Çalışma alanındaki herkes (Misafirler hariç) katılabilir"
-      }
+      },
+      "access": "Erişim"
     },
     "error": {
       "permission": "Bu işlemi yapma izniniz yok.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Katıldı",
       "archived": "Arşivlendi",
-      "no_lead": "Lider yok"
+      "no_lead": "Proje lideri yok"
     },
     "join": {
       "description": "{name} projesine katılmak istiyor musunuz?",

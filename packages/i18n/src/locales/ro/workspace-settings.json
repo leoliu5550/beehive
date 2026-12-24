@@ -57,7 +57,17 @@
         },
         "leave_input_label": "Introdu numele acestui spațiu de lucru pentru a continua.",
         "description": "Gestionează accesul la acest spațiu de lucru.",
-        "leave_title": "Părăsești spațiul de lucru?"
+        "leave_title": "Părăsești spațiul de lucru?",
+        "role_error": "Rolul nu a putut fi modificat",
+        "last_admin": "Trebuie să existe întotdeauna un administrator al platformei. Numiți mai întâi altă persoană.",
+        "make_admin": {
+          "title": "Numiți pe {name} administrator al platformei?",
+          "description": "Un administrator al platformei gestionează setările, persoanele și rolurile. Se poate alătura oricărui proiect și poate șterge proiecte."
+        },
+        "remove_admin": {
+          "title": "Retrageți administrarea platformei pentru {name}?",
+          "description": "{name} primește rolul {role} și nu mai poate administra platforma."
+        }
       },
       "exports": {
         "heading": "Exporturi",
@@ -148,34 +158,99 @@
         "expired": "Expirat",
         "not_used_yet": "Încă neutilizat"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "Conectați serverul GitLab pentru ca proiectele să își poată sincroniza activitățile cu tichetele GitLab.",
-        "url_label": "URL GitLab",
-        "url_invalid": "Introduceți un URL care începe cu http:// sau https://.",
-        "token_label": "Token de acces",
-        "token_description": "Tokenul are nevoie de domeniul api și de rolul Maintainer în fiecare proiect GitLab pe care doriți să îl sincronizați.",
-        "token_keep": "Lăsați necompletat pentru a păstra tokenul actual.",
-        "token_required": "Tokenul de acces este obligatoriu.",
-        "token_required_for_url": "Introduceți din nou tokenul de acces pentru a schimba URL-ul.",
-        "connect": "Conectează",
-        "connected_as": "Conectat ca {username}",
-        "edit": "Editează conexiunea",
-        "load_error": "Conexiunea GitLab nu a putut fi încărcată.",
-        "toast": {
-          "connected": "GitLab a fost conectat",
-          "updated": "Conexiunea GitLab a fost actualizată",
-          "save_error": "Conexiunea GitLab nu a putut fi salvată",
-          "disconnected": "GitLab a fost deconectat",
-          "disconnect_error": "GitLab nu a putut fi deconectat"
+      "roles": {
+        "title": "Roluri",
+        "description": "Stabiliți ce poate face fiecare în companie, pe lângă munca din proiecte. Responsabilii și inginerii de sistem se aleg în fiecare proiect.",
+        "log_description": "Cine a modificat un rol sau l-a atribuit cuiva.",
+        "name": "Nume",
+        "rights_label": "Ce permite acest rol",
+        "rights": {
+          "projects_overview": {
+            "title": "Vede toate proiectele",
+            "description": "Prezentarea proiectelor arată cifrele tuturor proiectelor, nu doar ale celor proprii."
+          },
+          "projects_join": {
+            "title": "Se alătură oricărui proiect",
+            "description": "Participă la un proiect fără invitație. Responsabilii proiectului sunt anunțați."
+          },
+          "projects_create": {
+            "title": "Creează proiecte",
+            "description": "Creează proiecte noi. În proiectele proprii: alege responsabilii, arhivează și restaurează proiectul."
+          },
+          "team_overview": {
+            "title": "Vede orele tuturor",
+            "description": "Prezentarea echipei arată orele planificate ale tuturor persoanelor din toate proiectele."
+          },
+          "bookings_manage": {
+            "title": "Planifică ore în toate proiectele",
+            "description": "Planifică ore pentru oricine în orice proiect, chiar și peste 8 ore pe zi."
+          },
+          "roles_watch": {
+            "title": "Urmărește modificările rolurilor",
+            "description": "Citește jurnalul modificărilor de roluri și este anunțat când cineva primește alt rol."
+          }
         },
-        "disconnect": {
-          "button": "Deconectează",
-          "title": "Deconectați GitLab?",
-          "description": "Sincronizarea se oprește în toate proiectele din acest spațiu de lucru. Activitățile și tichetele GitLab sunt păstrate. După reconectare, porniți din nou sincronizarea în fiecare proiect.",
-          "loading": "Se deconectează"
-        }
+        "name_taken": "Există deja un rol cu acest nume. Alegeți altul.",
+        "in_use": "{count, plural, one {# persoană are acest rol. Atribuiți-i mai întâi alt rol.} few {# persoane au acest rol. Atribuiți-le mai întâi alt rol.} other {# de persoane au acest rol. Atribuiți-le mai întâi alt rol.}}",
+        "people": "{count, plural, one {# persoană} few {# persoane} other {# de persoane}}",
+        "create": "Creează rol",
+        "edit_title": "Editează rolul",
+        "dialog_description": "Modificările se aplică imediat tuturor persoanelor cu acest rol.",
+        "needed_by": "Necesar pentru „{right}”",
+        "needs": "Necesită și „{right}”",
+        "saved": "Rol salvat",
+        "deleted": "Rol șters",
+        "delete_error": "Rolul nu a putut fi șters",
+        "delete_title": "Ștergeți rolul {role}?",
+        "delete_description": "Nimeni nu are acest rol. Această acțiune nu poate fi anulată.",
+        "no_rights": "Fără drepturi suplimentare",
+        "load_error": "Rolurile nu au putut fi încărcate.",
+        "empty": "Nu există încă roluri proprii.",
+        "fixed": "Roluri fixe",
+        "fixed_description": "Există întotdeauna și nu pot fi modificate.",
+        "custom": "Rolurile companiei dvs.",
+        "custom_description": "Permit ce poate face un membru și, în plus, ce este listat aici."
       }
-    }
+    },
+    "changes": {
+      "heading": "Modificări recente",
+      "load_error": "Modificările nu au putut fi încărcate.",
+      "empty": "Nicio modificare încă.",
+      "role_created": "{actor} a creat rolul {role}",
+      "role_updated": "{actor} a modificat rolul {role}",
+      "role_renamed": "Nume anterior: {name}",
+      "rights_added": "Adăugat: {rights}",
+      "rights_removed": "Eliminat: {rights}",
+      "role_deleted": "{actor} a șters rolul {role}",
+      "member_role_changed": "{actor} a schimbat rolul pentru {member} din {from} în {to}",
+      "member_role_given": "{actor} a adăugat pe {member} cu rolul {to}",
+      "member_removed": "{actor} a încheiat accesul pentru {member} ({from})",
+      "your_role_changed": "{actor} v-a schimbat rolul din {from} în {to}",
+      "your_role_given": "{actor} v-a adăugat cu rolul {to}",
+      "your_removed": "{actor} v-a încheiat accesul ({from})",
+      "gitlab_connected": "{actor} a conectat GitLab: {url}",
+      "gitlab_changed": "{actor} a modificat conexiunea GitLab: {url}",
+      "gitlab_disconnected": "{actor} a deconectat GitLab: {url}",
+      "url_changed": "Adresa anterioară: {url}",
+      "token_changed": "Tokenul de acces a fost înlocuit",
+      "mapping_moved": "{actor} a schimbat sincronizarea proiectului {project} din {from} în {to}",
+      "mapping_linked": "{actor} a asociat {project} cu {to}",
+      "mapping_stopped": "{actor} a oprit sincronizarea proiectului {project}",
+      "mapping_started": "{actor} a repornit sincronizarea proiectului {project}",
+      "mapping_changed": "{actor} a modificat setările GitLab ale proiectului {project}",
+      "confidential_on": "Tichetele confidențiale sunt acum incluse",
+      "confidential_off": "Tichetele confidențiale nu mai sunt incluse",
+      "new_items_on": "Activitățile noi se sincronizează acum implicit",
+      "new_items_off": "Activitățile noi nu se mai sincronizează implicit",
+      "default_project_changed": "A fost ales alt proiect GitLab implicit",
+      "states_changed": "Etichete modificate pentru stările: {states}",
+      "unknown": "{actor} a făcut o modificare",
+      "separator": ", ",
+      "member_engineer_given": "{actor} a desemnat pe {member} ca inginer de sistem în {project}",
+      "member_engineer_taken": "{actor} a retras rolul de inginer de sistem în {project} pentru {member}",
+      "your_engineer_given": "{actor} v-a desemnat ca inginer de sistem în {project}",
+      "your_engineer_taken": "{actor} v-a retras rolul de inginer de sistem în {project}"
+    },
+    "title": "Setările spațiului de lucru"
   }
 }

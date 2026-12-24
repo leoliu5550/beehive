@@ -79,7 +79,8 @@
       "public": {
         "title": "Publiczny",
         "description": "Każdy w przestrzeni, poza gośćmi, może dołączyć"
-      }
+      },
+      "access": "Dostęp"
     },
     "error": {
       "permission": "Nie masz uprawnień do wykonania tej akcji.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Dołączono",
       "archived": "Zarchiwizowany",
-      "no_lead": "Brak lidera"
+      "no_lead": "Brak kierownika projektu"
     },
     "join": {
       "description": "Czy dołączyć do projektu {name}?",

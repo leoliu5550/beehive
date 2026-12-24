@@ -560,8 +560,11 @@
       "description": "Kann Entitäten lesen, schreiben, bearbeiten und löschen."
     },
     "admin": {
-      "title": "Administrator",
-      "description": "Besitzt alle Berechtigungen im Arbeitsbereich."
+      "title": "Plattform-Admin",
+      "description": "Verwaltet Einstellungen, Personen und Rollen und kann jedem Projekt beitreten."
+    },
+    "director": {
+      "title": "Direktion"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "Abonnent"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "Gast"
+    },
+    "member": {
+      "title": "Projektmitglied"
+    },
+    "admin": {
+      "title": "Projektleitung"
+    },
+    "system_engineer": {
+      "title": "Systemtechnik",
+      "description": "Kann GitLab für dieses Projekt einrichten"
     }
   }
 }

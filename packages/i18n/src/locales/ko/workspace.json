@@ -79,7 +79,8 @@
       "public": {
         "title": "공개",
         "description": "게스트를 제외한 작업 공간의 모든 사람이 참여할 수 있습니다"
-      }
+      },
+      "access": "액세스"
     },
     "error": {
       "permission": "이 작업을 수행할 권한이 없습니다.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "참여함",
       "archived": "보관됨",
-      "no_lead": "리드 없음"
+      "no_lead": "프로젝트 리더 없음"
     },
     "join": {
       "description": "\"{name}\" 프로젝트에 참여하시겠습니까?",

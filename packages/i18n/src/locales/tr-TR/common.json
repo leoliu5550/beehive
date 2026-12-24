@@ -560,8 +560,11 @@
       "description": "Projeler, döngüler ve modüller içindeki varlıkları okuma, yazma, düzenleme ve silme yetkisi"
     },
     "admin": {
-      "title": "Yönetici",
-      "description": "Çalışma alanı içinde tüm izinler aktif."
+      "title": "Platform yöneticisi",
+      "description": "Ayarları, kişileri ve rolleri yönetir ve herhangi bir projeye katılabilir."
+    },
+    "director": {
+      "title": "Direktör"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "Abone"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "Misafir"
+    },
+    "member": {
+      "title": "Proje üyesi"
+    },
+    "admin": {
+      "title": "Proje lideri"
+    },
+    "system_engineer": {
+      "title": "Sistem mühendisi",
+      "description": "Bu projenin GitLab ayarlarını yapabilir"
     }
   }
 }

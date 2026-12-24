@@ -79,7 +79,8 @@
       "public": {
         "title": "Pubblico",
         "description": "Chiunque nello spazio di lavoro, tranne gli ospiti, può unirsi"
-      }
+      },
+      "access": "Accesso"
     },
     "error": {
       "permission": "Non hai il permesso di eseguire questa azione.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Iscritto",
       "archived": "Archiviato",
-      "no_lead": "Nessun responsabile"
+      "no_lead": "Nessun responsabile di progetto"
     },
     "join": {
       "description": "Desidera unirsi al progetto {name}?",

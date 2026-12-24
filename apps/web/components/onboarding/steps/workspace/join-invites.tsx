@@ -6,7 +6,8 @@
 
 import { useState } from "react";
 // plane imports
-import { ROLE } from "@plane/constants";
+import { ROLE_DETAILS } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import type { IWorkspaceMemberInvitation } from "@plane/types";
 import { Checkbox } from "@makeplane/propel/components/checkbox";
@@ -30,6 +31,8 @@ const workspaceService = new WorkspaceService();
 
 export function WorkspaceJoinInvitesStep(props: Props) {
   const { invitations, handleNextStep, handleCurrentViewChange } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // states
   const [isJoiningWorkspaces, setIsJoiningWorkspaces] = useState(false);
   const [invitationsRespond, setInvitationsRespond] = useState<string[]>([]);
@@ -48,7 +51,7 @@ export function WorkspaceJoinInvitesStep(props: Props) {
 
   // submit invitations
   const submitInvitations = async () => {
-    const invitation = invitations?.find((invitation) => invitation.id === invitationsRespond[0]);
+    const invitation = invitations?.find(({ id }) => id === invitationsRespond[0]);
 
     if (invitationsRespond.length <= 0 && !invitation?.role) return;
 
@@ -107,7 +110,9 @@ export function WorkspaceJoinInvitesStep(props: Props) {
                   <span aria-hidden="true" className="w-full truncate text-body-sm-medium text-primary">
                     {truncateText(invitedWorkspace?.name, 30)}
                   </span>
-                  <span className="w-full truncate text-body-xs-regular text-tertiary">{ROLE[invitation.role]}</span>
+                  <span className="w-full truncate text-body-xs-regular text-tertiary">
+                    {t(ROLE_DETAILS[invitation.role].i18n_title)}
+                  </span>
                 </span>
               </label>
             );

@@ -560,8 +560,11 @@
       "description": "Může číst, psát, upravovat a mazat entity."
     },
     "admin": {
-      "title": "Správce",
-      "description": "Má všechna oprávnění v prostoru."
+      "title": "Správce platformy",
+      "description": "Spravuje nastavení, lidi a role a může se připojit k libovolnému projektu."
+    },
+    "director": {
+      "title": "Ředitel"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "Odběratel"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "Host"
+    },
+    "member": {
+      "title": "Člen projektu"
+    },
+    "admin": {
+      "title": "Vedoucí projektu"
+    },
+    "system_engineer": {
+      "title": "Systémový inženýr",
+      "description": "Může nastavit GitLab pro tento projekt"
     }
   }
 }

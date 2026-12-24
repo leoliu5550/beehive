@@ -33,11 +33,11 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/comp
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { setPromiseToast, setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
-import type { IProject, IUserLite } from "@plane/types";
+import type { IProject } from "@plane/types";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 import { ContextMenu, getRenderableItems, resolveItemVariant } from "@plane/blocks/context-menu";
 import { FavoriteStar } from "@plane/blocks/common";
-import { copyUrlToClipboard, cn, getFileURL } from "@plane/utils";
+import { copyUrlToClipboard, cn, getFileURL, getProjectLeadIds } from "@plane/utils";
 // components
 // hooks
 import { useMember } from "@/hooks/store/use-member";
@@ -83,7 +83,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   // store hooks
   const { getUserDetails } = useMember();
   const { addProjectToFavorites, removeProjectFromFavorites } = useProject();
-  const { allowPermissions } = useUserPermissions();
+  const { allowPermissions, canJoinProject, getProjectAbilities } = useUserPermissions();
   // hooks
   const { isMobile } = usePlatformOS();
   // derived values
@@ -91,9 +91,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     const member = getUserDetails(memberId);
     return member ? [member] : [];
   });
-  const projectLeadId =
-    typeof project.project_lead === "string" ? project.project_lead : (project.project_lead as IUserLite | null)?.id;
-  const projectLead = projectLeadId ? getUserDetails(projectLeadId) : undefined;
+  const projectLeads = getProjectLeadIds(project).flatMap((leadId) => getUserDetails(leadId) ?? []);
+  const leadNames = projectLeads.map((lead) => lead.display_name).join(t("workspace_settings.changes.separator"));
   const shouldRenderFavorite = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
     EUserPermissionsLevel.WORKSPACE
@@ -102,8 +101,10 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   const isMemberOfProject = !!project.member_role;
   const hasAdminRole = project.member_role === EUserPermissions.ADMIN;
   const hasMemberRole = project.member_role === EUserPermissions.MEMBER;
+  const { canArchive, canDelete } = getProjectAbilities(workspaceSlug?.toString(), project.id);
   // archive
   const isArchived = !!project.archived_at;
+  const canJoin = !isMemberOfProject && !isArchived && canJoinProject(workspaceSlug?.toString(), project.network);
   // local storage
   const { setValue: toggleFavoriteMenu, storedValue: isFavoriteMenuOpen } = useLocalStorage<boolean>(
     IS_FAVORITE_MENU_OPEN,
@@ -173,7 +174,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
       action: () => setJoinProjectModal(true),
       title: t("common.join"),
       icon: UserPlusOutline,
-      shouldRender: !isMemberOfProject && !isArchived,
+      shouldRender: canJoin,
     },
     {
       key: "open-new-tab",
@@ -194,7 +195,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
       action: () => setRestoreProject(true),
       title: t("restore"),
       icon: RestoreOutline,
-      shouldRender: isArchived && hasAdminRole,
+      shouldRender: isArchived && canArchive,
     },
     {
       key: "delete",
@@ -202,7 +203,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
       title: t("delete"),
       icon: DeleteOutline,
       variant: "danger",
-      shouldRender: isArchived && hasAdminRole,
+      shouldRender: isArchived && canDelete,
     },
   ];
   const menuItems = getRenderableItems(MENU_ITEMS);
@@ -242,7 +243,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
           if (!isMemberOfProject || isArchived) {
             e.preventDefault();
             e.stopPropagation();
-            if (!isArchived) setJoinProjectModal(true);
+            if (canJoin) setJoinProjectModal(true);
           }
         }}
         data-prevent-progress={!isMemberOfProject || isArchived}
@@ -324,18 +325,25 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
               <div className="flex items-center gap-1.5">
                 <LeadOutline className="size-3.5 shrink-0 text-icon-tertiary" />
                 <span className="text-caption-md-regular text-tertiary">
-                  {projectLead ? t("lead") : t("workspace_projects.card.no_lead")}
+                  {projectLeads.length > 0
+                    ? t("project_role_details.admin.title")
+                    : t("workspace_projects.card.no_lead")}
                 </span>
               </div>
-              {projectLead && (
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <Avatar
-                    src={getFileURL(projectLead.avatar_url)}
-                    alt={projectLead.display_name}
-                    fallback={projectLead.display_name?.[0]?.toUpperCase()}
-                    size="2xs"
-                  />
-                  <span className="truncate text-caption-md-regular text-secondary">{projectLead.display_name}</span>
+              {projectLeads.length > 0 && (
+                <div className="flex min-w-0 items-center gap-1.5" title={leadNames}>
+                  <AvatarGroup size="2xs" max={3} aria-hidden>
+                    {projectLeads.map((lead) => (
+                      <Avatar
+                        key={lead.id}
+                        src={getFileURL(lead.avatar_url)}
+                        alt={lead.display_name}
+                        fallback={lead.display_name?.[0]?.toUpperCase()}
+                        size="2xs"
+                      />
+                    ))}
+                  </AvatarGroup>
+                  <span className="truncate text-caption-md-regular text-secondary">{leadNames}</span>
                 </div>
               )}
             </div>
@@ -346,6 +354,9 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
               <Badge variant="neutral" size="sm" label={t("workspace_projects.card.archived")} />
             ) : isMemberOfProject ? (
               <Badge variant="success" size="sm" label={t("workspace_projects.card.joined")} />
+            ) : !canJoin ? (
+              // keeps the members at the end
+              <span />
             ) : (
               <Button
                 variant="secondary"

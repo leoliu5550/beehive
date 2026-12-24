@@ -560,8 +560,11 @@
       "description": "Mogelijkheid om entiteiten binnen projecten, cycli en modules te lezen, schrijven, bewerken en verwijderen"
     },
     "admin": {
-      "title": "Beheerder",
-      "description": "Alle rechten binnen de werkruimte."
+      "title": "Platformbeheerder",
+      "description": "Beheert de instellingen, mensen en rollen en kan aan elk project deelnemen."
+    },
+    "director": {
+      "title": "Directeur"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "Abonnee"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "Gast"
+    },
+    "member": {
+      "title": "Projectlid"
+    },
+    "admin": {
+      "title": "Projectleider"
+    },
+    "system_engineer": {
+      "title": "Systeembeheerder",
+      "description": "Kan GitLab instellen voor dit project"
     }
   }
 }

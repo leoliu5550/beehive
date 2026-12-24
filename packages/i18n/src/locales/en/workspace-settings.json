@@ -57,7 +57,17 @@
         },
         "leave_input_label": "Type in this workspace's name to continue.",
         "description": "Manage access to this workspace.",
-        "leave_title": "Leave workspace?"
+        "leave_title": "Leave workspace?",
+        "role_error": "The role could not be changed",
+        "last_admin": "There must always be a platform admin. Make somebody else a platform admin first.",
+        "make_admin": {
+          "title": "Make {name} a platform admin?",
+          "description": "A platform admin manages the settings, people and roles. They can join any project, and delete projects."
+        },
+        "remove_admin": {
+          "title": "Take platform admin away from {name}?",
+          "description": "{name} becomes {role} and can no longer manage the platform."
+        }
       },
       "exports": {
         "heading": "Exports",
@@ -148,34 +158,99 @@
         "expired": "Expired",
         "not_used_yet": "Not used yet"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "Connect your GitLab server so that projects can sync their work items with GitLab issues.",
-        "url_label": "GitLab URL",
-        "url_invalid": "Enter a URL that starts with http:// or https://.",
-        "token_label": "Access token",
-        "token_description": "The token needs the api scope and the Maintainer role in every GitLab project you want to sync.",
-        "token_keep": "Leave blank to keep the current token.",
-        "token_required": "Access token is required.",
-        "token_required_for_url": "Enter the access token again to change the URL.",
-        "connect": "Connect",
-        "connected_as": "Connected as {username}",
-        "edit": "Edit connection",
-        "load_error": "The GitLab connection could not be loaded.",
-        "toast": {
-          "connected": "GitLab connected",
-          "updated": "GitLab connection updated",
-          "save_error": "The GitLab connection could not be saved",
-          "disconnected": "GitLab disconnected",
-          "disconnect_error": "GitLab could not be disconnected"
+      "roles": {
+        "title": "Roles",
+        "description": "Decide what people may do in the company, beyond their work in projects. Project leads and system engineers are chosen in each project.",
+        "log_description": "Who changed a role, or gave one to somebody.",
+        "name": "Name",
+        "rights_label": "What this role may do",
+        "rights": {
+          "projects_overview": {
+            "title": "See all projects",
+            "description": "The project overview shows the numbers of every project, not only of those one is in."
+          },
+          "projects_join": {
+            "title": "Join any project",
+            "description": "Take part in a project without an invitation. The project leads are told."
+          },
+          "projects_create": {
+            "title": "Create projects",
+            "description": "Create new projects. In the projects one is in: choose the project leads, archive and restore the project."
+          },
+          "team_overview": {
+            "title": "See the hours of everybody",
+            "description": "The team overview shows the planned hours of all people in all projects."
+          },
+          "bookings_manage": {
+            "title": "Plan hours in all projects",
+            "description": "Plan hours for anybody in any project, also over 8 hours a day."
+          },
+          "roles_watch": {
+            "title": "Follow changes of roles",
+            "description": "Read the log of role changes, and be notified when somebody gets another role."
+          }
         },
-        "disconnect": {
-          "button": "Disconnect",
-          "title": "Disconnect GitLab?",
-          "description": "Syncing stops in every project of this workspace. Work items and GitLab issues are kept. After you reconnect, start the sync again in each project.",
-          "loading": "Disconnecting"
-        }
+        "name_taken": "There is already a role with this name. Choose another one.",
+        "in_use": "{count, plural, one {# person has this role. Give this person another role first.} other {# people have this role. Give them another role first.}}",
+        "people": "{count, plural, one {# person} other {# people}}",
+        "create": "Create role",
+        "edit_title": "Edit role",
+        "dialog_description": "Changes take effect at once for everybody who has this role.",
+        "needed_by": "Needed for “{right}”",
+        "needs": "Also needs “{right}”",
+        "saved": "Role saved",
+        "deleted": "Role deleted",
+        "delete_error": "The role could not be deleted",
+        "delete_title": "Delete the role {role}?",
+        "delete_description": "Nobody has this role. This cannot be undone.",
+        "no_rights": "No additional rights",
+        "load_error": "The roles could not be loaded.",
+        "empty": "There are no roles of your own yet.",
+        "fixed": "Fixed roles",
+        "fixed_description": "These are always there and cannot be changed.",
+        "custom": "Roles of your company",
+        "custom_description": "They can do what a member can, and also what is listed here."
       }
-    }
+    },
+    "changes": {
+      "heading": "Recent changes",
+      "load_error": "The changes could not be loaded.",
+      "empty": "No changes yet.",
+      "role_created": "{actor} created the role {role}",
+      "role_updated": "{actor} changed the role {role}",
+      "role_renamed": "Earlier name: {name}",
+      "rights_added": "Added: {rights}",
+      "rights_removed": "Removed: {rights}",
+      "role_deleted": "{actor} deleted the role {role}",
+      "member_role_changed": "{actor} changed the role of {member} from {from} to {to}",
+      "member_role_given": "{actor} added {member} as {to}",
+      "member_removed": "{actor} ended the access of {member} ({from})",
+      "your_role_changed": "{actor} changed your role from {from} to {to}",
+      "your_role_given": "{actor} added you as {to}",
+      "your_removed": "{actor} ended your access ({from})",
+      "gitlab_connected": "{actor} connected GitLab: {url}",
+      "gitlab_changed": "{actor} changed the GitLab connection: {url}",
+      "gitlab_disconnected": "{actor} disconnected GitLab: {url}",
+      "url_changed": "Earlier address: {url}",
+      "token_changed": "The access token was replaced",
+      "mapping_moved": "{actor} changed what {project} syncs with from {from} to {to}",
+      "mapping_linked": "{actor} linked {project} to {to}",
+      "mapping_stopped": "{actor} stopped the sync of {project}",
+      "mapping_started": "{actor} started the sync of {project} again",
+      "mapping_changed": "{actor} changed the GitLab settings of {project}",
+      "confidential_on": "Confidential issues are now included",
+      "confidential_off": "Confidential issues are no longer included",
+      "new_items_on": "New work items now sync by default",
+      "new_items_off": "New work items no longer sync by default",
+      "default_project_changed": "Another default GitLab project was chosen",
+      "states_changed": "Labels changed for the states: {states}",
+      "unknown": "{actor} made a change",
+      "separator": ", ",
+      "member_engineer_given": "{actor} made {member} system engineer of {project}",
+      "member_engineer_taken": "{member} is no longer system engineer of {project}, changed by {actor}",
+      "your_engineer_given": "{actor} made you system engineer of {project}",
+      "your_engineer_taken": "You are no longer system engineer of {project}, changed by {actor}"
+    },
+    "title": "Workspace settings"
   }
 }

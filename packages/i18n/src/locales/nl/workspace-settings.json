@@ -57,7 +57,17 @@
         },
         "leave_input_label": "Typ de naam van deze werkruimte om door te gaan.",
         "description": "Beheer de toegang tot deze werkruimte.",
-        "leave_title": "Werkruimte verlaten?"
+        "leave_title": "Werkruimte verlaten?",
+        "role_error": "De rol kon niet worden gewijzigd",
+        "last_admin": "Er moet altijd een platformbeheerder zijn. Wijs eerst iemand anders aan.",
+        "make_admin": {
+          "title": "{name} platformbeheerder maken?",
+          "description": "Een platformbeheerder beheert de instellingen, mensen en rollen, kan aan elk project deelnemen en projecten verwijderen."
+        },
+        "remove_admin": {
+          "title": "{name} het platformbeheer ontnemen?",
+          "description": "{name} krijgt de rol {role} en kan het platform niet meer beheren."
+        }
       },
       "exports": {
         "heading": "Exports",
@@ -148,34 +158,99 @@
         "expired": "Verlopen",
         "not_used_yet": "Nog niet gebruikt"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "Verbind je GitLab-server zodat projecten hun werkitems kunnen synchroniseren met GitLab-issues.",
-        "url_label": "GitLab-URL",
-        "url_invalid": "Voer een URL in die begint met http:// of https://.",
-        "token_label": "Toegangstoken",
-        "token_description": "Het token heeft de scope api nodig en de rol Maintainer in elk GitLab-project dat je wilt synchroniseren.",
-        "token_keep": "Laat leeg om het huidige token te behouden.",
-        "token_required": "Toegangstoken is verplicht.",
-        "token_required_for_url": "Voer het toegangstoken opnieuw in om de URL te wijzigen.",
-        "connect": "Verbinden",
-        "connected_as": "Verbonden als {username}",
-        "edit": "Verbinding bewerken",
-        "load_error": "De GitLab-verbinding kon niet worden geladen.",
-        "toast": {
-          "connected": "GitLab verbonden",
-          "updated": "GitLab-verbinding bijgewerkt",
-          "save_error": "De GitLab-verbinding kon niet worden opgeslagen",
-          "disconnected": "GitLab ontkoppeld",
-          "disconnect_error": "GitLab kon niet worden ontkoppeld"
+      "roles": {
+        "title": "Rollen",
+        "description": "Bepaal wat mensen in het bedrijf mogen, naast hun werk in projecten. Projectleiders en systeembeheerders worden per project gekozen.",
+        "log_description": "Wie een rol heeft gewijzigd of aan iemand heeft gegeven.",
+        "name": "Naam",
+        "rights_label": "Wat deze rol mag",
+        "rights": {
+          "projects_overview": {
+            "title": "Alle projecten zien",
+            "description": "Het projectoverzicht toont de cijfers van alle projecten, niet alleen van de eigen projecten."
+          },
+          "projects_join": {
+            "title": "Aan elk project deelnemen",
+            "description": "Zonder uitnodiging aan een project deelnemen. De projectleiders krijgen bericht."
+          },
+          "projects_create": {
+            "title": "Projecten maken",
+            "description": "Nieuwe projecten maken. In de eigen projecten: projectleiders kiezen, het project archiveren en herstellen."
+          },
+          "team_overview": {
+            "title": "Uren van iedereen zien",
+            "description": "Het teamoverzicht toont de geplande uren van iedereen in alle projecten."
+          },
+          "bookings_manage": {
+            "title": "Uren plannen in alle projecten",
+            "description": "Uren plannen voor iedereen in elk project, ook meer dan 8 uur per dag."
+          },
+          "roles_watch": {
+            "title": "Rolwijzigingen volgen",
+            "description": "Het logboek van rolwijzigingen lezen en bericht krijgen als iemand een andere rol krijgt."
+          }
         },
-        "disconnect": {
-          "button": "Ontkoppelen",
-          "title": "GitLab ontkoppelen?",
-          "description": "De synchronisatie stopt in alle projecten van deze werkruimte. Werkitems en GitLab-issues blijven behouden. Start de synchronisatie in elk project opnieuw nadat je weer verbinding hebt gemaakt.",
-          "loading": "Bezig met ontkoppelen"
-        }
+        "name_taken": "Er is al een rol met deze naam. Kies een andere.",
+        "in_use": "{count, plural, one {# persoon heeft deze rol. Geef deze persoon eerst een andere rol.} other {# mensen hebben deze rol. Geef hun eerst een andere rol.}}",
+        "people": "{count, plural, one {# persoon} other {# mensen}}",
+        "create": "Rol maken",
+        "edit_title": "Rol bewerken",
+        "dialog_description": "Wijzigingen gelden direct voor iedereen met deze rol.",
+        "needed_by": "Nodig voor ‘{right}’",
+        "needs": "Heeft ook ‘{right}’ nodig",
+        "saved": "Rol opgeslagen",
+        "deleted": "Rol verwijderd",
+        "delete_error": "De rol kon niet worden verwijderd",
+        "delete_title": "De rol {role} verwijderen?",
+        "delete_description": "Niemand heeft deze rol. Dit kan niet ongedaan worden gemaakt.",
+        "no_rights": "Geen extra rechten",
+        "load_error": "De rollen konden niet worden geladen.",
+        "empty": "Er zijn nog geen eigen rollen.",
+        "fixed": "Vaste rollen",
+        "fixed_description": "Deze zijn er altijd en kunnen niet worden gewijzigd.",
+        "custom": "Rollen van uw bedrijf",
+        "custom_description": "Ze mogen wat een lid mag, en ook wat hier staat."
       }
-    }
+    },
+    "changes": {
+      "heading": "Recente wijzigingen",
+      "load_error": "De wijzigingen konden niet worden geladen.",
+      "empty": "Nog geen wijzigingen.",
+      "role_created": "{actor} heeft de rol {role} gemaakt",
+      "role_updated": "{actor} heeft de rol {role} gewijzigd",
+      "role_renamed": "Eerdere naam: {name}",
+      "rights_added": "Toegevoegd: {rights}",
+      "rights_removed": "Verwijderd: {rights}",
+      "role_deleted": "{actor} heeft de rol {role} verwijderd",
+      "member_role_changed": "{actor} heeft de rol van {member} gewijzigd van {from} in {to}",
+      "member_role_given": "{actor} heeft {member} toegevoegd als {to}",
+      "member_removed": "{actor} heeft de toegang van {member} beëindigd ({from})",
+      "your_role_changed": "{actor} heeft uw rol gewijzigd van {from} in {to}",
+      "your_role_given": "{actor} heeft u toegevoegd als {to}",
+      "your_removed": "{actor} heeft uw toegang beëindigd ({from})",
+      "gitlab_connected": "{actor} heeft GitLab verbonden: {url}",
+      "gitlab_changed": "{actor} heeft de GitLab-verbinding gewijzigd: {url}",
+      "gitlab_disconnected": "{actor} heeft GitLab losgekoppeld: {url}",
+      "url_changed": "Eerder adres: {url}",
+      "token_changed": "Het toegangstoken is vervangen",
+      "mapping_moved": "{actor} heeft de synchronisatie van {project} gewijzigd van {from} in {to}",
+      "mapping_linked": "{actor} heeft {project} gekoppeld aan {to}",
+      "mapping_stopped": "{actor} heeft de synchronisatie van {project} gestopt",
+      "mapping_started": "{actor} heeft de synchronisatie van {project} opnieuw gestart",
+      "mapping_changed": "{actor} heeft de GitLab-instellingen van {project} gewijzigd",
+      "confidential_on": "Vertrouwelijke issues worden nu meegenomen",
+      "confidential_off": "Vertrouwelijke issues worden niet meer meegenomen",
+      "new_items_on": "Nieuwe werkitems worden nu standaard gesynchroniseerd",
+      "new_items_off": "Nieuwe werkitems worden niet meer standaard gesynchroniseerd",
+      "default_project_changed": "Er is een ander standaard-GitLab-project gekozen",
+      "states_changed": "Labels gewijzigd voor de statussen: {states}",
+      "unknown": "{actor} heeft iets gewijzigd",
+      "separator": ", ",
+      "member_engineer_given": "{actor} heeft {member} systeembeheerder van {project} gemaakt",
+      "member_engineer_taken": "{member} is geen systeembeheerder van {project} meer, gewijzigd door {actor}",
+      "your_engineer_given": "{actor} heeft u systeembeheerder van {project} gemaakt",
+      "your_engineer_taken": "U bent geen systeembeheerder van {project} meer, gewijzigd door {actor}"
+    },
+    "title": "Werkruimte-instellingen"
   }
 }

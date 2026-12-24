@@ -79,7 +79,8 @@
       "public": {
         "title": "Veřejný",
         "description": "Kdokoli v prostoru kromě hostů se může připojit"
-      }
+      },
+      "access": "Přístup"
     },
     "error": {
       "permission": "Nemáte oprávnění k této akci.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Připojeno",
       "archived": "Archivováno",
-      "no_lead": "Bez vedoucího"
+      "no_lead": "Bez vedoucího projektu"
     },
     "join": {
       "description": "Chcete se připojit k projektu {name}?",

@@ -79,7 +79,8 @@
       "public": {
         "title": "Public",
         "description": "Anyone in the workspace except Guests can join"
-      }
+      },
+      "access": "Access"
     },
     "error": {
       "permission": "You don't have permission to perform this action.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Joined",
       "archived": "Archived",
-      "no_lead": "No lead"
+      "no_lead": "No project lead"
     },
     "join": {
       "description": "Do you want to join the project {name}?",

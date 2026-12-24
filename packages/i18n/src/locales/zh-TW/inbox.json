@@ -39,9 +39,9 @@
       }
     },
     "errors": {
-      "snooze_permission": "只有專案管理員可以延後/取消延後工作事項",
-      "accept_permission": "只有專案管理員可以接受工作事項",
-      "decline_permission": "只有專案管理員可以拒絕工作事項"
+      "snooze_permission": "只有專案主持可以延後/取消延後工作事項",
+      "accept_permission": "只有專案主持可以接受工作事項",
+      "decline_permission": "只有專案主持可以拒絕工作事項"
     },
     "actions": {
       "accept": "接受",

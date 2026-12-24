@@ -6,7 +6,8 @@
       "delete_project": {
         "title": "Xóa dự án",
         "confirm_description": "Bạn có chắc chắn muốn xóa dự án {projectName} không? Toàn bộ dữ liệu trong dự án này sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.",
-        "success_message": "Đã xóa dự án thành công."
+        "success_message": "Đã xóa dự án thành công.",
+        "description": "Dự án và mọi nội dung bên trong sẽ bị xóa vĩnh viễn. Không thể hoàn tác thao tác này."
       },
       "toast": {
         "success": "Dự án đã được cập nhật thành công"
@@ -14,13 +15,36 @@
       "confirm_project_name_label": "Nhập tên dự án để tiếp tục.",
       "leave_project": {
         "confirm_description": "Bạn có chắc chắn muốn rời dự án {projectName} không? Các mục công việc liên quan đến bạn sẽ không thể truy cập được nữa."
+      },
+      "archive_project": {
+        "description": "Dự án không còn ở thanh bên nhưng vẫn nằm trong mục đã lưu trữ trên trang dự án. Có thể khôi phục bất cứ lúc nào.",
+        "title": "Lưu trữ {project}?",
+        "content": "Dự án được lưu trữ cùng các mục công việc, chu kỳ, mô-đun và trang; các mục công việc sẽ không còn xuất hiện khi tìm kiếm. Trưởng dự án có thể khôi phục dự án.",
+        "success": "Đã lưu trữ {project}.",
+        "error": "Không thể lưu trữ dự án"
+      },
+      "restore_project": {
+        "title": "Khôi phục {project}?",
+        "content": "Dự án hoạt động trở lại và hiển thị với mọi thành viên.",
+        "success": "Đã khôi phục {project}. Bạn có thể tìm thấy trong các dự án của mình.",
+        "error": "Không thể khôi phục dự án"
       }
     },
     "members": {
       "invite_members": {
         "title": "Mời thành viên",
         "sub_heading": "Mời thành viên tham gia dự án của bạn."
-      }
+      },
+      "last_lead": "Dự án luôn cần có trưởng dự án. Hãy chỉ định người khác làm trưởng dự án trước.",
+      "last_lead_of": "Nếu không có người này, các dự án sau sẽ không có trưởng dự án: {projects}. Hãy chỉ định người khác trước.",
+      "defaults": {
+        "lead_description": "Người được chọn trở thành trưởng dự án và có thể quản lý thành viên cùng cài đặt dự án.",
+        "assignee": "Người được giao mặc định",
+        "assignee_description": "Mục công việc mới chưa có người được giao sẽ được giao cho người này.",
+        "guest_access": "Khách xem được mọi mục công việc",
+        "guest_access_description": "Khách xem được mọi mục công việc của dự án này, không chỉ những mục họ tạo."
+      },
+      "choose_member": "Chọn thành viên"
     },
     "states": {
       "heading": "Trạng thái",
@@ -195,13 +219,11 @@
       "description": "Đồng bộ hai chiều các mục công việc của dự án này với issue trên GitLab.",
       "no_connection": {
         "title": "GitLab chưa được kết nối",
-        "admin_description": "Trước tiên hãy kết nối GitLab trong cài đặt không gian làm việc, sau đó chọn đối tượng đồng bộ cho dự án này.",
-        "member_description": "Hãy nhờ quản trị viên không gian làm việc kết nối GitLab trong cài đặt không gian làm việc.",
-        "action": "Mở cài đặt không gian làm việc"
+        "description": "Kỹ sư hệ thống của dự án này kết nối GitLab tại đây. Nếu dự án chưa có, hãy nhờ quản trị viên nền tảng hoặc giám đốc chỉ định một người trên trang thành viên."
       },
       "not_linked": {
         "title": "Dự án này chưa được liên kết với GitLab",
-        "description": "Hãy nhờ quản trị viên không gian làm việc chọn dự án hoặc nhóm GitLab."
+        "description": "Kỹ sư hệ thống của dự án này chưa chọn dự án hoặc nhóm GitLab."
       },
       "load_error": "Không thể tải cài đặt GitLab.",
       "source_type": {
@@ -218,8 +240,7 @@
         "group_placeholder": "Chọn một nhóm GitLab",
         "search": "Tìm trên GitLab",
         "searching": "Đang tìm kiếm…",
-        "error": "Không thể tìm kiếm trên GitLab.",
-        "admin_only": "Quản trị viên không gian làm việc chọn nguồn mà dự án này đồng bộ."
+        "error": "Không thể tìm kiếm trên GitLab."
       },
       "default_project": {
         "label": "Dự án GitLab mặc định",
@@ -229,8 +250,7 @@
       },
       "confidential": {
         "label": "Bao gồm issue bảo mật",
-        "description": "Mọi thành viên của dự án Beehive này sẽ thấy các issue bảo mật và ghi chú nội bộ.",
-        "admin_only": "Chỉ quản trị viên không gian làm việc mới có thể bật tùy chọn này."
+        "description": "Mọi thành viên của dự án Beehive này sẽ thấy các issue bảo mật và ghi chú nội bộ."
       },
       "new_items": {
         "label": "Đồng bộ mục công việc mới theo mặc định",
@@ -287,9 +307,45 @@
         "skip": "Bỏ qua",
         "link": "Liên kết với GitLab",
         "connect_title": "Kết nối GitLab?",
-        "connect_description": "Kết nối máy chủ GitLab của bạn để đồng bộ các mục công việc của {project} với issue trên GitLab. Bạn cũng có thể thực hiện sau trong cài đặt không gian làm việc.",
-        "ask_admin": "Để liên kết dự án này với GitLab, hãy liên hệ quản trị viên không gian làm việc."
-      }
-    }
+        "connect_description": "Kết nối máy chủ GitLab của bạn để đồng bộ các mục công việc của {project} với issue trên GitLab. Bạn cũng có thể thực hiện sau trong cài đặt dự án.",
+        "name_engineer": "Để đồng bộ dự án này với GitLab, hãy chỉ định kỹ sư hệ thống trên trang thành viên trong cài đặt dự án."
+      },
+      "who_can_change": "Chỉ quản trị viên nền tảng hoặc kỹ sư hệ thống của dự án này mới có thể thay đổi các cài đặt này.",
+      "on": "Bật",
+      "off": "Tắt",
+      "connection": {
+        "url_label": "URL GitLab",
+        "url_invalid": "Nhập URL bắt đầu bằng http:// hoặc https://.",
+        "token_label": "Token truy cập",
+        "token_description": "Nên dùng token truy cập nhóm, được tạo trong nhóm GitLab của dự án này với phạm vi api và vai trò Maintainer. Khi đó Beehive chỉ thấy nhóm đó.",
+        "token_keep": "Để trống để giữ token hiện tại.",
+        "token_required": "Token truy cập là bắt buộc.",
+        "token_required_for_url": "Nhập lại token truy cập để thay đổi URL.",
+        "connect": "Kết nối",
+        "connected_as": "Đã kết nối với tên {username}",
+        "edit": "Chỉnh sửa kết nối",
+        "load_error": "Không thể tải kết nối GitLab.",
+        "toast": {
+          "connected": "Đã kết nối GitLab",
+          "updated": "Đã cập nhật kết nối GitLab",
+          "save_error": "Không thể lưu kết nối GitLab",
+          "disconnected": "Đã ngắt kết nối GitLab",
+          "disconnect_error": "Không thể ngắt kết nối GitLab"
+        },
+        "disconnect": {
+          "button": "Ngắt kết nối",
+          "title": "Ngắt kết nối GitLab?",
+          "description": "Việc đồng bộ sẽ dừng trong dự án này. Các mục công việc và issue trên GitLab được giữ lại. Sau khi kết nối lại, hãy bắt đầu đồng bộ lại.",
+          "loading": "Đang ngắt kết nối"
+        },
+        "connected_with": {
+          "group": "Đã kết nối bằng token truy cập nhóm",
+          "project": "Đã kết nối bằng token truy cập dự án"
+        }
+      },
+      "log_description": "Ai đã thay đổi kết nối GitLab hoặc ánh xạ của dự án này."
+    },
+    "title": "Cài đặt dự án",
+    "back": "Quay lại dự án"
   }
 }

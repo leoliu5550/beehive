@@ -38,7 +38,8 @@
       "no_match": "Niemand entspricht diesem Filter",
       "more": "{count} weitere",
       "shares": "Anteil der Projekte",
-      "work_items": "Arbeitselemente anzeigen"
+      "work_items": "Arbeitselemente anzeigen",
+      "scope_joined": "Sie sehen die Personen der Projekte, die Sie leiten oder in denen Sie die Systemtechnik übernehmen. Von deren anderen Projekten sind nur Name und Stunden sichtbar."
     },
     "projects": {
       "load_error": "Die Projektübersicht konnte nicht geladen werden.",
@@ -80,7 +81,7 @@
       "book_anyway": "Trotzdem buchen",
       "conflict_title": "{name} hat nicht genug Zeit",
       "conflict_description": "Die Zeit reicht an {count, plural, one {# Tag} other {# Tagen}} nicht aus. Wählen Sie andere Tage, weniger Stunden oder eine andere Person.",
-      "conflict_admin": "Als Admin des Arbeitsbereichs können Sie trotzdem über das Tageslimit hinaus buchen.",
+      "conflict_admin": "Sie können das Tageslimit trotzdem überschreiten.",
       "conflict_day": "{day}: {taken} Std. belegt durch {projects}, noch {free} Std. frei",
       "conflict_limit": "{day}: {requested} Std. angefragt, noch {free} Std. frei",
       "more_days": "{count, plural, one {# weiterer Tag} other {# weitere Tage}}"
@@ -105,6 +106,7 @@
       "save_error": "Die geplanten Stunden konnten nicht gespeichert werden",
       "deleted": "Geplante Stunden gelöscht",
       "delete_error": "Die geplanten Stunden konnten nicht gelöscht werden"
-    }
+    },
+    "other_project": "Sie sind nicht an diesem Projekt beteiligt, daher werden nur die Stunden angezeigt."
   }
 }

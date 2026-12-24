@@ -560,8 +560,11 @@
       "description": "Permette di leggere, scrivere, modificare ed eliminare entità all'interno di progetti, cicli e moduli."
     },
     "admin": {
-      "title": "Amministratore",
-      "description": "Tutti i permessi impostati su true all'interno dello spazio di lavoro."
+      "title": "Amministratore della piattaforma",
+      "description": "Gestisce le impostazioni, le persone e i ruoli e può partecipare a qualsiasi progetto."
+    },
+    "director": {
+      "title": "Direttore"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "Iscritto"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "Ospite"
+    },
+    "member": {
+      "title": "Membro del progetto"
+    },
+    "admin": {
+      "title": "Responsabile di progetto"
+    },
+    "system_engineer": {
+      "title": "Ingegnere di sistema",
+      "description": "Può configurare GitLab per questo progetto"
     }
   }
 }

@@ -6,7 +6,8 @@
       "delete_project": {
         "title": "Eliminar proyecto",
         "confirm_description": "¿Estás seguro de que quieres eliminar el proyecto {projectName}? Todos los datos de este proyecto se eliminarán de forma permanente. Esta acción no se puede deshacer.",
-        "success_message": "Proyecto eliminado correctamente."
+        "success_message": "Proyecto eliminado correctamente.",
+        "description": "El proyecto y todo su contenido se eliminan de forma permanente. Esta acción no se puede deshacer."
       },
       "toast": {
         "success": "Proyecto actualizado exitosamente"
@@ -14,13 +15,36 @@
       "confirm_project_name_label": "Escribe el nombre del proyecto para continuar.",
       "leave_project": {
         "confirm_description": "¿Estás seguro de que quieres abandonar el proyecto {projectName}? Los elementos de trabajo asociados a ti dejarán de estar accesibles."
+      },
+      "archive_project": {
+        "description": "El proyecto desaparece de la barra lateral, pero sigue en la página de proyectos entre los archivados. Se puede restaurar en cualquier momento.",
+        "title": "¿Archivar {project}?",
+        "content": "El proyecto se archiva con sus elementos de trabajo, ciclos, módulos y páginas, y sus elementos de trabajo dejan de aparecer en la búsqueda. Un responsable del proyecto puede restaurarlo.",
+        "success": "{project} se ha archivado.",
+        "error": "No se pudo archivar el proyecto"
+      },
+      "restore_project": {
+        "title": "¿Restaurar {project}?",
+        "content": "El proyecto vuelve a estar activo y visible para todos sus miembros.",
+        "success": "{project} se ha restaurado. Lo encontrará en sus proyectos.",
+        "error": "No se pudo restaurar el proyecto"
       }
     },
     "members": {
       "invite_members": {
         "title": "Invitar miembros",
         "sub_heading": "Invita miembros para trabajar en tu proyecto."
-      }
+      },
+      "last_lead": "Un proyecto siempre necesita un responsable. Nombre antes a otra persona responsable del proyecto.",
+      "last_lead_of": "Sin esta persona, estos proyectos se quedarían sin responsable: {projects}. Nombre antes a otra persona responsable en ellos.",
+      "defaults": {
+        "lead_description": "La persona elegida pasa a ser responsable del proyecto y puede gestionar los miembros y la configuración del proyecto.",
+        "assignee": "Persona asignada predeterminada",
+        "assignee_description": "Los nuevos elementos de trabajo sin persona asignada se asignan a esta persona.",
+        "guest_access": "Los invitados ven todos los elementos de trabajo",
+        "guest_access_description": "Los invitados ven todos los elementos de trabajo de este proyecto, no solo los que han creado."
+      },
+      "choose_member": "Elegir un miembro"
     },
     "states": {
       "heading": "Estados",
@@ -195,13 +219,11 @@
       "description": "Mantenga sincronizados los elementos de trabajo de este proyecto y las incidencias de GitLab, en ambos sentidos.",
       "no_connection": {
         "title": "GitLab aún no está conectado",
-        "admin_description": "Conecte primero GitLab en la configuración del espacio de trabajo y elija después con qué se sincroniza este proyecto.",
-        "member_description": "Pida a un administrador del espacio de trabajo que conecte GitLab en la configuración del espacio de trabajo.",
-        "action": "Abrir configuración del espacio de trabajo"
+        "description": "El ingeniero de sistemas de este proyecto conecta GitLab aquí. Si el proyecto aún no tiene uno, pida a un administrador de la plataforma o a un director que lo elija en la página de miembros."
       },
       "not_linked": {
         "title": "Este proyecto aún no está vinculado a GitLab",
-        "description": "Pida a un administrador del espacio de trabajo que elija el proyecto o grupo de GitLab."
+        "description": "El ingeniero de sistemas de este proyecto aún debe elegir el proyecto o el grupo de GitLab."
       },
       "load_error": "No se pudo cargar la configuración de GitLab.",
       "source_type": {
@@ -218,8 +240,7 @@
         "group_placeholder": "Elegir un grupo de GitLab",
         "search": "Buscar en GitLab",
         "searching": "Buscando…",
-        "error": "No se pudo buscar en GitLab.",
-        "admin_only": "Un administrador del espacio de trabajo elige con qué se sincroniza este proyecto."
+        "error": "No se pudo buscar en GitLab."
       },
       "default_project": {
         "label": "Proyecto de GitLab predeterminado",
@@ -229,8 +250,7 @@
       },
       "confidential": {
         "label": "Incluir incidencias confidenciales",
-        "description": "Todos los miembros de este proyecto de Beehive verán las incidencias confidenciales y las notas internas.",
-        "admin_only": "Solo un administrador del espacio de trabajo puede activarlo."
+        "description": "Todos los miembros de este proyecto de Beehive verán las incidencias confidenciales y las notas internas."
       },
       "new_items": {
         "label": "Sincronizar los nuevos elementos de trabajo de forma predeterminada",
@@ -287,9 +307,45 @@
         "skip": "Omitir",
         "link": "Vincular a GitLab",
         "connect_title": "¿Conectar GitLab?",
-        "connect_description": "Conecte su servidor de GitLab para mantener sincronizados los elementos de trabajo de {project} y las incidencias de GitLab. También puede hacerlo más adelante en la configuración del espacio de trabajo.",
-        "ask_admin": "Para vincular este proyecto a GitLab, consulte a un administrador del espacio de trabajo."
-      }
-    }
+        "connect_description": "Conecte su servidor de GitLab para mantener sincronizados los elementos de trabajo de {project} y las incidencias de GitLab. También puede hacerlo más adelante en la configuración del proyecto.",
+        "name_engineer": "Para sincronizar este proyecto con GitLab, elija un ingeniero de sistemas en la página de miembros de la configuración del proyecto."
+      },
+      "who_can_change": "Solo un administrador de la plataforma o un ingeniero de sistemas de este proyecto puede cambiar esta configuración.",
+      "on": "Activado",
+      "off": "Desactivado",
+      "connection": {
+        "url_label": "URL de GitLab",
+        "url_invalid": "Introduzca una URL que empiece por http:// o https://.",
+        "token_label": "Token de acceso",
+        "token_description": "Recomendamos un token de acceso de grupo, creado en el grupo de GitLab de este proyecto con el alcance api y el rol Maintainer. Así Beehive solo ve ese grupo.",
+        "token_keep": "Déjelo en blanco para conservar el token actual.",
+        "token_required": "El token de acceso es obligatorio.",
+        "token_required_for_url": "Introduzca de nuevo el token de acceso para cambiar la URL.",
+        "connect": "Conectar",
+        "connected_as": "Conectado como {username}",
+        "edit": "Editar conexión",
+        "load_error": "No se pudo cargar la conexión con GitLab.",
+        "toast": {
+          "connected": "GitLab conectado",
+          "updated": "Conexión con GitLab actualizada",
+          "save_error": "No se pudo guardar la conexión con GitLab",
+          "disconnected": "GitLab desconectado",
+          "disconnect_error": "No se pudo desconectar GitLab"
+        },
+        "disconnect": {
+          "button": "Desconectar",
+          "title": "¿Desconectar GitLab?",
+          "description": "La sincronización se detiene en este proyecto. Los elementos de trabajo y las incidencias de GitLab se conservan. Después de volver a conectar, inicie de nuevo la sincronización.",
+          "loading": "Desconectando"
+        },
+        "connected_with": {
+          "group": "Conectado con un token de acceso de grupo",
+          "project": "Conectado con un token de acceso de proyecto"
+        }
+      },
+      "log_description": "Quién cambió la conexión de GitLab o la asignación de este proyecto."
+    },
+    "title": "Configuración del proyecto",
+    "back": "Volver al proyecto"
   }
 }

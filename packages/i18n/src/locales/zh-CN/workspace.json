@@ -79,7 +79,8 @@
       "public": {
         "title": "公开",
         "description": "工作区中除访客外的任何人都可以加入"
-      }
+      },
+      "access": "访问权限"
     },
     "error": {
       "permission": "您没有执行此操作的权限。",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "已加入",
       "archived": "已归档",
-      "no_lead": "无负责人"
+      "no_lead": "无项目负责人"
     },
     "join": {
       "description": "您要加入项目“{name}”吗？",

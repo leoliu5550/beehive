@@ -65,6 +65,8 @@ export const CommentCard = observer(function CommentCard(props: TCommentCard) {
         <CommentQuickActions
           activityOperations={activityOperations}
           comment={comment}
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
           setEditMode={() => setIsEditing(true)}
           showAccessSpecifier={showAccessSpecifier}
           showCopyLinkOption={showCopyLinkOption}

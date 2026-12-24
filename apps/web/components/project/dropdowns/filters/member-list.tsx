@@ -17,13 +17,9 @@ import {
   MenuTrigger,
 } from "@makeplane/propel/components/menu";
 import { ChevronDownOutline } from "@makeplane/propel/icons";
+import { PROJECT_ROLE_DETAILS, ROLE_DETAILS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { EUserProjectRoles, EUserWorkspaceRoles } from "@plane/types";
-
-interface IRoleOption {
-  value: string;
-  label: string;
-}
+import { EUserWorkspaceRoles } from "@plane/types";
 
 type Props = {
   appliedFilters: string[] | null;
@@ -31,18 +27,7 @@ type Props = {
   memberType: "project" | "workspace";
 };
 
-const PROJECT_ROLE_OPTIONS: IRoleOption[] = [
-  { value: String(EUserProjectRoles.ADMIN), label: "Admin" },
-  { value: String(EUserProjectRoles.MEMBER), label: "Member" },
-  { value: String(EUserProjectRoles.GUEST), label: "Guest" },
-];
-
-const WORKSPACE_ROLE_OPTIONS: IRoleOption[] = [
-  { value: String(EUserWorkspaceRoles.ADMIN), label: "Admin" },
-  { value: String(EUserWorkspaceRoles.MEMBER), label: "Member" },
-  { value: String(EUserWorkspaceRoles.GUEST), label: "Guest" },
-  { value: "suspended", label: "Suspended" },
-];
+const ROLES = [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST];
 
 // Dropdown component for member list filters
 export const MemberListFiltersDropdown = observer(function MemberListFiltersDropdown(props: Props) {
@@ -50,7 +35,9 @@ export const MemberListFiltersDropdown = observer(function MemberListFiltersDrop
   // plane hooks
   const { t } = useTranslation();
   // derived values
-  const roleOptions = memberType === "project" ? PROJECT_ROLE_OPTIONS : WORKSPACE_ROLE_OPTIONS;
+  const names = memberType === "project" ? PROJECT_ROLE_DETAILS : ROLE_DETAILS;
+  const roleOptions = ROLES.map((role) => ({ value: String(role), label: t(names[role].i18n_title) }));
+  if (memberType === "workspace") roleOptions.push({ value: "suspended", label: "Suspended" });
   const appliedFiltersCount = appliedFilters?.length ?? 0;
   const appliedFilterSet = new Set(appliedFilters);
 

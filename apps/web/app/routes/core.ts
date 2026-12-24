@@ -279,6 +279,10 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/members/page.tsx"
           ),
           route(
+            ":workspaceSlug/settings/roles",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/roles/page.tsx"
+          ),
+          route(
             ":workspaceSlug/settings/exports",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/exports/page.tsx"
           ),
@@ -289,10 +293,6 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/settings/webhooks/:webhookId",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/webhooks/[webhookId]/page.tsx"
-          ),
-          route(
-            ":workspaceSlug/settings/gitlab",
-            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/gitlab/page.tsx"
           ),
         ]),
 

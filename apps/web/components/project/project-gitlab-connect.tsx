@@ -15,7 +15,6 @@ import {
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
 import { useTranslation } from "@plane/i18n";
-import type { TGitlabConnection } from "@plane/types";
 // components
 import { GitlabConnectionForm } from "@/components/gitlab/connection-form";
 // hooks
@@ -24,11 +23,11 @@ import { useProject } from "@/hooks/store/use-project";
 type Props = {
   workspaceSlug: string;
   projectId: string;
-  onConnected: (connection: TGitlabConnection) => void;
+  onConnected: () => void;
   onSkip: () => void;
 };
 
-/** Asks a workspace admin, right after a project is created, to connect GitLab when that was not done yet. */
+/** Asks who may, right after a project is created, to connect it to GitLab. */
 export const ProjectGitlabConnect = observer(function ProjectGitlabConnect(props: Props) {
   const { workspaceSlug, projectId, onConnected, onSkip } = props;
   // plane hooks
@@ -51,6 +50,7 @@ export const ProjectGitlabConnect = observer(function ProjectGitlabConnect(props
       <DialogBody tabIndex={0}>
         <GitlabConnectionForm
           workspaceSlug={workspaceSlug}
+          projectId={projectId}
           connection={null}
           onSaved={onConnected}
           onCancel={onSkip}

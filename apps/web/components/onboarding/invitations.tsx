@@ -6,7 +6,8 @@
 
 import { useState } from "react";
 // plane imports
-import { ROLE } from "@plane/constants";
+import { ROLE_DETAILS } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 // types
 import { Button } from "@makeplane/propel/components/button";
 import { Button as ButtonElement } from "@makeplane/propel/elements/button";
@@ -33,6 +34,8 @@ const workspaceService = new WorkspaceService();
 
 export function Invitations(props: Props) {
   const { invitations, handleNextStep, handleCurrentViewChange } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // states
   const [isJoiningWorkspaces, setIsJoiningWorkspaces] = useState(false);
   const [invitationsRespond, setInvitationsRespond] = useState<string[]>([]);
@@ -49,7 +52,7 @@ export function Invitations(props: Props) {
   };
 
   const submitInvitations = async () => {
-    const invitation = invitations?.find((invitation) => invitation.id === invitationsRespond[0]);
+    const invitation = invitations?.find(({ id }) => id === invitationsRespond[0]);
     if (invitationsRespond.length <= 0 && !invitation?.role) return;
     setIsJoiningWorkspaces(true);
     try {
@@ -76,10 +79,10 @@ export function Invitations(props: Props) {
             const isSelected = invitationsRespond.includes(invitation.id);
             const invitedWorkspace = invitation.workspace;
             return (
-              <div
+              <label
                 key={invitation.id}
+                htmlFor={`workspace-invitation-${invitation.id}`}
                 className={`flex cursor-pointer items-center gap-2 rounded-sm border border-subtle p-3.5 hover:bg-surface-2`}
-                onClick={() => handleInvitation(invitation, isSelected ? "withdraw" : "accepted")}
               >
                 <div className="flex-shrink-0">
                   <WorkspaceLogo
@@ -90,12 +93,19 @@ export function Invitations(props: Props) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-body-xs-medium">{truncateText(invitedWorkspace?.name, 30)}</div>
-                  <p className="text-caption-sm-regular text-secondary">{ROLE[invitation.role]}</p>
+                  <p className="text-caption-sm-regular text-secondary">
+                    {t(ROLE_DETAILS[invitation.role].i18n_title)}
+                  </p>
                 </div>
-                <span className="pointer-events-none flex-shrink-0">
-                  <Checkbox checked={isSelected} aria-label={invitedWorkspace?.name ?? "Select workspace invitation"} />
+                <span className="flex-shrink-0">
+                  <Checkbox
+                    id={`workspace-invitation-${invitation.id}`}
+                    checked={isSelected}
+                    onCheckedChange={(checked) => handleInvitation(invitation, checked ? "accepted" : "withdraw")}
+                    aria-label={invitedWorkspace?.name ?? "Select workspace invitation"}
+                  />
                 </span>
-              </div>
+              </label>
             );
           })}
       </div>

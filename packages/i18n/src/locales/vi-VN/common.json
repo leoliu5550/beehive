@@ -560,8 +560,11 @@
       "description": "Có thể đọc, viết, chỉnh sửa và xóa thực thể trong dự án, chu kỳ và mô-đun"
     },
     "admin": {
-      "title": "Quản trị viên",
-      "description": "Tất cả quyền trong không gian làm việc đều được đặt là cho phép."
+      "title": "Quản trị viên nền tảng",
+      "description": "Quản lý cài đặt, con người và vai trò, đồng thời có thể tham gia bất kỳ dự án nào."
+    },
+    "director": {
+      "title": "Giám đốc"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "Người đăng ký"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "Khách"
+    },
+    "member": {
+      "title": "Thành viên dự án"
+    },
+    "admin": {
+      "title": "Trưởng dự án"
+    },
+    "system_engineer": {
+      "title": "Kỹ sư hệ thống",
+      "description": "Có thể thiết lập GitLab cho dự án này"
     }
   }
 }

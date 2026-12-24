@@ -16,11 +16,14 @@ import { setToast } from "@plane/blocks/toast";
 import type { IProject, IUserLite, IWorkspace } from "@plane/types";
 import { Switch } from "@makeplane/propel/components/switch";
 import { Loader } from "@plane/blocks/skeleton";
+import { getProjectLeadIds } from "@plane/utils";
 // constants
 import { PROJECT_DETAILS } from "@plane/constants";
 // hooks
+import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+import { usePermissionErrorMessage, useWorkspaceGuestIds } from "@/hooks/use-workspace-roles";
 // components
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
 
@@ -59,8 +62,14 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
   // plane hooks
   const { t } = useTranslation();
   // store hooks
-  const { allowPermissions } = useUserPermissions();
-
+  const { allowPermissions, fetchUserProjectInfo, getProjectAbilities } = useUserPermissions();
+  const {
+    getUserDetails,
+    project: { fetchProjectMembers },
+  } = useMember();
+  // hooks
+  const getErrorMessage = usePermissionErrorMessage();
+  const guestIds = useWorkspaceGuestIds();
   const { currentProjectDetails, fetchProjectDetails, updateProject } = useProject();
   // derived values
   const isAdmin = allowPermissions(
@@ -69,6 +78,10 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
     workspaceSlug,
     currentProjectDetails?.id
   );
+  const { canManageLeads } = getProjectAbilities(workspaceSlug, projectId);
+  const leadNames = (currentProjectDetails ? getProjectLeadIds(currentProjectDetails) : [])
+    .flatMap((leadId) => getUserDetails(leadId)?.display_name ?? [])
+    .join(t("workspace_settings.changes.separator"));
   // form info
   const { reset, control } = useForm<IProject>({ defaultValues });
   // fetching user members
@@ -100,47 +113,56 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
       ...formData,
     });
 
-    await updateProject(workspaceSlug, projectId, {
-      default_assignee:
-        formData.default_assignee === "none"
-          ? null
-          : (formData.default_assignee ?? currentProjectDetails?.default_assignee),
-      project_lead:
-        formData.project_lead === "none" ? null : (formData.project_lead ?? currentProjectDetails?.project_lead),
-    })
-      .then(() => {
-        setToast({
-          title: `${t("success")}!`,
-          type: "success",
-          message: t("project_settings.general.toast.success"),
-        });
-      })
-      .catch((err) => {
-        console.error(err);
+    // only what was changed: not everybody who may set the assignee may name the lead
+    try {
+      await updateProject(workspaceSlug, projectId, {
+        ...(formData.default_assignee && {
+          default_assignee: formData.default_assignee === "none" ? null : formData.default_assignee,
+        }),
+        ...(formData.project_lead && {
+          project_lead: formData.project_lead === "none" ? null : formData.project_lead,
+        }),
       });
+      setToast({
+        title: `${t("success")}!`,
+        type: "success",
+        message: t("project_settings.general.toast.success"),
+      });
+      // who is chosen gets the role as well, and that may be the user
+      if (formData.project_lead)
+        void Promise.allSettled([
+          fetchProjectMembers(workspaceSlug, projectId),
+          fetchUserProjectInfo(workspaceSlug, projectId),
+        ]);
+    } catch (err) {
+      reset({ ...currentProjectDetails } as IProject);
+      setToast({ type: "error", title: t("toast.error"), message: getErrorMessage(err) });
+    }
   };
 
   const toggleGuestViewAllIssues = async (value: boolean) => {
     if (!workspaceSlug || !projectId) return;
 
-    updateProject(workspaceSlug, projectId, {
-      guest_view_all_features: value,
-    })
-      .then(() => {
-        setToast({
-          title: `${t("success")}!`,
-          type: "success",
-          message: t("project_settings.general.toast.success"),
-        });
-      })
-      .catch((err) => {
-        console.error(err);
+    try {
+      await updateProject(workspaceSlug, projectId, {
+        guest_view_all_features: value,
       });
+      setToast({
+        title: `${t("success")}!`,
+        type: "success",
+        message: t("project_settings.general.toast.success"),
+      });
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   return (
     <div className="mt-6 mb-10 flex flex-col divide-y divide-subtle overflow-hidden rounded-lg border border-subtle bg-layer-2">
-      <DefaultSettingItem title="Project Lead" description="Select the project lead for the project.">
+      <DefaultSettingItem
+        title={t("project_role_details.admin.title")}
+        description={t("project_settings.members.defaults.lead_description")}
+      >
         {currentProjectDetails ? (
           <Controller
             control={control}
@@ -154,8 +176,10 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
                 }}
                 variant="select-md"
                 projectId={projectId}
-                disabled={!isAdmin}
-                placeholder={t("common.none")}
+                excludeIds={guestIds}
+                disabled={!canManageLeads}
+                // nobody chosen: then those with the role lead the project
+                placeholder={leadNames || t("common.none")}
                 clearable
                 clearLabel={t("common.none")}
               />
@@ -167,7 +191,10 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
           </Loader>
         )}
       </DefaultSettingItem>
-      <DefaultSettingItem title="Default Assignee" description="Select the default assignee for the project.">
+      <DefaultSettingItem
+        title={t("project_settings.members.defaults.assignee")}
+        description={t("project_settings.members.defaults.assignee_description")}
+      >
         {currentProjectDetails ? (
           <Controller
             control={control}
@@ -196,8 +223,8 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
       </DefaultSettingItem>
       {currentProjectDetails && (
         <DefaultSettingItem
-          title="Guest access"
-          description="This will allow guests to have view access to all the project work items."
+          title={t("project_settings.members.defaults.guest_access")}
+          description={t("project_settings.members.defaults.guest_access_description")}
         >
           <div className="flex items-center justify-end">
             <Switch
@@ -205,7 +232,7 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
               checked={!!currentProjectDetails?.guest_view_all_features}
               onCheckedChange={toggleGuestViewAllIssues}
               disabled={!isAdmin}
-              aria-label="Guest access"
+              aria-label={t("project_settings.members.defaults.guest_access")}
             />
           </div>
         </DefaultSettingItem>

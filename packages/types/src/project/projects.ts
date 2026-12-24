@@ -23,6 +23,8 @@ export interface IPartialProject {
   sort_order: number | null;
   logo_props: TLogoProps;
   member_role?: TUserPermissions | EUserProjectRoles | null;
+  /** Whether the user is a system engineer of the project. */
+  is_system_engineer?: boolean;
   archived_at: string | null;
   workspace: IWorkspace | string;
   cycle_view: boolean;
@@ -32,6 +34,8 @@ export interface IPartialProject {
   inbox_view: boolean;
   guest_view_all_features?: boolean;
   project_lead?: IUserLite | string | null;
+  /** `project_lead`, or else everybody who has the role of a lead. */
+  lead_ids?: string[];
   network?: number;
   // Timestamps
   created_at?: Date;
@@ -95,6 +99,8 @@ export interface IProjectMemberLite {
 export type TProjectMembership = {
   member: string;
   role: TUserPermissions | EUserProjectRoles;
+  /** Sets up GitLab for the project, next to the role. Never for a guest. */
+  is_system_engineer: boolean;
 } & (
   | {
       id: string;
@@ -109,7 +115,7 @@ export type TProjectMembership = {
 );
 
 export interface IProjectBulkAddFormData {
-  members: { role: TUserPermissions | EUserProjectRoles; member_id: string }[];
+  members: { role: TUserPermissions | EUserProjectRoles; member_id: string; is_system_engineer?: boolean }[];
 }
 
 export type IProjectMemberNavigationPreferences = {

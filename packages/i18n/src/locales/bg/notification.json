@@ -54,6 +54,7 @@
         "select_time": "Изберете час",
         "no_available_time": "Няма свободен час за тази дата"
       }
-    }
+    },
+    "joined_project": "{actor}: включване в проекта {project}"
   }
 }

@@ -57,7 +57,7 @@ export const ProjectsOverviewTable = observer(function ProjectsOverviewTable(pro
   // derived values
   const labels: Record<TProjectOverviewColumn, string> = {
     name: t("common.project"),
-    leads: t("lead"),
+    leads: t("project_role_details.admin.title"),
     progress: t("common.progress"),
     in_progress: t("planning.projects.in_progress"),
     overdue: t("planning.projects.overdue"),
@@ -90,14 +90,16 @@ export const ProjectsOverviewTable = observer(function ProjectsOverviewTable(pro
         ) : (
           <>
             <span className="max-w-full min-w-0">{name}</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              stretch="auto"
-              label={t("common.join")}
-              aria-label={t("planning.projects.join", { name: project.name })}
-              onClick={() => onJoin(project)}
-            />
+            {project.can_join && (
+              <Button
+                variant="ghost"
+                size="sm"
+                stretch="auto"
+                label={t("common.join")}
+                aria-label={t("planning.projects.join", { name: project.name })}
+                onClick={() => onJoin(project)}
+              />
+            )}
           </>
         )}
       </span>

@@ -7,7 +7,6 @@
 import { isEmpty } from "lodash-es";
 import { observer } from "mobx-react";
 // plane imports
-import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { IWorkspaceMember } from "@plane/types";
 // components
@@ -20,6 +19,7 @@ import { useMember } from "@/hooks/store/use-member";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserPermissions, useUserSettings } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { usePermissionErrorMessage } from "@/hooks/use-workspace-roles";
 // plane web imports
 import { useMemberColumns } from "@/components/workspace/settings/useMemberColumns";
 
@@ -40,7 +40,7 @@ export const WorkspaceMembersListItem = observer(function WorkspaceMembersListIt
   const { leaveWorkspace } = useUserPermissions();
   const { getWorkspaceRedirectionUrl } = useWorkspace();
   const { fetchCurrentUserSettings } = useUserSettings();
-  const { t } = useTranslation();
+  const getErrorMessage = usePermissionErrorMessage();
   // derived values
 
   const handleLeaveWorkspace = async () => {
@@ -51,11 +51,10 @@ export const WorkspaceMembersListItem = observer(function WorkspaceMembersListIt
       await fetchCurrentUserSettings();
       router.push(getWorkspaceRedirectionUrl());
     } catch (err: unknown) {
-      const error = err as { error?: string };
       setToast({
         type: "error",
         title: "Error!",
-        message: error?.error || t("something_went_wrong_please_try_again"),
+        message: getErrorMessage(err),
       });
     }
   };
@@ -66,11 +65,10 @@ export const WorkspaceMembersListItem = observer(function WorkspaceMembersListIt
     try {
       await removeMemberFromWorkspace(workspaceSlug.toString(), memberId);
     } catch (err: unknown) {
-      const error = err as { error?: string };
       setToast({
         type: "error",
         title: "Error!",
-        message: error?.error || t("something_went_wrong_please_try_again"),
+        message: getErrorMessage(err),
       });
     }
   };

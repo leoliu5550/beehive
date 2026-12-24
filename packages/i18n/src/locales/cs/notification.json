@@ -54,6 +54,7 @@
         "select_time": "Vyberte čas",
         "no_available_time": "Pro toto datum není k dispozici žádný čas"
       }
-    }
+    },
+    "joined_project": "{actor}: připojení k projektu {project}"
   }
 }

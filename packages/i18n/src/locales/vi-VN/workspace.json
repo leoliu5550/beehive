@@ -79,7 +79,8 @@
       "public": {
         "title": "Công khai",
         "description": "Bất kỳ ai trong không gian làm việc ngoại trừ khách đều có thể tham gia"
-      }
+      },
+      "access": "Quyền truy cập"
     },
     "error": {
       "permission": "Bạn không có quyền thực hiện thao tác này.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Đã tham gia",
       "archived": "Đã lưu trữ",
-      "no_lead": "Không có người phụ trách"
+      "no_lead": "Không có trưởng dự án"
     },
     "join": {
       "description": "Bạn có muốn tham gia dự án {name} không?",

@@ -6,7 +6,8 @@
       "delete_project": {
         "title": "刪除專案",
         "confirm_description": "您確定要刪除專案 {projectName} 嗎？此專案中的所有資料都將被永久刪除。此操作無法復原。",
-        "success_message": "專案已成功刪除。"
+        "success_message": "專案已成功刪除。",
+        "description": "專案及其所有內容會永久刪除，無法復原。"
       },
       "toast": {
         "success": "專案更新成功"
@@ -14,13 +15,36 @@
       "confirm_project_name_label": "輸入專案名稱以繼續。",
       "leave_project": {
         "confirm_description": "您確定要離開專案 {projectName} 嗎？與您關聯的工作事項將無法再存取。"
+      },
+      "archive_project": {
+        "description": "專案會從側邊欄移除，但仍可在專案頁面的已封存專案中找到，並可隨時還原。",
+        "title": "要封存 {project} 嗎？",
+        "content": "專案及其工作事項、週期、模組和頁面都會封存，搜尋時也不會再出現其中的工作事項。專案主持可以還原專案。",
+        "success": "已封存 {project}。",
+        "error": "無法封存專案"
+      },
+      "restore_project": {
+        "title": "要還原 {project} 嗎？",
+        "content": "專案會重新啟用，所有專案成員都看得到。",
+        "success": "已還原 {project}，您可以在專案列表中找到。",
+        "error": "無法還原專案"
       }
     },
     "members": {
       "invite_members": {
         "title": "邀請成員",
         "sub_heading": "邀請成員參與您的專案。"
-      }
+      },
+      "last_lead": "專案至少要有一位專案主持。請先指定其他人為專案主持。",
+      "last_lead_of": "少了這個人，下列專案就沒有專案主持：{projects}。請先在這些專案指定其他人為專案主持。",
+      "defaults": {
+        "lead_description": "選擇的人會成為專案主持，可以管理成員和專案設定。",
+        "assignee": "預設指派對象",
+        "assignee_description": "沒有指派對象的新工作事項會指派給此人。",
+        "guest_access": "訪客可查看所有工作事項",
+        "guest_access_description": "訪客可以看到此專案的所有工作事項，不限於自己建立的。"
+      },
+      "choose_member": "選擇成員"
     },
     "states": {
       "heading": "狀態",
@@ -195,13 +219,11 @@
       "description": "讓此專案的工作事項與 GitLab 議題保持雙向同步。",
       "no_connection": {
         "title": "尚未連接 GitLab",
-        "admin_description": "請先在工作區設定中連接 GitLab，再選擇此專案要同步的對象。",
-        "member_description": "請聯絡工作區管理員，在工作區設定中連接 GitLab。",
-        "action": "開啟工作區設定"
+        "description": "由此專案的系統工程師在這裡連接 GitLab。若專案還沒有系統工程師，請聯絡平台管理或總監，在成員頁面指定一位。"
       },
       "not_linked": {
         "title": "此專案尚未連結到 GitLab",
-        "description": "請聯絡工作區管理員，選擇要同步的 GitLab 專案或群組。"
+        "description": "尚待此專案的系統工程師選擇要同步的 GitLab 專案或群組。"
       },
       "load_error": "無法載入 GitLab 設定。",
       "source_type": {
@@ -218,8 +240,7 @@
         "group_placeholder": "選擇 GitLab 群組",
         "search": "搜尋 GitLab",
         "searching": "搜尋中……",
-        "error": "無法搜尋 GitLab。",
-        "admin_only": "由工作區管理員選擇此專案的同步對象。"
+        "error": "無法搜尋 GitLab。"
       },
       "default_project": {
         "label": "預設 GitLab 專案",
@@ -229,8 +250,7 @@
       },
       "confidential": {
         "label": "包含機密議題",
-        "description": "此 Beehive 專案的所有成員都會看到機密議題和內部備註。",
-        "admin_only": "只有工作區管理員可以開啟此選項。"
+        "description": "此 Beehive 專案的所有成員都會看到機密議題和內部備註。"
       },
       "new_items": {
         "label": "新工作事項預設同步",
@@ -287,9 +307,45 @@
         "skip": "略過",
         "link": "連結到 GitLab",
         "connect_title": "要連接 GitLab 嗎？",
-        "connect_description": "連接您的 GitLab 伺服器，讓 {project} 的工作事項與 GitLab 議題保持同步。您也可以稍後在工作區設定中連接。",
-        "ask_admin": "若要將此專案連結到 GitLab，請聯絡工作區管理員。"
-      }
-    }
+        "connect_description": "連接您的 GitLab 伺服器，讓 {project} 的工作事項與 GitLab 議題保持同步。您也可以稍後在專案設定中連接。",
+        "name_engineer": "若要讓此專案與 GitLab 同步，請在專案設定的成員頁面指定系統工程師。"
+      },
+      "who_can_change": "只有平台管理或此專案的系統工程師可以變更這些設定。",
+      "on": "開啟",
+      "off": "關閉",
+      "connection": {
+        "url_label": "GitLab 網址",
+        "url_invalid": "請輸入以 http:// 或 https:// 開頭的網址。",
+        "token_label": "存取權杖",
+        "token_description": "建議在此專案對應的 GitLab 群組中建立群組存取權杖（api 範圍、Maintainer 角色），這樣 Beehive 只會看到這個群組。",
+        "token_keep": "留空即可沿用目前的權杖。",
+        "token_required": "存取權杖為必填。",
+        "token_required_for_url": "若要變更網址，請重新輸入存取權杖。",
+        "connect": "連接",
+        "connected_as": "已以 {username} 的身分連接",
+        "edit": "編輯連線",
+        "load_error": "無法載入 GitLab 連線。",
+        "toast": {
+          "connected": "已連接 GitLab",
+          "updated": "已更新 GitLab 連線",
+          "save_error": "無法儲存 GitLab 連線",
+          "disconnected": "已中斷 GitLab 連線",
+          "disconnect_error": "無法中斷 GitLab 連線"
+        },
+        "disconnect": {
+          "button": "中斷連線",
+          "title": "要中斷 GitLab 連線嗎？",
+          "description": "此專案會停止同步。工作事項和 GitLab 議題都會保留。重新連接後，請重新開始同步。",
+          "loading": "正在中斷連線"
+        },
+        "connected_with": {
+          "group": "使用群組存取權杖連接",
+          "project": "使用專案存取權杖連接"
+        }
+      },
+      "log_description": "誰變更了此專案的 GitLab 連線或對應。"
+    },
+    "title": "專案設定",
+    "back": "返回專案"
   }
 }

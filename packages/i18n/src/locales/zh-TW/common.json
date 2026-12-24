@@ -553,15 +553,18 @@
   "role_details": {
     "guest": {
       "title": "訪客",
-      "description": "組織的外部成員可以被邀請為訪客。"
+      "description": "公司外部人員，只能看到自己參加的專案中開放的內容。"
     },
     "member": {
-      "title": "成員",
-      "description": "在專案、週期和模組內具有讀取、寫入、編輯和刪除實體的能力"
+      "title": "一般成員",
+      "description": "在自己參加的專案中工作。"
     },
     "admin": {
-      "title": "管理員",
-      "description": "工作區內的所有權限都設為允許。"
+      "title": "平台管理",
+      "description": "負責系統設定、人員和角色，可以加入任何專案。"
+    },
+    "director": {
+      "title": "總監"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "訂閱者"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "訪客"
+    },
+    "member": {
+      "title": "專案成員"
+    },
+    "admin": {
+      "title": "專案主持"
+    },
+    "system_engineer": {
+      "title": "系統工程師",
+      "description": "可以設定此專案的 GitLab"
     }
   }
 }

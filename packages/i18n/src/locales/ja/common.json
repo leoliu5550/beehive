@@ -560,8 +560,11 @@
       "description": "プロジェクト、サイクル、モジュール内のエンティティの読み取り、書き込み、編集、削除が可能"
     },
     "admin": {
-      "title": "管理者",
-      "description": "ワークスペース内のすべての権限が有効。"
+      "title": "プラットフォーム管理者",
+      "description": "設定、メンバー、ロールを管理し、どのプロジェクトにも参加できます。"
+    },
+    "director": {
+      "title": "ディレクター"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "購読者"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "ゲスト"
+    },
+    "member": {
+      "title": "プロジェクトメンバー"
+    },
+    "admin": {
+      "title": "プロジェクトリーダー"
+    },
+    "system_engineer": {
+      "title": "システムエンジニア",
+      "description": "このプロジェクトの GitLab を設定できます"
     }
   }
 }

@@ -553,15 +553,18 @@
   "role_details": {
     "guest": {
       "title": "Guest",
-      "description": "External members of organizations can be invited as guests."
+      "description": "From outside the company. Sees only what is shared in the projects that they are in."
     },
     "member": {
       "title": "Member",
-      "description": "Ability to read, write, edit, and delete entities inside projects, cycles, and modules"
+      "description": "Works in the projects that they are in."
     },
     "admin": {
-      "title": "Admin",
-      "description": "All permissions set to true within the workspace."
+      "title": "Platform admin",
+      "description": "Manages the settings, people and roles, and can join any project."
+    },
+    "director": {
+      "title": "Director"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "Subscriber"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "Guest"
+    },
+    "member": {
+      "title": "Project member"
+    },
+    "admin": {
+      "title": "Project lead"
+    },
+    "system_engineer": {
+      "title": "System engineer",
+      "description": "Can set up GitLab for this project"
     }
   }
 }

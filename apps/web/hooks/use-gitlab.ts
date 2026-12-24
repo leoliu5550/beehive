@@ -6,22 +6,20 @@
 
 import useSWR from "swr";
 // plane imports
-import type { TGitlabConnection, TGitlabProjectSync } from "@plane/types";
+import type { TGitlabProjectSync } from "@plane/types";
 // services
 import { GitlabService } from "@/services/gitlab.service";
 
 export const gitlabService = new GitlabService();
 
-const getConnectionKey = (workspaceSlug: string) => `GITLAB_CONNECTION_${workspaceSlug}`;
-
 const getProjectSyncKey = (workspaceSlug: string, projectId: string) =>
   `GITLAB_PROJECT_SYNC_${workspaceSlug}_${projectId}`;
 
-/** `data` is `null` when the workspace is not connected. Pass no slug to skip the request. */
-export const useGitlabConnection = (workspaceSlug: string | undefined) =>
+/** `data` is `null` when the project is not connected. */
+export const useGitlabConnection = (workspaceSlug: string, projectId: string) =>
   useSWR(
-    workspaceSlug ? getConnectionKey(workspaceSlug) : null,
-    workspaceSlug ? () => gitlabService.getConnection(workspaceSlug) : null,
+    `GITLAB_CONNECTION_${workspaceSlug}_${projectId}`,
+    () => gitlabService.getConnection(workspaceSlug, projectId),
     { shouldRetryOnError: false }
   );
 
@@ -32,32 +30,17 @@ export const useGitlabProjectSync = (workspaceSlug: string, projectId: string) =
     refreshInterval: 15000,
   });
 
-/**
- * What the project syncs with, `undefined` while it does not sync, or that is not known (yet). For pages that
- * are not about GitLab: a workspace is asked for its connection once, and without one nothing else is requested.
- */
+/** What the project syncs with, `undefined` while it does not sync, or that is not known (yet). */
 export const useActiveGitlabSync = (
   workspaceSlug: string | undefined,
   projectId: string | undefined
 ): TGitlabProjectSync | undefined => {
-  const { data: connection } = useSWR(
-    workspaceSlug ? getConnectionKey(workspaceSlug) : null,
-    workspaceSlug ? () => gitlabService.getConnection(workspaceSlug) : null,
-    {
-      shouldRetryOnError: false,
-      revalidateIfStale: false,
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      // the app's default of `true` asks again on every visit
-      revalidateOnMount: undefined,
-    }
-  );
   const { data: sync } = useSWR(
-    connection && workspaceSlug && projectId ? getProjectSyncKey(workspaceSlug, projectId) : null,
+    workspaceSlug && projectId ? getProjectSyncKey(workspaceSlug, projectId) : null,
     workspaceSlug && projectId ? () => gitlabService.getProjectSync(workspaceSlug, projectId) : null,
     { shouldRetryOnError: false }
   );
-  return connection && sync?.is_active ? sync : undefined;
+  return sync?.is_active ? sync : undefined;
 };
 
 /** The GitLab labels that stand for the states, in the order of the states. */
@@ -68,14 +51,10 @@ export const useGitlabStateLabels = (workspaceSlug: string, projectId: string) =
     { shouldRetryOnError: false }
   );
 
-/**
- * Whether the work item syncs, `data` is `null` when its project does not. Nothing is requested once it is known
- * that the workspace is not connected; the connection itself is not fetched for this.
- */
-export const useGitlabWorkItemSync = (workspaceSlug: string, projectId: string, issueId: string) => {
-  const { data: connection } = useSWR<TGitlabConnection | null>(getConnectionKey(workspaceSlug), null);
-  return useSWR(
-    connection === null ? null : `GITLAB_WORK_ITEM_SYNC_${workspaceSlug}_${projectId}_${issueId}`,
+/** Whether the work item syncs, `data` is `null` when its project does not. */
+export const useGitlabWorkItemSync = (workspaceSlug: string, projectId: string, issueId: string) =>
+  useSWR(
+    `GITLAB_WORK_ITEM_SYNC_${workspaceSlug}_${projectId}_${issueId}`,
     () => gitlabService.getWorkItemSync(workspaceSlug, projectId, issueId),
     {
       shouldRetryOnError: false,
@@ -83,7 +62,6 @@ export const useGitlabWorkItemSync = (workspaceSlug: string, projectId: string, 
       refreshInterval: (sync) => (sync?.enabled && !sync.url && sync.can_change ? 15000 : 0),
     }
   );
-};
 
 /** `data` is `null` when the work item has no GitLab issue. Only requested while the work item syncs with one. */
 export const useGitlabWorkItem = (workspaceSlug: string, projectId: string, issueId: string, isSyncing: boolean) =>

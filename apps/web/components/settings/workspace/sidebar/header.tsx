@@ -7,7 +7,6 @@
 import { ArrowNarrowLeftOutline } from "@makeplane/propel/icons";
 import { observer } from "mobx-react";
 // plane imports
-import { ROLE_DETAILS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -17,21 +16,21 @@ import { getFileURL } from "@plane/utils";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useMemberRoleName } from "@/hooks/use-workspace-roles";
 
 export const WorkspaceSettingsSidebarHeader = observer(function WorkspaceSettingsSidebarHeader() {
   // router
   const router = useAppRouter();
   // store hooks
-  const { getWorkspaceRoleByWorkspaceSlug } = useUserPermissions();
+  const { workspaceInfoBySlug } = useUserPermissions();
   const { currentWorkspace } = useWorkspace();
   // derived values
-  const currentWorkspaceRole = currentWorkspace?.slug
-    ? getWorkspaceRoleByWorkspaceSlug(currentWorkspace.slug)
-    : undefined;
+  const currentMember = currentWorkspace?.slug ? workspaceInfoBySlug(currentWorkspace.slug) : undefined;
+  const getMemberRoleName = useMemberRoleName(currentWorkspace?.slug);
   // translation
   const { t } = useTranslation();
 
-  if (!currentWorkspaceRole) return null;
+  if (!currentMember) return null;
 
   return (
     <div className="sticky top-0 z-[1] shrink-0 bg-surface-1 pb-1.5">
@@ -43,14 +42,16 @@ export const WorkspaceSettingsSidebarHeader = observer(function WorkspaceSetting
           aria-label={t("back_to_workspace")}
           onClick={() => router.push(`/${currentWorkspace?.slug}/`)}
         />
-        <p className="truncate">Workspace settings</p>
+        <p className="truncate">{t("workspace_settings.title")}</p>
       </div>
       <div className="mt-1.5 flex items-center justify-between gap-2 px-5 py-0.5">
         <div className="flex min-w-0 items-center gap-2 truncate">
           <WorkspaceAvatar size="lg" src={getFileURL(currentWorkspace?.logo_url ?? "")} alt={currentWorkspace?.name} />
           <div className="min-w-0 truncate">
             <p className="truncate text-body-sm-medium">{currentWorkspace?.name}</p>
-            <p className="truncate text-caption-md-regular">{t(ROLE_DETAILS[currentWorkspaceRole].i18n_title)}</p>
+            <p className="truncate text-caption-md-regular">
+              {getMemberRoleName(currentMember.role, currentMember.custom_role)}
+            </p>
           </div>
         </div>
       </div>

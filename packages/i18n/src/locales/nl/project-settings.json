@@ -6,7 +6,8 @@
       "delete_project": {
         "title": "Project verwijderen",
         "confirm_description": "Weet je zeker dat je het project {projectName} wilt verwijderen? Alle gegevens in dit project worden permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
-        "success_message": "Project verwijderd."
+        "success_message": "Project verwijderd.",
+        "description": "Het project en alles erin worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt."
       },
       "toast": {
         "success": "Project succesvol bijgewerkt"
@@ -14,13 +15,36 @@
       "confirm_project_name_label": "Typ de projectnaam om door te gaan.",
       "leave_project": {
         "confirm_description": "Weet je zeker dat je het project {projectName} wilt verlaten? Werkitems die aan jou zijn gekoppeld, worden ontoegankelijk."
+      },
+      "archive_project": {
+        "description": "Het project verdwijnt uit de zijbalk, maar blijft op de projectpagina bij de gearchiveerde projecten staan. Het kan altijd worden hersteld.",
+        "title": "{project} archiveren?",
+        "content": "Het project wordt gearchiveerd met zijn werkitems, cycli, modules en pagina’s, en de werkitems verschijnen niet meer in zoekresultaten. Een projectleider kan het herstellen.",
+        "success": "{project} is gearchiveerd.",
+        "error": "Het project kon niet worden gearchiveerd"
+      },
+      "restore_project": {
+        "title": "{project} herstellen?",
+        "content": "Het project wordt weer actief en zichtbaar voor alle leden.",
+        "success": "{project} is hersteld. U vindt het bij uw projecten.",
+        "error": "Het project kon niet worden hersteld"
       }
     },
     "members": {
       "invite_members": {
         "title": "Leden uitnodigen",
         "sub_heading": "Nodig leden uit om aan je project te werken."
-      }
+      },
+      "last_lead": "Een project heeft altijd een projectleider nodig. Maak eerst iemand anders projectleider.",
+      "last_lead_of": "Zonder deze persoon hebben deze projecten geen projectleider: {projects}. Maak daar eerst iemand anders projectleider.",
+      "defaults": {
+        "lead_description": "De gekozen persoon wordt projectleider en kan de leden en instellingen van het project beheren.",
+        "assignee": "Standaard toegewezen persoon",
+        "assignee_description": "Nieuwe werkitems zonder toegewezen persoon gaan naar deze persoon.",
+        "guest_access": "Gasten zien alle werkitems",
+        "guest_access_description": "Gasten zien alle werkitems van dit project, niet alleen de items die zij zelf hebben gemaakt."
+      },
+      "choose_member": "Kies een lid"
     },
     "states": {
       "heading": "Statussen",
@@ -195,13 +219,11 @@
       "description": "Houd de werkitems van dit project en GitLab-issues in beide richtingen gesynchroniseerd.",
       "no_connection": {
         "title": "GitLab is nog niet verbonden",
-        "admin_description": "Verbind eerst GitLab in de werkruimte-instellingen en kies daarna waarmee dit project synchroniseert.",
-        "member_description": "Vraag een beheerder van de werkruimte om GitLab te verbinden in de werkruimte-instellingen.",
-        "action": "Werkruimte-instellingen openen"
+        "description": "De systeembeheerder van dit project verbindt GitLab hier. Heeft het project er nog geen, vraag dan een platformbeheerder of directeur om er een te kiezen op de ledenpagina."
       },
       "not_linked": {
         "title": "Dit project is nog niet aan GitLab gekoppeld",
-        "description": "Vraag een beheerder van de werkruimte om het GitLab-project of de GitLab-groep te kiezen."
+        "description": "De systeembeheerder van dit project moet het GitLab-project of de GitLab-groep nog kiezen."
       },
       "load_error": "De GitLab-instellingen konden niet worden geladen.",
       "source_type": {
@@ -218,8 +240,7 @@
         "group_placeholder": "Kies een GitLab-groep",
         "search": "Zoeken in GitLab",
         "searching": "Zoeken…",
-        "error": "Er kon niet in GitLab worden gezocht.",
-        "admin_only": "Een beheerder van de werkruimte kiest waarmee dit project synchroniseert."
+        "error": "Er kon niet in GitLab worden gezocht."
       },
       "default_project": {
         "label": "Standaard GitLab-project",
@@ -229,8 +250,7 @@
       },
       "confidential": {
         "label": "Vertrouwelijke issues opnemen",
-        "description": "Alle leden van dit Beehive-project krijgen vertrouwelijke issues en interne notities te zien.",
-        "admin_only": "Alleen een beheerder van de werkruimte kan dit inschakelen."
+        "description": "Alle leden van dit Beehive-project krijgen vertrouwelijke issues en interne notities te zien."
       },
       "new_items": {
         "label": "Nieuwe werkitems standaard synchroniseren",
@@ -287,9 +307,45 @@
         "skip": "Overslaan",
         "link": "Aan GitLab koppelen",
         "connect_title": "GitLab verbinden?",
-        "connect_description": "Verbind uw GitLab-server om de werkitems van {project} en GitLab-issues synchroon te houden. U kunt dit ook later doen in de werkruimte-instellingen.",
-        "ask_admin": "Vraag een beheerder van de werkruimte om dit project aan GitLab te koppelen."
-      }
-    }
+        "connect_description": "Verbind uw GitLab-server om de werkitems van {project} en GitLab-issues synchroon te houden. U kunt dit ook later doen in de projectinstellingen.",
+        "name_engineer": "Kies op de ledenpagina in de projectinstellingen een systeembeheerder om dit project met GitLab te synchroniseren."
+      },
+      "who_can_change": "Alleen een platformbeheerder of een systeembeheerder van dit project kan deze instellingen wijzigen.",
+      "on": "Aan",
+      "off": "Uit",
+      "connection": {
+        "url_label": "GitLab-URL",
+        "url_invalid": "Voer een URL in die begint met http:// of https://.",
+        "token_label": "Toegangstoken",
+        "token_description": "We raden een groepstoegangstoken aan, gemaakt in de GitLab-groep van dit project met de scope api en de rol Maintainer. Beehive ziet dan alleen die groep.",
+        "token_keep": "Laat leeg om het huidige token te behouden.",
+        "token_required": "Toegangstoken is verplicht.",
+        "token_required_for_url": "Voer het toegangstoken opnieuw in om de URL te wijzigen.",
+        "connect": "Verbinden",
+        "connected_as": "Verbonden als {username}",
+        "edit": "Verbinding bewerken",
+        "load_error": "De GitLab-verbinding kon niet worden geladen.",
+        "toast": {
+          "connected": "GitLab verbonden",
+          "updated": "GitLab-verbinding bijgewerkt",
+          "save_error": "De GitLab-verbinding kon niet worden opgeslagen",
+          "disconnected": "GitLab ontkoppeld",
+          "disconnect_error": "GitLab kon niet worden ontkoppeld"
+        },
+        "disconnect": {
+          "button": "Ontkoppelen",
+          "title": "GitLab ontkoppelen?",
+          "description": "De synchronisatie stopt in dit project. Werkitems en GitLab-issues blijven behouden. Start de synchronisatie opnieuw nadat u weer verbinding hebt gemaakt.",
+          "loading": "Bezig met ontkoppelen"
+        },
+        "connected_with": {
+          "group": "Verbonden met een groepstoegangstoken",
+          "project": "Verbonden met een projecttoegangstoken"
+        }
+      },
+      "log_description": "Wie de GitLab-verbinding of de koppeling van dit project heeft gewijzigd."
+    },
+    "title": "Projectinstellingen",
+    "back": "Terug naar project"
   }
 }

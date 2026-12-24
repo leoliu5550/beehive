@@ -5,7 +5,7 @@
  */
 
 import type { TStaticViewTypes, IWorkspaceSearchResults } from "@plane/types";
-import { EUserWorkspaceRoles } from "@plane/types";
+import { EUserProjectRoles, EUserWorkspaceRoles } from "@plane/types";
 
 export const ORGANIZATION_SIZE: string[] = ["Just myself", "2-10", "11-50", "51-200", "201-500", "500+"];
 
@@ -77,12 +77,6 @@ export const RESTRICTED_URLS: string[] = [
   "instance",
 ];
 
-export const ROLE = {
-  [EUserWorkspaceRoles.GUEST]: "Guest",
-  [EUserWorkspaceRoles.MEMBER]: "Member",
-  [EUserWorkspaceRoles.ADMIN]: "Admin",
-};
-
 export const ROLE_DETAILS = {
   [EUserWorkspaceRoles.GUEST]: {
     i18n_title: "role_details.guest.title",
@@ -96,6 +90,13 @@ export const ROLE_DETAILS = {
     i18n_title: "role_details.admin.title",
     i18n_description: "role_details.admin.description",
   },
+};
+
+/** The names of the roles in a project. */
+export const PROJECT_ROLE_DETAILS = {
+  [EUserProjectRoles.GUEST]: { i18n_title: "project_role_details.guest.title" },
+  [EUserProjectRoles.MEMBER]: { i18n_title: "project_role_details.member.title" },
+  [EUserProjectRoles.ADMIN]: { i18n_title: "project_role_details.admin.title" },
 };
 
 export const USER_ROLES = [
@@ -282,7 +283,8 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
     key: "planning",
     labelTranslationKey: "sidebar.team_overview",
     href: `/planning/`,
-    access: [EUserWorkspaceRoles.ADMIN],
+    // who may open it depends on rights and on the roles in projects: see `canOpenTeamOverview`
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
     highlight: (pathname: string, url: string) => pathname.includes(url),
   },
 };

@@ -38,7 +38,8 @@
       "no_match": "Tidak ada yang cocok dengan filter ini",
       "more": "{count} lagi",
       "shares": "Porsi setiap proyek",
-      "work_items": "Tampilkan item kerja"
+      "work_items": "Tampilkan item kerja",
+      "scope_joined": "Anda melihat orang dari proyek yang Anda pimpin atau tempat Anda menjadi teknisi sistem. Untuk proyek mereka yang lain, hanya nama dan jam yang ditampilkan."
     },
     "projects": {
       "load_error": "Ikhtisar proyek tidak dapat dimuat.",
@@ -80,7 +81,7 @@
       "book_anyway": "Tetap pesan",
       "conflict_title": "{name} tidak punya cukup waktu",
       "conflict_description": "Waktu tidak cukup pada {count, plural, other {# hari}}. Pilih hari lain, jam yang lebih sedikit, atau orang lain.",
-      "conflict_admin": "Sebagai admin ruang kerja, Anda tetap dapat memesan melebihi batas harian.",
+      "conflict_admin": "Anda tetap dapat merencanakan melebihi batas harian.",
       "conflict_day": "{day}: {taken} jam terpakai oleh {projects}, sisa {free} jam",
       "conflict_limit": "{day}: {requested} jam diminta, sisa {free} jam",
       "more_days": "{count, plural, other {# hari lagi}}"
@@ -105,6 +106,7 @@
       "save_error": "Jam yang direncanakan tidak dapat disimpan",
       "deleted": "Jam yang direncanakan dihapus",
       "delete_error": "Jam yang direncanakan tidak dapat dihapus"
-    }
+    },
+    "other_project": "Anda tidak mengikuti proyek ini, jadi hanya jam yang ditampilkan."
   }
 }

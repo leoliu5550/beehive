@@ -38,7 +38,8 @@
       "no_match": "没有符合此筛选条件的人员",
       "more": "还有 {count} 个",
       "shares": "各项目占比",
-      "work_items": "显示工作项"
+      "work_items": "显示工作项",
+      "scope_joined": "这里显示您负责或担任系统工程师的项目中的人员；这些人在其他项目的安排只显示项目名称和工时。"
     },
     "projects": {
       "load_error": "无法加载项目总览。",
@@ -80,7 +81,7 @@
       "book_anyway": "仍要安排",
       "conflict_title": "{name} 的工时不足",
       "conflict_description": "{count, plural, other {有 # 天工时不足}}。请改选其他日期、减少工时或选择其他人。",
-      "conflict_admin": "您是工作区管理员，仍可超过每日上限安排工时。",
+      "conflict_admin": "您仍可超过每日上限安排工时。",
       "conflict_day": "{day}：{taken} 小时已被 {projects} 占用，剩余 {free} 小时",
       "conflict_limit": "{day}：需要 {requested} 小时，剩余 {free} 小时",
       "more_days": "{count, plural, other {还有 # 天}}"
@@ -105,6 +106,7 @@
       "save_error": "无法保存预排工时",
       "deleted": "已删除预排工时",
       "delete_error": "无法删除预排工时"
-    }
+    },
+    "other_project": "您未参加此项目，因此只显示工时。"
   }
 }

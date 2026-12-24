@@ -85,7 +85,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
   const { t } = useTranslation();
   const { getPartialProjectById } = useProject();
   const { isMobile } = usePlatformOS();
-  const { allowPermissions } = useUserPermissions();
+  const { allowPermissions, getProjectAbilities } = useUserPermissions();
   const { getIsProjectListOpen, toggleProjectListOpen } = useCommandPalette();
   const { preferences: projectPreferences } = useProjectNavigationPreferences();
   const { toggleSidebar, isExtendedProjectSidebarOpened, toggleExtendedProjectSidebar, toggleAnySidebarDropdown } =
@@ -134,12 +134,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
     [projectId, toggleProjectListOpen]
   );
   // auth
-  const isAdmin = allowPermissions(
-    [EUserPermissions.ADMIN],
-    EUserPermissionsLevel.PROJECT,
-    workspaceSlug.toString(),
-    project?.id
-  );
+  const { canPublish } = getProjectAbilities(workspaceSlug?.toString(), project?.id);
   const isAuthorized = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
     EUserPermissionsLevel.PROJECT,
@@ -394,7 +389,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                     <MenuContent side="bottom" align="start">
                       {/* TODO: Removed is_favorite logic due to the optimization in projects API */}
                       {/* publish project settings */}
-                      {isAdmin && (
+                      {canPublish && (
                         <MenuItem
                           icon={<Icon icon={ShareAltOutline} />}
                           label={t("publish_project")}

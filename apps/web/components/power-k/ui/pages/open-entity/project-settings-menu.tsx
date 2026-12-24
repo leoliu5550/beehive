@@ -6,7 +6,7 @@
 
 import { observer } from "mobx-react";
 // plane imports
-import { EUserPermissionsLevel, PROJECT_SETTINGS } from "@plane/constants";
+import { PROJECT_SETTINGS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // components
 import type { TPowerKContext } from "@/components/power-k/core/types";
@@ -25,23 +25,18 @@ export const PowerKOpenProjectSettingsMenu = observer(function PowerKOpenProject
   // plane hooks
   const { t } = useTranslation();
   // store hooks
-  const { allowPermissions } = useUserPermissions();
+  const { canOpenProjectSetting } = useUserPermissions();
   // derived values
   const settingsList = Object.values(PROJECT_SETTINGS).filter(
     (setting) =>
-      context.params.workspaceSlug &&
       context.params.projectId &&
-      allowPermissions(
-        setting.access,
-        EUserPermissionsLevel.PROJECT,
-        context.params.workspaceSlug?.toString(),
-        context.params.projectId?.toString()
-      )
+      canOpenProjectSetting(context.params.workspaceSlug?.toString(), context.params.projectId.toString(), setting)
   );
-  const settingsListWithIcons = settingsList.map((setting) => ({
-    ...setting,
-    label: t(setting.i18n_label),
-    icon: PROJECT_SETTINGS_ICONS[setting.key],
+  const settingsListWithIcons = settingsList.map(({ key, href, i18n_label }) => ({
+    key,
+    href,
+    label: t(i18n_label),
+    icon: PROJECT_SETTINGS_ICONS[key],
   }));
 
   return <PowerKSettingsMenu settings={settingsListWithIcons} onSelect={(setting) => handleSelect(setting.href)} />;

@@ -13,7 +13,6 @@ import { CloseOutline } from "@makeplane/propel/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { TProjectAppliedDisplayFilterKeys, TProjectFilters } from "@plane/types";
 import { EHeaderVariant, Header } from "@plane/blocks/layout";
-import { replaceUnderscoreIfSnakeCase } from "@plane/utils";
 // local imports
 import { AppliedAccessFilters } from "./access";
 import { AppliedDateFilters } from "./date";
@@ -32,6 +31,12 @@ type Props = {
   totalProjects: number;
 };
 
+const FILTER_LABELS: Record<keyof TProjectFilters, string> = {
+  access: "workspace_projects.network.access",
+  lead: "project_role_details.admin.title",
+  members: "common.members",
+  created_at: "workspace_projects.sort.created_at",
+};
 const MEMBERS_FILTERS = new Set(["lead", "members"]);
 const DATE_FILTERS = new Set(["created_at"]);
 
@@ -63,11 +68,11 @@ export function ProjectAppliedFiltersList(props: Props) {
           if (!value) return;
           if (Array.isArray(value) && value.length === 0) return;
 
-          const filterLabel = replaceUnderscoreIfSnakeCase(filterKey);
+          const filterLabel = t(FILTER_LABELS[filterKey]);
 
           return (
             <div key={filterKey} className={APPLIED_FILTER_GROUP_CLASSNAME}>
-              <span className="text-caption-sm-regular text-tertiary capitalize">{filterLabel}</span>
+              <span className="text-caption-sm-regular text-tertiary">{filterLabel}</span>
               <div className="flex flex-wrap items-center gap-1">
                 {filterKey === "access" && (
                   <AppliedAccessFilters

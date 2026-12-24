@@ -38,7 +38,8 @@
       "no_match": "Niemand voldoet aan dit filter",
       "more": "Nog {count}",
       "shares": "Aandeel per project",
-      "work_items": "Werkitems tonen"
+      "work_items": "Werkitems tonen",
+      "scope_joined": "U ziet de mensen van de projecten die u leidt of waarvan u systeembeheerder bent. Van hun andere projecten zijn alleen de naam en de uren te zien."
     },
     "projects": {
       "load_error": "Het projectoverzicht kon niet worden geladen.",
@@ -80,7 +81,7 @@
       "book_anyway": "Toch boeken",
       "conflict_title": "{name} heeft niet genoeg tijd",
       "conflict_description": "Er is niet genoeg tijd op {count, plural, one {# dag} other {# dagen}}. Kies andere dagen, minder uren of een andere persoon.",
-      "conflict_admin": "Als beheerder van de werkruimte kunt u toch boven de daglimiet boeken.",
+      "conflict_admin": "U kunt toch boven de daglimiet plannen.",
       "conflict_day": "{day}: {taken} u bezet door {projects}, nog {free} u vrij",
       "conflict_limit": "{day}: {requested} u gevraagd, nog {free} u vrij",
       "more_days": "{count, plural, one {nog # dag} other {nog # dagen}}"
@@ -105,6 +106,7 @@
       "save_error": "De geplande uren konden niet worden opgeslagen",
       "deleted": "Geplande uren verwijderd",
       "delete_error": "De geplande uren konden niet worden verwijderd"
-    }
+    },
+    "other_project": "U neemt niet deel aan dit project, dus alleen de uren zijn te zien."
   }
 }

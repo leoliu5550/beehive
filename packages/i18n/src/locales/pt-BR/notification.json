@@ -54,6 +54,7 @@
         "select_time": "Selecionar horário",
         "no_available_time": "Nenhum horário disponível para esta data"
       }
-    }
+    },
+    "joined_project": "{actor} entrou no projeto {project}"
   }
 }

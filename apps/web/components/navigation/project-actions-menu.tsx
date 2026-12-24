@@ -25,7 +25,7 @@ type Props = {
   project: {
     id: string;
   };
-  isAdmin: boolean;
+  canPublish: boolean;
   isAuthorized: boolean;
   onCopyText: () => void;
   onLeaveProject: () => void;
@@ -35,7 +35,7 @@ type Props = {
 export function ProjectActionsMenu({
   workspaceSlug,
   project,
-  isAdmin,
+  canPublish,
   isAuthorized,
   onCopyText,
   onLeaveProject,
@@ -63,7 +63,7 @@ export function ProjectActionsMenu({
         />
         <MenuContent side="bottom" align="start">
           {/* Publish project settings */}
-          {isAdmin && (
+          {canPublish && (
             <MenuItem icon={<Icon icon={ShareAltOutline} />} label={t("publish_project")} onClick={onPublishModal} />
           )}
           <MenuItem icon={<Icon icon={LinkOutline} />} label={t("copy_link")} onClick={onCopyText} />

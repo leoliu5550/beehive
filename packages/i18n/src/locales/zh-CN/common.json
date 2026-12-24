@@ -560,8 +560,11 @@
       "description": "可以在项目、周期和模块内读取、写入、编辑和删除实体"
     },
     "admin": {
-      "title": "管理员",
-      "description": "在工作区内所有权限均设置为允许。"
+      "title": "平台管理员",
+      "description": "负责系统设置、人员和角色，可以加入任何项目。"
+    },
+    "director": {
+      "title": "总监"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "订阅者"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "访客"
+    },
+    "member": {
+      "title": "项目成员"
+    },
+    "admin": {
+      "title": "项目负责人"
+    },
+    "system_engineer": {
+      "title": "系统工程师",
+      "description": "可以设置此项目的 GitLab"
     }
   }
 }

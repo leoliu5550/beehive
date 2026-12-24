@@ -1,0 +1,117 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { WORKSPACE_RIGHT_KEYS, WORKSPACE_RIGHTS } from "@plane/constants";
+import type { TWorkspaceRight, TWorkspaceSettingsItem } from "@plane/types";
+import { EUserProjectRoles, EUserWorkspaceRoles } from "@plane/types";
+
+/** The key of "public" in `NETWORK_CHOICES`. */
+const PUBLIC_PROJECT_NETWORK = 2;
+
+/** What the server says about the user in a workspace. */
+export type TWorkspaceMembership = { role: number; rights?: TWorkspaceRight[] } | undefined;
+
+export const isPlatformAdmin = (member: TWorkspaceMembership): boolean => member?.role === EUserWorkspaceRoles.ADMIN;
+
+/** Whether the user has a right in the workspace. A platform admin has all, a guest none. */
+export function hasRight(member: TWorkspaceMembership, right: TWorkspaceRight): boolean {
+  if (isPlatformAdmin(member)) return true;
+  return member?.role === EUserWorkspaceRoles.MEMBER && !!member.rights?.includes(right);
+}
+
+/** Whether a page of the workspace settings opens: by the role, or by a right. */
+export function canOpenWorkspaceSetting(
+  member: TWorkspaceMembership,
+  setting: Pick<TWorkspaceSettingsItem, "access" | "right">
+): boolean {
+  if (!member) return false;
+  return setting.access.includes(member.role) || (!!setting.right && hasRight(member, setting.right));
+}
+
+/** What the user is in a project. `role` is `undefined` when the user is not in it. */
+export type TOwnProjectMembership = { role: number | undefined; isSystemEngineer?: boolean };
+
+const isEngineer = ({ role, isSystemEngineer }: TOwnProjectMembership): boolean =>
+  !!isSystemEngineer && !!role && role >= EUserProjectRoles.MEMBER;
+
+/** The team overview shows everybody, or the people of the projects one leads or is system engineer in. */
+export function canOpenTeamOverview(member: TWorkspaceMembership, projects: TOwnProjectMembership[]): boolean {
+  return (
+    hasRight(member, "team.overview") ||
+    (!!member && projects.some((project) => project.role === EUserProjectRoles.ADMIN || isEngineer(project)))
+  );
+}
+
+/** What the user may do in, or with, one project. A company role and the role in the project add up. */
+export type TProjectAbilities = {
+  canChangeNetwork: boolean;
+  canPublish: boolean;
+  canArchive: boolean;
+  canDelete: boolean;
+  /** Add, change and remove members and guests. */
+  canManageMembers: boolean;
+  /** Also make somebody lead or system engineer, or take that away. */
+  canManageLeads: boolean;
+  canManageBookings: boolean;
+  /** The connection and what the project syncs with. */
+  canManageGitlab: boolean;
+  canRunGitlabSync: boolean;
+  /** Edit and delete what others commented. */
+  canModerateComments: boolean;
+};
+
+export function getProjectAbilities(member: TWorkspaceMembership, project: TOwnProjectMembership): TProjectAbilities {
+  const isAdmin = isPlatformAdmin(member);
+  const isInProject = !!project.role;
+  const isLead = project.role === EUserProjectRoles.ADMIN;
+  const canManageLeads = isInProject && hasRight(member, "projects.create");
+  const canManageGitlab = isAdmin || isEngineer(project);
+
+  return {
+    canChangeNetwork: isAdmin,
+    canPublish: isAdmin && isInProject,
+    canArchive: isLead || canManageLeads,
+    canDelete: isAdmin,
+    canManageMembers: isLead || canManageLeads,
+    canManageLeads,
+    canManageBookings: isLead || hasRight(member, "bookings.manage"),
+    canManageGitlab,
+    canRunGitlabSync: isLead || canManageGitlab,
+    canModerateComments: isAdmin && isInProject,
+  };
+}
+
+/** Whether somebody who is not in a project may join it by oneself: any project with the right, or else a public one. */
+export const canJoinProject = (member: TWorkspaceMembership, network: number | undefined): boolean =>
+  hasRight(member, "projects.join") ||
+  (member?.role === EUserWorkspaceRoles.MEMBER && network === PUBLIC_PROJECT_NETWORK);
+
+/** The roles in a project that the user may give, the lead first. */
+export const getAssignableProjectRoles = (canManageLeads: boolean): EUserProjectRoles[] => [
+  ...(canManageLeads ? [EUserProjectRoles.ADMIN] : []),
+  EUserProjectRoles.MEMBER,
+  EUserProjectRoles.GUEST,
+];
+
+/** Without a right, also those that make no sense without it. */
+const withoutRight = (rights: TWorkspaceRight[], removed: TWorkspaceRight): TWorkspaceRight[] =>
+  rights.filter((right) => right !== removed && WORKSPACE_RIGHTS[right].needs !== removed);
+
+/** Checks or unchecks a right, together with the ones it needs or that need it. In the order of the page. */
+export function toggleRight(rights: TWorkspaceRight[], right: TWorkspaceRight, isChecked: boolean): TWorkspaceRight[] {
+  if (!isChecked) return withoutRight(rights, right);
+  const { needs } = WORKSPACE_RIGHTS[right];
+  const checked = new Set([...rights, right, ...(needs ? [needs] : [])]);
+  return WORKSPACE_RIGHT_KEYS.filter((key) => checked.has(key));
+}
+
+/** The checked rights that need this one, so that the page can say why it is checked along. */
+export const getRightsThatNeed = (rights: TWorkspaceRight[], right: TWorkspaceRight): TWorkspaceRight[] =>
+  rights.filter((key) => WORKSPACE_RIGHTS[key].needs === right);
+
+/** What the server sends when a project would be left without a lead. */
+export const isLastLeadError = (error: unknown): boolean =>
+  (error as { code?: unknown } | undefined | null)?.code === "LAST_LEAD";

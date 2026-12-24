@@ -54,6 +54,7 @@
         "select_time": "Выберите время",
         "no_available_time": "Нет доступного времени на эту дату"
       }
-    }
+    },
+    "joined_project": "{actor}: вступление в проект {project}"
   }
 }

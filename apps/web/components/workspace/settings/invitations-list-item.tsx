@@ -8,7 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
-import { ROLE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { ROLE_DETAILS, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { ChevronDownOutline, DeleteOutline, LinkOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -52,24 +52,12 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
   // derived values
   const invitationDetails = getWorkspaceInvitationDetails(invitationId);
   const currentWorkspaceMemberInfo = workspaceInfoBySlug(workspaceSlug.toString());
-  const currentWorkspaceRole = currentWorkspaceMemberInfo?.role;
   // is the current logged in user admin
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
-  // role change access-
-  // 1. user cannot change their own role
-  // 2. only admin or member can change role
-  // 3. user cannot change role of higher role
-  const hasRoleChangeAccess = allowPermissions(
-    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
-  );
-  // non-admins can only assign roles up to their own
-  const roleOptions: TRoleOption[] = Object.entries(ROLE)
-    .map(([key, label]) => ({ key: parseInt(key, 10), label }))
-    .filter(
-      (role) =>
-        !(currentWorkspaceRole && Number(currentWorkspaceRole) !== 20 && Number(currentWorkspaceRole) < role.key)
-    );
+  const roleOptions: TRoleOption[] = Object.entries(ROLE_DETAILS).map(([key, { i18n_title }]) => ({
+    key: parseInt(key, 10),
+    label: t(i18n_title),
+  }));
 
   const handleRemoveInvitation = async () => {
     try {
@@ -172,15 +160,12 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
               getValues={() => roleOptions}
               getOptionValue={(role) => String(role.key)}
               getOptionLabel={(role) => role.label}
-              disabled={!hasRoleChangeAccess}
+              disabled={!isAdmin}
               showSearch={false}
               pinSelected={false}
             >
-              <Select.Trigger<TRoleOption>
-                variant="pill-sm"
-                appendIcon={hasRoleChangeAccess ? <ChevronDownOutline /> : undefined}
-              >
-                <span className="min-w-0 truncate">{ROLE[invitationDetails.role]}</span>
+              <Select.Trigger<TRoleOption> variant="pill-sm" appendIcon={isAdmin ? <ChevronDownOutline /> : undefined}>
+                <span className="min-w-0 truncate">{t(ROLE_DETAILS[invitationDetails.role].i18n_title)}</span>
               </Select.Trigger>
             </Select>
           </SelectDropdownPlacementContext.Provider>

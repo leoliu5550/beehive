@@ -11,7 +11,6 @@ import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { AddOutline, GroupOutline } from "@makeplane/propel/icons";
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { Loader } from "@plane/blocks/skeleton";
 import { useTranslation } from "@plane/i18n";
 import type { TTimelineScale } from "@plane/services";
@@ -64,21 +63,19 @@ export const ProjectPlanningRoot = observer(function ProjectPlanningRoot(props: 
   const {
     project: { getProjectMemberIds },
   } = useMember();
-  const { allowPermissions } = useUserPermissions();
+  const { getProjectAbilities } = useUserPermissions();
   const { data: userProfile } = useUserProfile();
   // hooks
   const format = usePlanningFormat();
   const getPersonName = usePersonName();
   // derived values
   const today = toPlainDate(new Date());
-  const canEdit =
-    allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT, workspaceSlug, projectId) ||
-    allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
+  const { canManageBookings: canEdit } = getProjectAbilities(workspaceSlug, projectId);
   const columns = getTimelineColumns(scale, anchor, userProfile?.start_of_the_week ?? 1);
   const range: TPlanningColumn = { from: columns[0].from, to: columns[columns.length - 1].to };
   // data
   const { data: bookings, error, mutate } = useProjectBookings(workspaceSlug, projectId, range);
-  const { data: people } = useTakenTime(workspaceSlug, projectId, range, canEdit);
+  const { data: people } = useTakenTime(workspaceSlug, projectId, range);
 
   const openPositions = (bookings ?? []).filter((booking) => !booking.member_id);
   const bookedIds = (bookings ?? []).flatMap((booking) => booking.member_id ?? []);

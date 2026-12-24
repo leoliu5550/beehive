@@ -31,6 +31,8 @@ type Props = {
   getProject?: (projectId: string) => { name: string; dot: string } | undefined;
   /** Opens the dialog that changes a booking. Without it, the bookings are read-only. */
   onChange?: (target: TBookingTarget) => void;
+  /** Which bookings `onChange` is for. All, when it is left out. */
+  canChange?: (booking: TResourceBooking) => boolean;
   onAdd?: () => void;
   onClose: () => void;
   /** Shown above the bookings. */
@@ -39,7 +41,7 @@ type Props = {
 
 /** A list of bookings, each of which can be opened. */
 export function BookingsDialog(props: Props) {
-  const { title, description, bookings, getProject, onChange, onAdd, onClose, children } = props;
+  const { title, description, bookings, getProject, onChange, canChange, onAdd, onClose, children } = props;
   // plane hooks
   const { t } = useTranslation();
 
@@ -70,7 +72,8 @@ export function BookingsDialog(props: Props) {
                   booking={booking}
                   project={getProject?.(booking.project_id)}
                   actions={
-                    onChange && (
+                    onChange &&
+                    (!canChange || canChange(booking)) && (
                       <>
                         {!booking.member_id && (
                           <Button

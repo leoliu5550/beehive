@@ -54,6 +54,7 @@
         "select_time": "시간 선택",
         "no_available_time": "이 날짜에 사용 가능한 시간이 없습니다"
       }
-    }
+    },
+    "joined_project": "{actor}님이 프로젝트 {project}에 참여했습니다"
   }
 }

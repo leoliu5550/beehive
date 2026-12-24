@@ -35,13 +35,16 @@ export type TResourceBooking = TBookingSchedule & {
   /** The role or purpose. Never empty for an open position. */
   title: string;
   note: string;
-  /** Saved over the daily limit by a workspace admin. */
+  /** In a project the user may not look into: only its dates and hours are known, the texts are empty. */
+  is_other?: boolean;
+  /** Saved over the daily limit. */
   is_forced: boolean;
   /** `false` when the person left the project, `null` for an open position. */
   is_member_active: boolean | null;
   created_by: string | null;
-  created_at: string;
-  updated_at: string;
+  /** `null` when `is_other`. */
+  created_at: string | null;
+  updated_at: string | null;
 };
 
 export type TResourceBookingPayload = TBookingSchedule & {
@@ -51,7 +54,7 @@ export type TResourceBookingPayload = TBookingSchedule & {
 };
 
 export type TResourceBookingCreatePayload = TResourceBookingPayload & {
-  /** Save over the daily limit. For workspace admins only. */
+  /** Save over the daily limit. Needs the right `bookings.manage`. */
   force?: boolean;
   /** Creates that many open positions. */
   count?: number;
@@ -107,6 +110,8 @@ export type TPlanningProject = {
   name: string;
   identifier: string;
   logo_props: TLogoProps;
+  /** Only takes time of the people shown: the user may not look into it. */
+  is_other?: boolean;
 };
 
 export type TPlanningDay = {
@@ -124,6 +129,8 @@ export type TPlanningMember = {
 };
 
 export type TPlanningOverview = {
+  /** `joined`: only the projects of the user, and their people. */
+  scope: "all" | "joined";
   daily_limit: number;
   projects: TPlanningProject[];
   members: TPlanningMember[];
@@ -134,6 +141,8 @@ export type TPlanningOverview = {
 export type TProjectOverview = TPlanningProject & {
   /** Whether the user is a member of the project, in any role. */
   is_member: boolean;
+  /** Whether the user, who is no member, may join by oneself. */
+  can_join: boolean;
   /** The project lead, or the project admins when there is none. */
   leads: { id: string; display_name: string; avatar_url: string | null }[];
   /** All work items that are not cancelled. */

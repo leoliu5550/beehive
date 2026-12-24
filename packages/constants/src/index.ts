@@ -32,6 +32,7 @@ export * from "./page";
 export * from "./profile";
 export * from "./project";
 export * from "./rich-filters";
+export * from "./rights";
 export * from "./settings";
 export * from "./sidebar-favorites";
 export * from "./sidebar";

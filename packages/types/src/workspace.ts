@@ -10,6 +10,7 @@ import type { TProjectMembership } from "./project";
 import type { IUser, IUserLite } from "./users";
 import type { TLoginMediums } from "./instance";
 import type { IWorkspaceViewProps } from "./view-props";
+import type { TWorkspaceRight } from "./workspace-role";
 
 export enum EUserWorkspaceRoles {
   ADMIN = 20,
@@ -91,6 +92,8 @@ export interface IWorkspaceMember {
   display_name?: string;
   last_login_medium?: TLoginMediums;
   is_active?: boolean;
+  /** The id of the custom role, only with the role of a member. */
+  custom_role?: string | null;
 }
 
 export interface IWorkspaceMemberMe {
@@ -106,6 +109,8 @@ export interface IWorkspaceMemberMe {
   view_props: IWorkspaceViewProps;
   workspace: string;
   draft_issue_count: number;
+  custom_role: string | null;
+  rights: TWorkspaceRight[];
 }
 
 export interface ILastActiveWorkspaceDetails {

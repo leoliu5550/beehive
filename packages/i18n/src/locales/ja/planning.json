@@ -38,7 +38,8 @@
       "no_match": "この条件に一致する人はいません",
       "more": "他 {count} 件",
       "shares": "プロジェクト別の割合",
-      "work_items": "作業項目を表示"
+      "work_items": "作業項目を表示",
+      "scope_joined": "リーダーまたはシステムエンジニアを務めるプロジェクトのメンバーが表示されています。ほかのプロジェクトは名前と工数だけが表示されます。"
     },
     "projects": {
       "load_error": "プロジェクト概要を読み込めませんでした。",
@@ -80,7 +81,7 @@
       "book_anyway": "それでも登録",
       "conflict_title": "{name} の時間が足りません",
       "conflict_description": "{count, plural, other {# 日分の時間が足りません}}。別の日、少ない時間数、または別の人を選択してください。",
-      "conflict_admin": "ワークスペースの管理者は、1 日の上限を超えて登録できます。",
+      "conflict_admin": "1 日の上限を超えて予定することもできます。",
       "conflict_day": "{day}：{projects} が {taken} 時間を使用中、残り {free} 時間",
       "conflict_limit": "{day}：必要 {requested} 時間、残り {free} 時間",
       "more_days": "{count, plural, other {他 # 日}}"
@@ -105,6 +106,7 @@
       "save_error": "計画工数を保存できませんでした",
       "deleted": "計画工数を削除しました",
       "delete_error": "計画工数を削除できませんでした"
-    }
+    },
+    "other_project": "このプロジェクトに参加していないため、工数のみが表示されています。"
   }
 }

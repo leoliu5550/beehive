@@ -18,3 +18,11 @@ export function getGitlabStateActor(comment: string | null | undefined): string 
 export function getLabelOfGitlabError(message: string): string | undefined {
   return /^.*?\blabel (.+)$/s.exec(message)?.[1];
 }
+
+/**
+ * Whether a token belongs to a group or a project of GitLab, which then answers with a made-up bot as its user, such as
+ * `group_5_bot_8dccca`. `undefined` for the token of a person.
+ */
+export function getGitlabTokenOwner(username: string): "group" | "project" | undefined {
+  return /^(group|project)_\d+_bot/.exec(username)?.[1] as "group" | "project" | undefined;
+}

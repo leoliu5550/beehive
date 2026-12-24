@@ -560,8 +560,11 @@
       "description": "프로젝트, 주기 및 모듈 내에서 엔티티를 읽고, 쓰고, 편집하고, 삭제할 수 있는 권한"
     },
     "admin": {
-      "title": "관리자",
-      "description": "작업 공간 내에서 모든 권한이 true로 설정됨."
+      "title": "플랫폼 관리자",
+      "description": "설정, 사람, 역할을 관리하고 모든 프로젝트에 참여할 수 있습니다."
+    },
+    "director": {
+      "title": "디렉터"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "구독자"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "게스트"
+    },
+    "member": {
+      "title": "프로젝트 멤버"
+    },
+    "admin": {
+      "title": "프로젝트 리더"
+    },
+    "system_engineer": {
+      "title": "시스템 엔지니어",
+      "description": "이 프로젝트의 GitLab을 설정할 수 있습니다"
     }
   }
 }

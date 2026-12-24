@@ -560,8 +560,11 @@
       "description": "Kemampuan untuk membaca, menulis, mengedit, dan menghapus entitas di dalam proyek, siklus, dan modul"
     },
     "admin": {
-      "title": "Admin",
-      "description": "Semua izin diatur ke true dalam ruang kerja."
+      "title": "Admin platform",
+      "description": "Mengelola pengaturan, orang, dan peran, serta dapat bergabung ke proyek mana pun."
+    },
+    "director": {
+      "title": "Direktur"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "Pelanggan"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "Tamu"
+    },
+    "member": {
+      "title": "Anggota proyek"
+    },
+    "admin": {
+      "title": "Pemimpin proyek"
+    },
+    "system_engineer": {
+      "title": "Teknisi sistem",
+      "description": "Dapat mengatur GitLab untuk proyek ini"
     }
   }
 }

@@ -40,11 +40,13 @@ export interface IProjectDetailsForm {
   workspaceSlug: string;
   projectId: string;
   isAdmin: boolean;
+  /** Make the project public or private. */
+  canChangeNetwork: boolean;
 }
 const projectService = new ProjectService();
 
 export function ProjectDetailsForm(props: IProjectDetailsForm) {
-  const { project, workspaceSlug, projectId, isAdmin } = props;
+  const { project, workspaceSlug, projectId, isAdmin, canChangeNetwork } = props;
   const { t } = useTranslation();
   // states
   const [isOpen, setIsOpen] = useState(false);
@@ -94,13 +96,13 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
   const handleUpdateChange = async (payload: Partial<IProject>) => {
     if (!workspaceSlug || !project) return;
     return updateProject(workspaceSlug.toString(), project.id, payload)
-      .then(() => {
+      .then(() =>
         setToast({
           type: "success",
           title: t("toast.success"),
           message: t("project_settings.general.toast.success"),
-        });
-      })
+        })
+      )
       .catch((err) => {
         try {
           // Handle the new error format where codes are nested in arrays under field names
@@ -158,7 +160,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
     setIsLoading(true);
     const payload: Partial<IProject> = {
       name: formData.name,
-      network: formData.network,
+      ...(canChangeNetwork && { network: formData.network }),
       identifier: formData.identifier,
       description: formData.description,
 
@@ -189,14 +191,11 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
       return;
     }
 
-    if (project.identifier !== formData.identifier)
-      await projectService
-        .checkProjectIdentifierAvailability(workspaceSlug, payload.identifier ?? "")
-        .then(async (res) => {
-          if (res.exists) setError("identifier", { message: t("common.identifier_already_exists") });
-          else await handleUpdateChange(payload);
-        });
-    else await handleUpdateChange(payload);
+    if (project.identifier !== formData.identifier) {
+      const res = await projectService.checkProjectIdentifierAvailability(workspaceSlug, payload.identifier ?? "");
+      if (res.exists) setError("identifier", { message: t("common.identifier_already_exists") });
+      else await handleUpdateChange(payload);
+    } else await handleUpdateChange(payload);
     setTimeout(() => {
       setIsLoading(false);
     }, 300);
@@ -370,55 +369,55 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
               )}
             />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <FieldLabel size="lg" inset={false} htmlFor="project-network">
-              {t("workspace_projects.network.label")}
-            </FieldLabel>
-            <Controller
-              name="network"
-              control={control}
-              render={({ field: { value, onChange } }) => {
-                const selectedNetwork = NETWORK_CHOICES.find((n) => n.key === value);
-                return (
-                  <Select<TNetworkChoice>
-                    getValues={() => NETWORK_CHOICES}
-                    value={selectedNetwork ?? null}
-                    onChange={(key) => onChange(Number(key))}
-                    getOptionValue={(network) => String(network.key)}
-                    getOptionLabel={(network) => t(network.i18n_label)}
-                    getOptionIcon={(network) => (
-                      <ProjectNetworkIcon iconKey={network.iconKey} className="mt-0.5 size-4 shrink-0" />
-                    )}
-                    getOptionDescription={(network) => t(network.description)}
-                    placeholder={t("select_network")}
-                    showSearch={false}
-                    pinSelected={false}
-                    contentSizing="anchor"
-                    disabled={!isAdmin}
-                    estimateItemSize={64}
-                  >
-                    <Select.Trigger<TNetworkChoice>
-                      id="project-network"
-                      variant="select-lg"
-                      className="font-medium"
-                      disabled={!isAdmin}
-                      prependIcon={(networks) =>
-                        networks[0] ? (
-                          <ProjectNetworkIcon iconKey={networks[0].iconKey} className="h-3.5 w-3.5" />
-                        ) : undefined
-                      }
-                    >
-                      {(networks) => (
-                        <span className="min-w-0 grow truncate text-left">
-                          {networks[0] ? t(networks[0].i18n_label) : t("select_network")}
-                        </span>
+          {canChangeNetwork && (
+            <div className="flex flex-col gap-1.5">
+              <FieldLabel size="lg" inset={false} htmlFor="project-network">
+                {t("workspace_projects.network.label")}
+              </FieldLabel>
+              <Controller
+                name="network"
+                control={control}
+                render={({ field: { value, onChange } }) => {
+                  const selectedNetwork = NETWORK_CHOICES.find((n) => n.key === value);
+                  return (
+                    <Select<TNetworkChoice>
+                      getValues={() => NETWORK_CHOICES}
+                      value={selectedNetwork ?? null}
+                      onChange={(key) => onChange(Number(key))}
+                      getOptionValue={(network) => String(network.key)}
+                      getOptionLabel={(network) => t(network.i18n_label)}
+                      getOptionIcon={(network) => (
+                        <ProjectNetworkIcon iconKey={network.iconKey} className="mt-0.5 size-4 shrink-0" />
                       )}
-                    </Select.Trigger>
-                  </Select>
-                );
-              }}
-            />
-          </div>
+                      getOptionDescription={(network) => t(network.description)}
+                      placeholder={t("select_network")}
+                      showSearch={false}
+                      pinSelected={false}
+                      contentSizing="anchor"
+                      estimateItemSize={64}
+                    >
+                      <Select.Trigger<TNetworkChoice>
+                        id="project-network"
+                        variant="select-lg"
+                        className="font-medium"
+                        prependIcon={(networks) =>
+                          networks[0] ? (
+                            <ProjectNetworkIcon iconKey={networks[0].iconKey} className="h-3.5 w-3.5" />
+                          ) : undefined
+                        }
+                      >
+                        {(networks) => (
+                          <span className="min-w-0 grow truncate text-left">
+                            {networks[0] ? t(networks[0].i18n_label) : t("select_network")}
+                          </span>
+                        )}
+                      </Select.Trigger>
+                    </Select>
+                  );
+                }}
+              />
+            </div>
+          )}
           <div className="col-span-1 flex flex-col gap-1.5 sm:col-span-2 xl:col-span-1">
             <Controller
               name="timezone"
@@ -430,9 +429,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
                     fieldLabel={t("common.project_timezone")}
                     errorMessage={errors.timezone?.message}
                     value={value}
-                    onChange={(value: string) => {
-                      onChange(value);
-                    }}
+                    onChange={onChange}
                     label={t("common.project_timezone")}
                     error={Boolean(errors.timezone)}
                     buttonClassName="!border-subtle !shadow-none font-medium rounded-md"

@@ -57,7 +57,17 @@
         },
         "leave_input_label": "Devam etmek için bu çalışma alanının adını yazın.",
         "description": "Bu çalışma alanına erişimi yönetin.",
-        "leave_title": "Çalışma alanından ayrılmak istiyor musunuz?"
+        "leave_title": "Çalışma alanından ayrılmak istiyor musunuz?",
+        "role_error": "Rol değiştirilemedi",
+        "last_admin": "Her zaman bir platform yöneticisi olmalıdır. Önce başka birini platform yöneticisi yapın.",
+        "make_admin": {
+          "title": "{name} platform yöneticisi yapılsın mı?",
+          "description": "Platform yöneticisi ayarları, kişileri ve rolleri yönetir. Herhangi bir projeye katılabilir ve projeleri silebilir."
+        },
+        "remove_admin": {
+          "title": "{name} artık platform yöneticisi olmasın mı?",
+          "description": "{name} için yeni rol {role} olur ve bu kişi artık platformu yönetemez."
+        }
       },
       "exports": {
         "heading": "Dışa Aktarımlar",
@@ -148,34 +158,99 @@
         "expired": "Süresi doldu",
         "not_used_yet": "Henüz kullanılmadı"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "Projelerin iş öğelerini GitLab konularıyla eşitleyebilmesi için GitLab sunucunuzu bağlayın.",
-        "url_label": "GitLab URL'si",
-        "url_invalid": "http:// veya https:// ile başlayan bir URL girin.",
-        "token_label": "Erişim tokenı",
-        "token_description": "Token için api kapsamı ve eşitlemek istediğiniz her GitLab projesinde Maintainer rolü gerekir.",
-        "token_keep": "Mevcut tokenı korumak için boş bırakın.",
-        "token_required": "Erişim tokenı gereklidir.",
-        "token_required_for_url": "URL'yi değiştirmek için erişim tokenını yeniden girin.",
-        "connect": "Bağla",
-        "connected_as": "{username} olarak bağlandı",
-        "edit": "Bağlantıyı düzenle",
-        "load_error": "GitLab bağlantısı yüklenemedi.",
-        "toast": {
-          "connected": "GitLab bağlandı",
-          "updated": "GitLab bağlantısı güncellendi",
-          "save_error": "GitLab bağlantısı kaydedilemedi",
-          "disconnected": "GitLab bağlantısı kesildi",
-          "disconnect_error": "GitLab bağlantısı kesilemedi"
+      "roles": {
+        "title": "Roller",
+        "description": "Kişilerin projelerdeki işleri dışında şirkette neler yapabileceğini belirleyin. Proje liderleri ve sistem mühendisleri her projede ayrı belirlenir.",
+        "log_description": "Bir rolü kimin değiştirdiği veya kime verdiği.",
+        "name": "Ad",
+        "rights_label": "Bu rolün yapabilecekleri",
+        "rights": {
+          "projects_overview": {
+            "title": "Tüm projeleri görme",
+            "description": "Projelere genel bakış yalnızca katılınan projelerin değil, tüm projelerin sayılarını gösterir."
+          },
+          "projects_join": {
+            "title": "Herhangi bir projeye katılma",
+            "description": "Davet olmadan bir projeye katılma. Proje liderlerine bildirilir."
+          },
+          "projects_create": {
+            "title": "Proje oluşturma",
+            "description": "Yeni proje oluşturma. Katılınan projelerde: proje liderlerini seçme, projeyi arşivleme ve geri yükleme."
+          },
+          "team_overview": {
+            "title": "Herkesin saatlerini görme",
+            "description": "Ekibe genel bakış, tüm projelerdeki herkesin planlanan saatlerini gösterir."
+          },
+          "bookings_manage": {
+            "title": "Tüm projelerde saat planlama",
+            "description": "Herhangi bir projedeki herkes için, günde 8 saatin üzerinde de saat planlama."
+          },
+          "roles_watch": {
+            "title": "Rol değişikliklerini izleme",
+            "description": "Rol değişikliklerinin kaydını okuma ve birinin rolü değiştiğinde bildirim alma."
+          }
         },
-        "disconnect": {
-          "button": "Bağlantıyı kes",
-          "title": "GitLab bağlantısı kesilsin mi?",
-          "description": "Bu çalışma alanındaki tüm projelerde eşitleme durur. İş öğeleri ve GitLab konuları korunur. Yeniden bağlandıktan sonra eşitlemeyi her projede tekrar başlatın.",
-          "loading": "Bağlantı kesiliyor"
-        }
+        "name_taken": "Bu adda bir rol zaten var. Başka bir ad seçin.",
+        "in_use": "{count, plural, one {# kişi bu role sahip. Önce başka bir rol verin.} other {# kişi bu role sahip. Önce onlara başka bir rol verin.}}",
+        "people": "{count, plural, one {# kişi} other {# kişi}}",
+        "create": "Rol oluştur",
+        "edit_title": "Rolü düzenle",
+        "dialog_description": "Değişiklikler bu role sahip herkes için hemen geçerli olur.",
+        "needed_by": "“{right}” için gerekli",
+        "needs": "“{right}” de gerekir",
+        "saved": "Rol kaydedildi",
+        "deleted": "Rol silindi",
+        "delete_error": "Rol silinemedi",
+        "delete_title": "{role} rolü silinsin mi?",
+        "delete_description": "Bu role sahip kimse yok. Bu işlem geri alınamaz.",
+        "no_rights": "Ek yetki yok",
+        "load_error": "Roller yüklenemedi.",
+        "empty": "Henüz kendi rolünüz yok.",
+        "fixed": "Sabit roller",
+        "fixed_description": "Bunlar her zaman vardır ve değiştirilemez.",
+        "custom": "Şirketinizin rolleri",
+        "custom_description": "Bir üyenin yapabildiklerini ve ayrıca burada listelenenleri yapabilirler."
       }
-    }
+    },
+    "changes": {
+      "heading": "Son değişiklikler",
+      "load_error": "Değişiklikler yüklenemedi.",
+      "empty": "Henüz değişiklik yok.",
+      "role_created": "{actor}, {role} rolünü oluşturdu",
+      "role_updated": "{actor}, {role} rolünü değiştirdi",
+      "role_renamed": "Önceki ad: {name}",
+      "rights_added": "Eklendi: {rights}",
+      "rights_removed": "Kaldırıldı: {rights}",
+      "role_deleted": "{actor}, {role} rolünü sildi",
+      "member_role_changed": "{actor}, {member} kişisinin rolünü değiştirdi: {from} → {to}",
+      "member_role_given": "{actor}, {member} kişisini {to} rolüyle ekledi",
+      "member_removed": "{actor}, {member} kişisinin erişimini sonlandırdı ({from})",
+      "your_role_changed": "{actor} rolünüzü değiştirdi: {from} → {to}",
+      "your_role_given": "{actor} sizi {to} rolüyle ekledi",
+      "your_removed": "{actor} erişiminizi sonlandırdı ({from})",
+      "gitlab_connected": "{actor}, GitLab'ı bağladı: {url}",
+      "gitlab_changed": "{actor}, GitLab bağlantısını değiştirdi: {url}",
+      "gitlab_disconnected": "{actor}, GitLab bağlantısını kesti: {url}",
+      "url_changed": "Önceki adres: {url}",
+      "token_changed": "Erişim belirteci değiştirildi",
+      "mapping_moved": "{actor}, {project} projesinin eşitleme kaynağını değiştirdi: {from} → {to}",
+      "mapping_linked": "{actor}, {project} projesini bağladı: {to}",
+      "mapping_stopped": "{actor}, {project} projesinin eşitlemesini durdurdu",
+      "mapping_started": "{actor}, {project} projesinin eşitlemesini yeniden başlattı",
+      "mapping_changed": "{actor}, {project} projesinin GitLab ayarlarını değiştirdi",
+      "confidential_on": "Gizli kayıtlar artık dahil",
+      "confidential_off": "Gizli kayıtlar artık dahil değil",
+      "new_items_on": "Yeni iş öğeleri artık varsayılan olarak eşitleniyor",
+      "new_items_off": "Yeni iş öğeleri artık varsayılan olarak eşitlenmiyor",
+      "default_project_changed": "Başka bir varsayılan GitLab projesi seçildi",
+      "states_changed": "Etiketi değişen durumlar: {states}",
+      "unknown": "{actor} bir değişiklik yaptı",
+      "separator": ", ",
+      "member_engineer_given": "{actor}, {member} kişisini {project} projesinin sistem mühendisi yaptı",
+      "member_engineer_taken": "{actor}, {member} kişisinin {project} projesindeki sistem mühendisi rolünü kaldırdı",
+      "your_engineer_given": "{actor} sizi {project} projesinin sistem mühendisi yaptı",
+      "your_engineer_taken": "{actor}, {project} projesindeki sistem mühendisi rolünüzü kaldırdı"
+    },
+    "title": "Çalışma alanı ayarları"
   }
 }

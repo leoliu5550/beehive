@@ -57,7 +57,17 @@
         },
         "leave_input_label": "輸入此工作區的名稱以繼續。",
         "description": "管理此工作區的存取權限。",
-        "leave_title": "離開工作區？"
+        "leave_title": "離開工作區？",
+        "role_error": "無法變更角色",
+        "last_admin": "至少要有一位平台管理。請先將其他人設為平台管理。",
+        "make_admin": {
+          "title": "要將 {name} 設為平台管理嗎？",
+          "description": "平台管理負責系統設定、人員和角色，可以加入任何專案，也可以刪除專案。"
+        },
+        "remove_admin": {
+          "title": "要取消 {name} 的平台管理嗎？",
+          "description": "{name} 將改為{role}，無法再管理平台。"
+        }
       },
       "exports": {
         "heading": "匯出",
@@ -148,34 +158,99 @@
         "expired": "已過期",
         "not_used_yet": "尚未使用"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "連接您的 GitLab 伺服器，讓專案的工作事項可以與 GitLab 議題同步。",
-        "url_label": "GitLab 網址",
-        "url_invalid": "請輸入以 http:// 或 https:// 開頭的網址。",
-        "token_label": "存取權杖",
-        "token_description": "權杖需要 api 範圍，並且在每個要同步的 GitLab 專案中具有 Maintainer 角色。",
-        "token_keep": "留空即可沿用目前的權杖。",
-        "token_required": "存取權杖為必填。",
-        "token_required_for_url": "若要變更網址，請重新輸入存取權杖。",
-        "connect": "連接",
-        "connected_as": "已以 {username} 的身分連接",
-        "edit": "編輯連線",
-        "load_error": "無法載入 GitLab 連線。",
-        "toast": {
-          "connected": "已連接 GitLab",
-          "updated": "已更新 GitLab 連線",
-          "save_error": "無法儲存 GitLab 連線",
-          "disconnected": "已中斷 GitLab 連線",
-          "disconnect_error": "無法中斷 GitLab 連線"
+      "roles": {
+        "title": "角色",
+        "description": "設定公司內各角色在專案工作之外可以做哪些事。專案主持和系統工程師在各專案中指定。",
+        "log_description": "誰變更了角色，或把角色指派給誰。",
+        "name": "名稱",
+        "rights_label": "此角色可以做的事",
+        "rights": {
+          "projects_overview": {
+            "title": "查看所有專案",
+            "description": "專案總覽會顯示所有專案的數字，不限於自己參加的專案。"
+          },
+          "projects_join": {
+            "title": "自行加入任何專案",
+            "description": "不需要邀請即可加入專案，系統會通知該專案的專案主持。"
+          },
+          "projects_create": {
+            "title": "建立專案",
+            "description": "建立新專案；在自己參加的專案中，可以指定專案主持、封存與還原專案。"
+          },
+          "team_overview": {
+            "title": "查看所有人的工時",
+            "description": "人力總覽會顯示所有人在所有專案的預排工時。"
+          },
+          "bookings_manage": {
+            "title": "安排所有專案的工時",
+            "description": "可以為任何專案的任何人安排工時，也可以超過每天 8 小時。"
+          },
+          "roles_watch": {
+            "title": "追蹤角色變更",
+            "description": "查看角色變更紀錄，並在有人的角色變更時收到通知。"
+          }
         },
-        "disconnect": {
-          "button": "中斷連線",
-          "title": "要中斷 GitLab 連線嗎？",
-          "description": "此工作區的所有專案都會停止同步。工作事項和 GitLab 議題都會保留。重新連接後，請在各專案中重新開始同步。",
-          "loading": "正在中斷連線"
-        }
+        "name_taken": "已有同名的角色，請使用其他名稱。",
+        "in_use": "{count, plural, other {有 # 人使用此角色，請先為他們改選其他角色。}}",
+        "people": "{count, plural, other {# 人}}",
+        "create": "新增角色",
+        "edit_title": "編輯角色",
+        "dialog_description": "變更會立即套用到所有使用此角色的人。",
+        "needed_by": "「{right}」需要此權限",
+        "needs": "需要一併開啟「{right}」",
+        "saved": "已儲存角色",
+        "deleted": "已刪除角色",
+        "delete_error": "無法刪除角色",
+        "delete_title": "要刪除角色「{role}」嗎？",
+        "delete_description": "目前沒有人使用此角色。此操作無法復原。",
+        "no_rights": "沒有額外權限",
+        "load_error": "無法載入角色。",
+        "empty": "尚未建立任何自訂角色。",
+        "fixed": "固定角色",
+        "fixed_description": "固定角色一律存在，無法變更。",
+        "custom": "自訂角色",
+        "custom_description": "除了一般成員可以做的事之外，還可以做下列事項。"
       }
-    }
+    },
+    "changes": {
+      "heading": "最近的變更",
+      "load_error": "無法載入變更紀錄。",
+      "empty": "尚無變更。",
+      "role_created": "{actor} 新增了角色「{role}」",
+      "role_updated": "{actor} 變更了角色「{role}」",
+      "role_renamed": "原名稱：{name}",
+      "rights_added": "新增權限：{rights}",
+      "rights_removed": "移除權限：{rights}",
+      "role_deleted": "{actor} 刪除了角色「{role}」",
+      "member_role_changed": "{actor} 將 {member} 的角色從「{from}」改為「{to}」",
+      "member_role_given": "{actor} 將 {member} 加入為「{to}」",
+      "member_removed": "{actor} 終止了 {member} 的存取權（原為「{from}」）",
+      "your_role_changed": "{actor} 將您的角色從「{from}」改為「{to}」",
+      "your_role_given": "{actor} 將您加入為「{to}」",
+      "your_removed": "{actor} 終止了您的存取權（原為「{from}」）",
+      "gitlab_connected": "{actor} 連接了 GitLab：{url}",
+      "gitlab_changed": "{actor} 變更了 GitLab 連線：{url}",
+      "gitlab_disconnected": "{actor} 中斷了 GitLab 連線：{url}",
+      "url_changed": "原網址：{url}",
+      "token_changed": "已更換存取權杖",
+      "mapping_moved": "{actor} 將 {project} 的同步對象從 {from} 改為 {to}",
+      "mapping_linked": "{actor} 將 {project} 連結到 {to}",
+      "mapping_stopped": "{actor} 停止了 {project} 的同步",
+      "mapping_started": "{actor} 重新開始了 {project} 的同步",
+      "mapping_changed": "{actor} 變更了 {project} 的 GitLab 設定",
+      "confidential_on": "開始包含機密議題",
+      "confidential_off": "不再包含機密議題",
+      "new_items_on": "新工作事項改為預設同步",
+      "new_items_off": "新工作事項改為預設不同步",
+      "default_project_changed": "已改選預設 GitLab 專案",
+      "states_changed": "已變更下列狀態的標籤：{states}",
+      "unknown": "{actor} 做了一項變更",
+      "separator": "、",
+      "member_engineer_given": "{actor} 將 {member} 設為 {project} 的系統工程師",
+      "member_engineer_taken": "{actor} 取消了 {member} 在 {project} 的系統工程師角色",
+      "your_engineer_given": "{actor} 將您設為 {project} 的系統工程師",
+      "your_engineer_taken": "{actor} 取消了您在 {project} 的系統工程師角色"
+    },
+    "title": "工作區設定"
   }
 }

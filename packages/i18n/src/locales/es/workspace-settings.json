@@ -57,7 +57,17 @@
         },
         "leave_input_label": "Escribe el nombre de este espacio de trabajo para continuar.",
         "description": "Gestiona el acceso a este espacio de trabajo.",
-        "leave_title": "¿Abandonar el espacio de trabajo?"
+        "leave_title": "¿Abandonar el espacio de trabajo?",
+        "role_error": "No se pudo cambiar el rol",
+        "last_admin": "Siempre debe haber un administrador de la plataforma. Nombre antes a otra persona.",
+        "make_admin": {
+          "title": "¿Convertir a {name} en administrador de la plataforma?",
+          "description": "Un administrador de la plataforma gestiona la configuración, las personas y los roles. Puede unirse a cualquier proyecto y eliminar proyectos."
+        },
+        "remove_admin": {
+          "title": "¿Retirar a {name} la administración de la plataforma?",
+          "description": "El rol de {name} pasa a ser {role} y ya no podrá administrar la plataforma."
+        }
       },
       "exports": {
         "heading": "Exportaciones",
@@ -148,34 +158,99 @@
         "expired": "Expirado",
         "not_used_yet": "Aún sin usar"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "Conecte su servidor de GitLab para que los proyectos puedan sincronizar sus elementos de trabajo con las incidencias de GitLab.",
-        "url_label": "URL de GitLab",
-        "url_invalid": "Introduzca una URL que empiece por http:// o https://.",
-        "token_label": "Token de acceso",
-        "token_description": "El token necesita el alcance api y el rol Maintainer en cada proyecto de GitLab que desee sincronizar.",
-        "token_keep": "Déjelo en blanco para conservar el token actual.",
-        "token_required": "El token de acceso es obligatorio.",
-        "token_required_for_url": "Introduzca de nuevo el token de acceso para cambiar la URL.",
-        "connect": "Conectar",
-        "connected_as": "Conectado como {username}",
-        "edit": "Editar conexión",
-        "load_error": "No se pudo cargar la conexión con GitLab.",
-        "toast": {
-          "connected": "GitLab conectado",
-          "updated": "Conexión con GitLab actualizada",
-          "save_error": "No se pudo guardar la conexión con GitLab",
-          "disconnected": "GitLab desconectado",
-          "disconnect_error": "No se pudo desconectar GitLab"
+      "roles": {
+        "title": "Roles",
+        "description": "Decida qué puede hacer cada persona en la empresa, además de su trabajo en los proyectos. Los responsables y los ingenieros de sistemas se eligen en cada proyecto.",
+        "log_description": "Quién cambió un rol o se lo asignó a alguien.",
+        "name": "Nombre",
+        "rights_label": "Qué permite este rol",
+        "rights": {
+          "projects_overview": {
+            "title": "Ver todos los proyectos",
+            "description": "El resumen de proyectos muestra las cifras de todos los proyectos, no solo de los propios."
+          },
+          "projects_join": {
+            "title": "Unirse a cualquier proyecto",
+            "description": "Participar en un proyecto sin invitación. Se avisa a los responsables del proyecto."
+          },
+          "projects_create": {
+            "title": "Crear proyectos",
+            "description": "Crear proyectos nuevos. En los proyectos propios: elegir a los responsables, archivar y restaurar el proyecto."
+          },
+          "team_overview": {
+            "title": "Ver las horas de todos",
+            "description": "El resumen del equipo muestra las horas planificadas de todas las personas en todos los proyectos."
+          },
+          "bookings_manage": {
+            "title": "Planificar horas en todos los proyectos",
+            "description": "Planificar horas para cualquier persona en cualquier proyecto, incluso más de 8 horas al día."
+          },
+          "roles_watch": {
+            "title": "Seguir los cambios de roles",
+            "description": "Leer el registro de cambios de roles y recibir un aviso cuando alguien cambia de rol."
+          }
         },
-        "disconnect": {
-          "button": "Desconectar",
-          "title": "¿Desconectar GitLab?",
-          "description": "La sincronización se detiene en todos los proyectos de este espacio de trabajo. Los elementos de trabajo y las incidencias de GitLab se conservan. Después de volver a conectar, inicie de nuevo la sincronización en cada proyecto.",
-          "loading": "Desconectando"
-        }
+        "name_taken": "Ya existe un rol con este nombre. Elija otro.",
+        "in_use": "{count, plural, one {# persona tiene este rol. Asígnele antes otro rol.} other {# personas tienen este rol. Asígneles antes otro rol.}}",
+        "people": "{count, plural, one {# persona} other {# personas}}",
+        "create": "Crear rol",
+        "edit_title": "Editar rol",
+        "dialog_description": "Los cambios se aplican de inmediato a todas las personas con este rol.",
+        "needed_by": "Necesario para «{right}»",
+        "needs": "También requiere «{right}»",
+        "saved": "Rol guardado",
+        "deleted": "Rol eliminado",
+        "delete_error": "No se pudo eliminar el rol",
+        "delete_title": "¿Eliminar el rol {role}?",
+        "delete_description": "Nadie tiene este rol. Esta acción no se puede deshacer.",
+        "no_rights": "Sin permisos adicionales",
+        "load_error": "No se pudieron cargar los roles.",
+        "empty": "Todavía no hay roles propios.",
+        "fixed": "Roles fijos",
+        "fixed_description": "Siempre existen y no se pueden cambiar.",
+        "custom": "Roles de su empresa",
+        "custom_description": "Permiten lo mismo que a un miembro y, además, lo que se indica aquí."
       }
-    }
+    },
+    "changes": {
+      "heading": "Cambios recientes",
+      "load_error": "No se pudieron cargar los cambios.",
+      "empty": "Todavía no hay cambios.",
+      "role_created": "{actor} creó el rol {role}",
+      "role_updated": "{actor} cambió el rol {role}",
+      "role_renamed": "Nombre anterior: {name}",
+      "rights_added": "Añadido: {rights}",
+      "rights_removed": "Quitado: {rights}",
+      "role_deleted": "{actor} eliminó el rol {role}",
+      "member_role_changed": "{actor} cambió el rol de {member} de {from} a {to}",
+      "member_role_given": "{actor} añadió a {member} como {to}",
+      "member_removed": "{actor} retiró el acceso de {member} ({from})",
+      "your_role_changed": "{actor} cambió su rol de {from} a {to}",
+      "your_role_given": "{actor} le añadió como {to}",
+      "your_removed": "{actor} retiró su acceso ({from})",
+      "gitlab_connected": "{actor} conectó GitLab: {url}",
+      "gitlab_changed": "{actor} cambió la conexión de GitLab: {url}",
+      "gitlab_disconnected": "{actor} desconectó GitLab: {url}",
+      "url_changed": "Dirección anterior: {url}",
+      "token_changed": "Se reemplazó el token de acceso",
+      "mapping_moved": "{actor} cambió la sincronización de {project} de {from} a {to}",
+      "mapping_linked": "{actor} vinculó {project} a {to}",
+      "mapping_stopped": "{actor} detuvo la sincronización de {project}",
+      "mapping_started": "{actor} reanudó la sincronización de {project}",
+      "mapping_changed": "{actor} cambió la configuración de GitLab de {project}",
+      "confidential_on": "Ahora se incluyen las incidencias confidenciales",
+      "confidential_off": "Ya no se incluyen las incidencias confidenciales",
+      "new_items_on": "Los nuevos elementos de trabajo ahora se sincronizan de forma predeterminada",
+      "new_items_off": "Los nuevos elementos de trabajo ya no se sincronizan de forma predeterminada",
+      "default_project_changed": "Se eligió otro proyecto predeterminado de GitLab",
+      "states_changed": "Etiquetas cambiadas para los estados: {states}",
+      "unknown": "{actor} hizo un cambio",
+      "separator": ", ",
+      "member_engineer_given": "{actor} nombró a {member} ingeniero de sistemas de {project}",
+      "member_engineer_taken": "{actor} retiró a {member} el rol de ingeniero de sistemas de {project}",
+      "your_engineer_given": "{actor} le nombró ingeniero de sistemas de {project}",
+      "your_engineer_taken": "{actor} le retiró el rol de ingeniero de sistemas de {project}"
+    },
+    "title": "Configuración del espacio de trabajo"
   }
 }

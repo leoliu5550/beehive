@@ -7,7 +7,7 @@
 import { ArrowNarrowLeftOutline } from "@makeplane/propel/icons";
 import { observer } from "mobx-react";
 // plane imports
-import { ROLE_DETAILS } from "@plane/constants";
+import { PROJECT_ROLE_DETAILS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -47,10 +47,10 @@ export const ProjectSettingsSidebarHeader = observer(function ProjectSettingsSid
           variant="tertiary"
           size="sm"
           icon={<Icon icon={ArrowNarrowLeftOutline} size="sm" />}
-          aria-label="Back to project"
+          aria-label={t("project_settings.back")}
           onClick={() => router.push(`/${currentWorkspace?.slug}/projects/${projectId}/issues/`)}
         />
-        <p className="truncate">Project settings</p>
+        <p className="truncate">{t("project_settings.title")}</p>
       </div>
       <div className="mt-1.5 flex items-center gap-2 truncate px-5 py-0.5">
         <div className="grid size-8 shrink-0 place-items-center rounded-md bg-layer-2">
@@ -58,7 +58,7 @@ export const ProjectSettingsSidebarHeader = observer(function ProjectSettingsSid
         </div>
         <div className="min-w-0 truncate">
           <p className="truncate text-body-sm-medium">{projectDetails?.name}</p>
-          <p className="truncate text-caption-md-regular">{t(ROLE_DETAILS[currentProjectRole].i18n_title)}</p>
+          <p className="truncate text-caption-md-regular">{t(PROJECT_ROLE_DETAILS[currentProjectRole].i18n_title)}</p>
         </div>
       </div>
     </div>
