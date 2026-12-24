@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Atrás",
+    "skip": "Omitir",
+    "profile": {
+      "title": "Cree su perfil",
+      "description": "Así aparecerá en Beehive.",
+      "name_placeholder": "Introduzca su nombre completo",
+      "upload_image": "Subir imagen",
+      "change_image": "Cambiar imagen"
+    },
+    "role": {
+      "title": "¿Cuál es su función?",
+      "description": "Configuremos Beehive para su forma de trabajar.",
+      "select": "Seleccione una opción",
+      "product_manager": "Gestión de producto",
+      "engineering_manager": "Gestión de ingeniería",
+      "designer": "Diseño",
+      "developer": "Desarrollo",
+      "founder_executive": "Fundación/Dirección",
+      "operations_manager": "Gestión de operaciones",
+      "others": "Otro"
+    },
+    "use_case": {
+      "title": "¿Qué le trae a Beehive?",
+      "description": "Cuéntenos sus objetivos.",
+      "select": "Seleccione una o más opciones",
+      "roadmaps": "Planificar y seguir hojas de ruta de producto",
+      "sprints": "Gestionar sprints de ingeniería",
+      "cross_functional": "Coordinar proyectos interfuncionales",
+      "replace_tool": "Reemplazar nuestra herramienta actual",
+      "exploring": "Solo explorar"
+    },
+    "team": {
+      "title": "Invite a su equipo",
+      "description": "Trabajar en Beehive es mejor en equipo. Invítelo ahora.",
+      "add_another": "Añadir otra persona",
+      "later": "Lo haré más tarde"
+    },
+    "tour": {
+      "welcome": "Le damos la bienvenida a Beehive, {name}",
+      "welcome_description": "Ya puede gestionar sus proyectos con facilidad. Empiece por crear un proyecto.",
+      "start": "Hacer un recorrido por el producto",
+      "decline": "No, gracias, lo exploraré por mi cuenta",
+      "get_started": "¡Empecemos!",
+      "get_more": "Aproveche mejor Beehive.",
+      "work_items": {
+        "title": "Planifique con elementos de trabajo",
+        "description": "El elemento de trabajo es la pieza básica de Beehive. La mayoría de los demás conceptos están relacionados con los elementos de trabajo y sus propiedades."
+      },
+      "cycles": {
+        "title": "Avance con ciclos",
+        "description": "Los ciclos ayudan a usted y a su equipo a avanzar más rápido, de forma similar a los sprints del desarrollo ágil."
+      },
+      "modules": {
+        "title": "Divida en módulos",
+        "description": "Los módulos dividen los proyectos grandes en partes más pequeñas para ayudarle a mantener el orden."
+      },
+      "views": {
+        "description": "Cree filtros personalizados para ver solo los elementos de trabajo que le importan. Guárdelos y compártalos con unos pocos clics."
+      },
+      "pages": {
+        "title": "Documente con páginas",
+        "description": "Use las páginas para tomar notas rápidas en una reunión o al empezar el día."
+      }
+    }
+  }
+}

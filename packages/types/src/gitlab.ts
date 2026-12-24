@@ -18,7 +18,7 @@ export type TGitlabConnectionPayload = {
 
 export type TGitlabSourceType = "project" | "group";
 
-/** A GitLab project or group that a Plane project can sync with. */
+/** A GitLab project or group that a Beehive project can sync with. */
 export type TGitlabSource = {
   id: number;
   name: string;

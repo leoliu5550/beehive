@@ -39,7 +39,10 @@
       "toast": {
         "error": "레이블 업데이트 중 오류 발생"
       },
-      "gitlab_delete_note": "이 프로젝트는 GitLab과 동기화됩니다. 레이블이 {source}에 속하면 GitLab에서도 삭제됩니다. 상위 그룹의 레이블은 GitLab에 남습니다."
+      "gitlab_delete_note": "이 프로젝트는 GitLab과 동기화됩니다. 레이블이 {source}에 속하면 GitLab에서도 삭제됩니다. 상위 그룹의 레이블은 GitLab에 남습니다.",
+      "delete_title": "레이블 삭제",
+      "delete_confirm": "\"{name}\" 레이블을 삭제하시겠습니까? 모든 작업 항목과 이 레이블로 필터링하는 모든 보기에서 제거됩니다.",
+      "delete_error": "레이블을 삭제할 수 없습니다. 다시 시도하세요."
     },
     "estimates": {
       "heading": "추정",
@@ -124,7 +127,9 @@
           "label": "시간",
           "hours": "시간"
         }
-      }
+      },
+      "archived_title": "보관된 추정",
+      "archived_description": "이전 버전에서 사용하던 추정으로, 더 이상 사용되지 않습니다."
     },
     "automations": {
       "label": "자동화",
@@ -132,12 +137,12 @@
       "description": "자동화된 액션을 구성하여 프로젝트 관리 워크플로우를 간소화하고 수동 작업을 줄이세요.",
       "auto-archive": {
         "title": "완료된 작업 항목 자동 보관",
-        "description": "Plane은 완료되거나 취소된 작업 항목을 자동으로 보관합니다.",
+        "description": "Beehive는 완료되거나 취소된 작업 항목을 자동으로 보관합니다.",
         "duration": "다음 기간 동안 닫힌 작업 항목 자동 보관"
       },
       "auto-close": {
         "title": "작업 항목 자동 닫기",
-        "description": "Plane은 완료되거나 취소되지 않은 작업 항목을 자동으로 닫습니다.",
+        "description": "Beehive는 완료되거나 취소되지 않은 작업 항목을 자동으로 닫습니다.",
         "duration": "다음 기간 동안 비활성 작업 항목 자동 닫기",
         "auto_close_status": "자동 닫기 상태"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "기본 GitLab 프로젝트",
-        "description": "새 작업 항목은 이 프로젝트에 생성됩니다. {label}처럼 다른 프로젝트를 지정하는 레이블이 있으면 해당 프로젝트에 생성됩니다. Plane은 그룹의 각 프로젝트에 대한 레이블을 추가합니다.",
+        "description": "새 작업 항목은 이 프로젝트에 생성됩니다. {label}처럼 다른 프로젝트를 지정하는 레이블이 있으면 해당 프로젝트에 생성됩니다. Beehive는 그룹의 각 프로젝트에 대한 레이블을 추가합니다.",
         "empty": "이 그룹에는 프로젝트가 없습니다.",
         "error": "이 그룹의 프로젝트를 불러올 수 없습니다."
       },
       "confidential": {
         "label": "기밀 이슈 포함",
-        "description": "이 Plane 프로젝트의 모든 멤버가 기밀 이슈와 내부 메모를 볼 수 있습니다."
+        "description": "이 Beehive 프로젝트의 모든 멤버가 기밀 이슈와 내부 메모를 볼 수 있습니다."
       },
-      "import_note": "기존 GitLab 이슈를 모두 가져옵니다. 이 프로젝트에 이미 있는 작업 항목은 Plane에만 남습니다.",
+      "import_note": "기존 GitLab 이슈를 모두 가져옵니다. 이 프로젝트에 이미 있는 작업 항목은 Beehive에만 남습니다.",
       "start": "동기화 시작",
       "run": "지금 동기화",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "동기화 중지",
         "title": "GitLab과의 동기화를 중지하시겠습니까?",
-        "description": "Plane과 GitLab 간에 변경 사항이 더 이상 반영되지 않습니다. 작업 항목과 GitLab 이슈는 유지되며 언제든지 동기화를 다시 시작할 수 있습니다.",
+        "description": "Beehive와 GitLab 간에 변경 사항이 더 이상 반영되지 않습니다. 작업 항목과 GitLab 이슈는 유지되며 언제든지 동기화를 다시 시작할 수 있습니다.",
         "loading": "중지 중"
       },
       "change_source": {
         "title": "이 프로젝트의 동기화 대상을 변경하시겠습니까?",
-        "description": "새 동기화 대상에 없는 이슈와 연결된 작업 항목은 Plane에 남지만 동기화가 중지되며, 새 동기화 대상에 생성되지 않습니다. 새 동기화 대상의 기존 이슈는 모두 가져옵니다.",
+        "description": "새 동기화 대상에 없는 이슈와 연결된 작업 항목은 Beehive에 남지만 동기화가 중지되며, 새 동기화 대상에 생성되지 않습니다. 새 동기화 대상의 기존 이슈는 모두 가져옵니다.",
         "button": "동기화 대상 변경",
         "loading": "저장 중"
       },

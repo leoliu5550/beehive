@@ -10,6 +10,7 @@ import { Controller, useForm } from "react-hook-form";
 import { ImageOutline } from "@makeplane/propel/icons";
 // plane imports
 import { E_PASSWORD_STRENGTH } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -21,13 +22,11 @@ import { getFileURL, getPasswordStrength, validatePersonName } from "@plane/util
 // components
 import { UserImageUploadModal } from "@/components/core/modals/user-image-upload-modal";
 // hooks
-import { useInstance } from "@/hooks/store/use-instance";
 import { useUser, useUserProfile } from "@/hooks/store/user";
 // services
 import { AuthService } from "@/services/auth.service";
 // local components
 import { CommonOnboardingHeader } from "../common";
-import { MarketingConsent } from "./consent";
 import { SetPasswordRoot } from "./set-password";
 
 type Props = {
@@ -42,7 +41,6 @@ export type TProfileSetupFormValues = {
   confirm_password?: string;
   role?: string;
   use_case?: string[];
-  has_marketing_email_consent?: boolean;
 };
 
 const authService = new AuthService();
@@ -53,16 +51,16 @@ const defaultValues: Partial<TProfileSetupFormValues> = {
   avatar_url: "",
   password: undefined,
   confirm_password: undefined,
-  has_marketing_email_consent: true,
 };
 
 export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepChange }: Props) {
+  // plane hooks
+  const { t } = useTranslation();
   // states
   const [isImageUploadModalOpen, setIsImageUploadModalOpen] = useState(false);
   // store hooks
   const { data: user, updateCurrentUser } = useUser();
   const { updateUserProfile } = useUserProfile();
-  const { config: instanceConfig } = useInstance();
   // form info
   const {
     getValues,
@@ -110,9 +108,8 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
 
   const onSubmit = async (formData: TProfileSetupFormValues) => {
     if (!user) return;
-    updateUserProfile({
-      has_marketing_email_consent: formData.has_marketing_email_consent,
-    });
+    // Nobody is asked for this consent, so it is never given.
+    updateUserProfile({ has_marketing_email_consent: false });
     await handleSubmitUserDetail(formData);
     handleStepChange(EOnboardingSteps.PROFILE_SETUP);
   };
@@ -144,13 +141,12 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
 
   // Check for all available fields validation and if password field is available, then checks for password validation (strength + confirmation).
   // Also handles the condition for optional password i.e if password field is optional it only checks for above validation if it's not empty.
-  const isButtonDisabled =
-    !isSubmitting && isValid ? (isPasswordAlreadySetup ? false : isValidPassword ? false : true) : true;
+  const isButtonDisabled = !isSubmitting && isValid ? !isPasswordAlreadySetup && !isValidPassword : true;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="Create your profile." description="This is how you will appear in Plane." />
+      <CommonOnboardingHeader title={t("onboarding.profile.title")} description={t("onboarding.profile.description")} />
 
       {/* Profile Picture Section */}
       <Controller
@@ -175,7 +171,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             className="flex rounded-full"
             type="button"
             onClick={() => setIsImageUploadModalOpen(true)}
-            aria-label={userAvatar ? "Change image" : "Upload image"}
+            aria-label={userAvatar ? t("onboarding.profile.change_image") : t("onboarding.profile.upload_image")}
           >
             <Avatar
               size="2xl"
@@ -193,7 +189,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             onClick={() => setIsImageUploadModalOpen(true)}
             icon={<Icon icon={ImageOutline} />}
             iconPosition="start"
-            label={userAvatar ? "Change image" : "Upload image"}
+            label={userAvatar ? t("onboarding.profile.change_image") : t("onboarding.profile.upload_image")}
           />
         </div>
         <div className="flex w-full flex-col gap-6">
@@ -202,7 +198,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             control={control}
             name="first_name"
             rules={{
-              required: "Name is required",
+              required: t("name_is_required"),
               validate: validatePersonName,
               maxLength: {
                 value: 50,
@@ -217,12 +213,13 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
                 size="xl"
                 orientation="vertical"
                 type="text"
-                label="Name"
+                label={t("project_members.full_name")}
                 required
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
+                // oxlint-disable-next-line jsx-a11y/no-autofocus -- the first field of a step that people just moved to
                 autoFocus
-                placeholder="Enter your full name"
+                placeholder={t("onboarding.profile.name_placeholder")}
                 autoComplete="on"
                 error={errors.first_name?.message}
               />
@@ -238,18 +235,15 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
           )}
         </div>
         {/* Continue Button */}
-        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continue" />
-      </div>
-
-      {/* Marketing Consent */}
-      {!instanceConfig?.is_self_managed && (
-        <MarketingConsent
-          isChecked={!!watch("has_marketing_email_consent")}
-          handleChange={(has_marketing_email_consent) =>
-            setValue("has_marketing_email_consent", has_marketing_email_consent)
-          }
+        <Button
+          variant="primary"
+          type="submit"
+          stretch="full"
+          size="lg"
+          disabled={isButtonDisabled}
+          label={t("common.continue")}
         />
-      )}
+      </div>
     </form>
   );
 });

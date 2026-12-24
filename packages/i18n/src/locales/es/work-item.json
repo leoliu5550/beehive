@@ -205,6 +205,10 @@
       "estimate_hint": "Déjelo vacío para eliminar la estimación.",
       "time_spent_hint": "Empiece con un signo menos para restar tiempo.",
       "duration_invalid": "Introduzca una duración como {example}, con mo, w, d, h y m."
+    },
+    "activity": {
+      "set_state": "cambió el estado a {state}.",
+      "set_state_for": "cambió el estado de {item} a {state}."
     }
   },
   "sub_work_item": {

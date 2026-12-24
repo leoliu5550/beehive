@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Configure sua instância do Beehive",
+      "setup_description": "Após a configuração, você poderá gerenciar esta instância aqui.",
+      "company_name": "Nome da empresa",
+      "setup_done": "Sua instância do Beehive está configurada. Comece criando seu primeiro espaço de trabalho.",
+      "go_to_app": "Ir para o Beehive",
+      "menu": {
+        "general_description": "Veja e altere os principais dados da sua instância.",
+        "email_description": "Configure o SMTP.",
+        "authentication": "Autenticação",
+        "authentication_description": "Configure como as pessoas fazem login.",
+        "workspaces": "Espaços de trabalho",
+        "workspaces_description": "Gerencie todos os espaços de trabalho desta instância.",
+        "ai": "Inteligência artificial",
+        "ai_description": "Configure as credenciais da API de IA.",
+        "images": "Imagens no Beehive",
+        "images_description": "Permita bibliotecas de imagens de terceiros."
+      },
+      "auth": {
+        "codes": "Códigos únicos",
+        "codes_description": "Faça login ou cadastre-se no Beehive com códigos enviados por e-mail. É preciso configurar o SMTP primeiro.",
+        "passwords": "Senhas",
+        "passwords_description": "Permita que os membros criem contas com senha e façam login com seus endereços de e-mail.",
+        "provider_description": "Permita que os membros façam login ou se cadastrem no Beehive com suas contas do {provider}.",
+        "provider_details": "Dados do {provider} para o Beehive",
+        "app_details": "Dados do Beehive para o {provider}"
+      },
+      "email": {
+        "title": "E-mails seguros da sua própria instância",
+        "description": "O Beehive pode enviar e-mails para você e seus usuários pelo seu próprio servidor de e-mail.",
+        "test_first": "Faça a configuração abaixo e teste as opções antes de salvar.",
+        "warning": "Configurações incorretas podem causar e-mails devolvidos e erros."
+      },
+      "ai": {
+        "title": "Recursos de IA para todos os seus espaços de trabalho",
+        "description": "Configure as credenciais da API de IA para ativar os recursos de IA em todos os seus espaços de trabalho."
+      }
+    },
+    "maintenance": {
+      "title": "O Beehive não foi iniciado corretamente",
+      "description": "Alguns serviços podem não ter sido iniciados. Verifique os logs dos contêineres para encontrar e corrigir o problema."
+    },
+    "not_ready": {
+      "title": "Boas-vindas ao Beehive",
+      "description": "Configure sua instância e crie seu primeiro espaço de trabalho para começar a gerenciar projetos e trabalho."
+    },
+    "error": {
+      "description": "Recarregue a página para tentar novamente.",
+      "reload": "Recarregar"
+    }
+  }
+}

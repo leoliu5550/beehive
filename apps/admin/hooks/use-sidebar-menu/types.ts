@@ -8,8 +8,8 @@ import type { IconGlyph } from "@makeplane/propel/components/icon";
 
 export type TSidebarMenuItem = {
   Icon: IconGlyph;
-  name: string;
+  i18n_name: string;
   /** Shown as the row's tooltip; the sidebar renders names only. */
-  description: string;
+  i18n_description: string;
   href: string;
 };

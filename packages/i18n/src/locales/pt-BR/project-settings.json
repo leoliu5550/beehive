@@ -39,7 +39,10 @@
       "toast": {
         "error": "Erro ao atualizar a etiqueta"
       },
-      "gitlab_delete_note": "Este projeto é sincronizado com o GitLab. A etiqueta também é excluída lá se pertencer a {source}. Uma etiqueta de um grupo superior permanece no GitLab."
+      "gitlab_delete_note": "Este projeto é sincronizado com o GitLab. A etiqueta também é excluída lá se pertencer a {source}. Uma etiqueta de um grupo superior permanece no GitLab.",
+      "delete_title": "Excluir etiqueta",
+      "delete_confirm": "Tem certeza de que deseja excluir \"{name}\"? A etiqueta será removida de todos os itens de trabalho e de todas as visualizações que filtram por ela.",
+      "delete_error": "Não foi possível excluir a etiqueta. Tente novamente."
     },
     "estimates": {
       "heading": "Estimativas",
@@ -124,7 +127,9 @@
           "label": "Tempo",
           "hours": "Horas"
         }
-      }
+      },
+      "archived_title": "Estimativas arquivadas",
+      "archived_description": "São estimativas de versões anteriores que não são mais usadas."
     },
     "automations": {
       "label": "Automações",
@@ -132,12 +137,12 @@
       "description": "Configure ações automatizadas para otimizar seu fluxo de trabalho de gerenciamento de projetos e reduzir tarefas manuais.",
       "auto-archive": {
         "title": "Arquivar automaticamente itens de trabalho fechados",
-        "description": "O Plane arquivará automaticamente os itens de trabalho que foram concluídos ou cancelados.",
+        "description": "O Beehive arquivará automaticamente os itens de trabalho que foram concluídos ou cancelados.",
         "duration": "Arquivar automaticamente itens de trabalho que estão fechados por"
       },
       "auto-close": {
         "title": "Fechar automaticamente itens de trabalho",
-        "description": "O Plane fechará automaticamente os itens de trabalho que não foram concluídos ou cancelados.",
+        "description": "O Beehive fechará automaticamente os itens de trabalho que não foram concluídos ou cancelados.",
         "duration": "Fechar automaticamente itens de trabalho que estão inativos por",
         "auto_close_status": "Status de fechamento automático"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Projeto padrão do GitLab",
-        "description": "Novos itens de trabalho vão para este projeto, a menos que tenham uma etiqueta que indique outro, como {label}. O Plane adiciona uma etiqueta para cada projeto do grupo.",
+        "description": "Novos itens de trabalho vão para este projeto, a menos que tenham uma etiqueta que indique outro, como {label}. O Beehive adiciona uma etiqueta para cada projeto do grupo.",
         "empty": "Este grupo não tem projetos.",
         "error": "Não foi possível carregar os projetos deste grupo."
       },
       "confidential": {
         "label": "Incluir issues confidenciais",
-        "description": "Todos os membros deste projeto do Plane verão as issues confidenciais e as notas internas."
+        "description": "Todos os membros deste projeto do Beehive verão as issues confidenciais e as notas internas."
       },
-      "import_note": "Todas as issues existentes do GitLab são importadas. Os itens de trabalho que já estão neste projeto permanecem apenas no Plane.",
+      "import_note": "Todas as issues existentes do GitLab são importadas. Os itens de trabalho que já estão neste projeto permanecem apenas no Beehive.",
       "start": "Iniciar sincronização",
       "run": "Sincronizar agora",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Parar sincronização",
         "title": "Parar a sincronização com o GitLab?",
-        "description": "As alterações deixam de ser copiadas entre o Plane e o GitLab. Os itens de trabalho e as issues do GitLab são mantidos, e você pode iniciar a sincronização novamente a qualquer momento.",
+        "description": "As alterações deixam de ser copiadas entre o Beehive e o GitLab. Os itens de trabalho e as issues do GitLab são mantidos, e você pode iniciar a sincronização novamente a qualquer momento.",
         "loading": "Parando"
       },
       "change_source": {
         "title": "Alterar a origem de sincronização deste projeto?",
-        "description": "Os itens de trabalho vinculados a issues fora da nova origem permanecem no Plane, mas deixam de ser sincronizados e não são criados na nova origem. Todas as issues existentes da nova origem são importadas.",
+        "description": "Os itens de trabalho vinculados a issues fora da nova origem permanecem no Beehive, mas deixam de ser sincronizados e não são criados na nova origem. Todas as issues existentes da nova origem são importadas.",
         "button": "Alterar origem",
         "loading": "Salvando"
       },

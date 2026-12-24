@@ -1,5 +1,14 @@
 {
   "integrations": {
     "integrations": "Tích hợp"
+  },
+  "integration_card": {
+    "github_installed": "Kích hoạt GitHub trong từng dự án để đồng bộ với các kho lưu trữ cụ thể.",
+    "slack_installed": "Kích hoạt Slack trong từng dự án để đồng bộ với các kênh cụ thể.",
+    "not_installed": "Kết nối {provider} với không gian làm việc Beehive của bạn để đồng bộ mục công việc của dự án.",
+    "install": "Cài đặt",
+    "installing": "Đang cài đặt",
+    "uninstall": "Gỡ cài đặt",
+    "uninstalling": "Đang gỡ cài đặt"
   }
 }

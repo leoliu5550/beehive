@@ -1,5 +1,14 @@
 {
   "integrations": {
     "integrations": "Integrazioni"
+  },
+  "integration_card": {
+    "github_installed": "Attivi GitHub nei singoli progetti per sincronizzarli con repository specifici.",
+    "slack_installed": "Attivi Slack nei singoli progetti per sincronizzarli con canali specifici.",
+    "not_installed": "Colleghi {provider} al Suo spazio di lavoro Beehive per sincronizzare gli elementi di lavoro dei progetti.",
+    "install": "Installa",
+    "installing": "Installazione in corso",
+    "uninstall": "Disinstalla",
+    "uninstalling": "Disinstallazione in corso"
   }
 }

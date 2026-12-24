@@ -205,6 +205,10 @@
       "estimate_hint": "Leave empty to remove the estimate.",
       "time_spent_hint": "Start with a minus sign to subtract time.",
       "duration_invalid": "Enter a duration such as {example}, using mo, w, d, h and m."
+    },
+    "activity": {
+      "set_state": "set the state to {state}.",
+      "set_state_for": "set the state to {state} for {item}."
     }
   },
   "sub_work_item": {

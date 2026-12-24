@@ -13,37 +13,11 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuFooter, MenuLinkItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
-import {
-  ArrowNarrowLeftOutline,
-  ChatOutline,
-  Github,
-  HelpOutline,
-  NewTabOutline,
-  PagesOutline,
-} from "@makeplane/propel/icons";
+import { ArrowNarrowLeftOutline, Github, HelpOutline, NewTabOutline } from "@makeplane/propel/icons";
 import { cn, formatInstanceVersion } from "@plane/utils";
 import { ensureTrailingSlash } from "@/app/compat/next/helper";
 // hooks
 import { useInstance, useTheme } from "@/hooks/store";
-// assets
-
-const helpOptions = [
-  {
-    name: "Documentation",
-    href: "https://docs.plane.so/",
-    Icon: PagesOutline,
-  },
-  {
-    name: "Join our Forum",
-    href: "https://forum.plane.so",
-    Icon: ChatOutline,
-  },
-  {
-    name: "Report a bug",
-    href: REPORT_BUG_URL,
-    Icon: Github,
-  },
-];
 
 export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection() {
   // plane hooks
@@ -56,6 +30,8 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
   const toggleSidebarLabel = isSidebarCollapsed
     ? t("aria_labels.projects_sidebar.expand_sidebar")
     : t("aria_labels.projects_sidebar.collapse_sidebar");
+  const redirectionLabel = t("instance.admin.go_to_app");
+  const helpLabel = t("power_k.group_titles.help");
 
   return (
     <div
@@ -64,14 +40,14 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
       })}
     >
       {isSidebarCollapsed ? (
-        <Tooltip label="Redirect to Plane" side="right">
+        <Tooltip label={redirectionLabel} side="right">
           <IconButton
             variant="secondary"
             size="md"
-            aria-label="Redirect to Plane"
+            aria-label={redirectionLabel}
             showTooltip={false}
             nativeButton={false}
-            render={<a href={redirectionLink} aria-label="Redirect to Plane" />}
+            render={<a href={redirectionLink} aria-label={redirectionLabel} />}
             icon={<Icon icon={NewTabOutline} />}
           />
         </Tooltip>
@@ -81,21 +57,21 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
           size="sm"
           stretch="auto"
           nativeButton={false}
-          render={<a href={redirectionLink} aria-label="Redirect to Plane" />}
+          render={<a href={redirectionLink} aria-label={redirectionLabel} />}
           icon={<Icon icon={NewTabOutline} />}
-          label="Redirect to Plane"
+          label={redirectionLabel}
         />
       )}
       <div className={cn("flex items-center gap-1", isSidebarCollapsed ? "flex-col" : "ml-auto")}>
         <Menu modal={false}>
-          <Tooltip label="Help" side={isSidebarCollapsed ? "right" : "top"}>
+          <Tooltip label={helpLabel} side={isSidebarCollapsed ? "right" : "top"}>
             <MenuTrigger
               render={
                 <IconButton
                   type="button"
                   variant="ghost"
                   size="md"
-                  aria-label="Help"
+                  aria-label={helpLabel}
                   showTooltip={false}
                   icon={<Icon icon={HelpOutline} />}
                 />
@@ -113,16 +89,13 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
               ) : undefined
             }
           >
-            {helpOptions.map(({ name, Icon: HelpIcon, href }) => (
-              <MenuLinkItem
-                key={name}
-                href={ensureTrailingSlash(href)}
-                external
-                target="_blank"
-                label={name}
-                icon={<Icon icon={HelpIcon} tint="secondary" />}
-              />
-            ))}
+            <MenuLinkItem
+              href={ensureTrailingSlash(REPORT_BUG_URL)}
+              external
+              target="_blank"
+              label={t("power_k.help_actions.report_bug")}
+              icon={<Icon icon={Github} tint="secondary" />}
+            />
             {/* Offers the source code of the running app, as section 13 of the AGPL asks. Do not hide it. */}
             <MenuLinkItem
               href={SOURCE_CODE_URL}

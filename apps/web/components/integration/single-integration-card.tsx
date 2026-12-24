@@ -10,6 +10,7 @@ import { useParams } from "next/navigation";
 import useSWR, { mutate } from "swr";
 import { TickCircleOutline } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
@@ -36,13 +37,13 @@ type Props = {
 const integrationDetails: { [key: string]: any } = {
   github: {
     logo: GithubLogo,
-    installed: "Activate GitHub on individual projects to sync with specific repositories.",
-    notInstalled: "Connect with GitHub with your Plane workspace to sync project work items.",
+    i18n_installed: "integration_card.github_installed",
+    name: "GitHub",
   },
   slack: {
     logo: SlackLogo,
-    installed: "Activate Slack on individual projects to sync with specific channels.",
-    notInstalled: "Connect with Slack with your Plane workspace to sync project work items.",
+    i18n_installed: "integration_card.slack_installed",
+    name: "Slack",
   },
 };
 
@@ -54,6 +55,8 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
   const [deletingIntegration, setDeletingIntegration] = useState(false);
   // router
   const { workspaceSlug } = useParams();
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { config } = useInstance();
   const { allowPermissions } = useUserPermissions();
@@ -94,6 +97,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
           title: "Deleted successfully!",
           message: `${integration.title} integration deleted successfully.`,
         });
+        return;
       })
       .catch(() => {
         setDeletingIntegration(false);
@@ -130,9 +134,9 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
           <p className="text-body-xs-regular text-secondary">
             {workspaceIntegrations
               ? isInstalled
-                ? integrationDetails[integration.provider].installed
-                : integrationDetails[integration.provider].notInstalled
-              : "Loading..."}
+                ? t(integrationDetails[integration.provider].i18n_installed)
+                : t("integration_card.not_installed", { provider: integrationDetails[integration.provider].name })
+              : t("common.loading")}
           </p>
         </div>
       </div>
@@ -140,7 +144,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
       {workspaceIntegrations ? (
         isInstalled ? (
           <Tooltip
-            label={!isUserAdmin ? "You don't have permission to perform this" : ""}
+            label={!isUserAdmin ? t("workspace_projects.error.permission") : ""}
             layout="stacked"
             disabled={isUserAdmin || isMobile}
           >
@@ -155,12 +159,12 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
               }}
               disabled={!isUserAdmin}
               loading={deletingIntegration}
-              label={deletingIntegration ? "Uninstalling..." : "Uninstall"}
+              label={deletingIntegration ? t("integration_card.uninstalling") : t("integration_card.uninstall")}
             />
           </Tooltip>
         ) : (
           <Tooltip
-            label={!isUserAdmin ? "You don't have permission to perform this" : ""}
+            label={!isUserAdmin ? t("workspace_projects.error.permission") : ""}
             layout="stacked"
             disabled={isUserAdmin || isMobile}
           >
@@ -174,7 +178,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
                 startAuth();
               }}
               loading={isInstalling}
-              label={isInstalling ? "Installing..." : "Install"}
+              label={isInstalling ? t("integration_card.installing") : t("integration_card.install")}
             />
           </Tooltip>
         )

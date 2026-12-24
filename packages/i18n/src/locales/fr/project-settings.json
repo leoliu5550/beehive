@@ -39,7 +39,10 @@
       "toast": {
         "error": "Erreur lors de la mise à jour de l’étiquette"
       },
-      "gitlab_delete_note": "Ce projet est synchronisé avec GitLab. L’étiquette y est aussi supprimée si elle appartient à {source}. Une étiquette provenant d’un groupe supérieur reste dans GitLab."
+      "gitlab_delete_note": "Ce projet est synchronisé avec GitLab. L’étiquette y est aussi supprimée si elle appartient à {source}. Une étiquette provenant d’un groupe supérieur reste dans GitLab.",
+      "delete_title": "Supprimer l’étiquette",
+      "delete_confirm": "Voulez-vous vraiment supprimer « {name} » ? L’étiquette sera retirée de tous les éléments de travail et de toutes les vues qui l’utilisent comme filtre.",
+      "delete_error": "L’étiquette n’a pas pu être supprimée. Veuillez réessayer."
     },
     "estimates": {
       "heading": "Estimations",
@@ -124,7 +127,9 @@
           "label": "Temps",
           "hours": "Heures"
         }
-      }
+      },
+      "archived_title": "Estimations archivées",
+      "archived_description": "Ces estimations proviennent de versions antérieures et ne sont plus utilisées."
     },
     "automations": {
       "label": "Automatisations",
@@ -132,12 +137,12 @@
       "description": "Configurez des actions automatisées pour fluidifier votre flux de gestion de projet et réduire les tâches manuelles.",
       "auto-archive": {
         "title": "Archiver automatiquement les éléments de travail fermés",
-        "description": "Plane archivera automatiquement les éléments de travail qui ont été complétés ou annulés.",
+        "description": "Beehive archivera automatiquement les éléments de travail qui ont été complétés ou annulés.",
         "duration": "Archiver automatiquement les éléments de travail fermés depuis"
       },
       "auto-close": {
         "title": "Fermer automatiquement les éléments de travail",
-        "description": "Plane fermera automatiquement les éléments de travail qui n’ont pas été complétés ou annulés.",
+        "description": "Beehive fermera automatiquement les éléments de travail qui n’ont pas été complétés ou annulés.",
         "duration": "Fermer automatiquement les éléments de travail inactifs depuis",
         "auto_close_status": "Statut de fermeture automatique"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Projet GitLab par défaut",
-        "description": "Les nouveaux éléments de travail vont dans ce projet, sauf s’ils portent une étiquette qui en désigne un autre, comme {label}. Plane ajoute une étiquette pour chaque projet du groupe.",
+        "description": "Les nouveaux éléments de travail vont dans ce projet, sauf s’ils portent une étiquette qui en désigne un autre, comme {label}. Beehive ajoute une étiquette pour chaque projet du groupe.",
         "empty": "Ce groupe ne contient aucun projet.",
         "error": "Impossible de charger les projets de ce groupe."
       },
       "confidential": {
         "label": "Inclure les tickets confidentiels",
-        "description": "Tous les membres de ce projet Plane verront les tickets confidentiels et les notes internes."
+        "description": "Tous les membres de ce projet Beehive verront les tickets confidentiels et les notes internes."
       },
-      "import_note": "Tous les tickets GitLab existants sont importés. Les éléments de travail déjà présents dans ce projet restent uniquement dans Plane.",
+      "import_note": "Tous les tickets GitLab existants sont importés. Les éléments de travail déjà présents dans ce projet restent uniquement dans Beehive.",
       "start": "Démarrer la synchronisation",
       "run": "Synchroniser maintenant",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Arrêter la synchronisation",
         "title": "Arrêter la synchronisation avec GitLab ?",
-        "description": "Les modifications ne sont plus copiées entre Plane et GitLab. Les éléments de travail et les tickets GitLab sont conservés, et vous pouvez relancer la synchronisation à tout moment.",
+        "description": "Les modifications ne sont plus copiées entre Beehive et GitLab. Les éléments de travail et les tickets GitLab sont conservés, et vous pouvez relancer la synchronisation à tout moment.",
         "loading": "Arrêt en cours"
       },
       "change_source": {
         "title": "Changer la source de synchronisation de ce projet ?",
-        "description": "Les éléments de travail liés à des tickets hors de la nouvelle source restent dans Plane, mais ne sont plus synchronisés et ne sont pas créés dans la nouvelle source. Tous les tickets existants de la nouvelle source sont importés.",
+        "description": "Les éléments de travail liés à des tickets hors de la nouvelle source restent dans Beehive, mais ne sont plus synchronisés et ne sont pas créés dans la nouvelle source. Tous les tickets existants de la nouvelle source sont importés.",
         "button": "Changer la source",
         "loading": "Enregistrement en cours"
       },

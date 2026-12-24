@@ -229,6 +229,8 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
 
 export function InviteMembers(props: Props) {
   const { finishOnboarding, workspace } = props;
+  // plane hooks
+  const { t } = useTranslation();
 
   const [isInvitationDisabled, setIsInvitationDisabled] = useState(true);
 
@@ -270,6 +272,7 @@ export function InviteMembers(props: Props) {
           message: "Invitations sent successfully.",
         });
         await nextStep();
+        return;
       })
       .catch((err) => {
         setToast({
@@ -304,10 +307,8 @@ export function InviteMembers(props: Props) {
       <div className="h-full w-full overflow-auto px-6 py-10 sm:px-7 sm:py-14 md:px-14 lg:px-28">
         <div className="mx-auto mt-6 flex w-full flex-col items-center justify-center p-8 md:w-4/5">
           <div className="mx-auto w-4/5 space-y-1 py-4 text-center">
-            <h3 className="text-h3-bold text-primary">Invite your teammates</h3>
-            <p className="font-medium text-placeholder">
-              Work in plane happens best with your team. Invite them now to use Plane to its potential.
-            </p>
+            <h3 className="text-h3-bold text-primary">{t("onboarding.team.title")}</h3>
+            <p className="font-medium text-placeholder">{t("onboarding.team.description")}</p>
           </div>
           <form
             className="mx-auto mt-2 w-full space-y-4"

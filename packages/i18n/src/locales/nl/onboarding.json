@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Terug",
+    "skip": "Overslaan",
+    "profile": {
+      "title": "Maak je profiel aan",
+      "description": "Zo word je weergegeven in Beehive.",
+      "name_placeholder": "Voer je volledige naam in",
+      "upload_image": "Afbeelding uploaden",
+      "change_image": "Afbeelding wijzigen"
+    },
+    "role": {
+      "title": "Wat is je rol?",
+      "description": "Laten we Beehive instellen voor jouw manier van werken.",
+      "select": "Kies er een",
+      "product_manager": "Productmanager",
+      "engineering_manager": "Engineeringmanager",
+      "designer": "Ontwerper",
+      "developer": "Ontwikkelaar",
+      "founder_executive": "Oprichter/directielid",
+      "operations_manager": "Operationeel manager",
+      "others": "Anders"
+    },
+    "use_case": {
+      "title": "Wat brengt je bij Beehive?",
+      "description": "Vertel ons over je doelen.",
+      "select": "Kies een of meer opties",
+      "roadmaps": "Productroadmaps plannen en volgen",
+      "sprints": "Engineering-sprints beheren",
+      "cross_functional": "Teamoverstijgende projecten coördineren",
+      "replace_tool": "Onze huidige tool vervangen",
+      "exploring": "Gewoon even rondkijken"
+    },
+    "team": {
+      "title": "Nodig je teamleden uit",
+      "description": "Werken in Beehive gaat het best met je team. Nodig ze nu uit.",
+      "add_another": "Nog iemand toevoegen",
+      "later": "Ik doe het later"
+    },
+    "tour": {
+      "welcome": "Welkom bij Beehive, {name}",
+      "welcome_description": "Je kunt je projecten nu eenvoudig beheren. Begin met het aanmaken van een project.",
+      "start": "Volg een productrondleiding",
+      "decline": "Nee bedankt, ik verken het zelf",
+      "get_started": "Laten we beginnen!",
+      "get_more": "Haal meer uit Beehive.",
+      "work_items": {
+        "title": "Plan met werkitems",
+        "description": "Het werkitem is de bouwsteen van Beehive. De meeste andere concepten hangen samen met werkitems en hun eigenschappen."
+      },
+      "cycles": {
+        "title": "Vooruit met cycli",
+        "description": "Cycli helpen jou en je team sneller vooruitgang te boeken, net als de sprints in agile ontwikkeling."
+      },
+      "modules": {
+        "title": "Verdeel in modules",
+        "description": "Modules verdelen grote projecten in kleinere delen, zodat je overzicht houdt."
+      },
+      "views": {
+        "description": "Maak eigen filters om alleen de werkitems te zien die voor jou belangrijk zijn. Sla ze op en deel ze met een paar klikken."
+      },
+      "pages": {
+        "title": "Documenteer met pagina's",
+        "description": "Gebruik pagina's om snel aantekeningen te maken tijdens een vergadering of aan het begin van de dag."
+      }
+    }
+  }
+}

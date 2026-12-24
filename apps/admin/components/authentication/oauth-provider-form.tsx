@@ -12,6 +12,7 @@ import type { Control, FieldValues } from "react-hook-form";
 import { MonitorOutline } from "@makeplane/propel/icons";
 // plane internal packages
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n";
 // components
 import { ConfirmDiscardModal } from "@/components/common/confirm-discard-modal";
 import type { TControllerInputFormField } from "@/components/common/controller-input";
@@ -34,6 +35,8 @@ type Props<T extends FieldValues> = {
 
 export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
   const { providerName, control, formFields, switchField, onSave, serviceDetails, webServiceDetails } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // form state
   const { isDirty, isSubmitting } = useFormState({ control });
   // states
@@ -56,7 +59,9 @@ export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
       <div className="flex flex-col gap-8">
         <div className="grid w-full grid-cols-2 gap-x-8 gap-y-8">
           <div className="col-span-2 flex flex-col gap-y-4 pt-1 md:col-span-1">
-            <div className="text-h6-medium text-primary">{providerName}-provided details for Plane</div>
+            <div className="text-h6-medium text-primary">
+              {t("instance.admin.auth.provider_details", { provider: providerName })}
+            </div>
             {formFields.map((field) => (
               <ControllerInput
                 key={field.key}
@@ -80,7 +85,7 @@ export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
                   onClick={(e) => void onSave(e)}
                   loading={isSubmitting}
                   disabled={!isDirty}
-                  label={isSubmitting ? "Saving" : "Save changes"}
+                  label={isSubmitting ? t("saving") : t("save_changes")}
                 />
                 <Button
                   variant="secondary"
@@ -88,13 +93,15 @@ export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
                   stretch="auto"
                   nativeButton={false}
                   render={<Link href="/authentication" onClick={handleGoBack} />}
-                  label="Go back"
+                  label={t("common.go_back")}
                 />
               </div>
             </div>
           </div>
           <div className="col-span-2 flex flex-col gap-y-6 md:col-span-1">
-            <div className="text-h6-medium text-primary">Plane-provided details for {providerName}</div>
+            <div className="text-h6-medium text-primary">
+              {t("instance.admin.auth.app_details", { provider: providerName })}
+            </div>
             <div className="flex flex-col gap-y-4">
               <div className="flex flex-col gap-y-4 rounded-lg bg-layer-1 px-6 py-4">
                 {serviceDetails.map((field) => (

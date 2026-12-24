@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Siapkan instans Beehive Anda",
+      "setup_description": "Setelah penyiapan, Anda dapat mengelola instans ini di sini.",
+      "company_name": "Nama perusahaan",
+      "setup_done": "Instans Beehive Anda sudah siap. Mulailah dengan membuat ruang kerja pertama Anda.",
+      "go_to_app": "Buka Beehive",
+      "menu": {
+        "general_description": "Lihat dan ubah detail utama instans Anda.",
+        "email_description": "Konfigurasikan pengaturan SMTP Anda.",
+        "authentication": "Autentikasi",
+        "authentication_description": "Konfigurasikan cara pengguna masuk.",
+        "workspaces": "Ruang kerja",
+        "workspaces_description": "Kelola semua ruang kerja di instans ini.",
+        "ai": "Kecerdasan buatan",
+        "ai_description": "Konfigurasikan kredensial API AI Anda.",
+        "images": "Gambar di Beehive",
+        "images_description": "Izinkan pustaka gambar pihak ketiga."
+      },
+      "auth": {
+        "codes": "Kode unik",
+        "codes_description": "Masuk atau daftar ke Beehive dengan kode yang dikirim melalui email. Anda perlu menyiapkan SMTP terlebih dahulu.",
+        "passwords": "Kata sandi",
+        "passwords_description": "Izinkan anggota membuat akun dengan kata sandi dan masuk dengan alamat email mereka.",
+        "provider_description": "Izinkan anggota masuk atau mendaftar ke Beehive dengan akun {provider} mereka.",
+        "provider_details": "Detail dari {provider} untuk Beehive",
+        "app_details": "Detail dari Beehive untuk {provider}"
+      },
+      "email": {
+        "title": "Email aman dari instans Anda sendiri",
+        "description": "Beehive dapat mengirim email kepada Anda dan pengguna Anda melalui server email Anda sendiri.",
+        "test_first": "Siapkan di bawah ini dan uji pengaturan Anda sebelum menyimpannya.",
+        "warning": "Pengaturan yang salah dapat menyebabkan email terpental dan kesalahan."
+      },
+      "ai": {
+        "title": "Fitur AI untuk semua ruang kerja Anda",
+        "description": "Konfigurasikan kredensial API AI Anda untuk mengaktifkan fitur AI di semua ruang kerja."
+      }
+    },
+    "maintenance": {
+      "title": "Beehive tidak dimulai dengan benar",
+      "description": "Beberapa layanan mungkin gagal dimulai. Periksa log kontainer untuk menemukan dan memperbaiki masalahnya."
+    },
+    "not_ready": {
+      "title": "Selamat datang di Beehive",
+      "description": "Siapkan instans Anda dan buat ruang kerja pertama untuk mulai mengelola proyek dan pekerjaan."
+    },
+    "error": {
+      "description": "Muat ulang halaman untuk mencoba lagi.",
+      "reload": "Muat ulang"
+    }
+  }
+}

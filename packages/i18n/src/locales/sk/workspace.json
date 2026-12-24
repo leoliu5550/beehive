@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Vytvorte si pracovný priestor",
-    "subheading": "Na používanie Plane musíte vytvoriť alebo sa pripojiť k pracovnému priestoru.",
+    "subheading": "Na používanie Beehive musíte vytvoriť alebo sa pripojiť k pracovnému priestoru.",
     "form": {
       "name": {
         "label": "Pomenujte svoj pracovný priestor",
@@ -161,5 +161,16 @@
       "title": "Zatiaľ žiadne pracovné priestory",
       "description": "Tu sa zobrazia pracovné priestory vytvorené v tejto inštancii."
     }
+  },
+  "workspace_invitation": {
+    "not_found": "Pozvánka sa nenašla",
+    "invited": "Dostali ste pozvánku do {workspace}",
+    "already_member": "Už ste členom {workspace}",
+    "inactive": "Tento odkaz s pozvánkou už nie je aktívny.",
+    "description": "V pracovnom priestore vytvárate projekty, spolupracujete na pracovných položkách a organizujete svoju prácu v Beehive.",
+    "ignore": "Ignorovať",
+    "continue_home": "Pokračovať na domovskú stránku",
+    "sign_in": "Ak chcete pokračovať, prihláste sa",
+    "empty_project": "Začať s prázdnym projektom"
   }
 }

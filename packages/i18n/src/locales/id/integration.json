@@ -1,5 +1,14 @@
 {
   "integrations": {
     "integrations": "Integrasi"
+  },
+  "integration_card": {
+    "github_installed": "Aktifkan GitHub di masing-masing proyek untuk menyinkronkannya dengan repositori tertentu.",
+    "slack_installed": "Aktifkan Slack di masing-masing proyek untuk menyinkronkannya dengan saluran tertentu.",
+    "not_installed": "Hubungkan {provider} ke ruang kerja Beehive Anda untuk menyinkronkan item kerja proyek.",
+    "install": "Pasang",
+    "installing": "Memasang",
+    "uninstall": "Copot",
+    "uninstalling": "Mencopot"
   }
 }

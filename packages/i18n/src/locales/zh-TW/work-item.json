@@ -205,6 +205,10 @@
       "estimate_hint": "留空即可移除預估時間。",
       "time_spent_hint": "開頭加上減號即可扣除時間。",
       "duration_invalid": "請輸入時間長度，例如 {example}，可使用 mo、w、d、h 和 m。"
+    },
+    "activity": {
+      "set_state": "將狀態設為 {state}。",
+      "set_state_for": "將 {item} 的狀態設為 {state}。"
     }
   },
   "sub_work_item": {

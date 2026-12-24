@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Maak je werkruimte aan",
-    "subheading": "Om Plane te gebruiken moet je een werkruimte aanmaken of aan een werkruimte deelnemen.",
+    "subheading": "Om Beehive te gebruiken moet je een werkruimte aanmaken of aan een werkruimte deelnemen.",
     "form": {
       "name": {
         "label": "Geef je werkruimte een naam",
@@ -161,5 +161,16 @@
       "title": "Nog geen werkruimtes",
       "description": "Werkruimtes die op deze instantie zijn gemaakt, worden hier weergegeven."
     }
+  },
+  "workspace_invitation": {
+    "not_found": "Uitnodiging niet gevonden",
+    "invited": "Je bent uitgenodigd voor {workspace}",
+    "already_member": "Je bent al lid van {workspace}",
+    "inactive": "Deze uitnodigingslink is niet meer actief.",
+    "description": "In een werkruimte maak je projecten aan, werk je samen aan werkitems en organiseer je je werk in Beehive.",
+    "ignore": "Negeren",
+    "continue_home": "Doorgaan naar home",
+    "sign_in": "Log in om door te gaan",
+    "empty_project": "Begin met een leeg project"
   }
 }

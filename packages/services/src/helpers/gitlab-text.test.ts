@@ -21,6 +21,7 @@ describe("getGitlabStateActor", () => {
 
   it.each([
     "updated the state to",
+    "Beehive updated the state to ",
     "Plane updated the state to ",
     " (GitLab) updated the state to",
     "(GitLab) updated the state to",

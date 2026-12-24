@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "上一步",
+    "skip": "略過",
+    "profile": {
+      "title": "建立您的個人資料",
+      "description": "這是您在 Beehive 中顯示的樣子。",
+      "name_placeholder": "輸入您的全名",
+      "upload_image": "上傳圖片",
+      "change_image": "變更圖片"
+    },
+    "role": {
+      "title": "您的職務是什麼？",
+      "description": "讓我們依您的工作方式設定 Beehive。",
+      "select": "選擇一項",
+      "product_manager": "產品經理",
+      "engineering_manager": "工程經理",
+      "designer": "設計師",
+      "developer": "開發人員",
+      "founder_executive": "創辦人／高階主管",
+      "operations_manager": "營運經理",
+      "others": "其他"
+    },
+    "use_case": {
+      "title": "您為什麼選擇使用 Beehive？",
+      "description": "請告訴我們您的目標。",
+      "select": "選擇一項或多項",
+      "roadmaps": "規劃並追蹤產品藍圖",
+      "sprints": "管理工程衝刺",
+      "cross_functional": "協調跨職能專案",
+      "replace_tool": "取代我們目前的工具",
+      "exploring": "只是先看看"
+    },
+    "team": {
+      "title": "邀請您的團隊成員",
+      "description": "與團隊一起使用 Beehive 效果最好。立即邀請他們。",
+      "add_another": "再新增一位",
+      "later": "稍後再說"
+    },
+    "tour": {
+      "welcome": "歡迎使用 Beehive，{name}",
+      "welcome_description": "您現在可以輕鬆管理專案。請先建立一個專案。",
+      "start": "觀看產品導覽",
+      "decline": "不用了，我自己探索",
+      "get_started": "開始吧！",
+      "get_more": "充分發揮 Beehive 的功能。",
+      "work_items": {
+        "title": "以工作事項進行規劃",
+        "description": "工作事項是 Beehive 的基本單位。其他大多數概念都與工作事項及其屬性相關。"
+      },
+      "cycles": {
+        "title": "以週期推進",
+        "description": "週期能協助您和團隊更快取得進展，類似敏捷開發中的衝刺。"
+      },
+      "modules": {
+        "title": "拆分為模組",
+        "description": "模組將大型專案拆分成較小的部分，協助您保持條理。"
+      },
+      "views": {
+        "description": "建立自訂篩選條件，只顯示對您重要的工作事項。只需點擊幾下即可儲存並分享。"
+      },
+      "pages": {
+        "title": "以頁面記錄",
+        "description": "在會議中或一天開始時，使用頁面快速記下筆記。"
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "ワークスペースを作成",
-    "subheading": "Planeを使用するには、ワークスペースを作成するか参加する必要があります。",
+    "subheading": "Beehiveを使用するには、ワークスペースを作成するか参加する必要があります。",
     "form": {
       "name": {
         "label": "ワークスペース名を設定",
@@ -161,5 +161,16 @@
       "title": "ワークスペースはまだありません",
       "description": "このインスタンスで作成されたワークスペースがここに表示されます。"
     }
+  },
+  "workspace_invitation": {
+    "not_found": "招待が見つかりません",
+    "invited": "{workspace}に招待されています",
+    "already_member": "すでに{workspace}のメンバーです",
+    "inactive": "この招待リンクは無効になっています。",
+    "description": "ワークスペースでは、プロジェクトを作成し、作業項目を共同で進め、Beehiveで作業を整理できます。",
+    "ignore": "無視",
+    "continue_home": "ホームに進む",
+    "sign_in": "サインインして続ける",
+    "empty_project": "空のプロジェクトから始める"
   }
 }

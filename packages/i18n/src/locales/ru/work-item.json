@@ -205,6 +205,10 @@
       "estimate_hint": "Оставьте поле пустым, чтобы удалить оценку.",
       "time_spent_hint": "Начните со знака минус, чтобы вычесть время.",
       "duration_invalid": "Введите длительность, например {example}, используя mo, w, d, h и m."
+    },
+    "activity": {
+      "set_state": "— статус изменён на {state}.",
+      "set_state_for": "— статус {item} изменён на {state}."
     }
   },
   "sub_work_item": {

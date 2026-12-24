@@ -205,6 +205,10 @@
       "estimate_hint": "Để trống để xóa ước tính.",
       "time_spent_hint": "Bắt đầu bằng dấu trừ để trừ bớt thời gian.",
       "duration_invalid": "Nhập khoảng thời gian như {example}, dùng mo, w, d, h và m."
+    },
+    "activity": {
+      "set_state": "đã đặt trạng thái thành {state}.",
+      "set_state_for": "đã đặt trạng thái của {item} thành {state}."
     }
   },
   "sub_work_item": {

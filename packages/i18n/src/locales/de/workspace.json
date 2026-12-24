@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Erstellen Sie einen Arbeitsbereich",
-    "subheading": "Um Plane verwenden zu können, müssen Sie einen Arbeitsbereich erstellen oder beitreten.",
+    "subheading": "Um Beehive verwenden zu können, müssen Sie einen Arbeitsbereich erstellen oder beitreten.",
     "form": {
       "name": {
         "label": "Geben Sie Ihrem Arbeitsbereich einen Namen",
@@ -161,5 +161,16 @@
       "title": "Noch keine Arbeitsbereiche",
       "description": "Auf dieser Instanz erstellte Arbeitsbereiche werden hier angezeigt."
     }
+  },
+  "workspace_invitation": {
+    "not_found": "Einladung nicht gefunden",
+    "invited": "Sie wurden zu {workspace} eingeladen",
+    "already_member": "Sie sind bereits Mitglied von {workspace}",
+    "inactive": "Dieser Einladungslink ist nicht mehr gültig.",
+    "description": "In einem Arbeitsbereich erstellen Sie Projekte, arbeiten gemeinsam an Arbeitselementen und organisieren Ihre Arbeit in Beehive.",
+    "ignore": "Ignorieren",
+    "continue_home": "Weiter zur Startseite",
+    "sign_in": "Anmelden, um fortzufahren",
+    "empty_project": "Mit einem leeren Projekt beginnen"
   }
 }

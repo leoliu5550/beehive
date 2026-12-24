@@ -205,6 +205,10 @@
       "estimate_hint": "空欄にすると見積もり時間が削除されます。",
       "time_spent_hint": "先頭にマイナス記号を付けると時間を差し引けます。",
       "duration_invalid": "{example} のように、mo、w、d、h、m を使って時間を入力してください。"
+    },
+    "activity": {
+      "set_state": "がステータスを{state}に設定しました。",
+      "set_state_for": "が{item}のステータスを{state}に設定しました。"
     }
   },
   "sub_work_item": {

@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Back",
+    "skip": "Skip",
+    "profile": {
+      "title": "Create your profile",
+      "description": "This is how you will appear in Beehive.",
+      "name_placeholder": "Enter your full name",
+      "upload_image": "Upload image",
+      "change_image": "Change image"
+    },
+    "role": {
+      "title": "What's your role?",
+      "description": "Let's set up Beehive for the way you work.",
+      "select": "Select one",
+      "product_manager": "Product manager",
+      "engineering_manager": "Engineering manager",
+      "designer": "Designer",
+      "developer": "Developer",
+      "founder_executive": "Founder/Executive",
+      "operations_manager": "Operations manager",
+      "others": "Other"
+    },
+    "use_case": {
+      "title": "What brings you to Beehive?",
+      "description": "Tell us about your goals.",
+      "select": "Select one or more",
+      "roadmaps": "Plan and track product roadmaps",
+      "sprints": "Manage engineering sprints",
+      "cross_functional": "Coordinate cross-functional projects",
+      "replace_tool": "Replace our current tool",
+      "exploring": "Just exploring"
+    },
+    "team": {
+      "title": "Invite your teammates",
+      "description": "Work in Beehive goes best with your team. Invite them now.",
+      "add_another": "Add another",
+      "later": "I'll do it later"
+    },
+    "tour": {
+      "welcome": "Welcome to Beehive, {name}",
+      "welcome_description": "You can now manage your projects with ease. Start by creating a project.",
+      "start": "Take a product tour",
+      "decline": "No thanks, I'll explore it myself",
+      "get_started": "Let's get started!",
+      "get_more": "Get more out of Beehive.",
+      "work_items": {
+        "title": "Plan with work items",
+        "description": "The work item is the building block of Beehive. Most other concepts are connected to work items and their properties."
+      },
+      "cycles": {
+        "title": "Move with cycles",
+        "description": "Cycles help you and your team make progress faster, much like the sprints of agile development."
+      },
+      "modules": {
+        "title": "Break down into modules",
+        "description": "Modules split large projects into smaller parts to help you stay organized."
+      },
+      "views": {
+        "description": "Create custom filters to see only the work items that matter to you. Save and share them in a few clicks."
+      },
+      "pages": {
+        "title": "Document with pages",
+        "description": "Use pages to take quick notes in a meeting or at the start of the day."
+      }
+    }
+  }
+}

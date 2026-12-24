@@ -39,7 +39,10 @@
       "toast": {
         "error": "Fehler beim Aktualisieren des Labels"
       },
-      "gitlab_delete_note": "Dieses Projekt wird mit GitLab synchronisiert. Das Label wird auch dort gelöscht, wenn es zu {source} gehört. Ein Label aus einer übergeordneten Gruppe bleibt in GitLab erhalten."
+      "gitlab_delete_note": "Dieses Projekt wird mit GitLab synchronisiert. Das Label wird auch dort gelöscht, wenn es zu {source} gehört. Ein Label aus einer übergeordneten Gruppe bleibt in GitLab erhalten.",
+      "delete_title": "Label löschen",
+      "delete_confirm": "Möchten Sie „{name}“ wirklich löschen? Das Label wird aus allen Arbeitselementen und allen Ansichten entfernt, die danach filtern.",
+      "delete_error": "Das Label konnte nicht gelöscht werden. Bitte versuchen Sie es erneut."
     },
     "estimates": {
       "heading": "Schätzungen",
@@ -124,7 +127,9 @@
           "label": "Zeit",
           "hours": "Stunden"
         }
-      }
+      },
+      "archived_title": "Archivierte Schätzungen",
+      "archived_description": "Diese Schätzungen stammen aus früheren Versionen und werden nicht mehr verwendet."
     },
     "automations": {
       "label": "Automatisierungen",
@@ -132,12 +137,12 @@
       "description": "Konfigurieren Sie automatisierte Aktionen, um Ihren Projektmanagement-Workflow zu optimieren und manuelle Aufgaben zu reduzieren.",
       "auto-archive": {
         "title": "Geschlossene Arbeitselemente automatisch archivieren",
-        "description": "Plane archiviert automatisch Arbeitselemente, die abgeschlossen oder abgebrochen wurden.",
+        "description": "Beehive archiviert automatisch Arbeitselemente, die abgeschlossen oder abgebrochen wurden.",
         "duration": "Arbeitselemente automatisch archivieren, die geschlossen sind seit"
       },
       "auto-close": {
         "title": "Arbeitselemente automatisch schließen",
-        "description": "Plane schließt automatisch Arbeitselemente, die nicht abgeschlossen oder abgebrochen wurden.",
+        "description": "Beehive schließt automatisch Arbeitselemente, die nicht abgeschlossen oder abgebrochen wurden.",
         "duration": "Arbeitselemente automatisch schließen, die inaktiv sind seit",
         "auto_close_status": "Auto-Schließ-Status"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Standardprojekt in GitLab",
-        "description": "Neue Arbeitselemente werden in diesem Projekt angelegt, sofern sie kein Label tragen, das ein anderes nennt, zum Beispiel {label}. Plane fügt für jedes Projekt der Gruppe ein Label hinzu.",
+        "description": "Neue Arbeitselemente werden in diesem Projekt angelegt, sofern sie kein Label tragen, das ein anderes nennt, zum Beispiel {label}. Beehive fügt für jedes Projekt der Gruppe ein Label hinzu.",
         "empty": "Diese Gruppe enthält keine Projekte.",
         "error": "Die Projekte dieser Gruppe konnten nicht geladen werden."
       },
       "confidential": {
         "label": "Vertrauliche Issues einschließen",
-        "description": "Alle Mitglieder dieses Plane-Projekts sehen dann vertrauliche Issues und interne Notizen."
+        "description": "Alle Mitglieder dieses Beehive-Projekts sehen dann vertrauliche Issues und interne Notizen."
       },
-      "import_note": "Alle vorhandenen GitLab-Issues werden importiert. Bereits vorhandene Arbeitselemente dieses Projekts bleiben nur in Plane.",
+      "import_note": "Alle vorhandenen GitLab-Issues werden importiert. Bereits vorhandene Arbeitselemente dieses Projekts bleiben nur in Beehive.",
       "start": "Synchronisierung starten",
       "run": "Jetzt synchronisieren",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Synchronisierung stoppen",
         "title": "Synchronisierung mit GitLab stoppen?",
-        "description": "Änderungen werden nicht mehr zwischen Plane und GitLab übertragen. Arbeitselemente und GitLab-Issues bleiben erhalten, und die Synchronisierung kann jederzeit wieder gestartet werden.",
+        "description": "Änderungen werden nicht mehr zwischen Beehive und GitLab übertragen. Arbeitselemente und GitLab-Issues bleiben erhalten, und die Synchronisierung kann jederzeit wieder gestartet werden.",
         "loading": "Wird gestoppt"
       },
       "change_source": {
         "title": "Synchronisierungsquelle dieses Projekts ändern?",
-        "description": "Arbeitselemente, die mit Issues außerhalb der neuen Quelle verknüpft sind, bleiben in Plane, werden aber nicht mehr synchronisiert und nicht in der neuen Quelle angelegt. Alle vorhandenen Issues der neuen Quelle werden importiert.",
+        "description": "Arbeitselemente, die mit Issues außerhalb der neuen Quelle verknüpft sind, bleiben in Beehive, werden aber nicht mehr synchronisiert und nicht in der neuen Quelle angelegt. Alle vorhandenen Issues der neuen Quelle werden importiert.",
         "button": "Quelle ändern",
         "loading": "Wird gespeichert"
       },

@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Creează spațiul tău de lucru",
-    "subheading": "Pentru a începe să folosești Plane, trebuie să creezi sau să te alături unui spațiu de lucru.",
+    "subheading": "Pentru a începe să folosești Beehive, trebuie să creezi sau să te alături unui spațiu de lucru.",
     "form": {
       "name": {
         "label": "Denumește-ți spațiul de lucru",
@@ -161,5 +161,16 @@
       "title": "Încă nu există spații de lucru",
       "description": "Spațiile de lucru create pe această instanță apar aici."
     }
+  },
+  "workspace_invitation": {
+    "not_found": "Invitația nu a fost găsită",
+    "invited": "Ați primit o invitație în {workspace}",
+    "already_member": "Sunteți deja membru în {workspace}",
+    "inactive": "Acest link de invitație nu mai este activ.",
+    "description": "Într-un spațiu de lucru creați proiecte, colaborați la activități și vă organizați munca în Beehive.",
+    "ignore": "Ignoră",
+    "continue_home": "Continuă la pagina principală",
+    "sign_in": "Conectați-vă pentru a continua",
+    "empty_project": "Începeți cu un proiect gol"
   }
 }

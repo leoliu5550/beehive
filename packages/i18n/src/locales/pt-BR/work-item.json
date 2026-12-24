@@ -205,6 +205,10 @@
       "estimate_hint": "Deixe em branco para remover a estimativa.",
       "time_spent_hint": "Comece com um sinal de menos para subtrair tempo.",
       "duration_invalid": "Informe uma duração como {example}, usando mo, w, d, h e m."
+    },
+    "activity": {
+      "set_state": "definiu o estado como {state}.",
+      "set_state_for": "definiu o estado de {item} como {state}."
     }
   },
   "sub_work_item": {

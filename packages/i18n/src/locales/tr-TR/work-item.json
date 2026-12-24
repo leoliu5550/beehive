@@ -205,6 +205,10 @@
       "estimate_hint": "Tahmini kaldırmak için boş bırakın.",
       "time_spent_hint": "Süre çıkarmak için eksi işaretiyle başlayın.",
       "duration_invalid": "mo, w, d, h ve m kullanarak {example} gibi bir süre girin."
+    },
+    "activity": {
+      "set_state": "durumu {state} olarak ayarladı.",
+      "set_state_for": "{item} öğesinin durumunu {state} olarak ayarladı."
     }
   },
   "sub_work_item": {

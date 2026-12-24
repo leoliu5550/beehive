@@ -205,6 +205,10 @@
       "estimate_hint": "비워 두면 예상 시간이 삭제됩니다.",
       "time_spent_hint": "앞에 빼기 기호를 붙이면 시간이 차감됩니다.",
       "duration_invalid": "{example}처럼 mo, w, d, h, m을 사용하여 기간을 입력하세요."
+    },
+    "activity": {
+      "set_state": "님이 상태를 {state}(으)로 설정했습니다.",
+      "set_state_for": "님이 {item}의 상태를 {state}(으)로 설정했습니다."
     }
   },
   "sub_work_item": {

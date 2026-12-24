@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Crie seu espaço de trabalho",
-    "subheading": "Para começar a usar o Plane, você precisa criar ou entrar em um espaço de trabalho.",
+    "subheading": "Para começar a usar o Beehive, você precisa criar ou entrar em um espaço de trabalho.",
     "form": {
       "name": {
         "label": "Nomeie seu espaço de trabalho",
@@ -161,5 +161,16 @@
       "title": "Ainda não há espaços de trabalho",
       "description": "Os espaços de trabalho criados nesta instância aparecem aqui."
     }
+  },
+  "workspace_invitation": {
+    "not_found": "Convite não encontrado",
+    "invited": "Você recebeu um convite para {workspace}",
+    "already_member": "Você já é membro de {workspace}",
+    "inactive": "Este link de convite não está mais ativo.",
+    "description": "Em um espaço de trabalho, você cria projetos, colabora em itens de trabalho e organiza seu trabalho no Beehive.",
+    "ignore": "Ignorar",
+    "continue_home": "Continuar para o início",
+    "sign_in": "Faça login para continuar",
+    "empty_project": "Começar com um projeto vazio"
   }
 }

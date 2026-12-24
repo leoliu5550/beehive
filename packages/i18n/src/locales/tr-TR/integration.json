@@ -1,5 +1,14 @@
 {
   "integrations": {
     "integrations": "Entegrasyonlar"
+  },
+  "integration_card": {
+    "github_installed": "Projeleri belirli depolarla eşitlemek için GitHub'ı ilgili projelerde etkinleştirin.",
+    "slack_installed": "Projeleri belirli kanallarla eşitlemek için Slack'i ilgili projelerde etkinleştirin.",
+    "not_installed": "Proje iş öğelerini eşitlemek için {provider} hizmetini Beehive çalışma alanınıza bağlayın.",
+    "install": "Yükle",
+    "installing": "Yükleniyor",
+    "uninstall": "Kaldır",
+    "uninstalling": "Kaldırılıyor"
   }
 }

@@ -205,6 +205,10 @@
       "estimate_hint": "Laissez vide pour supprimer l’estimation.",
       "time_spent_hint": "Commencez par un signe moins pour soustraire du temps.",
       "duration_invalid": "Saisissez une durée comme {example}, avec mo, w, d, h et m."
+    },
+    "activity": {
+      "set_state": "a défini l’état sur {state}.",
+      "set_state_for": "a défini l’état de {item} sur {state}."
     }
   },
   "sub_work_item": {

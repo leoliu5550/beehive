@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Configure su instancia de Beehive",
+      "setup_description": "Después de la configuración podrá administrar esta instancia aquí.",
+      "company_name": "Nombre de la empresa",
+      "setup_done": "Su instancia de Beehive está configurada. Empiece por crear su primer espacio de trabajo.",
+      "go_to_app": "Ir a Beehive",
+      "menu": {
+        "general_description": "Consulte y modifique los datos principales de su instancia.",
+        "email_description": "Configure los ajustes de SMTP.",
+        "authentication": "Autenticación",
+        "authentication_description": "Configure cómo inician sesión las personas.",
+        "workspaces": "Espacios de trabajo",
+        "workspaces_description": "Administre todos los espacios de trabajo de esta instancia.",
+        "ai": "Inteligencia artificial",
+        "ai_description": "Configure las credenciales de la API de IA.",
+        "images": "Imágenes en Beehive",
+        "images_description": "Permita bibliotecas de imágenes de terceros."
+      },
+      "auth": {
+        "codes": "Códigos únicos",
+        "codes_description": "Inicie sesión o regístrese en Beehive con códigos enviados por correo electrónico. Primero debe configurar SMTP.",
+        "passwords": "Contraseñas",
+        "passwords_description": "Permita que los miembros creen cuentas con contraseña e inicien sesión con su correo electrónico.",
+        "provider_description": "Permita que los miembros inicien sesión o se registren en Beehive con sus cuentas de {provider}.",
+        "provider_details": "Datos de {provider} para Beehive",
+        "app_details": "Datos de Beehive para {provider}"
+      },
+      "email": {
+        "title": "Correos seguros desde su propia instancia",
+        "description": "Beehive puede enviarles correos a usted y a sus usuarios a través de su propio servidor de correo.",
+        "test_first": "Configúrelo a continuación y pruebe los ajustes antes de guardarlos.",
+        "warning": "Una configuración incorrecta puede provocar correos devueltos y errores."
+      },
+      "ai": {
+        "title": "Funciones de IA para todos sus espacios de trabajo",
+        "description": "Configure las credenciales de la API de IA para activar las funciones de IA en todos sus espacios de trabajo."
+      }
+    },
+    "maintenance": {
+      "title": "Beehive no se inició correctamente",
+      "description": "Es posible que algunos servicios no se hayan iniciado. Revise los registros de los contenedores para encontrar y resolver el problema."
+    },
+    "not_ready": {
+      "title": "Le damos la bienvenida a Beehive",
+      "description": "Configure su instancia y cree su primer espacio de trabajo para empezar a gestionar proyectos y trabajo."
+    },
+    "error": {
+      "description": "Recargue la página para volver a intentarlo.",
+      "reload": "Recargar"
+    }
+  }
+}

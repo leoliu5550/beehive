@@ -39,7 +39,10 @@
       "toast": {
         "error": "Error while updating the label"
       },
-      "gitlab_delete_note": "This project syncs with GitLab. The label is also deleted there if it belongs to {source}. A label from an upper group stays in GitLab."
+      "gitlab_delete_note": "This project syncs with GitLab. The label is also deleted there if it belongs to {source}. A label from an upper group stays in GitLab.",
+      "delete_title": "Delete label",
+      "delete_confirm": "Are you sure you want to delete \"{name}\"? The label is removed from all work items and from all views that filter by it.",
+      "delete_error": "The label could not be deleted. Please try again."
     },
     "estimates": {
       "heading": "Estimates",
@@ -124,7 +127,9 @@
           "label": "Time",
           "hours": "Hours"
         }
-      }
+      },
+      "archived_title": "Archived estimates",
+      "archived_description": "These are estimates from earlier versions that are no longer in use."
     },
     "automations": {
       "label": "Automations",
@@ -132,12 +137,12 @@
       "description": "Configure automated actions to streamline your project management workflow and reduce manual tasks.",
       "auto-archive": {
         "title": "Auto-archive closed work items",
-        "description": "Plane will auto archive work items that have been completed or canceled.",
+        "description": "Beehive will auto archive work items that have been completed or canceled.",
         "duration": "Auto-archive work items that are closed for"
       },
       "auto-close": {
         "title": "Auto-close work items",
-        "description": "Plane will automatically close work items that haven't been completed or canceled.",
+        "description": "Beehive will automatically close work items that haven't been completed or canceled.",
         "duration": "Auto-close work items that are inactive for",
         "auto_close_status": "Auto-close status"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Default GitLab project",
-        "description": "New work items go to this project unless they carry a label that names another one, such as {label}. Plane adds a label for each project in the group.",
+        "description": "New work items go to this project unless they carry a label that names another one, such as {label}. Beehive adds a label for each project in the group.",
         "empty": "This group has no projects.",
         "error": "The projects of this group could not be loaded."
       },
       "confidential": {
         "label": "Include confidential issues",
-        "description": "Every member of this Plane project will see confidential issues and internal notes."
+        "description": "Every member of this Beehive project will see confidential issues and internal notes."
       },
-      "import_note": "All existing GitLab issues are imported. Work items that are already in this project stay in Plane only.",
+      "import_note": "All existing GitLab issues are imported. Work items that are already in this project stay in Beehive only.",
       "start": "Start syncing",
       "run": "Sync now",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Stop syncing",
         "title": "Stop syncing with GitLab?",
-        "description": "Changes are no longer copied between Plane and GitLab. Work items and GitLab issues are kept, and you can start syncing again at any time.",
+        "description": "Changes are no longer copied between Beehive and GitLab. Work items and GitLab issues are kept, and you can start syncing again at any time.",
         "loading": "Stopping"
       },
       "change_source": {
         "title": "Change what this project syncs with?",
-        "description": "Work items linked to issues outside the new source stay in Plane but stop syncing, and they are not created in the new source. All existing issues of the new source are imported.",
+        "description": "Work items linked to issues outside the new source stay in Beehive but stop syncing, and they are not created in the new source. All existing issues of the new source are imported.",
         "button": "Change source",
         "loading": "Saving"
       },

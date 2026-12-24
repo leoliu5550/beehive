@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "設定您的 Beehive 執行個體",
+      "setup_description": "設定完成後，您可以在這裡管理此執行個體。",
+      "company_name": "公司名稱",
+      "setup_done": "您的 Beehive 執行個體已設定完成。請先建立第一個工作區。",
+      "go_to_app": "前往 Beehive",
+      "menu": {
+        "general_description": "檢視並變更執行個體的主要資訊。",
+        "email_description": "設定 SMTP。",
+        "authentication": "身分驗證",
+        "authentication_description": "設定使用者的登入方式。",
+        "workspaces": "工作區",
+        "workspaces_description": "管理此執行個體上的所有工作區。",
+        "ai": "人工智慧",
+        "ai_description": "設定 AI API 憑證。",
+        "images": "Beehive 中的圖片",
+        "images_description": "允許使用第三方圖片庫。"
+      },
+      "auth": {
+        "codes": "一次性驗證碼",
+        "codes_description": "使用電子郵件傳送的驗證碼登入或註冊 Beehive。您需要先設定 SMTP。",
+        "passwords": "密碼",
+        "passwords_description": "允許成員使用密碼建立帳號，並以電子郵件地址登入。",
+        "provider_description": "允許成員使用 {provider} 帳號登入或註冊 Beehive。",
+        "provider_details": "由 {provider} 提供給 Beehive 的資訊",
+        "app_details": "由 Beehive 提供給 {provider} 的資訊"
+      },
+      "email": {
+        "title": "從您自己的執行個體安全地傳送電子郵件",
+        "description": "Beehive 可以透過您自己的郵件伺服器，傳送電子郵件給您和您的使用者。",
+        "test_first": "請在下方完成設定，並在儲存前先測試。",
+        "warning": "設定錯誤可能導致郵件退回和其他錯誤。"
+      },
+      "ai": {
+        "title": "適用於所有工作區的 AI 功能",
+        "description": "設定 AI API 憑證，為所有工作區啟用 AI 功能。"
+      }
+    },
+    "maintenance": {
+      "title": "Beehive 未能正常啟動",
+      "description": "部分服務可能未能啟動。請檢查容器記錄，找出並解決問題。"
+    },
+    "not_ready": {
+      "title": "歡迎使用 Beehive",
+      "description": "設定您的執行個體並建立第一個工作區，開始管理專案和工作。"
+    },
+    "error": {
+      "description": "請重新載入頁面再試一次。",
+      "reload": "重新載入"
+    }
+  }
+}

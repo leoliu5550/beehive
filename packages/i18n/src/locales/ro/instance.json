@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Configurați instanța dumneavoastră Beehive",
+      "setup_description": "După configurare, puteți gestiona această instanță aici.",
+      "company_name": "Numele companiei",
+      "setup_done": "Instanța dumneavoastră Beehive este configurată. Începeți prin a crea primul spațiu de lucru.",
+      "go_to_app": "Mergeți la Beehive",
+      "menu": {
+        "general_description": "Vizualizați și modificați datele principale ale instanței.",
+        "email_description": "Configurați setările SMTP.",
+        "authentication": "Autentificare",
+        "authentication_description": "Configurați modul de conectare a utilizatorilor.",
+        "workspaces": "Spații de lucru",
+        "workspaces_description": "Gestionați toate spațiile de lucru din această instanță.",
+        "ai": "Inteligență artificială",
+        "ai_description": "Configurați datele de acces la API-ul de IA.",
+        "images": "Imagini în Beehive",
+        "images_description": "Permiteți bibliotecile de imagini ale unor terți."
+      },
+      "auth": {
+        "codes": "Coduri unice",
+        "codes_description": "Conectați-vă sau înregistrați-vă în Beehive cu coduri trimise prin e-mail. Mai întâi trebuie să configurați SMTP.",
+        "passwords": "Parole",
+        "passwords_description": "Permiteți membrilor să creeze conturi cu parolă și să se conecteze cu adresa de e-mail.",
+        "provider_description": "Permiteți membrilor să se conecteze sau să se înregistreze în Beehive cu conturile lor {provider}.",
+        "provider_details": "Date de la {provider} pentru Beehive",
+        "app_details": "Date de la Beehive pentru {provider}"
+      },
+      "email": {
+        "title": "E-mailuri securizate din propria instanță",
+        "description": "Beehive poate trimite e-mailuri dumneavoastră și utilizatorilor dumneavoastră prin propriul server de e-mail.",
+        "test_first": "Efectuați configurarea mai jos și testați setările înainte de a le salva.",
+        "warning": "Setările greșite pot duce la e-mailuri returnate și la erori."
+      },
+      "ai": {
+        "title": "Funcții de IA pentru toate spațiile de lucru",
+        "description": "Configurați datele de acces la API-ul de IA pentru a activa funcțiile de IA în toate spațiile de lucru."
+      }
+    },
+    "maintenance": {
+      "title": "Beehive nu a pornit corect",
+      "description": "Este posibil ca unele servicii să nu fi pornit. Verificați jurnalele containerelor pentru a găsi și a remedia problema."
+    },
+    "not_ready": {
+      "title": "Bine ați venit în Beehive",
+      "description": "Configurați instanța și creați primul spațiu de lucru pentru a începe să gestionați proiecte și activități."
+    },
+    "error": {
+      "description": "Reîncărcați pagina pentru a încerca din nou.",
+      "reload": "Reîncarcă"
+    }
+  }
+}

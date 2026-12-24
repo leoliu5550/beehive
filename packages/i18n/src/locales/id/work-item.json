@@ -205,6 +205,10 @@
       "estimate_hint": "Kosongkan untuk menghapus perkiraan.",
       "time_spent_hint": "Awali dengan tanda minus untuk mengurangi waktu.",
       "duration_invalid": "Masukkan durasi seperti {example}, menggunakan mo, w, d, h, dan m."
+    },
+    "activity": {
+      "set_state": "mengatur status menjadi {state}.",
+      "set_state_for": "mengatur status {item} menjadi {state}."
     }
   },
   "sub_work_item": {
