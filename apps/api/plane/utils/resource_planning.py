@@ -54,6 +54,11 @@ def taken_bookings(slug):
     return bookings(slug).filter(project__archived_at__isnull=True, is_member_active=True)
 
 
+def open_bookings(slug):
+    """The positions that nobody has yet"""
+    return bookings(slug).filter(project__archived_at__isnull=True, member__isnull=True)
+
+
 def in_range(queryset, start=None, end=None):
     if start:
         queryset = queryset.filter(end_date__gte=start)
@@ -67,25 +72,34 @@ def days_in_range(booking, start, end):
     return matching_days(max(booking.start_date, start), min(booking.end_date, end), booking.weekdays)
 
 
-def project_descriptions(project_ids, own_project_id):
-    """What a project admin may know of the projects that take a person's time"""
-    projects = Project.objects.filter(id__in=project_ids).select_related("project_lead")
-    admins = defaultdict(list)
-    for project_id, name in (
+def project_leads(projects):
+    """The users who lead each project, by project id: its lead or, without one, its admins.
+
+    Select project_lead__avatar_asset with the projects, or each costs a query.
+    """
+    leads = {project.id: [project.project_lead] if project.project_lead else [] for project in projects}
+    for admin in (
         ProjectMember.objects.filter(
-            project_id__in=project_ids,
+            project_id__in=[project_id for project_id, users in leads.items() if not users],
             role=ROLE.ADMIN.value,
             is_active=True,
             member__is_bot=False,
         )
-        .order_by("member__display_name")
-        .values_list("project_id", "member__display_name")
+        .select_related("member__avatar_asset")
+        .order_by("member__display_name", "member_id")
     ):
-        admins[project_id].append(name)
+        leads[admin.project_id].append(admin.member)
+    return leads
+
+
+def project_descriptions(project_ids, own_project_id):
+    """What a project admin may know of the projects that take a person's time"""
+    projects = Project.objects.filter(id__in=project_ids).select_related("project_lead__avatar_asset")
+    leads = project_leads(projects)
     return {
         project.id: {
             "project_name": project.name,
-            "managers": [project.project_lead.display_name] if project.project_lead else admins[project.id],
+            "managers": [user.display_name for user in leads[project.id]],
             "is_this_project": project.id == own_project_id,
         }
         for project in projects
