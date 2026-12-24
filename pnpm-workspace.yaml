@@ -251,9 +251,6 @@ overrides:
   markdown-it: 14.3.3
   rollup: 4.59.0
   "minimatch@3": 3.1.4
-  # GHSA-g3hv-75wg-m249 has no 10.x fix. Only eslint (react-doctor peer) asks for ^10, and it
-  # uses just new Minimatch(), .match() and .pattern, which 11.x keeps. CVE-2026-140008 fixed in 11.0.7.
-  "minimatch@10": 11.0.10
   serialize-javascript: 7.0.5
   "ajv@6": 6.14.0
   "ajv@8": 8.18.0
@@ -287,8 +284,8 @@ overrides:
   linkify-it: 5.0.2
   # EXACT pin, bump the number. CVE-2026-111181 fixed in 1.20.9.
   body-parser: 1.20.9
-  # eslint-plugin-react-hooks declares zod ^3.25.0 || ^4.0.0; keep it on the catalog's 4.x
-  # (CVE-2023-54404 has no 3.x fix, and the runtime images copy node_modules wholesale).
+  # Keep every consumer on the catalog's 4.x (CVE-2023-54404 has no 3.x fix, and the
+  # runtime images copy node_modules wholesale).
   zod: "catalog:"
   tmp: 0.2.7
   form-data: 4.0.6
@@ -306,13 +303,6 @@ overrides:
   # (babel/postcss/vite), but the runtime images copy node_modules wholesale, so
   # it lands in the scanned surface.
   browserslist: ">=4.28.7"
-  # CVE-2026-114141/114143/114144 (parser CPU DoS) cover every toml <= 5.0.0, so
-  # there is no 4.x fix and the old "<5" cap has to move. toml arrives only via
-  # react-doctor -> effect (declares ^4.1.1), whose sole use is Toml.parse() in
-  # effect/unstable/cli; 5.x keeps that API and only throws on integers beyond
-  # Number.MAX_SAFE_INTEGER instead of silently rounding them. Supersedes the
-  # 4.1.2 / 4.2.0 floors for CVE-2026-63376 and CVE-2026-77465.
-  toml: ">=5.0.1 <6"
   # The lockfile predates the 2026-10-05 advisories below.
   # serve 14.2.5 pins compression 1.8.1 exactly; CVE-2026-87776 fixed in 1.8.2.
   compression: "catalog:"
