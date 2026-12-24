@@ -1563,7 +1563,13 @@ def issue_activity(
     notification=False,
     origin=None,
     intake=None,
+    from_gitlab=False,
+    gitlab_name=None,
 ):
+    """
+    from_gitlab is for changes the GitLab sync brought, which are not pushed back. gitlab_name is the name of the
+    person who changed the state there, when they have no Plane account to be the actor.
+    """
     try:
         issue_activities = []
 
@@ -1630,6 +1636,11 @@ def issue_activity(
                 epoch=epoch,
             )
 
+        if gitlab_name:
+            for activity in issue_activities:
+                if activity.field == "state":
+                    activity.comment = f"{gitlab_name} (GitLab) updated the state to"
+
         # Save all the values to database
         issue_activities_created = IssueActivity.objects.bulk_create(issue_activities)
 
@@ -1648,6 +1659,8 @@ def issue_activity(
                 current_instance=current_instance,
             )
 
+        if from_gitlab:
+            return
         if issue_id is not None and issue:
             queue_gitlab_push(project_id=project_id, issue_id=issue_id, actor_id=actor_id)
         elif type.startswith("comment_reaction."):

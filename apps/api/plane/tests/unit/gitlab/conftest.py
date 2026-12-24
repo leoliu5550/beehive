@@ -40,12 +40,16 @@ class FakeGitlab:
                 "name": path,
                 "path_with_namespace": f"group/{path}",
                 "web_url": f"https://gitlab.example.com/group/{path}",
+                "namespace": {"id": group_id, "kind": "group"},
             }
-            for project_id, path in ((100, "app"), (200, "sub/docs"))
+            for project_id, path, group_id in ((100, "app", 7), (200, "sub/docs", 8))
         }
         self.all_issues = {}
         self.all_notes = {}
         self.all_milestones = []
+        # {label id: label}, where owner is (type, id). Group 1 is above group 7, the source, and group 8 below it.
+        self.all_labels = {}
+        self.all_events = {}
         self.gitlab_members = [TOKEN_USER, ALICE, STRANGER]
         self.files = {}
         # {(issue id, note id or None): {(user id, name)}}
@@ -56,6 +60,8 @@ class FakeGitlab:
         self.writes = []
         # Requests about a single issue
         self.reads = []
+        # Requests about labels, and about who owns them
+        self.label_reads = []
         self.failing = {}
         self.ids = itertools.count(1000)
 
@@ -81,12 +87,67 @@ class FakeGitlab:
             "time_stats": {"time_estimate": 0, "total_time_spent": 0},
             **values,
         }
+        self._events_of(issue, issue["labels"], [], issue["author"])
         self.all_issues[issue["id"]] = issue
         self.all_notes[issue["id"]] = {}
         return issue
 
-    def edit(self, item, **values):
+    def edit(self, item, by=ALICE, **values):
+        if "labels" in values:
+            self._events_of(item, values["labels"], item["labels"], by)
+        if "title" in item and values.get("state", item["state"]) != item["state"]:
+            kind = "closed" if values["state"] == "closed" else "reopened"
+            self._event(item, "state", {"state": kind, "user": by})
         item.update({"updated_at": timezone.now().isoformat(), **values})
+
+    def add_label(self, name, owner=("group", 7), color="#112233", description=None):
+        label = {"id": next(self.ids), "name": name, "color": color, "description": description, "owner": owner}
+        self.all_labels[label["id"]] = label
+        return label
+
+    def rename_label(self, label, name):
+        """The issues that have it show its new name, and get no new date"""
+        for issue in self._with_label(label):
+            issue["labels"] = [name if known == label["name"] else known for known in issue["labels"]]
+        label["name"] = name
+
+    def remove_label(self, label):
+        for issue in self._with_label(label):
+            issue["labels"] = [known for known in issue["labels"] if known != label["name"]]
+        del self.all_labels[label["id"]]
+
+    def _with_label(self, label):
+        for issue in self.all_issues.values():
+            if label["name"] in issue["labels"] and self._label_named(issue["project_id"], label["name"]) is label:
+                yield issue
+
+    def label_names(self, *owner):
+        return {label["name"] for label in self.all_labels.values() if not owner or label["owner"] == owner}
+
+    def _visible_owners(self, project_id):
+        below = [("group", 8)] if project_id == 200 else []
+        return [("group", 7), *below, ("project", project_id), ("group", 1)]
+
+    def _label_named(self, project_id, name):
+        for owner in self._visible_owners(project_id):
+            for label in self.all_labels.values():
+                if (label["name"], label["owner"]) == (name, owner):
+                    return label
+        return None
+
+    def _details_of(self, project_id, name):
+        # As if it had always been there
+        found = self._label_named(project_id, name) or self.add_label(name)
+        return {key: found[key] for key in ("id", "name", "color", "description")}
+
+    def _event(self, issue, kind, event):
+        self.all_events.setdefault((issue["id"], kind), []).append({"id": next(self.ids), **event})
+
+    def _events_of(self, issue, new, old, by):
+        for action, names in (("add", set(new) - set(old)), ("remove", set(old) - set(new))):
+            for name in sorted(names):
+                label = self._details_of(issue["project_id"], name)
+                self._event(issue, "label", {"action": action, "label": label, "user": by})
 
     def add_note(self, issue, body, author=ALICE, **values):
         note = {
@@ -144,7 +205,12 @@ class FakeGitlab:
 
     def _listed(self, issue):
         notes = self.all_notes[issue["id"]].values()
-        return {**issue, "user_notes_count": sum(not note["system"] for note in notes)}
+        labels = [self._details_of(issue["project_id"], name) for name in issue["labels"]]
+        return {**issue, "labels": labels, "user_notes_count": sum(not note["system"] for note in notes)}
+
+    def _answered(self, issue):
+        """An answer to a change only names the labels"""
+        return {**self._listed(issue), "labels": list(issue["labels"])}
 
     def projects(self, source_type, source_id):
         return [p for p in self.gitlab_projects.values() if source_type == "group" or p["id"] == source_id]
@@ -160,7 +226,92 @@ class FakeGitlab:
                 yield self._listed(issue)
 
     def source(self, source_type, source_id):
-        return {"id": source_id, "full_path": "group"}
+        self.label_reads.append("source")
+        if source_type == "project":
+            if source_id not in self.gitlab_projects:
+                raise GitlabError("GitLab answered 404", status_code=404)
+            return self.gitlab_projects[source_id]
+        path, parent = {1: ("above", None), 7: ("above/group", 1), 8: ("above/group/sub", 7)}[source_id]
+        return {"id": source_id, "full_path": path, "parent_id": parent}
+
+    def labels(self, source_type, source_id):
+        self.label_reads.append("labels")
+        if error := self.failing.get("labels"):
+            raise error
+        mine = {("project", source_id)} if source_type == "project" else {("group", 7), ("group", 8)}
+        if source_type == "group":
+            mine |= {("project", project_id) for project_id in self.gitlab_projects}
+        above = {("group", 1)} if source_type == "group" else {("group", 7), ("group", 1)}
+        ours, inherited = [], []
+        for label in self.all_labels.values():
+            given = {key: value for key, value in label.items() if key != "owner"}
+            if label["owner"] in mine:
+                ours.append(dict(label) if label["owner"] == (source_type, source_id) else given)
+            elif label["owner"] in above:
+                inherited.append(given)
+        return ours, inherited
+
+    def label_owners(self, group_path):
+        self.label_reads.append("label_owners")
+        return {label_id: label["owner"] for label_id, label in self.all_labels.items() if label["owner"][1] != 1}
+
+    def own_group_labels(self, group_id):
+        return [label for label in self.all_labels.values() if label["owner"] == ("group", group_id)]
+
+    def label(self, owner_type, owner_id, label_id):
+        label = self.all_labels.get(label_id)
+        if error := self.failing.get("label"):
+            raise error
+        if owner_type == "project":
+            is_visible = label and label["owner"] in self._visible_owners(owner_id)
+            return {**label, "is_project_label": label["owner"][0] == "project"} if is_visible else None
+        return label if label and label["owner"] == (owner_type, owner_id) else None
+
+    def find_label(self, source_type, source_id, name):
+        assert source_type == "project"
+        label = self._label_named(source_id, name)
+        if label is None:
+            return None
+        given = {key: value for key, value in label.items() if key != "owner"}
+        return {**given, "is_project_label": label["owner"][0] == "project"}
+
+    def create_label(self, owner_type, owner_id, data):
+        self._write("create_label", data["name"])
+        assert "," not in data["name"]
+        return dict(self.add_label(data["name"], (owner_type, owner_id), data["color"], data.get("description")))
+
+    def update_label(self, owner_type, owner_id, label_id, data):
+        self._write("update_label", data)
+        label = self.label(owner_type, owner_id, label_id)
+        if label is None:
+            return None
+        label = self.all_labels[label_id]
+        assert label["owner"] == (owner_type, owner_id)
+        if "new_name" in data:
+            above = {("group", 7): {("group", 1)}}.get(label["owner"], {("group", 1), ("group", 7)})
+            if any(known["name"] == data["new_name"] and known["owner"] in above for known in self.all_labels.values()):
+                raise GitlabError("already exists at group level", status_code=400)
+            self.rename_label(label, data["new_name"])
+        label["color"] = data.get("color", label["color"])
+        return dict(label)
+
+    def delete_label(self, owner_type, owner_id, label_id):
+        self._write("delete_label", label_id)
+        label = self.all_labels[label_id]
+        assert label["owner"] == (owner_type, owner_id)
+        self.remove_label(label)
+
+    def label_events(self, project_id, iid):
+        return self._read_events(project_id, iid, "label")
+
+    def state_events(self, project_id, iid):
+        return self._read_events(project_id, iid, "state")
+
+    def _read_events(self, project_id, iid, kind):
+        self.reads.append(f"{kind}_events")
+        if error := self.failing.get("events"):
+            raise error
+        return self.all_events.get((self._find(project_id, iid)["id"], kind), [])
 
     def _details(self, issue):
         def awards(note_id):
@@ -216,6 +367,10 @@ class FakeGitlab:
 
     def issue(self, project_id, iid):
         self.reads.append("issue")
+        return self._answered(self._find(project_id, iid))
+
+    def issue_with_labels(self, project_id, iid):
+        self.reads.append("issue")
         return self._listed(self._find(project_id, iid))
 
     def own_issues(self, project_id, created_after):
@@ -225,6 +380,10 @@ class FakeGitlab:
         data = dict(data)
         if "labels" in data:
             data["labels"] = [name for name in data["labels"].split(",") if name]
+        if "add_labels" in data or "remove_labels" in data:
+            added, removed = (data.pop(key, "").split(",") for key in ("add_labels", "remove_labels"))
+            kept = [name for name in issue["labels"] if name not in removed]
+            data["labels"] = kept + [name for name in added if name and name not in kept]
         if "assignee_ids" in data:
             # GitLab Free keeps only the first
             first = data.pop("assignee_ids")[:1]
@@ -236,8 +395,8 @@ class FakeGitlab:
             data["due_date"] = data["due_date"] or None
         if event := data.pop("state_event", None):
             data["state"] = {"close": "closed", "reopen": "opened"}[event]
-        self.edit(issue, **data)
-        return self._listed(issue)
+        self.edit(issue, by=TOKEN_USER, **data)
+        return self._answered(issue)
 
     def create_issue(self, project_id, data):
         self._write("create_issue", project_id, data)

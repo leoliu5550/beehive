@@ -38,7 +38,8 @@
       "label_max_char": "Labelnaam mag niet langer zijn dan 255 tekens",
       "toast": {
         "error": "Fout bij het bijwerken van het label"
-      }
+      },
+      "gitlab_delete_note": "Dit project wordt gesynchroniseerd met GitLab. Het label wordt daar ook verwijderd als het bij {source} hoort. Een label van een bovenliggende groep blijft in GitLab staan."
     },
     "estimates": {
       "heading": "Inschattingen",
@@ -241,6 +242,21 @@
         "description": "Werkitems die gekoppeld zijn aan issues buiten de nieuwe bron blijven in Plane, maar worden niet meer gesynchroniseerd en niet in de nieuwe bron aangemaakt. Alle bestaande issues van de nieuwe bron worden geïmporteerd.",
         "button": "Bron wijzigen",
         "loading": "Bezig met opslaan"
+      },
+      "state_labels": {
+        "heading": "Labels voor statussen",
+        "description": "In GitLab geeft een label de status van een werkitem aan. Als dat label in GitLab wordt gewijzigd, ook door de issue op een bord te verplaatsen, krijgt het werkitem de bijbehorende status. Als je hier een ander label kiest, krijgen de issues dat bij de volgende synchronisatie.",
+        "picker": "GitLab-label voor {state}",
+        "just_open": "Geen label, alleen open",
+        "just_closed": "Geen label, alleen gesloten",
+        "reset": "Standaardwaarde herstellen voor {state}",
+        "inherited": "Bovenliggende groep",
+        "empty": "Er zijn nog geen labels in GitLab.",
+        "no_states": "Dit project heeft geen statussen.",
+        "load_error": "De labels voor de statussen konden niet worden geladen.",
+        "save": "Labels opslaan",
+        "saved": "Labels voor statussen opgeslagen",
+        "save_error": "De labels konden niet worden opgeslagen"
       },
       "toast": {
         "started": "Synchronisatie gestart",

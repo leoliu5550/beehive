@@ -8,10 +8,13 @@ import { API_BASE_URL } from "@plane/constants";
 import type {
   TGitlabConnection,
   TGitlabConnectionPayload,
+  TGitlabLabel,
   TGitlabProjectSync,
   TGitlabProjectSyncPayload,
   TGitlabSource,
   TGitlabSourceType,
+  TGitlabStateLabel,
+  TGitlabStateLabelChoice,
   TGitlabWorkItem,
   TGitlabWorkItemPayload,
 } from "@plane/types";
@@ -101,6 +104,36 @@ export class GitlabService extends APIService {
   async runProjectSync(workspaceSlug: string, projectId: string): Promise<void> {
     return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/run/`)
       .then(() => undefined)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async searchLabels(workspaceSlug: string, projectId: string, search: string): Promise<TGitlabLabel[]> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/labels/`, {
+      params: { search },
+    })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async getStateLabels(workspaceSlug: string, projectId: string): Promise<TGitlabStateLabel[]> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/states/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async updateStateLabels(
+    workspaceSlug: string,
+    projectId: string,
+    states: TGitlabStateLabelChoice[]
+  ): Promise<TGitlabStateLabel[]> {
+    return this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/states/`, { states })
+      .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;
       });

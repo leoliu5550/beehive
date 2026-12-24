@@ -38,7 +38,8 @@
       "label_max_char": "Tên nhãn không nên vượt quá 255 ký tự",
       "toast": {
         "error": "Đã xảy ra lỗi khi cập nhật nhãn"
-      }
+      },
+      "gitlab_delete_note": "Dự án này đồng bộ với GitLab. Nhãn cũng sẽ bị xóa ở đó nếu thuộc về {source}. Nhãn từ nhóm cấp trên vẫn được giữ lại trên GitLab."
     },
     "estimates": {
       "heading": "Ước tính",
@@ -241,6 +242,21 @@
         "description": "Các mục công việc liên kết với issue nằm ngoài nguồn mới vẫn ở lại Plane nhưng ngừng đồng bộ và không được tạo trong nguồn mới. Tất cả issue hiện có của nguồn mới sẽ được nhập.",
         "button": "Thay đổi nguồn",
         "loading": "Đang lưu"
+      },
+      "state_labels": {
+        "heading": "Nhãn cho trạng thái",
+        "description": "Trên GitLab, trạng thái của mục công việc được thể hiện bằng một nhãn. Khi nhãn đó được thay đổi trên GitLab, kể cả khi di chuyển issue trên bảng, mục công việc sẽ chuyển sang trạng thái tương ứng. Nếu bạn chọn nhãn khác tại đây, nhãn của các issue sẽ được thay đổi trong lần đồng bộ tiếp theo.",
+        "picker": "Nhãn GitLab cho {state}",
+        "just_open": "Không có nhãn, chỉ hiển thị là mở",
+        "just_closed": "Không có nhãn, chỉ hiển thị là đóng",
+        "reset": "Quay về mặc định cho {state}",
+        "inherited": "Nhóm cấp trên",
+        "empty": "Chưa có nhãn nào trên GitLab.",
+        "no_states": "Dự án này không có trạng thái nào.",
+        "load_error": "Không thể tải nhãn cho các trạng thái.",
+        "save": "Lưu nhãn",
+        "saved": "Đã lưu nhãn cho trạng thái",
+        "save_error": "Không thể lưu nhãn"
       },
       "toast": {
         "started": "Đã bắt đầu đồng bộ",

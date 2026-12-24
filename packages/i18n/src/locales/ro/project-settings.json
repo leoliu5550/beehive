@@ -38,7 +38,8 @@
       "label_max_char": "Numele etichetei nu trebuie să depășească 255 de caractere",
       "toast": {
         "error": "Eroare la actualizarea etichetei"
-      }
+      },
+      "gitlab_delete_note": "Acest proiect se sincronizează cu GitLab. Eticheta este ștearsă și acolo dacă aparține de {source}. O etichetă dintr-un grup superior rămâne în GitLab."
     },
     "estimates": {
       "heading": "Estimări",
@@ -241,6 +242,21 @@
         "description": "Activitățile asociate cu tichete din afara noii surse rămân în Plane, dar nu mai sunt sincronizate și nu sunt create în noua sursă. Toate tichetele existente din noua sursă sunt importate.",
         "button": "Schimbă sursa",
         "loading": "Se salvează"
+      },
+      "state_labels": {
+        "heading": "Etichete pentru stări",
+        "description": "În GitLab, o etichetă arată starea unei activități. Dacă eticheta este schimbată în GitLab, inclusiv prin mutarea tichetului pe un panou, activitatea trece în starea corespunzătoare. Dacă alegeți aici altă etichetă, tichetele o primesc la următoarea sincronizare.",
+        "picker": "Eticheta GitLab pentru {state}",
+        "just_open": "Fără etichetă, doar deschis",
+        "just_closed": "Fără etichetă, doar închis",
+        "reset": "Revenire la valoarea implicită pentru {state}",
+        "inherited": "Grup superior",
+        "empty": "Nu există încă etichete în GitLab.",
+        "no_states": "Acest proiect nu are stări.",
+        "load_error": "Etichetele pentru stări nu au putut fi încărcate.",
+        "save": "Salvează etichetele",
+        "saved": "Etichetele pentru stări au fost salvate",
+        "save_error": "Etichetele nu au putut fi salvate"
       },
       "toast": {
         "started": "Sincronizarea a pornit",

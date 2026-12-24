@@ -20,6 +20,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 import { useGitlabConnection, useGitlabProjectSync } from "@/hooks/use-gitlab";
 // local imports
 import { GitlabLoadError } from "./load-error";
+import { GitlabStateLabels } from "./state-labels";
 import { GitlabSyncFields } from "./sync-fields";
 import { GitlabSyncStatus } from "./sync-status";
 import { useGitlabSyncForm } from "./use-sync-form";
@@ -162,6 +163,15 @@ export const GitlabProjectSyncRoot = observer(function GitlabProjectSyncRoot(pro
         sync={sync}
         onSaved={(saved) => void mutateSync(saved, { revalidate: false })}
       />
+      {sync && (
+        <GitlabStateLabels
+          // what was chosen from the labels of one source does not apply to another
+          key={`${sync.source_type}_${sync.source_id}`}
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          sync={sync}
+        />
+      )}
     </div>
   );
 });

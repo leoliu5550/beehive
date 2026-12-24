@@ -142,6 +142,7 @@ from .gitlab import (
     GitlabConnectionWriteSerializer,
     GitlabProjectSyncSerializer,
     GitlabProjectSyncWriteSerializer,
+    GitlabStateLabelsWriteSerializer,
     GitlabTimeWriteSerializer,
     GitlabWorkItemSerializer,
 )

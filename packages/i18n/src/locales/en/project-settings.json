@@ -38,7 +38,8 @@
       "label_max_char": "Label name should not exceed 255 characters",
       "toast": {
         "error": "Error while updating the label"
-      }
+      },
+      "gitlab_delete_note": "This project syncs with GitLab. The label is also deleted there if it belongs to {source}. A label from an upper group stays in GitLab."
     },
     "estimates": {
       "heading": "Estimates",
@@ -241,6 +242,21 @@
         "description": "Work items linked to issues outside the new source stay in Plane but stop syncing, and they are not created in the new source. All existing issues of the new source are imported.",
         "button": "Change source",
         "loading": "Saving"
+      },
+      "state_labels": {
+        "heading": "Labels for states",
+        "description": "A label shows the state of a work item in GitLab. Changing that label in GitLab, also by moving the issue on a board, moves the work item to the matching state. If you choose another label here, issues are relabeled with the next sync.",
+        "picker": "GitLab label for {state}",
+        "just_open": "No label, just open",
+        "just_closed": "No label, just closed",
+        "reset": "Back to the default for {state}",
+        "inherited": "Upper group",
+        "empty": "There are no labels in GitLab yet.",
+        "no_states": "This project has no states.",
+        "load_error": "The labels for the states could not be loaded.",
+        "save": "Save labels",
+        "saved": "Labels for states saved",
+        "save_error": "The labels could not be saved"
       },
       "toast": {
         "started": "Sync started",

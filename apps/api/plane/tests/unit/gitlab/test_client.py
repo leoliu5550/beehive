@@ -239,3 +239,80 @@ def test_emoji_names():
     assert emoji_code("thumbsup") == "128077-65039" and emoji_code("company-logo") is None
     for name in ("heart", "rocket", "thumbsup_tone3", "flag_tw"):
         assert emoji_name(emoji_code(name)) == name
+
+
+class TestLabels:
+    """GitLab takes a number for a name when no label has that id, and a project's path also reaches group labels"""
+
+    @pytest.mark.parametrize("answer, status", [({"id": 9, "name": "8"}, 200), ({"message": "Not Found"}, 404)])
+    def test_only_the_label_of_that_id(self, fetch, client, answer, status):
+        fetch.return_value = json_response(answer, status)
+        assert client.label("group", 1, 8) is None
+        assert client.update_label("group", 1, 8, {"color": "#000000"}) is None
+        client.delete_label("group", 1, 8)
+        assert {call.args[0] for call in fetch.call_args_list} == {"GET"}
+
+    @pytest.mark.parametrize("is_project_label", [True, False])
+    def test_only_a_label_of_the_project_itself(self, fetch, client, is_project_label):
+        fetch.return_value = json_response({"id": 8, "name": "bug", "is_project_label": is_project_label})
+        client.delete_label("project", 1, 8)
+        assert [call.args[0] for call in fetch.call_args_list] == (["GET", "DELETE"] if is_project_label else ["GET"])
+
+    def test_an_error_is_not_a_missing_label(self, fetch, client):
+        fetch.return_value = json_response({}, 500)
+        with pytest.raises(GitlabError):
+            client.label("group", 1, 8)
+
+    def test_of_a_group(self, client, mocker, monkeypatch):
+        monkeypatch.setattr("plane.utils.gitlab.client.PAGE_SIZE", 2)
+        own, below, more, above = ({"id": number, "name": str(number)} for number in range(1, 5))
+
+        def answer(method, path, params):
+            found = [own, below, more] if params.get("include_ancestor_groups") == "false" else [own, above]
+            start = (params["page"] - 1) * 2
+            return found[start : start + 2]
+
+        mocker.patch.object(client, "request", side_effect=answer)
+        ours, inherited = client.labels("group", 7)
+        assert ours == [{**own, "owner": ("group", 7)}, below, more]
+        assert inherited == [above]
+
+    def test_of_a_project(self, client, mocker):
+        own, above = {"id": 1, "is_project_label": True}, {"id": 2, "is_project_label": False}
+        mocker.patch.object(client, "request", return_value=[own, above])
+        assert client.labels("project", 5) == ([{**own, "owner": ("project", 5)}], [above])
+
+    def test_owners(self, client, mocker):
+        def node(kind, number, labels, has_more=False):
+            nodes = [{"id": f"gid://gitlab/{label}"} for label in labels]
+            page = {"pageInfo": {"hasNextPage": has_more}, "nodes": nodes}
+            return {"id": f"gid://gitlab/{kind}/{number}", "labels": page}
+
+        def page(items, nodes, after=None):
+            info = {"hasNextPage": bool(after), "endCursor": after}
+            return {"group": {items: {"pageInfo": info, "nodes": nodes}}}
+
+        answers = [
+            page("descendantGroups", [node("Group", 2, ["GroupLabel/20", "ProjectLabel/30"])]),
+            page("projects", [node("Project", 3, ["ProjectLabel/30", "GroupLabel/20"])], "next"),
+            page("projects", [node("Project", 4, ["ProjectLabel/40"], has_more=True)]),
+        ]
+        mocker.patch.object(client, "graphql", side_effect=answers)
+        rest = [{"id": 40, "is_project_label": True}, {"id": 41, "is_project_label": True}]
+        mocker.patch.object(client, "pages", return_value=[*rest, {"id": 20, "is_project_label": False}])
+        owners = {20: ("group", 2), 30: ("project", 3), 40: ("project", 4), 41: ("project", 4)}
+        assert client.label_owners("a/b") == owners
+
+    def test_search(self, client, mocker):
+        own, above = {"id": 1, "name": "a"}, {"id": 2, "name": "b"}
+        request = mocker.patch.object(client, "request", side_effect=[[own, above], [own]])
+        found = client.search_labels("group", 7, "x")
+        assert [(label["name"], label["is_inherited"]) for label in found] == [("a", False), ("b", True)]
+        assert request.call_args.args[2]["per_page"] == 100
+
+    def test_an_issue_that_is_gone(self, client, mocker):
+        error = GitlabError("GitLab answered 404", status_code=404)
+        mocker.patch.object(client, "request", side_effect=[[], error])
+        with pytest.raises(GitlabError) as raised:
+            client.issue_with_labels(1, 2)
+        assert raised.value.status_code == 404

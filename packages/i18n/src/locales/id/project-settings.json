@@ -38,7 +38,8 @@
       "label_max_char": "Nama label tidak boleh lebih dari 255 karakter",
       "toast": {
         "error": "Kesalahan saat memperbarui label"
-      }
+      },
+      "gitlab_delete_note": "Proyek ini disinkronkan dengan GitLab. Label juga dihapus di sana jika milik {source}. Label dari grup induk tetap ada di GitLab."
     },
     "estimates": {
       "heading": "Perkiraan",
@@ -241,6 +242,21 @@
         "description": "Item kerja yang tertaut ke issue di luar sumber baru tetap berada di Plane, tetapi tidak lagi disinkronkan dan tidak dibuat di sumber baru. Semua issue yang ada di sumber baru akan diimpor.",
         "button": "Ubah sumber",
         "loading": "Menyimpan"
+      },
+      "state_labels": {
+        "heading": "Label untuk status",
+        "description": "Di GitLab, status item kerja ditunjukkan oleh sebuah label. Jika label itu diubah di GitLab, termasuk dengan memindahkan issue di papan, item kerja berpindah ke status yang sesuai. Jika Anda memilih label lain di sini, label pada issue akan diganti saat sinkronisasi berikutnya.",
+        "picker": "Label GitLab untuk {state}",
+        "just_open": "Tanpa label, hanya terbuka",
+        "just_closed": "Tanpa label, hanya tertutup",
+        "reset": "Kembalikan ke bawaan untuk {state}",
+        "inherited": "Grup induk",
+        "empty": "Belum ada label di GitLab.",
+        "no_states": "Proyek ini tidak memiliki status.",
+        "load_error": "Label untuk status tidak dapat dimuat.",
+        "save": "Simpan label",
+        "saved": "Label untuk status disimpan",
+        "save_error": "Label tidak dapat disimpan"
       },
       "toast": {
         "started": "Sinkronisasi dimulai",

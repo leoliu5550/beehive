@@ -7,13 +7,14 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
-// types
-import { setToast } from "@plane/blocks/toast";
-import type { IIssueLabel } from "@plane/types";
-// ui
+// plane imports
 import { ConfirmDialog } from "@plane/blocks/dialog";
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
+import type { IIssueLabel } from "@plane/types";
 // hooks
 import { useLabel } from "@/hooks/store/use-label";
+import { useActiveGitlabSync } from "@/hooks/use-gitlab";
 
 type Props = {
   isOpen: boolean;
@@ -25,8 +26,12 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
   const { isOpen, onClose, data } = props;
   // router
   const { workspaceSlug, projectId } = useParams();
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { deleteLabel } = useLabel();
+  // data, read before the dialog opens so that it does not wait for it
+  const gitlabSync = useActiveGitlabSync(workspaceSlug?.toString(), projectId?.toString());
   // states
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
 
@@ -68,6 +73,11 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
         <>
           Are you sure you want to delete <span className="font-medium text-primary">{data?.name}</span>? This will
           remove the label from all the work item and from any views where the label is being filtered upon.
+          {gitlabSync && (
+            <span className="mt-2 block">
+              {t("project_settings.labels.gitlab_delete_note", { source: gitlabSync.source_path })}
+            </span>
+          )}
         </>
       }
     />

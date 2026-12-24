@@ -15,6 +15,8 @@ from plane.utils.url_security import pinned_fetch, read_capped_body
 TIMEOUT_SECONDS = 20
 PAGE_SIZE = 100
 MAX_RESPONSE_BYTES = 20 * 1024 * 1024
+# Labels of a group: also those of its subgroups and of all their projects
+BELOW = {"include_descendant_groups": "true", "only_group_labels": "false"}
 
 # Awards are the one thing of an issue that REST only gives for each issue and each note
 AWARDS = "awardEmoji { nodes { name user { id } } }"
@@ -192,11 +194,11 @@ class GitlabClient:
 
     # Issues
     def issues(self, source_type, source_id, updated_after=None):
-        """Yield issues by last update, oldest first"""
+        """Yield issues by last update, oldest first, with the id of each of their labels"""
         after, page, seen = updated_after.isoformat() if updated_after else None, 1, set()
         while True:
             params = {"scope": "all", "state": "all", "order_by": "updated_at", "sort": "asc"}
-            params.update({"per_page": PAGE_SIZE, "page": page})
+            params.update({"per_page": PAGE_SIZE, "page": page, "with_labels_details": "true"})
             if after:
                 params["updated_after"] = after
             items = self.request("GET", f"{source_type}s/{source_id}/issues", params)
@@ -214,6 +216,16 @@ class GitlabClient:
 
     def issue(self, project_id, iid):
         return self.request("GET", f"projects/{project_id}/issues/{iid}")
+
+    def issue_with_labels(self, project_id, iid):
+        """The issue as issues() gives it. Asked for alone, GitLab only names its labels."""
+        params = {"iids[]": iid, "scope": "all", "state": "all", "with_labels_details": "true"}
+        found = self.request("GET", f"projects/{project_id}/issues", params)
+        if found:
+            return found[0]
+        # Tells whether it is gone, or raises why it cannot be read
+        self.issue(project_id, iid)
+        raise GitlabError("GitLab did not list the issue")
 
     def own_issues(self, project_id, created_after):
         """Issues the token's user created"""
@@ -238,6 +250,127 @@ class GitlabClient:
 
     def delete_note(self, project_id, iid, note_id):
         return self.request("DELETE", f"projects/{project_id}/issues/{iid}/notes/{note_id}")
+
+    # Labels
+    def labels(self, source_type, source_id):
+        """
+        (labels of the source, inherited labels). The first are those of a project, or those of a group, its subgroups
+        and their projects. Those that belong to the source itself have an "owner" key.
+        """
+        if source_type == "project":
+            found = {label["id"]: label for label in self.pages(f"projects/{source_id}/labels")}
+            ours = [{**label, "owner": ("project", source_id)} for label in found.values() if label["is_project_label"]]
+            return ours, [label for label in found.values() if not label["is_project_label"]]
+        # First, so that one made meanwhile is not taken for inherited
+        groups = {label["id"]: label for label in self.pages(f"groups/{source_id}/labels")}
+        ours = {}
+        for label in self.pages(f"groups/{source_id}/labels", {**BELOW, "include_ancestor_groups": "false"}):
+            ours[label["id"]] = {**label, "owner": ("group", source_id)} if label["id"] in groups else label
+        return list(ours.values()), [label for label_id, label in groups.items() if label_id not in ours]
+
+    def search_labels(self, source_type, source_id, search):
+        """The first labels of the source by name, each with is_inherited"""
+        params = {"per_page": PAGE_SIZE, **({"search": search} if search else {})}
+        if source_type == "project":
+            found = self.request("GET", f"projects/{source_id}/labels", params)
+            return [{**label, "is_inherited": not label["is_project_label"]} for label in found]
+        found = self.request("GET", f"groups/{source_id}/labels", {**params, **BELOW})
+        # Both are sorted by name, so what is of the source among the first is also among the first here
+        ours = self.request(
+            "GET", f"groups/{source_id}/labels", {**params, **BELOW, "include_ancestor_groups": "false"}
+        )
+        ours = {label["id"] for label in ours}
+        return [{**label, "is_inherited": label["id"] not in ours} for label in found]
+
+    def find_label(self, source_type, source_id, name):
+        """A label by its exact name, inherited ones included, or None"""
+        params = BELOW if source_type == "group" else {}
+        found = self.pages(f"{source_type}s/{source_id}/labels", {**params, "search": name})
+        return next((label for label in found if label["name"] == name), None)
+
+    def label(self, owner_type, owner_id, label_id):
+        """A label by its id, or None when the project or group has none, not even an inherited one"""
+        try:
+            label = self.request("GET", f"{owner_type}s/{owner_id}/labels/{label_id}")
+        except GitlabError as e:
+            if e.status_code != 404:
+                raise
+            return None
+        # Without a label of that id, GitLab looks for one that has the number for a name
+        return label if label["id"] == label_id else None
+
+    def create_label(self, owner_type, owner_id, data):
+        return self.request("POST", f"{owner_type}s/{owner_id}/labels", json=data)
+
+    def _is_own_label(self, owner_type, owner_id, label_id):
+        """Whether to go on with a change of a label: GitLab would also apply it to a label that is not the owner's"""
+        label = self.label(owner_type, owner_id, label_id)
+        return label is not None and (owner_type == "group" or label["is_project_label"])
+
+    def update_label(self, owner_type, owner_id, label_id, data):
+        """The changed label, or None when it is gone"""
+        if not self._is_own_label(owner_type, owner_id, label_id):
+            return None
+        return self.request("PUT", f"{owner_type}s/{owner_id}/labels/{label_id}", json=data)
+
+    def delete_label(self, owner_type, owner_id, label_id):
+        if self._is_own_label(owner_type, owner_id, label_id):
+            self.request("DELETE", f"{owner_type}s/{owner_id}/labels/{label_id}")
+
+    def own_group_labels(self, group_id):
+        return list(self.pages(f"groups/{group_id}/labels", {"include_ancestor_groups": "false"}))
+
+    def label_owners(self, group_path):
+        """{label id: ("project" or "group", id)} of everything below a group. REST does not tell in one go."""
+        owners = {}
+        for items, below, owner_type, label_type in (
+            ("descendantGroups", "", "group", "GroupLabel"),
+            ("projects", "includeSubgroups: true, ", "project", "ProjectLabel"),
+        ):
+            query = f"""query($path: ID!, $after: String) {{
+              group(fullPath: $path) {{
+                {items}({below}first: 50, after: $after) {{
+                  pageInfo {{ hasNextPage endCursor }}
+                  nodes {{
+                    id
+                    labels(first: 100, includeAncestorGroups: false) {{ pageInfo {{ hasNextPage }} nodes {{ id }} }}
+                  }}
+                }}
+              }}
+            }}"""
+            after = None
+            while True:
+                group = self.graphql(query, path=group_path, after=after)["group"]
+                if group is None:
+                    raise GitlabError(f"GitLab did not find {group_path}")
+                for node in group[items]["nodes"]:
+                    owner_id = self._number(node["id"])
+                    if node["labels"]["pageInfo"]["hasNextPage"]:
+                        if owner_type == "group":
+                            found = self.own_group_labels(owner_id)
+                        else:
+                            found = self.pages(f"projects/{owner_id}/labels")
+                            found = [label for label in found if label["is_project_label"]]
+                        label_ids = [label["id"] for label in found]
+                    else:
+                        # A project also names the labels of its group
+                        label_ids = [
+                            self._number(label["id"])
+                            for label in node["labels"]["nodes"]
+                            if f"/{label_type}/" in label["id"]
+                        ]
+                    owners.update({label_id: (owner_type, owner_id) for label_id in label_ids})
+                if not group[items]["pageInfo"]["hasNextPage"]:
+                    break
+                after = group[items]["pageInfo"]["endCursor"]
+        return owners
+
+    # Who changed what, oldest first
+    def label_events(self, project_id, iid):
+        return list(self.pages(f"projects/{project_id}/issues/{iid}/resource_label_events"))
+
+    def state_events(self, project_id, iid):
+        return list(self.pages(f"projects/{project_id}/issues/{iid}/resource_state_events"))
 
     # Milestones
     def milestones(self, project_id):

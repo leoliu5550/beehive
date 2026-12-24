@@ -61,6 +61,8 @@ class GitlabProjectSync(ProjectBaseModel):
     cursor = models.DateTimeField(null=True)
     # The GitLab projects within the source when it was last read
     gitlab_project_ids = models.JSONField(default=list)
+    # {state id: name of its label in GitLab, or null} that all issues were last labelled by. Null before that.
+    applied_state_labels = models.JSONField(null=True)
     last_synced_at = models.DateTimeField(null=True)
     last_error = models.TextField(blank=True)
 
@@ -93,6 +95,7 @@ class GitlabIssueSync(ProjectBaseModel):
     url = models.URLField(max_length=2048)
     # {"plane": {field: value}, "gitlab": {field: value}}. Each side is only ever compared with
     # its own past, so what the HTML/Markdown conversion loses is never taken for an edit.
+    # "status" holds the ids of the labels that stood for the state in GitLab.
     snapshot = models.JSONField(default=dict)
     # When both sides were last read, comments included. Null until that has worked once.
     synced_at = models.DateTimeField(null=True)
@@ -235,3 +238,84 @@ class GitlabReactionSync(ProjectBaseModel):
 
     def __str__(self):
         return self.name
+
+
+class GitlabStateLabel(ProjectBaseModel):
+    """The GitLab label that stands for a state"""
+
+    project_sync = models.ForeignKey(GitlabProjectSync, on_delete=models.CASCADE, related_name="state_labels")
+    # Null once the state is deleted. The row stays, so that its label is not taken for an ordinary one.
+    state = models.ForeignKey("db.State", on_delete=models.SET_NULL, null=True, related_name="gitlab_labels")
+    # The state's name when the label was last named after it
+    state_name = models.CharField(max_length=255, blank=True)
+    # Name of the label. Empty for one that has yet to be named after the state.
+    label = models.CharField(max_length=255, blank=True)
+    # Picked by a project admin, rather than named after the state
+    is_chosen = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "Gitlab State Label"
+        verbose_name_plural = "Gitlab State Labels"
+        db_table = "gitlab_state_labels"
+        ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(fields=["project_sync", "state"], name="gitlab_state_label_unique_state"),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class GitlabLabelSync(ProjectBaseModel):
+    """Links a label to a GitLab label, with what each side held after the last sync"""
+
+    project_sync = models.ForeignKey(GitlabProjectSync, on_delete=models.CASCADE, related_name="label_syncs")
+    # Null or soft-deleted once the label is deleted. Shared by GitLab labels of the same name.
+    label = models.ForeignKey("db.Label", on_delete=models.SET_NULL, null=True, related_name="gitlab_syncs")
+    gitlab_label_id = models.BigIntegerField()
+    # "project" or "group", and its id. While unknown, the label is neither changed nor taken for deleted.
+    owner_type = models.CharField(max_length=20, blank=True)
+    owner_id = models.BigIntegerField(null=True)
+    # Of a group above the source, so never changed from Plane
+    is_inherited = models.BooleanField(default=False)
+    # Stands for a state, so it is no label in Plane
+    is_status = models.BooleanField(default=False)
+    # An inherited label that was deleted in Plane, where it does not come back
+    is_dismissed = models.BooleanField(default=False)
+    gitlab_name = models.CharField(max_length=255)
+    gitlab_color = models.CharField(max_length=255, blank=True)
+    gitlab_description = models.TextField(blank=True)
+    plane_name = models.CharField(max_length=255, blank=True)
+    plane_color = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        verbose_name = "Gitlab Label Sync"
+        verbose_name_plural = "Gitlab Label Syncs"
+        db_table = "gitlab_label_syncs"
+        ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["project_sync", "gitlab_label_id"], name="gitlab_label_sync_unique_gitlab_label"
+            ),
+        ]
+
+    def __str__(self):
+        return self.gitlab_name
+
+
+class GitlabStateNote(ProjectBaseModel):
+    """A note in GitLab that tells who changed the state in Plane"""
+
+    issue_sync = models.ForeignKey(GitlabIssueSync, on_delete=models.CASCADE, related_name="state_notes")
+    # Null until posting it was confirmed
+    note_id = models.BigIntegerField(null=True)
+    body = models.TextField()
+
+    class Meta:
+        verbose_name = "Gitlab State Note"
+        verbose_name_plural = "Gitlab State Notes"
+        db_table = "gitlab_state_notes"
+        ordering = ("created_at",)
+
+    def __str__(self):
+        return self.body

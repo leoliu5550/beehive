@@ -7,6 +7,8 @@ from django.urls import path
 from plane.app.views import (
     GitlabConnectionEndpoint,
     GitlabGroupProjectsEndpoint,
+    GitlabProjectLabelsEndpoint,
+    GitlabProjectStatesEndpoint,
     GitlabProjectSyncEndpoint,
     GitlabProjectSyncRunEndpoint,
     GitlabSourcesEndpoint,
@@ -39,6 +41,16 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/gitlab-sync/run/",
         GitlabProjectSyncRunEndpoint.as_view(),
         name="gitlab-project-sync-run",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/gitlab-sync/labels/",
+        GitlabProjectLabelsEndpoint.as_view(),
+        name="gitlab-project-labels",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/gitlab-sync/states/",
+        GitlabProjectStatesEndpoint.as_view(),
+        name="gitlab-project-states",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/gitlab/",
