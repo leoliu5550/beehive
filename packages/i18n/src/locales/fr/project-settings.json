@@ -199,6 +199,10 @@
         "member_description": "Demandez à un administrateur de l’espace de travail de connecter GitLab dans les paramètres de l’espace de travail.",
         "action": "Ouvrir les paramètres de l’espace de travail"
       },
+      "not_linked": {
+        "title": "Ce projet n’est pas encore lié à GitLab",
+        "description": "Demandez à un administrateur de l’espace de travail de choisir le projet ou le groupe GitLab."
+      },
       "load_error": "Impossible de charger les paramètres GitLab.",
       "source_type": {
         "label": "Synchroniser avec",
@@ -214,7 +218,8 @@
         "group_placeholder": "Choisir un groupe GitLab",
         "search": "Rechercher dans GitLab",
         "searching": "Recherche en cours…",
-        "error": "Impossible d’effectuer la recherche dans GitLab."
+        "error": "Impossible d’effectuer la recherche dans GitLab.",
+        "admin_only": "Un administrateur de l’espace de travail choisit avec quoi ce projet se synchronise."
       },
       "default_project": {
         "label": "Projet GitLab par défaut",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Inclure les tickets confidentiels",
-        "description": "Tous les membres de ce projet Beehive verront les tickets confidentiels et les notes internes."
+        "description": "Tous les membres de ce projet Beehive verront les tickets confidentiels et les notes internes.",
+        "admin_only": "Seul un administrateur de l’espace de travail peut activer cette option."
       },
       "import_note": "Tous les tickets GitLab existants sont importés. Les éléments de travail déjà présents dans ce projet restent uniquement dans Beehive.",
       "start": "Démarrer la synchronisation",
@@ -275,7 +281,10 @@
         "title": "Lier ce projet à GitLab ?",
         "description": "Le projet {project} a été créé. Vous pouvez le lier maintenant, ou plus tard dans les paramètres du projet.",
         "skip": "Ignorer",
-        "link": "Lier à GitLab"
+        "link": "Lier à GitLab",
+        "connect_title": "Connecter GitLab ?",
+        "connect_description": "Connectez votre serveur GitLab pour synchroniser les éléments de travail de {project} et les tickets GitLab. Vous pouvez aussi le faire plus tard dans les paramètres de l’espace de travail.",
+        "ask_admin": "Pour lier ce projet à GitLab, adressez-vous à un administrateur de l’espace de travail."
       }
     }
   }

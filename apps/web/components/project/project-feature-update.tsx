@@ -21,10 +21,12 @@ type Props = {
   workspaceSlug: string;
   projectId: string | null;
   onClose: () => void;
+  /** Shown below the features. */
+  note?: string;
 };
 
 export const ProjectFeatureUpdate = observer(function ProjectFeatureUpdate(props: Props) {
-  const { workspaceSlug, projectId, onClose } = props;
+  const { workspaceSlug, projectId, onClose, note } = props;
   // store hooks
   const { t } = useTranslation();
   const { getProjectById } = useProject();
@@ -38,6 +40,7 @@ export const ProjectFeatureUpdate = observer(function ProjectFeatureUpdate(props
       <DialogMain>
         <DialogBody tabIndex={0}>
           <ProjectFeaturesList workspaceSlug={workspaceSlug} projectId={projectId} isAdmin />
+          {note && <p className="pt-4 text-body-xs-regular text-tertiary">{note}</p>}
         </DialogBody>
       </DialogMain>
       <DialogActions>

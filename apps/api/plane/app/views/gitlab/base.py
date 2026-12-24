@@ -79,6 +79,16 @@ def connected(slug):
     return GitlabConnection.objects.filter(workspace__slug=slug).exclude(token="").first()
 
 
+def is_workspace_admin(user, slug):
+    return WorkspaceMember.objects.filter(
+        workspace__slug=slug, member=user, role=ROLE.ADMIN.value, is_active=True
+    ).exists()
+
+
+def forbidden(message="You don't have the required permissions."):
+    return Response({"error": message}, status=status.HTTP_403_FORBIDDEN)
+
+
 def client_of(connection):
     return GitlabClient(connection.url, decrypt_data(connection.token))
 
@@ -192,22 +202,10 @@ class GitlabConnectionEndpoint(BaseAPIView):
 
 
 class GitlabSourceBaseEndpoint(BaseAPIView):
-    """What a mapping can be made with, for those who can make one"""
+    """What a mapping can be made with. The token sees the groups of every project, so only workspace admins do."""
 
-    def answer(self, request, slug, sources):
+    def answer(self, slug, sources):
         """sources gets a GitLab client and returns GitLab's projects or groups"""
-        is_member = WorkspaceMember.objects.filter(workspace__slug=slug, member=request.user, is_active=True)
-        administers_project = ProjectMember.objects.filter(
-            workspace__slug=slug,
-            member=request.user,
-            role=ROLE.ADMIN.value,
-            is_active=True,
-            project__deleted_at__isnull=True,
-        )
-        if not is_member.filter(role=ROLE.ADMIN.value).exists() and not (
-            is_member.exists() and administers_project.exists()
-        ):
-            return Response({"error": "You don't have the required permissions."}, status=status.HTTP_403_FORBIDDEN)
         connection = connected(slug)
         if connection is None:
             return error_response("The workspace is not connected to GitLab")
@@ -219,17 +217,36 @@ class GitlabSourceBaseEndpoint(BaseAPIView):
 
 
 class GitlabSourcesEndpoint(GitlabSourceBaseEndpoint):
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def get(self, request, slug):
         source_type = request.query_params.get("type")
         if source_type not in GitlabProjectSync.SourceType.values:
             return error_response("type must be project or group")
         search = request.query_params.get("search", "").strip()
-        return self.answer(request, slug, lambda client: client.search_sources(source_type, search))
+        return self.answer(slug, lambda client: client.search_sources(source_type, search))
 
 
 class GitlabGroupProjectsEndpoint(GitlabSourceBaseEndpoint):
+    def _administers_project_of_group(self, user, slug, group_id):
+        """A project admin chooses the default project from the group that their project is synced with"""
+        return (
+            WorkspaceMember.objects.filter(workspace__slug=slug, member=user, is_active=True).exists()
+            and GitlabProjectSync.objects.filter(
+                source_type=GitlabProjectSync.SourceType.GROUP,
+                source_id=group_id,
+                project__deleted_at__isnull=True,
+                project__in=ProjectMember.objects.filter(
+                    workspace__slug=slug, member=user, role=ROLE.ADMIN.value, is_active=True
+                ).values("project_id"),
+            ).exists()
+        )
+
     def get(self, request, slug, group_id):
-        return self.answer(request, slug, lambda client: client.projects("group", group_id))
+        if not is_workspace_admin(request.user, slug) and not self._administers_project_of_group(
+            request.user, slug, group_id
+        ):
+            return forbidden()
+        return self.answer(slug, lambda client: client.projects("group", group_id))
 
 
 class GitlabProjectSyncEndpoint(BaseAPIView):
@@ -238,6 +255,15 @@ class GitlabProjectSyncEndpoint(BaseAPIView):
         mapping = GitlabProjectSync.objects.filter(workspace__slug=slug, project_id=project_id).first()
         return json_or_null(GitlabProjectSyncSerializer(mapping).data if mapping else None)
 
+    @staticmethod
+    def _refusal_for_project_admin(mapping, values):
+        """What only a workspace admin may do: a project admin could read other projects' groups with it"""
+        if mapping is None or any(getattr(mapping, field) != values[field] for field in ("source_type", "source_id")):
+            return forbidden("Only a workspace admin can choose the GitLab project or group")
+        if values["include_confidential"] and not mapping.include_confidential:
+            return forbidden("Only a workspace admin can include confidential issues")
+        return None
+
     @allow_permission([ROLE.ADMIN])
     def put(self, request, slug, project_id):
         serializer = GitlabProjectSyncWriteSerializer(data=request.data)
@@ -245,6 +271,12 @@ class GitlabProjectSyncEndpoint(BaseAPIView):
             return error_response(first_error(serializer.errors))
         values = serializer.validated_data
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
+        may_choose_source = is_workspace_admin(request.user, slug)
+        if not may_choose_source:
+            # Before GitLab is asked, whose answer would tell whether a source exists
+            refusal = self._refusal_for_project_admin(GitlabProjectSync.objects.filter(project=project).first(), values)
+            if refusal:
+                return refusal
         connection = connected(slug)
         if connection is None:
             return error_response("The workspace is not connected to GitLab")
@@ -273,6 +305,11 @@ class GitlabProjectSyncEndpoint(BaseAPIView):
         }
         with transaction.atomic():
             mapping = GitlabProjectSync.objects.select_for_update().filter(project=project).first()
+            if not may_choose_source:
+                # A workspace admin may have changed it since
+                refusal = self._refusal_for_project_admin(mapping, values)
+                if refusal:
+                    return refusal
             if mapping and any(
                 getattr(mapping, field) != defaults[field]
                 for field in ("source_type", "source_id", "include_confidential")

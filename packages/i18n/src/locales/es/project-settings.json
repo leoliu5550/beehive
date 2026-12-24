@@ -199,6 +199,10 @@
         "member_description": "Pida a un administrador del espacio de trabajo que conecte GitLab en la configuración del espacio de trabajo.",
         "action": "Abrir configuración del espacio de trabajo"
       },
+      "not_linked": {
+        "title": "Este proyecto aún no está vinculado a GitLab",
+        "description": "Pida a un administrador del espacio de trabajo que elija el proyecto o grupo de GitLab."
+      },
       "load_error": "No se pudo cargar la configuración de GitLab.",
       "source_type": {
         "label": "Sincronizar con",
@@ -214,7 +218,8 @@
         "group_placeholder": "Elegir un grupo de GitLab",
         "search": "Buscar en GitLab",
         "searching": "Buscando…",
-        "error": "No se pudo buscar en GitLab."
+        "error": "No se pudo buscar en GitLab.",
+        "admin_only": "Un administrador del espacio de trabajo elige con qué se sincroniza este proyecto."
       },
       "default_project": {
         "label": "Proyecto de GitLab predeterminado",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Incluir incidencias confidenciales",
-        "description": "Todos los miembros de este proyecto de Beehive verán las incidencias confidenciales y las notas internas."
+        "description": "Todos los miembros de este proyecto de Beehive verán las incidencias confidenciales y las notas internas.",
+        "admin_only": "Solo un administrador del espacio de trabajo puede activarlo."
       },
       "import_note": "Se importan todas las incidencias existentes de GitLab. Los elementos de trabajo que ya están en este proyecto permanecen solo en Beehive.",
       "start": "Iniciar sincronización",
@@ -275,7 +281,10 @@
         "title": "¿Vincular este proyecto a GitLab?",
         "description": "Se ha creado {project}. Puede vincularlo ahora o más adelante en la configuración del proyecto.",
         "skip": "Omitir",
-        "link": "Vincular a GitLab"
+        "link": "Vincular a GitLab",
+        "connect_title": "¿Conectar GitLab?",
+        "connect_description": "Conecte su servidor de GitLab para mantener sincronizados los elementos de trabajo de {project} y las incidencias de GitLab. También puede hacerlo más adelante en la configuración del espacio de trabajo.",
+        "ask_admin": "Para vincular este proyecto a GitLab, consulte a un administrador del espacio de trabajo."
       }
     }
   }

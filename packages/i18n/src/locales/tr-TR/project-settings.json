@@ -199,6 +199,10 @@
         "member_description": "Bir çalışma alanı yöneticisinden çalışma alanı ayarlarında GitLab'ı bağlamasını isteyin.",
         "action": "Çalışma alanı ayarlarını aç"
       },
+      "not_linked": {
+        "title": "Bu proje henüz GitLab'a bağlı değil",
+        "description": "Bir çalışma alanı yöneticisinden GitLab projesini veya grubunu seçmesini isteyin."
+      },
       "load_error": "GitLab ayarları yüklenemedi.",
       "source_type": {
         "label": "Eşitleme hedefi",
@@ -214,7 +218,8 @@
         "group_placeholder": "Bir GitLab grubu seçin",
         "search": "GitLab'da ara",
         "searching": "Aranıyor…",
-        "error": "GitLab'da arama yapılamadı."
+        "error": "GitLab'da arama yapılamadı.",
+        "admin_only": "Bu projenin neyle eşitleneceğini bir çalışma alanı yöneticisi seçer."
       },
       "default_project": {
         "label": "Varsayılan GitLab projesi",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Gizli konuları dahil et",
-        "description": "Bu Beehive projesinin tüm üyeleri gizli konuları ve dahili notları görür."
+        "description": "Bu Beehive projesinin tüm üyeleri gizli konuları ve dahili notları görür.",
+        "admin_only": "Bunu yalnızca bir çalışma alanı yöneticisi açabilir."
       },
       "import_note": "Mevcut tüm GitLab konuları içe aktarılır. Bu projede zaten bulunan iş öğeleri yalnızca Beehive'da kalır.",
       "start": "Eşitlemeyi başlat",
@@ -275,7 +281,10 @@
         "title": "Bu proje GitLab'a bağlansın mı?",
         "description": "{project} oluşturuldu. Şimdi veya daha sonra proje ayarlarından bağlayabilirsiniz.",
         "skip": "Atla",
-        "link": "GitLab'a bağla"
+        "link": "GitLab'a bağla",
+        "connect_title": "GitLab bağlansın mı?",
+        "connect_description": "{project} projesinin iş öğelerini GitLab konularıyla eşitlemek için GitLab sunucunuzu bağlayın. Bunu daha sonra çalışma alanı ayarlarında da yapabilirsiniz.",
+        "ask_admin": "Bu projeyi GitLab'a bağlamak için bir çalışma alanı yöneticisine başvurun."
       }
     }
   }

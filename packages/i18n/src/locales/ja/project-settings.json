@@ -199,6 +199,10 @@
         "member_description": "ワークスペース設定で GitLab を接続するよう、ワークスペースの管理者に依頼してください。",
         "action": "ワークスペース設定を開く"
       },
+      "not_linked": {
+        "title": "このプロジェクトはまだ GitLab に連携されていません",
+        "description": "GitLab のプロジェクトまたはグループを選択するよう、ワークスペースの管理者に依頼してください。"
+      },
       "load_error": "GitLab の設定を読み込めませんでした。",
       "source_type": {
         "label": "同期先",
@@ -214,7 +218,8 @@
         "group_placeholder": "GitLab グループを選択",
         "search": "GitLab を検索",
         "searching": "検索中……",
-        "error": "GitLab を検索できませんでした。"
+        "error": "GitLab を検索できませんでした。",
+        "admin_only": "このプロジェクトの同期対象はワークスペースの管理者が選択します。"
       },
       "default_project": {
         "label": "デフォルトの GitLab プロジェクト",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "非公開イシューを含める",
-        "description": "この Beehive プロジェクトのすべてのメンバーに、非公開イシューと内部メモが表示されます。"
+        "description": "この Beehive プロジェクトのすべてのメンバーに、非公開イシューと内部メモが表示されます。",
+        "admin_only": "オンにできるのはワークスペースの管理者のみです。"
       },
       "import_note": "既存の GitLab イシューはすべてインポートされます。このプロジェクトにすでにある作業項目は Beehive にのみ残ります。",
       "start": "同期を開始",
@@ -275,7 +281,10 @@
         "title": "このプロジェクトを GitLab に連携しますか？",
         "description": "{project} を作成しました。今すぐ連携することも、後でプロジェクト設定から連携することもできます。",
         "skip": "スキップ",
-        "link": "GitLab に連携"
+        "link": "GitLab に連携",
+        "connect_title": "GitLab を接続しますか？",
+        "connect_description": "GitLab サーバーを接続すると、{project} の作業項目と GitLab イシューが同期されます。後でワークスペース設定から接続することもできます。",
+        "ask_admin": "このプロジェクトを GitLab に連携するには、ワークスペースの管理者に依頼してください。"
       }
     }
   }

@@ -199,6 +199,10 @@
         "member_description": "Vraag een beheerder van de werkruimte om GitLab te verbinden in de werkruimte-instellingen.",
         "action": "Werkruimte-instellingen openen"
       },
+      "not_linked": {
+        "title": "Dit project is nog niet aan GitLab gekoppeld",
+        "description": "Vraag een beheerder van de werkruimte om het GitLab-project of de GitLab-groep te kiezen."
+      },
       "load_error": "De GitLab-instellingen konden niet worden geladen.",
       "source_type": {
         "label": "Synchroniseren met",
@@ -214,7 +218,8 @@
         "group_placeholder": "Kies een GitLab-groep",
         "search": "Zoeken in GitLab",
         "searching": "Zoeken…",
-        "error": "Er kon niet in GitLab worden gezocht."
+        "error": "Er kon niet in GitLab worden gezocht.",
+        "admin_only": "Een beheerder van de werkruimte kiest waarmee dit project synchroniseert."
       },
       "default_project": {
         "label": "Standaard GitLab-project",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Vertrouwelijke issues opnemen",
-        "description": "Alle leden van dit Beehive-project krijgen vertrouwelijke issues en interne notities te zien."
+        "description": "Alle leden van dit Beehive-project krijgen vertrouwelijke issues en interne notities te zien.",
+        "admin_only": "Alleen een beheerder van de werkruimte kan dit inschakelen."
       },
       "import_note": "Alle bestaande GitLab-issues worden geïmporteerd. Werkitems die al in dit project staan, blijven alleen in Beehive.",
       "start": "Synchronisatie starten",
@@ -275,7 +281,10 @@
         "title": "Dit project aan GitLab koppelen?",
         "description": "{project} is aangemaakt. Je kunt het nu koppelen, of later in de projectinstellingen.",
         "skip": "Overslaan",
-        "link": "Aan GitLab koppelen"
+        "link": "Aan GitLab koppelen",
+        "connect_title": "GitLab verbinden?",
+        "connect_description": "Verbind uw GitLab-server om de werkitems van {project} en GitLab-issues synchroon te houden. U kunt dit ook later doen in de werkruimte-instellingen.",
+        "ask_admin": "Vraag een beheerder van de werkruimte om dit project aan GitLab te koppelen."
       }
     }
   }

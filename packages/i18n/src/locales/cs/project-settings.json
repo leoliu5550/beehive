@@ -199,6 +199,10 @@
         "member_description": "Požádejte správce pracovního prostoru, aby připojil GitLab v nastavení pracovního prostoru.",
         "action": "Otevřít nastavení pracovního prostoru"
       },
+      "not_linked": {
+        "title": "Tento projekt ještě není propojen s GitLabem",
+        "description": "Požádejte správce pracovního prostoru, aby vybral projekt nebo skupinu v GitLabu."
+      },
       "load_error": "Nastavení GitLabu se nepodařilo načíst.",
       "source_type": {
         "label": "Synchronizovat s",
@@ -214,7 +218,8 @@
         "group_placeholder": "Vyberte skupinu GitLabu",
         "search": "Hledat v GitLabu",
         "searching": "Vyhledávání…",
-        "error": "V GitLabu se nepodařilo vyhledávat."
+        "error": "V GitLabu se nepodařilo vyhledávat.",
+        "admin_only": "S čím se tento projekt synchronizuje, určuje správce pracovního prostoru."
       },
       "default_project": {
         "label": "Výchozí projekt GitLabu",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Zahrnout důvěrné issues",
-        "description": "Všichni členové tohoto projektu Beehive uvidí důvěrné issues a interní poznámky."
+        "description": "Všichni členové tohoto projektu Beehive uvidí důvěrné issues a interní poznámky.",
+        "admin_only": "Zapnout to může pouze správce pracovního prostoru."
       },
       "import_note": "Všechny stávající issues z GitLabu se importují. Pracovní položky, které už v tomto projektu jsou, zůstanou pouze v Beehive.",
       "start": "Spustit synchronizaci",
@@ -275,7 +281,10 @@
         "title": "Propojit tento projekt s GitLabem?",
         "description": "Projekt {project} byl vytvořen. Můžete jej propojit nyní nebo později v nastavení projektu.",
         "skip": "Přeskočit",
-        "link": "Propojit s GitLabem"
+        "link": "Propojit s GitLabem",
+        "connect_title": "Připojit GitLab?",
+        "connect_description": "Připojte svůj server GitLab, aby se pracovní položky projektu {project} a issues z GitLabu synchronizovaly. Můžete to udělat i později v nastavení pracovního prostoru.",
+        "ask_admin": "Chcete-li tento projekt propojit s GitLabem, obraťte se na správce pracovního prostoru."
       }
     }
   }

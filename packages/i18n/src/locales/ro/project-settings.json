@@ -199,6 +199,10 @@
         "member_description": "Cereți unui administrator al spațiului de lucru să conecteze GitLab în setările spațiului de lucru.",
         "action": "Deschide setările spațiului de lucru"
       },
+      "not_linked": {
+        "title": "Acest proiect nu este încă asociat cu GitLab",
+        "description": "Cereți unui administrator al spațiului de lucru să aleagă proiectul sau grupul GitLab."
+      },
       "load_error": "Setările GitLab nu au putut fi încărcate.",
       "source_type": {
         "label": "Sincronizare cu",
@@ -214,7 +218,8 @@
         "group_placeholder": "Alegeți un grup GitLab",
         "search": "Căutare în GitLab",
         "searching": "Se caută…",
-        "error": "Căutarea în GitLab nu a reușit."
+        "error": "Căutarea în GitLab nu a reușit.",
+        "admin_only": "Un administrator al spațiului de lucru alege cu ce se sincronizează acest proiect."
       },
       "default_project": {
         "label": "Proiect GitLab implicit",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Include tichetele confidențiale",
-        "description": "Toți membrii acestui proiect Beehive vor vedea tichetele confidențiale și notele interne."
+        "description": "Toți membrii acestui proiect Beehive vor vedea tichetele confidențiale și notele interne.",
+        "admin_only": "Doar un administrator al spațiului de lucru poate activa această opțiune."
       },
       "import_note": "Toate tichetele GitLab existente sunt importate. Activitățile aflate deja în acest proiect rămân doar în Beehive.",
       "start": "Pornește sincronizarea",
@@ -275,7 +281,10 @@
         "title": "Asociați acest proiect cu GitLab?",
         "description": "Proiectul {project} a fost creat. Îl puteți asocia acum sau mai târziu, din setările proiectului.",
         "skip": "Omite",
-        "link": "Asociază cu GitLab"
+        "link": "Asociază cu GitLab",
+        "connect_title": "Conectați GitLab?",
+        "connect_description": "Conectați serverul dumneavoastră GitLab pentru a sincroniza activitățile din {project} cu tichetele GitLab. Puteți face acest lucru și mai târziu, în setările spațiului de lucru.",
+        "ask_admin": "Pentru a asocia acest proiect cu GitLab, adresați-vă unui administrator al spațiului de lucru."
       }
     }
   }

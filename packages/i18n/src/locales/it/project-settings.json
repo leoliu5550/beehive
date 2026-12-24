@@ -199,6 +199,10 @@
         "member_description": "Chieda a un amministratore dello spazio di lavoro di connettere GitLab nelle impostazioni dello spazio di lavoro.",
         "action": "Apri impostazioni dello spazio di lavoro"
       },
+      "not_linked": {
+        "title": "Questo progetto non è ancora collegato a GitLab",
+        "description": "Chieda a un amministratore dello spazio di lavoro di scegliere il progetto o il gruppo GitLab."
+      },
       "load_error": "Impossibile caricare le impostazioni di GitLab.",
       "source_type": {
         "label": "Sincronizza con",
@@ -214,7 +218,8 @@
         "group_placeholder": "Scelga un gruppo GitLab",
         "search": "Cerca in GitLab",
         "searching": "Ricerca in corso…",
-        "error": "Impossibile cercare in GitLab."
+        "error": "Impossibile cercare in GitLab.",
+        "admin_only": "Un amministratore dello spazio di lavoro sceglie con cosa si sincronizza questo progetto."
       },
       "default_project": {
         "label": "Progetto GitLab predefinito",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Includi issue riservate",
-        "description": "Tutti i membri di questo progetto Beehive vedranno le issue riservate e le note interne."
+        "description": "Tutti i membri di questo progetto Beehive vedranno le issue riservate e le note interne.",
+        "admin_only": "Solo un amministratore dello spazio di lavoro può attivare questa opzione."
       },
       "import_note": "Tutte le issue esistenti di GitLab vengono importate. Gli elementi di lavoro già presenti in questo progetto restano solo in Beehive.",
       "start": "Avvia sincronizzazione",
@@ -275,7 +281,10 @@
         "title": "Collegare questo progetto a GitLab?",
         "description": "Il progetto {project} è stato creato. Può collegarlo ora o in seguito nelle impostazioni del progetto.",
         "skip": "Salta",
-        "link": "Collega a GitLab"
+        "link": "Collega a GitLab",
+        "connect_title": "Connettere GitLab?",
+        "connect_description": "Connetta il Suo server GitLab per sincronizzare gli elementi di lavoro di {project} e le issue di GitLab. Può farlo anche in seguito nelle impostazioni dello spazio di lavoro.",
+        "ask_admin": "Per collegare questo progetto a GitLab, si rivolga a un amministratore dello spazio di lavoro."
       }
     }
   }

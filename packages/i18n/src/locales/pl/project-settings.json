@@ -199,6 +199,10 @@
         "member_description": "Poproś administratora przestrzeni roboczej o połączenie GitLab w ustawieniach przestrzeni roboczej.",
         "action": "Otwórz ustawienia przestrzeni roboczej"
       },
+      "not_linked": {
+        "title": "Ten projekt nie jest jeszcze powiązany z GitLab",
+        "description": "Poproś administratora przestrzeni roboczej o wybranie projektu lub grupy GitLab."
+      },
       "load_error": "Nie udało się wczytać ustawień GitLab.",
       "source_type": {
         "label": "Synchronizuj z",
@@ -214,7 +218,8 @@
         "group_placeholder": "Wybierz grupę GitLab",
         "search": "Szukaj w GitLab",
         "searching": "Wyszukiwanie…",
-        "error": "Nie udało się przeszukać GitLab."
+        "error": "Nie udało się przeszukać GitLab.",
+        "admin_only": "O tym, z czym synchronizuje się ten projekt, decyduje administrator przestrzeni roboczej."
       },
       "default_project": {
         "label": "Domyślny projekt GitLab",
@@ -224,7 +229,8 @@
       },
       "confidential": {
         "label": "Uwzględnij poufne zgłoszenia",
-        "description": "Wszyscy członkowie tego projektu Beehive zobaczą poufne zgłoszenia i notatki wewnętrzne."
+        "description": "Wszyscy członkowie tego projektu Beehive zobaczą poufne zgłoszenia i notatki wewnętrzne.",
+        "admin_only": "Tę opcję może włączyć tylko administrator przestrzeni roboczej."
       },
       "import_note": "Wszystkie istniejące zgłoszenia GitLab zostaną zaimportowane. Elementy pracy, które już są w tym projekcie, pozostaną tylko w Beehive.",
       "start": "Rozpocznij synchronizację",
@@ -275,7 +281,10 @@
         "title": "Powiązać ten projekt z GitLab?",
         "description": "Utworzono projekt {project}. Można powiązać go teraz lub później w ustawieniach projektu.",
         "skip": "Pomiń",
-        "link": "Powiąż z GitLab"
+        "link": "Powiąż z GitLab",
+        "connect_title": "Połączyć GitLab?",
+        "connect_description": "Połącz swój serwer GitLab, aby synchronizować elementy pracy projektu {project} ze zgłoszeniami GitLab. Można to też zrobić później w ustawieniach przestrzeni roboczej.",
+        "ask_admin": "Aby powiązać ten projekt z GitLab, zwróć się do administratora przestrzeni roboczej."
       }
     }
   }

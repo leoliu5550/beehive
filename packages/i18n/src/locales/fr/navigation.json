@@ -13,6 +13,8 @@
     "cycles": "Cycles",
     "modules": "Modules",
     "intake": "Intake",
-    "drafts": "Brouillons"
+    "drafts": "Brouillons",
+    "planning": "Planification",
+    "team_overview": "Vue d’ensemble de l’équipe"
   }
 }

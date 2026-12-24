@@ -1,0 +1,131 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import type { TLogoProps } from "./common";
+
+/** A calendar date as `YYYY-MM-DD`. It has no time and no time zone. */
+export type TPlainDate = string;
+
+/** ISO weekday: 1 is Monday, 7 is Sunday. */
+export type TIsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/** A stretch of days, both included. Planning shows each one as a column. */
+export type TPlanningColumn = {
+  from: TPlainDate;
+  to: TPlainDate;
+};
+
+/** When a booking takes place: on the weekdays between both dates, which are included. */
+export type TBookingSchedule = {
+  start_date: TPlainDate;
+  end_date: TPlainDate;
+  weekdays: TIsoWeekday[];
+  hours_per_day: number;
+};
+
+/** Planned hours of a person, or of an open position that nobody is assigned to yet. */
+export type TResourceBooking = TBookingSchedule & {
+  id: string;
+  project_id: string;
+  /** `null` for an open position. */
+  member_id: string | null;
+  /** The role or purpose. Never empty for an open position. */
+  title: string;
+  note: string;
+  /** Saved over the daily limit by a workspace admin. */
+  is_forced: boolean;
+  /** `false` when the person left the project, `null` for an open position. */
+  is_member_active: boolean | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TResourceBookingPayload = TBookingSchedule & {
+  member_id: string | null;
+  title: string;
+  note: string;
+};
+
+export type TResourceBookingCreatePayload = TResourceBookingPayload & {
+  /** Save over the daily limit. For workspace admins only. */
+  force?: boolean;
+  /** Creates that many open positions. */
+  count?: number;
+};
+
+export type TResourceBookingUpdatePayload = Partial<TResourceBookingPayload> & {
+  force?: boolean;
+};
+
+/** A day on which a person has less time left than requested. */
+export type TBookingConflictDay = {
+  date: TPlainDate;
+  taken_hours: number;
+  free_hours: number;
+  requested_hours: number;
+  taken_by: {
+    project_name: string;
+    managers: string[];
+    hours: number;
+    is_this_project: boolean;
+  }[];
+};
+
+export type TBookingConflictError = {
+  code: "BOOKING_CONFLICT";
+  error: string;
+  daily_limit: number;
+  /** The first days only; `conflict_count` has the number of all. */
+  conflicts: TBookingConflictDay[];
+  conflict_count: number;
+};
+
+/** What takes the time of a person. Of other projects, only the name and who manages them is known. */
+export type TBookingTaken = TBookingSchedule & {
+  project_name: string;
+  managers: string[];
+  is_this_project: boolean;
+};
+
+export type TBookingAvailability = {
+  member_id: string;
+  is_available: boolean;
+  /** On the requested day with the least time left. */
+  free_hours_min: number;
+  /** The first days only; `conflict_count` has the number of all. */
+  conflicts: TBookingConflictDay[];
+  conflict_count: number;
+  taken: TBookingTaken[];
+};
+
+export type TPlanningProject = {
+  id: string;
+  name: string;
+  identifier: string;
+  logo_props: TLogoProps;
+};
+
+export type TPlanningDay = {
+  hours: number;
+  by_project: Record<string, number>;
+};
+
+export type TPlanningMember = {
+  member_id: string;
+  bookings: TResourceBooking[];
+  /** Only the days with planned hours. */
+  days: Record<TPlainDate, TPlanningDay>;
+  total_hours: number;
+  capacity_hours: number;
+};
+
+export type TPlanningOverview = {
+  daily_limit: number;
+  projects: TPlanningProject[];
+  members: TPlanningMember[];
+  open_positions: TResourceBooking[];
+};

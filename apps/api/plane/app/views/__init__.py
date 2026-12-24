@@ -244,6 +244,14 @@ from .gitlab.base import (
     GitlabWorkItemEndpoint,
 )
 
+from .resource_booking.base import (
+    ProjectBookingAvailabilityEndpoint,
+    ProjectBookingEndpoint,
+    ProjectBookingsEndpoint,
+    WorkspaceBookingOverviewEndpoint,
+    WorkspaceMyBookingsEndpoint,
+)
+
 from .error_404 import custom_404_view
 
 from .notification.base import MarkAllReadNotificationViewSet
