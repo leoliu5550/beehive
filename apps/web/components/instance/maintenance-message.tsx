@@ -4,12 +4,14 @@
  * See the LICENSE file for details.
  */
 
+import { REPORT_BUG_URL } from "@plane/constants";
+
 export function MaintenanceMessage() {
   const linkMap = [
     {
       key: "mail_to",
       label: "Contact Support",
-      value: "mailto:support@plane.so",
+      value: REPORT_BUG_URL,
     },
   ];
 

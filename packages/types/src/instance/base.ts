@@ -32,7 +32,6 @@ export interface IInstance {
   latest_version: string | undefined;
   last_checked_at: string | undefined;
   namespace: string | undefined;
-  is_telemetry_enabled: boolean;
   is_support_required: boolean;
   is_activated: boolean;
   is_setup_done: boolean;
@@ -63,7 +62,6 @@ export interface IInstanceConfig {
   space_base_url: string | undefined;
   admin_base_url: string | undefined;
   is_self_managed: boolean;
-  instance_changelog_url?: string;
 }
 
 export interface IInstanceAdmin {

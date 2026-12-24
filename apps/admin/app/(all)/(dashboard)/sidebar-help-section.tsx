@@ -5,7 +5,7 @@
  */
 
 import { observer } from "mobx-react";
-import { WEB_BASE_URL } from "@plane/constants";
+import { REPORT_BUG_URL, SOURCE_CODE_URL, WEB_BASE_URL } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // plane internal packages
 import { Button } from "@makeplane/propel/components/button";
@@ -40,7 +40,7 @@ const helpOptions = [
   },
   {
     name: "Report a bug",
-    href: "https://github.com/makeplane/plane/issues/new/choose",
+    href: REPORT_BUG_URL,
     Icon: Github,
   },
 ];
@@ -123,6 +123,14 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
                 icon={<Icon icon={HelpIcon} tint="secondary" />}
               />
             ))}
+            {/* Offers the source code of the running app, as section 13 of the AGPL asks. Do not hide it. */}
+            <MenuLinkItem
+              href={SOURCE_CODE_URL}
+              external
+              target="_blank"
+              label={t("source_code")}
+              icon={<Icon icon={Github} tint="secondary" />}
+            />
           </MenuContent>
         </Menu>
         <Tooltip label={toggleSidebarLabel} side={isSidebarCollapsed ? "right" : "top"}>

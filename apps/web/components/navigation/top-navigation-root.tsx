@@ -21,7 +21,7 @@ import { InboxOutline } from "@makeplane/propel/icons";
 import useSWR from "swr";
 import { useWorkspaceNotifications } from "@/hooks/store/notifications";
 // local imports
-import { StarUsOnGitHubLink } from "@/app/(all)/[workspaceSlug]/(projects)/star-us-link";
+import { SourceCodeLink } from "@/app/(all)/[workspaceSlug]/(projects)/source-code-link";
 
 export const TopNavigationRoot = observer(function TopNavigationRoot() {
   const { t } = useTranslation();
@@ -92,7 +92,7 @@ export const TopNavigationRoot = observer(function TopNavigationRoot() {
           </IconButton>
         </Tooltip>
         <HelpMenuRoot />
-        <StarUsOnGitHubLink />
+        <SourceCodeLink />
         <UserMenuRoot />
       </div>
     </div>

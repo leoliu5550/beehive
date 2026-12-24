@@ -5,14 +5,14 @@
  */
 
 import Link from "next/link";
-import { PlaneLockup } from "@plane/blocks/icons";
+import { SITE_SHORT_NAME } from "@plane/constants";
+import { BeehiveLogo } from "@plane/blocks/brand";
 
 export function AuthHeader() {
   return (
     <div className="sticky top-0 flex w-full flex-shrink-0 items-center justify-between gap-6">
-      {/* i18n-ignore: product name, matches the logo text */}
-      <Link href="/" aria-label="Plane">
-        <PlaneLockup height={20} width={95} className="text-primary" />
+      <Link href="/" aria-label={SITE_SHORT_NAME}>
+        <BeehiveLogo variant="logo" className="h-20" />
       </Link>
     </div>
   );

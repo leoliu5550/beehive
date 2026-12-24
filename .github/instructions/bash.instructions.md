@@ -37,7 +37,6 @@ We use **Turbo** for build system orchestration.
 
 - `apps/`: Contains application services (admin, api, live, proxy, space, web). `apps/api` (Django, managed with uv) and `apps/proxy` (Caddy) are excluded from the pnpm workspace.
 - `packages/`: Contains shared packages and libraries.
-- `deployments/`: Deployment configurations.
 
 ## Running Tests
 
@@ -54,6 +53,5 @@ We use **Turbo** for build system orchestration.
 ## Docker
 
 - Local development uses `docker-compose-local.yml`.
-- `docker-compose.yml` builds every service from the local Dockerfiles (for testing a full build).
-- Self-hosting configs for releases live in `deployments/` (`cli`, `aio`, `swarm`, `kubernetes`).
+- `docker-compose.yml` builds every service from the local Dockerfiles. It is how Beehive is installed (see `README.md`); its settings are in the root `.env`.
 - Backend tests run in `docker-compose-test.yml` (see `apps/api/tests/RUNNING_TESTS.md`).

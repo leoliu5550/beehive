@@ -15,6 +15,12 @@ import { useTranslation } from "@plane/i18n";
 /** Emoji cells per row; rows are a fixed grid of 32px cells so every column fits the picker. */
 const EMOJI_COLUMNS = 9;
 
+/**
+ * Where the names of the emojis are loaded from: the app's own `public/emojibase` folder, a copy of the
+ * `emojibase-data` package. Without it frimousse loads them from a public CDN.
+ */
+const EMOJI_DATA_URL = `${(import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/"}emojibase`;
+
 type EmojiRootProps = {
   onChange: (value: string) => void;
   searchPlaceholder?: string;
@@ -46,6 +52,7 @@ export function EmojiRoot(props: EmojiRootProps) {
     <EmojiPicker.Root
       data-slot="emoji-picker"
       columns={EMOJI_COLUMNS}
+      emojibaseUrl={EMOJI_DATA_URL}
       className="isolate flex h-full w-full flex-col"
       onEmojiSelect={(val) => onChange(val.emoji)}
     >

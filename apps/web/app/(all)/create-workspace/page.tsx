@@ -10,7 +10,9 @@ import Link from "next/link";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
-import { PlaneLogo } from "@plane/blocks/icons";
+import { SITE_SHORT_NAME } from "@plane/constants";
+import { SourceCodeTextLink } from "@plane/blocks/common";
+import { BeehiveLogo } from "@plane/blocks/brand";
 import type { IWorkspace } from "@plane/types";
 // assets
 import WorkspaceCreationDisabled from "@/app/assets/workspace/workspace-creation-disabled.png?url";
@@ -65,10 +67,9 @@ const CreateWorkspacePage = observer(function CreateWorkspacePage() {
           <Link
             className="absolute top-1/2 left-5 grid -translate-y-1/2 place-items-center px-3 sm:top-12 sm:left-1/2 sm:-translate-x-[15px] sm:translate-y-0 sm:px-0 sm:py-5 md:left-1/3"
             href="/"
-            // i18n-ignore: product name, matches the logo text
-            aria-label="Plane"
+            aria-label={SITE_SHORT_NAME}
           >
-            <PlaneLogo className="h-9 w-auto text-primary" />
+            <BeehiveLogo variant="mark" className="h-9" />
           </Link>
           <div className="absolute top-1/4 right-4 -translate-y-1/2 text-body-xs-regular text-primary sm:fixed sm:top-12 sm:right-16 sm:translate-y-0 sm:py-5">
             {currentUser?.email}
@@ -121,6 +122,7 @@ const CreateWorkspacePage = observer(function CreateWorkspacePage() {
             </div>
           )}
         </div>
+        <SourceCodeTextLink className="fixed right-4 bottom-4 z-10 sm:right-16" />
       </div>
     </AuthenticationWrapper>
   );

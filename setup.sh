@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 
-# Plane Project Setup Script
-# This script prepares the local development environment by setting up all necessary .env files
-# https://github.com/makeplane/plane
+# Beehive setup script
+# Creates the .env files Beehive needs, for running it with Docker and for development. It is safe to
+# run again: files and secrets that exist are kept, only what is missing is added.
+# https://github.com/leoliu5550/beehive
 
 # Set colors for output messages
 GREEN='\033[0;32m'
@@ -12,30 +13,83 @@ RED='\033[0;31m'
 BOLD='\033[1m'
 NC='\033[0m' # No Color
 
+# The paths below are relative to the repository root
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+
 # Print header
 echo -e "${BOLD}${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "${BOLD}${BLUE}                   Plane - Project Management Tool                    ${NC}"
+echo -e "${BOLD}${BLUE}                  Beehive - Project Management Tool                   ${NC}"
 echo -e "${BOLD}${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "${BOLD}Setting up your development environment...${NC}\n"
+echo -e "${BOLD}Setting up your environment...${NC}\n"
+
+ROOT_ENV="./.env"
+API_ENV="./apps/api/.env"
+LIVE_ENV="./apps/live/.env"
+
+# Files this run created, separated by spaces; only their example values may be replaced freely
+created_files=" "
+
+was_created() {
+    case "$created_files" in
+        *" $1 "*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
 
 # Function to handle file copying with error checking
 copy_env_file() {
     local source=$1
     local destination=$2
 
+    if [ -f "$destination" ]; then
+        echo -e "${GREEN}✓${NC} Kept $destination, which exists already"
+        return 0
+    fi
+
     if [ ! -f "$source" ]; then
         echo -e "${RED}Error: Source file $source does not exist.${NC}"
         return 1
     fi
 
-    cp "$source" "$destination"
-
-    if [ $? -eq 0 ]; then
-        echo -e "${GREEN}✓${NC} Copied $destination"
+    if cp "$source" "$destination"; then
+        created_files="$created_files$destination "
+        echo -e "${GREEN}✓${NC} Created $destination"
     else
-        echo -e "${RED}✗${NC} Failed to copy $destination"
+        echo -e "${RED}✗${NC} Failed to create $destination"
         return 1
     fi
+}
+
+# Print the value of a key as it is written in an env file, quotes included
+get_raw_value() {
+    sed -n "s/^$1=//p" "$2" 2>/dev/null | tail -n 1
+}
+
+# Print the value of a key without the quotes around it
+get_value() {
+    get_raw_value "$1" "$2" | sed -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
+}
+
+# Set a key in an env file, or add it at the end. The value is written as given.
+set_raw_value() {
+    local key=$1 value=$2 file=$3 content
+    content=$(KEY="$key" VALUE="$value" awk '
+        index($0, ENVIRON["KEY"] "=") == 1 { if (!done) print ENVIRON["KEY"] "=" ENVIRON["VALUE"]; done = 1; next }
+        { print }
+        END { if (!done) print ENVIRON["KEY"] "=" ENVIRON["VALUE"] }
+    ' "$file") && printf '%s\n' "$content" > "$file"
+}
+
+# True for an empty value and for the values of the example files, which are public
+is_placeholder() {
+    case "$1" in
+        "" | "access-key" | "secret-key") return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+random_string() {
+    LC_ALL=C tr -dc "$1" < /dev/urandom | head -c "$2"
 }
 
 # Export character encoding settings for macOS compatibility
@@ -59,55 +113,132 @@ for service in "${services[@]}"; do
     copy_env_file "${prefix}.env.example" "${prefix}.env" || success=false
 done
 
-# Generate SECRET_KEY for Django
-if [ -f "./apps/api/.env" ]; then
-    echo -e "\n${YELLOW}Generating Django SECRET_KEY...${NC}"
-    SECRET_KEY=$(tr -dc 'a-z0-9' < /dev/urandom | head -c50)
-
-    if [ -z "$SECRET_KEY" ]; then
-        echo -e "${RED}Error: Failed to generate SECRET_KEY.${NC}"
-        echo -e "${RED}Ensure 'tr' and 'head' commands are available on your system.${NC}"
-        success=false
-    else
-        echo -e "SECRET_KEY=\"$SECRET_KEY\"" >> ./apps/api/.env
-        echo -e "${GREEN}✓${NC} Added SECRET_KEY to apps/api/.env"
-    fi
-else
-    echo -e "${RED}✗${NC} apps/api/.env not found. SECRET_KEY not added."
-    success=false
+if [ ! -f "$ROOT_ENV" ] || [ ! -f "$API_ENV" ] || [ ! -f "$LIVE_ENV" ]; then
+    echo -e "${RED}✗${NC} $ROOT_ENV, $API_ENV or $LIVE_ENV is missing, so no secrets were generated."
+    exit 1
 fi
 
-# Generate object-storage (MinIO) credentials; the root and API env files must share them
-echo -e "\n${YELLOW}Generating object-storage credentials...${NC}"
-storage_access_key=$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c20)
-storage_secret_key=$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c40)
-for env_file in ./.env ./apps/api/.env; do
-    if [ -f "$env_file" ] && sed -i.bak \
-        -e "s/^AWS_ACCESS_KEY_ID=.*/AWS_ACCESS_KEY_ID=\"$storage_access_key\"/" \
-        -e "s/^AWS_SECRET_ACCESS_KEY=.*/AWS_SECRET_ACCESS_KEY=\"$storage_secret_key\"/" "$env_file"; then
-        rm -f "$env_file.bak"
-        echo -e "${GREEN}✓${NC} Added AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to $env_file"
+# The public address, which docker-compose.yml reads from the root .env. Older files do not have it.
+api_web_url=$(get_value WEB_URL "$API_ENV")
+if was_created "$ROOT_ENV" || [ -z "$(get_value WEB_URL "$ROOT_ENV")" ]; then
+    # An address set in the API file belongs to a server that was set up before; the example has port 8000
+    case "$api_web_url" in
+        "" | "http://localhost:8000") web_url="http://localhost" ;;
+        *) web_url=${api_web_url%/} ;;
+    esac
+    set_raw_value WEB_URL "\"$web_url\"" "$ROOT_ENV" || success=false
+    echo -e "${YELLOW}!${NC} WEB_URL, the public address, is $web_url. Change it in $ROOT_ENV if that is wrong."
+fi
+
+echo -e "\n${YELLOW}Checking secrets...${NC}"
+
+# SECRET_KEY for Django. Never replaced: it encrypts settings stored in the database.
+if [ -n "$(get_value SECRET_KEY "$API_ENV")" ]; then
+    echo -e "${GREEN}✓${NC} Kept SECRET_KEY in $API_ENV"
+else
+    SECRET_KEY=$(random_string 'a-z0-9' 50)
+    if [ -n "$SECRET_KEY" ] && set_raw_value SECRET_KEY "\"$SECRET_KEY\"" "$API_ENV"; then
+        echo -e "${GREEN}✓${NC} Generated SECRET_KEY in $API_ENV"
     else
-        echo -e "${RED}✗${NC} Failed to set object-storage credentials in $env_file"
+        echo -e "${RED}✗${NC} Failed to generate SECRET_KEY. Ensure 'tr' and 'head' are available on your system."
         success=false
     fi
-done
+fi
 
-# Activate pnpm (version set in package.json)
-corepack enable pnpm || success=false
-# Install Node dependencies
-pnpm install || success=false
+# Object-storage (MinIO) credentials; the root and API env files must share them. Those of a file that
+# existed before are in use, so they are only copied to a new file, never replaced.
+storage_note=""
+if was_created "$ROOT_ENV" && was_created "$API_ENV"; then
+    storage_access_key="\"$(random_string 'A-Za-z0-9' 20)\""
+    storage_secret_key="\"$(random_string 'A-Za-z0-9' 40)\""
+    storage_targets="$ROOT_ENV $API_ENV"
+    storage_note="Generated object-storage credentials in $ROOT_ENV and $API_ENV"
+elif was_created "$ROOT_ENV" || was_created "$API_ENV"; then
+    if was_created "$ROOT_ENV"; then storage_source=$API_ENV; storage_targets=$ROOT_ENV; else storage_source=$ROOT_ENV; storage_targets=$API_ENV; fi
+    storage_access_key=$(get_raw_value AWS_ACCESS_KEY_ID "$storage_source")
+    storage_secret_key=$(get_raw_value AWS_SECRET_ACCESS_KEY "$storage_source")
+    storage_note="Copied the object-storage credentials of $storage_source to $storage_targets"
+fi
+if [ -n "$storage_note" ]; then
+    for env_file in $storage_targets; do
+        set_raw_value AWS_ACCESS_KEY_ID "$storage_access_key" "$env_file" &&
+            set_raw_value AWS_SECRET_ACCESS_KEY "$storage_secret_key" "$env_file" || success=false
+    done
+    echo -e "${GREEN}✓${NC} $storage_note"
+else
+    echo -e "${GREEN}✓${NC} Kept the object-storage credentials"
+fi
+if is_placeholder "$(get_value AWS_SECRET_ACCESS_KEY "$ROOT_ENV")"; then
+    echo -e "${YELLOW}!${NC} AWS_SECRET_ACCESS_KEY in $ROOT_ENV is empty or the public example value. Set your own on a server."
+fi
+if [ "$(get_value AWS_ACCESS_KEY_ID "$ROOT_ENV")" != "$(get_value AWS_ACCESS_KEY_ID "$API_ENV")" ] ||
+    [ "$(get_value AWS_SECRET_ACCESS_KEY "$ROOT_ENV")" != "$(get_value AWS_SECRET_ACCESS_KEY "$API_ENV")" ]; then
+    echo -e "${YELLOW}!${NC} The object-storage credentials in $ROOT_ENV and $API_ENV differ; development needs them to be the same."
+fi
+
+# The key the API and the live server share. Nothing stored depends on it, so the public example value
+# is replaced in files that exist, too.
+api_live_key=$(get_value LIVE_SERVER_SECRET_KEY "$API_ENV")
+live_live_key=$(get_value LIVE_SERVER_SECRET_KEY "$LIVE_ENV")
+if ! is_placeholder "$api_live_key" && ! is_placeholder "$live_live_key"; then
+    if [ "$api_live_key" == "$live_live_key" ]; then
+        echo -e "${GREEN}✓${NC} Kept LIVE_SERVER_SECRET_KEY"
+    else
+        echo -e "${RED}✗${NC} LIVE_SERVER_SECRET_KEY differs between $API_ENV and $LIVE_ENV. Give both the same value."
+        success=false
+    fi
+elif ! is_placeholder "$api_live_key"; then
+    set_raw_value LIVE_SERVER_SECRET_KEY "$(get_raw_value LIVE_SERVER_SECRET_KEY "$API_ENV")" "$LIVE_ENV" || success=false
+    echo -e "${GREEN}✓${NC} Copied LIVE_SERVER_SECRET_KEY of $API_ENV to $LIVE_ENV"
+elif ! is_placeholder "$live_live_key"; then
+    set_raw_value LIVE_SERVER_SECRET_KEY "$(get_raw_value LIVE_SERVER_SECRET_KEY "$LIVE_ENV")" "$API_ENV" || success=false
+    echo -e "${GREEN}✓${NC} Copied LIVE_SERVER_SECRET_KEY of $LIVE_ENV to $API_ENV"
+else
+    live_key=$(random_string 'A-Za-z0-9' 50)
+    if [ -n "$live_key" ] &&
+        set_raw_value LIVE_SERVER_SECRET_KEY "\"$live_key\"" "$API_ENV" &&
+        set_raw_value LIVE_SERVER_SECRET_KEY "\"$live_key\"" "$LIVE_ENV"; then
+        echo -e "${GREEN}✓${NC} Generated LIVE_SERVER_SECRET_KEY in $API_ENV and $LIVE_ENV"
+    else
+        echo -e "${RED}✗${NC} Failed to generate LIVE_SERVER_SECRET_KEY"
+        success=false
+    fi
+fi
+
+# Node dependencies, which only development needs
+echo -e "\n${YELLOW}Installing Node dependencies...${NC}"
+node_ready=false
+if ! command -v node > /dev/null 2>&1; then
+    echo -e "${YELLOW}!${NC} Skipped: Node.js was not found. Running Beehive with Docker does not need it; development does."
+else
+    # Activate pnpm (version set in package.json); recent Node.js versions come without Corepack
+    if command -v corepack > /dev/null 2>&1; then
+        corepack enable pnpm || success=false
+    fi
+    if command -v pnpm > /dev/null 2>&1; then
+        if pnpm install; then node_ready=true; else success=false; fi
+    else
+        echo -e "${YELLOW}!${NC} Skipped: pnpm was not found. Running Beehive with Docker does not need it; development does."
+    fi
+fi
 
 # Summary
 echo -e "\n${YELLOW}Setup status:${NC}"
 if [ "$success" = true ]; then
     echo -e "${GREEN}✓${NC} Environment setup completed successfully!\n"
-    echo -e "${BOLD}Next steps:${NC}"
-    echo -e "1. Review the .env files in each folder if needed"
-    echo -e "2. Start the services with: ${BOLD}docker compose -f docker-compose-local.yml up -d${NC}"
-    echo -e "\n${GREEN}Happy coding! 🚀${NC}"
+    echo -e "${BOLD}To run Beehive with Docker:${NC}"
+    echo -e "1. On a server, set WEB_URL in .env to its public address (see README.md)"
+    echo -e "2. Build and start it: ${BOLD}docker compose up --build -d${NC}"
+    echo -e "3. Create the first admin at <your address>/god-mode/, by default http://localhost/god-mode/"
+    echo -e "\n${BOLD}To develop Beehive:${NC}"
+    if [ "$node_ready" != true ]; then
+        echo -e "0. Install Node.js and pnpm (see CONTRIBUTING.md), then run this script again"
+    fi
+    echo -e "1. Start the API and its services: ${BOLD}docker compose -f docker-compose-local.yml up -d${NC}"
+    echo -e "2. Start the web apps: ${BOLD}pnpm dev${NC}"
+    echo -e "3. Create the first admin at http://localhost:3001/god-mode/"
 else
     echo -e "${RED}✗${NC} Some issues occurred during setup. Please check the errors above.\n"
-    echo -e "For help, visit: ${BLUE}https://github.com/makeplane/plane${NC}"
+    echo -e "For help, visit: ${BLUE}https://github.com/leoliu5550/beehive${NC}"
     exit 1
 fi

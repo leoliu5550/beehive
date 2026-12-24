@@ -23,10 +23,22 @@ export const LIVE_URL = encodeURI(`${LIVE_BASE_URL}${LIVE_BASE_PATH}`);
 export const WEB_BASE_URL = process.env.VITE_WEB_BASE_URL || "";
 export const WEB_BASE_PATH = process.env.VITE_WEB_BASE_PATH || "";
 export const WEB_URL = encodeURI(`${WEB_BASE_URL}${WEB_BASE_PATH}`);
-// plane website url
-export const WEBSITE_URL = process.env.VITE_WEBSITE_URL || "https://plane.so";
-// support email
-export const SUPPORT_EMAIL = process.env.VITE_SUPPORT_EMAIL || "support@plane.so";
+/**
+ * Repository with the source of the version that is running. The AGPL (section 13) asks to offer it to
+ * everyone who uses the app over a network: whoever deploys a further modified version sets
+ * VITE_SOURCE_CODE_URL at build time.
+ */
+export const SOURCE_CODE_URL = (process.env.VITE_SOURCE_CODE_URL || "https://github.com/leoliu5550/beehive").replace(
+  /\/+$/,
+  ""
+);
+// What changed in Beehive, version by version
+export const RELEASE_NOTES_URL = `${SOURCE_CODE_URL}/blob/HEAD/NOTICE.md`;
+export const REPORT_BUG_URL = `${SOURCE_CODE_URL}/issues`;
+// product website url
+export const WEBSITE_URL = process.env.VITE_WEBSITE_URL || SOURCE_CODE_URL;
+// support email of whoever runs this instance; when empty, messages name the administrator instead
+export const SUPPORT_EMAIL = process.env.VITE_SUPPORT_EMAIL || "";
 // marketing links
 export const MARKETING_PRICING_PAGE_LINK = "https://plane.so/pricing";
 export const MARKETING_CONTACT_US_PAGE_LINK = "https://plane.so/contact";

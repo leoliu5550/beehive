@@ -9,8 +9,8 @@ import { Link } from "react-router";
 import { useTheme } from "next-themes";
 import useSWR from "swr";
 // plane imports
-import { SPACE_BASE_PATH } from "@plane/constants";
-import { PlaneLockup } from "@plane/blocks/icons";
+import { SITE_SHORT_NAME, SPACE_BASE_PATH } from "@plane/constants";
+import { BeehiveLogo } from "@plane/blocks/brand";
 // assets
 import PlaneBackgroundPatternDark from "@/app/assets/auth/background-pattern-dark.svg?url";
 import PlaneBackgroundPattern from "@/app/assets/auth/background-pattern.svg?url";
@@ -52,9 +52,8 @@ export const InstanceProvider = observer(function InstanceProvider({ children }:
         <div className="flex h-screen w-full flex-col overflow-hidden overflow-y-auto">
           <div className="z-50 container mx-auto flex h-[110px] flex-shrink-0 items-center justify-between gap-5 px-5 lg:px-0">
             <div className="flex items-center gap-x-2 py-10">
-              {/* i18n-ignore: product name, matches the logo text */}
-              <Link to={`${SPACE_BASE_PATH}/`} aria-label="Plane">
-                <PlaneLockup className="h-7 w-auto text-primary" />
+              <Link to={`${SPACE_BASE_PATH}/`} aria-label={SITE_SHORT_NAME}>
+                <BeehiveLogo variant="logo" className="h-20" />
               </Link>
             </div>
           </div>
