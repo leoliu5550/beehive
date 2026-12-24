@@ -203,7 +203,9 @@ class StatesMixin:
         # Open or closed beats a label that contradicts it
         fitting = {label_id: state for label_id, state in now.items() if is_closed(state) == closed}
         flip = [("state", closed)] if is_flipped else []
-        if new := {label_id: state for label_id, state in fitting.items() if label_id in added}:
+        # Except one just put on an issue that was open all along, as a board does: it asks to close the issue
+        asking = fitting if closed or is_flipped else now
+        if new := {label_id: state for label_id, state in asking.items() if label_id in added}:
             label_id = self._latest(new, gitlab_issue)
             return new[label_id], [("add", {label_id}), *flip]
         kept = current if current and is_closed(current) == closed else None
@@ -352,9 +354,12 @@ class StatesMixin:
         if not is_changed:
             edits = IssueActivity.objects.filter(issue=issue, field="state", created_at__gt=since)
             is_changed = edits.exclude(actor_id=self.bot_id).exists()
-        statuses = set(self._statuses([label["id"] for label in gitlab_issue["labels"]]))
-        # A label for a state counts as just added, unless Plane has a newer state
-        labels = labels | statuses if is_changed else labels - statuses
+        statuses = self._statuses([label["id"] for label in gitlab_issue["labels"]])
+        closed = gitlab_issue["state"] == "closed"
+        fitting = {label_id for label_id, state in statuses.items() if is_closed(state) == closed}
+        # A label for a state counts as just added, unless Plane has a newer state. One that contradicts open or
+        # closed never does: it may be old, and must not close the issue.
+        labels = labels | statuses.keys() if is_changed else (labels | statuses.keys()) - fitting
         named = Label.objects.filter(workspace_id=self.project.workspace_id, name__in=plane.get("labels") or [])
         named = [label for label in named if label.project_id in (None, self.project.id)]
         link.snapshot = {

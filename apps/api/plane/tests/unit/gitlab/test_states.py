@@ -177,6 +177,9 @@ class TestGitlabToPlane:
             ({"state": "closed"}, "Done", []),
             ({"state": "closed", "labels": ["status::Cancelled"]}, "Cancelled", ["status::Cancelled"]),
             ({"state": "closed", "labels": ["status::Todo"]}, "Done", []),
+            # An import closes nothing
+            ({"labels": ["status::Cancelled"]}, "Backlog", []),
+            ({"labels": ["status::Cancelled", "status::Todo"]}, "Todo", ["status::Todo"]),
             ({}, "Backlog", []),
         ],
     )
@@ -249,17 +252,94 @@ class TestGitlabToPlane:
         assert state_of(issue) == "Done" and gitlab_issue["state"] == "closed"
         assert_at_rest(gitlab, run, activity)
 
-    def test_open_or_closed_beats_the_label(self, gitlab, run, linked, change, state_of, activity):
+    @pytest.mark.parametrize("name, label", [("Cancelled", "status::Cancelled"), ("Done", "Finished")])
+    def test_a_label_of_a_closed_state_closes_the_issue(
+        self, gitlab, run, linked, change, choose, state_of, alice, activity, name, label
+    ):
+        issue, gitlab_issue = linked
+        choose("Done", "Finished")
+        change(issue, "Todo")
+        run()
+        # Only of the change in Plane
+        notes = notes_of(gitlab, gitlab_issue)
+        gitlab.writes.clear()
+        activity.reset_mock()
+        # As a board does
+        gitlab.edit(gitlab_issue, by=ALICE, labels=[label])
+        assert run() == []
+        assert state_of(issue) == name
+        assert gitlab_issue["labels"] == [label] and gitlab_issue["state"] == "closed"
+        assert gitlab.writes == [("update_issue", 100, {"state_event": "close"})]
+        assert state_activity(activity) == (str(alice.id), None)
+        snapshot = GitlabIssueSync.objects.get(issue=issue).snapshot
+        assert snapshot["plane"]["state"] == str(Issue.objects.get(pk=issue.pk).state_id)
+        assert snapshot["gitlab"]["state"] == "closed" and len(snapshot["gitlab"]["labels"]) == 1
+        assert_at_rest(gitlab, run, activity)
+        assert notes_of(gitlab, gitlab_issue) == notes
+
+    @pytest.mark.parametrize("last, there", [("Cancelled", "closed"), ("In Progress", "opened")])
+    def test_the_last_of_open_and_closed_labels_wins(
+        self, gitlab, run, linked, change, state_of, activity, last, there
+    ):
         issue, gitlab_issue = linked
         change(issue, "Todo")
         run()
+        first = {"Cancelled": "In Progress", "In Progress": "Cancelled"}[last]
+        gitlab.edit(gitlab_issue, labels=["status::Todo", f"status::{first}"])
+        gitlab.edit(gitlab_issue, labels=["status::Todo", f"status::{first}", f"status::{last}"])
+        assert run() == []
+        assert state_of(issue) == last
+        assert gitlab_issue["labels"] == [f"status::{last}"] and gitlab_issue["state"] == there
+        assert_at_rest(gitlab, run, activity)
+
+    def test_closing_is_tried_again(self, gitlab, run, linked, state_of, activity):
+        issue, gitlab_issue = linked
         gitlab.edit(gitlab_issue, labels=["status::Cancelled"])
+        gitlab.failing["update_issue"] = GitlabError("no")
+        assert run() != []
+        assert state_of(issue) == "Cancelled" and gitlab_issue["state"] == "opened"
+        gitlab.failing.clear()
+        assert run() == []
+        assert state_of(issue) == "Cancelled"
+        assert gitlab_issue["labels"] == ["status::Cancelled"] and gitlab_issue["state"] == "closed"
+        assert notes_of(gitlab, gitlab_issue) == []
+        assert_at_rest(gitlab, run, activity)
+
+    def test_reopened_beats_a_label_of_a_closed_state(self, gitlab, run, linked, state_of, activity):
+        issue, gitlab_issue = linked
+        gitlab.edit(gitlab_issue, state="closed")
         run()
-        assert state_of(issue) == "Todo"
-        assert gitlab_issue["labels"] == ["status::Todo"] and gitlab_issue["state"] == "opened"
+        assert state_of(issue) == "Done"
+        gitlab.edit(gitlab_issue, state="opened", labels=["status::Cancelled"])
+        run()
+        assert state_of(issue) == "Backlog"
+        assert gitlab_issue["labels"] == [] and gitlab_issue["state"] == "opened"
+        assert_at_rest(gitlab, run, activity)
+
+    @pytest.mark.parametrize("name, labels", [("Done", []), ("Cancelled", ["status::Cancelled"])])
+    def test_closed_beats_a_label_of_an_open_state(self, gitlab, run, linked, change, state_of, activity, name, labels):
+        issue, gitlab_issue = linked
         gitlab.edit(gitlab_issue, state="closed", labels=["status::In Progress"])
         run()
         assert state_of(issue) == "Done" and gitlab_issue["labels"] == []
+        change(issue, name)
+        run()
+        gitlab.edit(gitlab_issue, labels=[*labels, "status::Todo"])
+        run()
+        assert state_of(issue) == name
+        assert gitlab_issue["labels"] == labels and gitlab_issue["state"] == "closed"
+        assert_at_rest(gitlab, run, activity)
+
+    def test_an_old_label_of_a_closed_state_closes_nothing(self, gitlab, run, linked, choose, state_of, activity):
+        issue, gitlab_issue = linked
+        gitlab.edit(gitlab_issue, labels=["Dropped"])
+        run()
+        # From now on it stands for a state
+        choose("Cancelled", "Dropped")
+        gitlab.edit(gitlab_issue, title="Something else")
+        run()
+        assert state_of(issue) == "Backlog"
+        assert gitlab_issue["labels"] == [] and gitlab_issue["state"] == "opened"
         assert_at_rest(gitlab, run, activity)
 
     def test_tasks_follow_the_same_rules(self, gitlab, run, project, change):
@@ -299,6 +379,21 @@ class TestBothChanged:
         run()
         assert state_of(issue) == "Todo"
         assert gitlab_issue["labels"] == ["status::Todo"] and gitlab_issue["state"] == "opened"
+        assert len(notes_of(gitlab, gitlab_issue)) == 1
+        assert_at_rest(gitlab, run, activity)
+
+    def test_a_label_of_a_closed_state(self, gitlab, run, linked, change, state_of, create_user, activity):
+        issue, gitlab_issue = linked
+        gitlab.edit(gitlab_issue, labels=["status::Cancelled"])
+        change(issue, "Todo", create_user)
+        run()
+        assert state_of(issue) == "Todo"
+        assert gitlab_issue["labels"] == ["status::Todo"] and gitlab_issue["state"] == "opened"
+        change(issue, "In Progress", create_user)
+        gitlab.edit(gitlab_issue, labels=["status::Todo", "status::Cancelled"])
+        run()
+        assert state_of(issue) == "Cancelled"
+        assert gitlab_issue["labels"] == ["status::Cancelled"] and gitlab_issue["state"] == "closed"
         assert len(notes_of(gitlab, gitlab_issue)) == 1
         assert_at_rest(gitlab, run, activity)
 
@@ -526,6 +621,21 @@ class TestUpgrade:
         gitlab_issue["labels"] = ["status::In Progress"]
         run()
         assert state_of(issue) == "In Progress"
+        assert_at_rest(gitlab, run, activity)
+
+    @pytest.mark.parametrize("name, labels", [("Backlog", []), ("Todo", ["status::Todo"])])
+    def test_a_label_of_a_closed_state_closes_nothing(
+        self, gitlab, run, linked, change, state_of, activity, name, labels
+    ):
+        issue, gitlab_issue = linked
+        change(issue, name)
+        run()
+        issue.refresh_from_db()
+        make_old(issue)
+        gitlab_issue["labels"] = ["status::Cancelled"]
+        assert run() == []
+        assert state_of(issue) == name
+        assert gitlab_issue["labels"] == labels and gitlab_issue["state"] == "opened"
         assert_at_rest(gitlab, run, activity)
 
     def test_a_state_set_in_plane_since(self, gitlab, run, linked, change, state_of, create_user, activity):
