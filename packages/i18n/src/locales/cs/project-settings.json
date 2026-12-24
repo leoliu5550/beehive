@@ -38,7 +38,8 @@
       "label_max_char": "Název štítku nesmí přesáhnout 255 znaků",
       "toast": {
         "error": "Chyba při aktualizaci štítku"
-      }
+      },
+      "gitlab_delete_note": "Tento projekt se synchronizuje s GitLabem. Štítek se smaže i tam, pokud patří do {source}. Štítek z nadřazené skupiny v GitLabu zůstane."
     },
     "estimates": {
       "heading": "Odhady",
@@ -241,6 +242,21 @@
         "description": "Pracovní položky propojené s issues mimo nový zdroj zůstanou v Plane, ale přestanou se synchronizovat a v novém zdroji se nevytvoří. Všechny stávající issues z nového zdroje se importují.",
         "button": "Změnit zdroj",
         "loading": "Ukládání"
+      },
+      "state_labels": {
+        "heading": "Štítky stavů",
+        "description": "V GitLabu ukazuje stav pracovní položky štítek. Když se tento štítek v GitLabu změní, i přesunutím issue na nástěnce, přejde pracovní položka do odpovídajícího stavu. Pokud zde vyberete jiný štítek, issues ho dostanou při příští synchronizaci.",
+        "picker": "Štítek GitLabu pro stav {state}",
+        "just_open": "Bez štítku, pouze otevřené",
+        "just_closed": "Bez štítku, pouze zavřené",
+        "reset": "Obnovit výchozí nastavení stavu {state}",
+        "inherited": "Nadřazená skupina",
+        "empty": "V GitLabu zatím nejsou žádné štítky.",
+        "no_states": "Tento projekt nemá žádné stavy.",
+        "load_error": "Štítky stavů se nepodařilo načíst.",
+        "save": "Uložit štítky",
+        "saved": "Štítky stavů byly uloženy",
+        "save_error": "Štítky se nepodařilo uložit"
       },
       "toast": {
         "started": "Synchronizace byla spuštěna",

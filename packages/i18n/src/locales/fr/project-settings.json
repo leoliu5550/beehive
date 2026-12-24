@@ -38,7 +38,8 @@
       "label_max_char": "Le nom de l’étiquette ne doit pas dépasser 255 caractères",
       "toast": {
         "error": "Erreur lors de la mise à jour de l’étiquette"
-      }
+      },
+      "gitlab_delete_note": "Ce projet est synchronisé avec GitLab. L’étiquette y est aussi supprimée si elle appartient à {source}. Une étiquette provenant d’un groupe supérieur reste dans GitLab."
     },
     "estimates": {
       "heading": "Estimations",
@@ -241,6 +242,21 @@
         "description": "Les éléments de travail liés à des tickets hors de la nouvelle source restent dans Plane, mais ne sont plus synchronisés et ne sont pas créés dans la nouvelle source. Tous les tickets existants de la nouvelle source sont importés.",
         "button": "Changer la source",
         "loading": "Enregistrement en cours"
+      },
+      "state_labels": {
+        "heading": "Étiquettes des états",
+        "description": "Dans GitLab, une étiquette indique l’état d’un élément de travail. Modifier cette étiquette dans GitLab, y compris en déplaçant le ticket sur un tableau, fait passer l’élément de travail à l’état correspondant. Si vous choisissez une autre étiquette ici, celle des tickets est remplacée à la prochaine synchronisation.",
+        "picker": "Étiquette GitLab pour {state}",
+        "just_open": "Sans étiquette, simplement ouvert",
+        "just_closed": "Sans étiquette, simplement fermé",
+        "reset": "Rétablir la valeur par défaut pour {state}",
+        "inherited": "Groupe supérieur",
+        "empty": "Il n’y a pas encore d’étiquettes dans GitLab.",
+        "no_states": "Ce projet n’a aucun état.",
+        "load_error": "Impossible de charger les étiquettes des états.",
+        "save": "Enregistrer les étiquettes",
+        "saved": "Étiquettes des états enregistrées",
+        "save_error": "Impossible d’enregistrer les étiquettes"
       },
       "toast": {
         "started": "Synchronisation démarrée",

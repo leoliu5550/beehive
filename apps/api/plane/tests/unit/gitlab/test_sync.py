@@ -324,11 +324,13 @@ class TestEdits:
         assert modules_of(issue) == {"v1"}
         # Who created it survives the update by a task
         assert (issue.created_by, issue.updated_by) == (alice, bot)
-        activity.assert_called_once()
-        recorded = activity.call_args.kwargs
+        # Whoever changed the state is named, and the bot does the rest
+        recorded, state = (call.kwargs for call in activity.call_args_list)
         assert recorded["actor_id"] == str(bot.id)
-        assert recorded["subscriber"] is False
+        assert recorded["subscriber"] is False and recorded["from_gitlab"] is True
         assert json.loads(recorded["requested_data"])["name"] == "New title"
+        assert state["actor_id"] == str(alice.id)
+        assert json.loads(state["requested_data"]) == {"state_id": str(issue.state_id)}
         assert_at_rest(gitlab, run, activity)
 
         gitlab.edit(gitlab_issue, state="opened", labels=[], assignees=[], milestone=None, due_date=None)
@@ -367,7 +369,7 @@ class TestEdits:
         run()
         assert gitlab_issue["state"] == "opened"
         assert gitlab_issue["due_date"] is None and gitlab_issue["milestone"] is None
-        assert gitlab_issue["labels"] == [] and gitlab_issue["assignees"] == []
+        assert gitlab_issue["labels"] == ["status::Todo"] and gitlab_issue["assignees"] == []
         issue.refresh_from_db()
         assert issue.state.name == "Todo"
         assert_at_rest(gitlab, run, activity)

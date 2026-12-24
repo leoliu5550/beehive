@@ -38,7 +38,8 @@
       "label_max_char": "Nazwa etykiety nie może mieć więcej niż 255 znaków",
       "toast": {
         "error": "Błąd podczas aktualizacji etykiety"
-      }
+      },
+      "gitlab_delete_note": "Ten projekt jest synchronizowany z GitLab. Etykieta zostanie usunięta także tam, jeśli należy do {source}. Etykieta z grupy nadrzędnej pozostanie w GitLab."
     },
     "estimates": {
       "heading": "Szacunki",
@@ -241,6 +242,21 @@
         "description": "Elementy pracy powiązane ze zgłoszeniami spoza nowego źródła pozostaną w Plane, ale nie będą już synchronizowane ani tworzone w nowym źródle. Wszystkie istniejące zgłoszenia z nowego źródła zostaną zaimportowane.",
         "button": "Zmień źródło",
         "loading": "Zapisywanie"
+      },
+      "state_labels": {
+        "heading": "Etykiety stanów",
+        "description": "W GitLab stan elementu pracy pokazuje etykieta. Zmiana tej etykiety w GitLab, także przez przeniesienie zgłoszenia na tablicy, przenosi element pracy do odpowiedniego stanu. Po wybraniu tutaj innej etykiety zgłoszenia otrzymają ją przy następnej synchronizacji.",
+        "picker": "Etykieta GitLab dla stanu {state}",
+        "just_open": "Bez etykiety, tylko otwarte",
+        "just_closed": "Bez etykiety, tylko zamknięte",
+        "reset": "Przywróć ustawienie domyślne stanu {state}",
+        "inherited": "Grupa nadrzędna",
+        "empty": "W GitLab nie ma jeszcze etykiet.",
+        "no_states": "Ten projekt nie ma stanów.",
+        "load_error": "Nie udało się wczytać etykiet stanów.",
+        "save": "Zapisz etykiety",
+        "saved": "Zapisano etykiety stanów",
+        "save_error": "Nie udało się zapisać etykiet"
       },
       "toast": {
         "started": "Rozpoczęto synchronizację",

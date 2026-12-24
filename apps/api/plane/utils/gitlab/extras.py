@@ -32,6 +32,7 @@ from plane.db.models import (
     GitlabIssueSync,
     GitlabReactionSync,
     GitlabRelationSync,
+    GitlabStateNote,
     Issue,
     IssueReaction,
     IssueRelation,
@@ -73,7 +74,7 @@ class ExtrasMixin:
         return self._linked() if self.sync.include_confidential else self._linked().filter(is_confidential=False)
 
     def unsent_extras(self):
-        """Condition for work items with an attachment, relation or reaction that GitLab does not reflect yet"""
+        """Condition for work items with an attachment, relation, reaction or state's note that GitLab lacks yet"""
         links = self._visible()
 
         attachments = GitlabAttachmentSync.objects.filter(issue_sync__project_sync=self.sync)
@@ -127,6 +128,10 @@ class ExtrasMixin:
             gitlab_user_id__isnull=True,
         ).exclude(name="")
 
+        state_notes = GitlabStateNote.objects.filter(
+            issue_sync__project_sync=self.sync, issue_sync__issue=OuterRef("pk"), note_id__isnull=True
+        )
+
         return Exists(links.filter(issue=OuterRef("pk"))) & (
             Exists(new_attachments)
             | Exists(changed_attachments)
@@ -135,6 +140,7 @@ class ExtrasMixin:
             | Exists(new_reactions)
             | Exists(new_comment_reactions)
             | Exists(deleted_reactions)
+            | Exists(state_notes)
         )
 
     def _has_unsent_extras(self, link):

@@ -49,7 +49,6 @@ from plane.db.models import (
     Module,
     ModuleIssue,
     ProjectMember,
-    State,
     User,
 )
 from plane.db.models.project import ROLE
@@ -57,6 +56,7 @@ from plane.license.utils.encryption import decrypt_data
 from plane.utils.gitlab.client import GitlabClient, GitlabError, GitlabUnsupported
 from plane.utils.gitlab.common import EXTERNAL_SOURCE, FATAL, collect_errors
 from plane.utils.gitlab.extras import ExtrasMixin
+from plane.utils.gitlab.labels import ROUTING_PREFIX, LabelsMixin
 from plane.utils.gitlab.markdown import (
     html_to_markdown,
     is_same_content,
@@ -64,12 +64,10 @@ from plane.utils.gitlab.markdown import (
     markdown_to_html,
     upload_markdown_path,
 )
+from plane.utils.gitlab.states import StatesMixin
 
 logger = logging.getLogger("plane.worker")
 
-# Labels that say which GitLab project a new work item goes to. They stay in Plane.
-ROUTING_PREFIX = "gitlab:"
-CLOSED_GROUPS = ("completed", "cancelled")
 IMAGE_TYPES = ("image/png", "image/jpeg", "image/gif", "image/webp")
 
 # GitLab leaves an issue's updated_at alone when it was already updated within the last minute, so
@@ -98,7 +96,7 @@ def describe_error(error):
     return str(error) if isinstance(error, GitlabError) else f"Unexpected error ({type(error).__name__})"
 
 
-class GitlabSyncer(ExtrasMixin):
+class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
     def __init__(self, project_sync, before_request=None):
         self.sync = project_sync
         self.project = project_sync.project
@@ -108,6 +106,18 @@ class GitlabSyncer(ExtrasMixin):
         self._projects = None
         self._users = {}
         self._milestones = {}
+        self._label_rows = None
+        # {(project id, label id): label or None}, as GitLab gave them
+        self._usable_labels = {}
+        self._are_labels_changed = False
+        # {(owner type, owner id): how far down it is}
+        self._depths = {}
+        # Of single labels, for the run to report
+        self._label_errors = []
+        self._are_labels_read = False
+        self._states = None
+        # Rows of notes that were never posted, so that there is no point in looking for them
+        self._new_state_notes = set()
         # Issues whose parent was not in Plane when they were synced
         self._orphans = []
         self._unsupported = None
@@ -115,6 +125,14 @@ class GitlabSyncer(ExtrasMixin):
         self._reading_since = timezone.now()
 
     # ---- Lookups
+
+    def _source_path(self):
+        if self.sync.source_type == GitlabProjectSync.SourceType.GROUP:
+            # It may have been renamed
+            return self.client.source("group", self.sync.source_id)["full_path"]
+        if self.sync.source_id in self.projects:
+            return self.projects[self.sync.source_id]["path_with_namespace"]
+        return self.sync.source_path
 
     @property
     def projects(self):
@@ -174,7 +192,6 @@ class GitlabSyncer(ExtrasMixin):
     # ---- What each side holds. Values are plain JSON, so they compare equal to a stored snapshot.
 
     def plane_values(self, issue, gitlab_milestone=None):
-        labels = IssueLabel.objects.filter(issue=issue, label__deleted_at__isnull=True)
         assignees = IssueAssignee.objects.filter(issue=issue).order_by("created_at", "id")
         modules = ModuleIssue.objects.filter(issue=issue, module__deleted_at__isnull=True)
         titles = list(modules.order_by("created_at", "id").values_list("module__name", flat=True))
@@ -183,23 +200,23 @@ class GitlabSyncer(ExtrasMixin):
         return {
             "title": issue.name,
             "description": issue.description_html,
-            "state": "closed" if issue.state and issue.state.group in CLOSED_GROUPS else "opened",
+            "state": str(issue.state_id) if issue.state_id else "",
             "due_date": issue.target_date.isoformat() if issue.target_date else None,
-            "labels": sorted(
-                {name for name in labels.values_list("label__name", flat=True) if not name.startswith(ROUTING_PREFIX)}
-            ),
+            "labels": self._plane_label_ids(issue),
             "assignees": [str(user_id) for user_id in assignees.values_list("assignee_id", flat=True)],
             "milestone": kept if kept in titles else next(iter(titles), None),
         }
 
     @staticmethod
     def gitlab_values(gitlab_issue):
+        """The answer to a change only names the labels, and is not good for those"""
+        labels = [label for label in gitlab_issue.get("labels") or [] if isinstance(label, dict)]
         return {
             "title": gitlab_issue["title"],
             "description": gitlab_issue.get("description") or "",
             "state": gitlab_issue["state"],
             "due_date": gitlab_issue.get("due_date"),
-            "labels": sorted(name for name in gitlab_issue.get("labels") or [] if not name.startswith(ROUTING_PREFIX)),
+            "labels": sorted(label["id"] for label in labels if not label["name"].startswith(ROUTING_PREFIX)),
             "assignees": [user["id"] for user in gitlab_issue.get("assignees") or []],
             "milestone": (gitlab_issue.get("milestone") or {}).get("title"),
         }
@@ -317,11 +334,6 @@ class GitlabSyncer(ExtrasMixin):
                 self._to_markdown(values["description"], gitlab_project_id),
                 self._project_url(gitlab_project_id),
             )
-        if "labels" in values:
-            names = [name.replace(",", " ") for name in values["labels"]]
-            # Not visible to Plane users, so not theirs to remove
-            names += [name for name in gitlab_issue.get("labels") or [] if name.startswith(ROUTING_PREFIX)]
-            payload["labels"] = ",".join(names)
         if "due_date" in values:
             payload["due_date"] = values["due_date"] or ""
         if "assignees" in values:
@@ -376,8 +388,13 @@ class GitlabSyncer(ExtrasMixin):
     def _create_gitlab_issue(self, issue):
         values = self.plane_values(issue)
         gitlab_project_id = self._target_project_id(issue)
-        filled = {key: value for key, value in values.items() if value and key != "state"}
+        filled = {key: value for key, value in values.items() if value and key not in ("state", "labels")}
         payload = self._gitlab_payload(filled, gitlab_project_id, {}, {})
+        labels = [self._label_for_gitlab(label_id, gitlab_project_id) for label_id in values["labels"]]
+        if issue.state_id in self.states.labels:
+            labels.append(self._state_label(issue.state, gitlab_project_id))
+        if labels:
+            payload["labels"] = ",".join(label["name"] for label in labels)
         gitlab_issue = self._already_created(issue, gitlab_project_id)
         if gitlab_issue:
             gitlab_issue = self.client.update_issue(gitlab_project_id, gitlab_issue["iid"], payload)
@@ -385,41 +402,13 @@ class GitlabSyncer(ExtrasMixin):
             gitlab_issue = self.client.create_issue(gitlab_project_id, payload)
         # Linked at once, so that a failure further on cannot create it a second time. An issue is
         # always created open; closing it is a change like any other.
-        link = self._link(
-            issue, gitlab_issue, {**values, "state": gitlab_issue["state"]}, self.gitlab_values(gitlab_issue)
-        )
-        if values["state"] != gitlab_issue["state"]:
+        gitlab_issue = {**gitlab_issue, "labels": labels}
+        link = self._link(issue, gitlab_issue, values, self.gitlab_values(gitlab_issue))
+        if not self._shows_state(link, gitlab_issue):
             self._reconcile(link, gitlab_issue)
         return link, gitlab_issue
 
     # ---- Writing to Plane
-
-    def _state(self, state, current=None):
-        """The state for an open or closed issue; the current one if it already says so"""
-        if current and (current.group in CLOSED_GROUPS) == (state == "closed"):
-            return current
-        states = State.objects.filter(project=self.project).order_by("sequence")
-        if state == "closed":
-            return states.filter(group="completed").first() or states.filter(group="cancelled").first() or current
-        opened = states.exclude(group__in=CLOSED_GROUPS)
-        return opened.filter(default=True).first() or opened.first() or current
-
-    def _label_id(self, name):
-        name = name[:255]
-        label = Label.objects.filter(
-            Q(project=self.project) | Q(project__isnull=True, workspace_id=self.project.workspace_id), name=name
-        ).first()
-        if label is None:
-            label = Label(name=name, color="#6b7280", project=self.project, workspace_id=self.project.workspace_id)
-            label.save(created_by_id=self.bot_id)
-        return label.id
-
-    def _set_labels(self, issue, names):
-        current = IssueLabel.objects.filter(issue=issue).exclude(label__name__startswith=ROUTING_PREFIX)
-        wanted = {self._label_id(name) for name in names}
-        current.exclude(label_id__in=wanted).delete()
-        for label_id in wanted - set(current.values_list("label_id", flat=True)):
-            IssueLabel(issue=issue, label_id=label_id, project=self.project).save(created_by_id=self.bot_id)
 
     def _set_assignees(self, issue, new, old, gitlab_project_id):
         """Apply what changed in GitLab, so that people GitLab does not know or have room for stay"""
@@ -458,14 +447,14 @@ class GitlabSyncer(ExtrasMixin):
         if not ModuleIssue.objects.filter(issue=issue, module=module).exists():
             ModuleIssue(issue=issue, module=module, project=self.project).save(created_by_id=self.bot_id)
 
-    def _set_fields(self, issue, values, description_html):
-        """Set the work item's own columns. Returns their names."""
+    def _set_fields(self, issue, values, description_html, state):
+        """Set the work item's own columns. state is the one that GitLab's asks for. Returns their names."""
         fields = []
         if "title" in values:
             issue.name = values["title"][:255]
             fields.append("name")
         if "state" in values:
-            issue.state = self._state(values["state"], issue.state)
+            issue.state = state
             fields.append("state")
         if "due_date" in values:
             issue.target_date = parse_date(values["due_date"]) if values["due_date"] else None
@@ -484,6 +473,7 @@ class GitlabSyncer(ExtrasMixin):
         author = self._plane_user_id(project_id, gitlab_issue.get("author"))
         # Before the transaction, which keeps others from creating work items: this fetches images
         html = self._to_html(values["description"], project_id, None, FileAsset.EntityTypeContext.ISSUE_DESCRIPTION)
+        state = self._state_of_new(gitlab_issue)
         with transaction.atomic():
             issue = Issue(
                 project=self.project,
@@ -491,7 +481,7 @@ class GitlabSyncer(ExtrasMixin):
                 external_source=EXTERNAL_SOURCE,
                 external_id=str(gitlab_issue["id"]),
             )
-            self._set_fields(issue, values, html)
+            self._set_fields(issue, values, html, state)
             issue.save(created_by_id=author or self.bot_id)
             self._bind_images(issue)
             self._set_labels(issue, values["labels"])
@@ -499,7 +489,8 @@ class GitlabSyncer(ExtrasMixin):
             self._set_milestone(issue, gitlab_issue.get("milestone"), None)
             return self._link(issue, gitlab_issue, self.plane_values(issue, values["milestone"]), values)
 
-    def _update_plane_issue(self, issue, values, gitlab_issue, link, replaced_milestone):
+    def _update_plane_issue(self, issue, values, gitlab_issue, link, replaced_milestone, state=None, state_author=None):
+        """state is what GitLab's asks for, and state_author who changed it there, if known"""
         project_id = gitlab_issue["project_id"]
         html = None
         if "description" in values:
@@ -512,7 +503,7 @@ class GitlabSyncer(ExtrasMixin):
         before = {**self._activity_values(issue), "edited_by": issue.updated_by_id}
         with transaction.atomic():
             # Only what changed: someone may have edited the rest since the work item was read
-            fields = self._set_fields(issue, values, html)
+            fields = self._set_fields(issue, values, html, state)
             issue.updated_by_id = self.bot_id
             # The automatic user would clear created_by in a background task
             issue.save(disable_auto_set_user=True, update_fields=[*fields, "updated_by", "updated_at"])
@@ -526,7 +517,7 @@ class GitlabSyncer(ExtrasMixin):
             # Saved with the edit, which would otherwise look like one made in Plane
             written = self.plane_values(issue, self.gitlab_values(gitlab_issue)["milestone"])
             self._update_snapshot(link, {key: written[key] for key in values}, values)
-        self._record_activity(issue, before)
+        self._record_activity(issue, before, state_author)
         if html is not None:
             self._record_version(issue, before)
 
@@ -568,21 +559,29 @@ class GitlabSyncer(ExtrasMixin):
             ),
         }
 
-    def _record_activity(self, issue, before):
+    def _record_activity(self, issue, before, state_author=None):
+        """state_author is who changed the state in GitLab: (Plane user id or None, name)"""
         after = self._activity_values(issue)
         changed = {key: value for key, value in after.items() if value != before[key]}
-        if changed:
-            issue_activity.delay(
-                type="issue.activity.updated",
-                requested_data=json.dumps(changed),
-                current_instance=json.dumps({key: before[key] for key in after}),
-                issue_id=str(issue.id),
-                actor_id=str(self.bot_id),
-                project_id=str(self.project.id),
-                epoch=int(timezone.now().timestamp()),
-                subscriber=False,
-                notification=True,
-            )
+        user_id, name = state_author or (None, None)
+        actors = [(self.bot_id, changed, None if user_id else name)]
+        if user_id and "state_id" in changed:
+            actors.append((user_id, {"state_id": changed.pop("state_id")}, None))
+        for actor_id, values, gitlab_name in actors:
+            if values:
+                issue_activity.delay(
+                    type="issue.activity.updated",
+                    requested_data=json.dumps(values),
+                    current_instance=json.dumps({key: before[key] for key in after}),
+                    issue_id=str(issue.id),
+                    actor_id=str(actor_id),
+                    project_id=str(self.project.id),
+                    epoch=int(timezone.now().timestamp()),
+                    subscriber=False,
+                    notification=True,
+                    from_gitlab=True,
+                    gitlab_name=gitlab_name,
+                )
 
     # ---- Links
 
@@ -607,10 +606,12 @@ class GitlabSyncer(ExtrasMixin):
             setattr(link, key, value)
         link.save(disable_auto_set_user=True, update_fields=[*values, "updated_at"])
 
-    def _update_snapshot(self, link, plane, gitlab):
+    def _update_snapshot(self, link, plane, gitlab, **others):
         self._save_link(
             link,
             snapshot={
+                **link.snapshot,
+                **others,
                 "plane": {**link.snapshot["plane"], **plane},
                 "gitlab": {**link.snapshot["gitlab"], **gitlab},
             },
@@ -669,6 +670,8 @@ class GitlabSyncer(ExtrasMixin):
 
         pull, push = {}, {}
         for field in plane:
+            if field in ("labels", "state"):
+                continue
             plane_changed = plane[field] != old_plane.get(field)
             if plane_changed and field == "description":
                 # The editor rewrites the HTML of a text without anyone editing it
@@ -679,17 +682,80 @@ class GitlabSyncer(ExtrasMixin):
             elif plane_changed:
                 push[field] = plane[field]
 
+        plane_changed = set(plane["labels"]) != self._still_labels(old_plane["labels"])
+        gitlab_changed = self._labels_of(gitlab["labels"]) != self._labels_of(old_gitlab["labels"])
+        if gitlab_changed and (gitlab_is_newer or not plane_changed):
+            pull["labels"] = gitlab["labels"]
+        elif plane_changed:
+            push["labels"] = plane["labels"]
+        state, author, note = self._reconcile_state(link, issue, plane, gitlab_issue, gitlab_is_newer)
+        if state:
+            pull["state"] = gitlab["state"]
+
         if pull:
-            self._update_plane_issue(issue, pull, gitlab_issue, link, plane["milestone"])
-        if push:
-            payload = self._gitlab_payload(push, link.gitlab_project_id, old_plane, gitlab_issue)
-            if "state" in push and push["state"] != gitlab["state"]:
-                payload["state_event"] = "close" if push["state"] == "closed" else "reopen"
-            written = gitlab
-            if payload:
-                written = self.gitlab_values(self.client.update_issue(link.gitlab_project_id, link.gitlab_iid, payload))
-            # Only what was written: an edit made meanwhile must still look like one next time
-            self._update_snapshot(link, push, {field: written[field] for field in push})
+            self._update_plane_issue(issue, pull, gitlab_issue, link, plane["milestone"], state, author)
+        self._write_to_gitlab(link, issue, push, old_plane, gitlab_issue, note)
+
+    def _reconcile_state(self, link, issue, plane, gitlab_issue, gitlab_is_newer):
+        """
+        Returns the state to take from GitLab or None, who changed it there if known, and the note for a
+        change in Plane or None
+        """
+        old = link.snapshot["plane"]["state"]
+        plane_changed = plane["state"] != old
+        change = self._state_change(link.snapshot["gitlab"], gitlab_issue, issue.state, plane_changed)
+        state, reasons = change or (None, [])
+        if state and state.id != issue.state_id and (gitlab_is_newer or not plane_changed):
+            return state, self._who_changed_state(reasons, gitlab_issue), None
+        # Also when GitLab already shows it, as after an answer that was lost
+        return None, None, self._state_note(issue, old) if plane_changed else None
+
+    def _write_to_gitlab(self, link, issue, push, old_plane, gitlab_issue, note):
+        """Write the fields in push, and whatever the issue lacks to show its state. Then remember both sides."""
+        project_id = link.gitlab_project_id
+        gitlab = self.gitlab_values(gitlab_issue)
+        payload = self._gitlab_payload(push, project_id, old_plane, gitlab_issue)
+        add, remove = [], []
+        if "labels" in push:
+            add, remove = self._label_changes(push["labels"], gitlab_issue, project_id)
+        former = link.snapshot.get("status") or []
+        missing, wrong, event = self._state_form(issue.state, gitlab_issue, former)
+        if missing:
+            add.append(self._state_label(issue.state, project_id))
+        remove += [label for label in wrong if label not in remove]
+        if add:
+            payload["add_labels"] = ",".join(label["name"] for label in add)
+        if remove:
+            payload["remove_labels"] = ",".join(label["name"] for label in remove)
+        if event:
+            payload["state_event"] = event
+        written = gitlab
+        if payload:
+            answer = self.client.update_issue(project_id, link.gitlab_iid, payload)
+            if any(label["name"] not in answer["labels"] for label in add):
+                raise GitlabError(f"GitLab did not put a label on {link.url}")
+            written = self.gitlab_values(answer)
+
+        # Only what was written: an edit made meanwhile must still look like one next time
+        removed = {label["id"] for label in remove}
+        labels = sorted({*gitlab["labels"], *(label["id"] for label in add)} - removed)
+        state = {"close": "closed", "reopen": "opened"}.get(event, gitlab["state"])
+        snapshot = {
+            **link.snapshot,
+            "plane": {**link.snapshot["plane"], **push, "state": str(issue.state_id or "")},
+            "gitlab": {
+                **link.snapshot["gitlab"],
+                **{field: written[field] for field in push if field != "labels"},
+                "labels": labels,
+                "state": state,
+            },
+            "status": sorted(self._statuses(labels)),
+        }
+        with transaction.atomic():
+            if snapshot != link.snapshot or getattr(link, "is_upgraded", False):
+                self._save_link(link, snapshot=snapshot)
+            if note:
+                self._add_state_note(link, note)
 
     # ---- Comments
 
@@ -846,8 +912,12 @@ class GitlabSyncer(ExtrasMixin):
         notes = self._read_notes(link, gitlab_issue)
         hidden = self._hidden_notes(notes)
         attachment_notes = self._attachment_notes(link, notes)
+        state_notes = self._state_notes(link, notes)
+        with collect_errors(errors, "note of a state"):
+            self._send_state_notes(link, state_notes)
         with collect_errors(errors, "comments"):
-            comments = {note_id: note for note_id, note in notes.items() if note_id not in attachment_notes}
+            others = {*attachment_notes, *state_notes}
+            comments = {note_id: note for note_id, note in notes.items() if note_id not in others}
             self._sync_comments(link, comments, hidden)
         with collect_errors(errors, "attachments"):
             visible = {note_id: note for note_id, note in notes.items() if note_id not in hidden}
@@ -868,16 +938,20 @@ class GitlabSyncer(ExtrasMixin):
 
     def sync_gitlab_issue(self, gitlab_issue, details=None):
         """Bring in one issue as GitLab lists it. details are what read_all_details had for it."""
+        is_hidden = gitlab_issue.get("confidential") and not self.sync.include_confidential
+        if not is_hidden:
+            # First, as this may change the links
+            self._know_labels(gitlab_issue)
         link = (
             GitlabIssueSync.objects.filter(project_sync=self.sync, gitlab_issue_id=gitlab_issue["id"])
-            .select_related("issue")
+            .select_related("issue__state")
             .first()
         )
         if link and not Issue.objects.filter(pk=link.issue_id).exists():
             # Deleted in Plane: the issue does not come back
             return
         read_at = timezone.now()
-        if gitlab_issue.get("confidential") and not self.sync.include_confidential:
+        if is_hidden:
             if link:
                 self._mark_synced(link, gitlab_issue, read_at)
             return
@@ -885,17 +959,24 @@ class GitlabSyncer(ExtrasMixin):
             if gitlab_issue.get("issue_type", "issue") not in ISSUE_TYPES:
                 return
             link = self._create_plane_issue(gitlab_issue)
+            if not self._shows_state(link, gitlab_issue):
+                self._reconcile(link, gitlab_issue)
             read_at = timezone.now()
             details = None if details is None else self._known_details(link, details)
         else:
             details = None if details is None else self._known_details(link, details)
-            if (
+            link.is_upgraded = self._upgrade_snapshot(link, gitlab_issue)
+            is_settled = (
                 self._is_settled(link, gitlab_issue, details)
                 and link.issue.updated_at <= link.synced_at
                 and not self._has_unsent_extras(link)
-            ):
+            )
+            if is_settled and not link.is_upgraded and self._shows_state(link, gitlab_issue):
                 return
             self._reconcile(link, gitlab_issue)
+            if is_settled:
+                # Only its state was not shown yet: nothing else has to be read
+                return
         details = self._sync_beyond_fields(link, gitlab_issue, details)
         self._mark_synced(link, gitlab_issue, read_at, details)
 
@@ -905,6 +986,9 @@ class GitlabSyncer(ExtrasMixin):
         if issue is None:
             return
         read_at = self._reading_since = timezone.now()
+        if not self._are_labels_read and self.labels_changed_in_plane():
+            with collect_errors(self._label_errors, "labels"):
+                self.sync_labels()
         link = GitlabIssueSync.objects.filter(project_sync=self.sync, issue=issue).first()
         if link is None:
             link, gitlab_issue = self._create_gitlab_issue(issue)
@@ -913,7 +997,7 @@ class GitlabSyncer(ExtrasMixin):
             self._mark_synced(link, gitlab_issue, read_at, details)
             return
         try:
-            gitlab_issue = self.client.issue(link.gitlab_project_id, link.gitlab_iid)
+            gitlab_issue = self.client.issue_with_labels(link.gitlab_project_id, link.gitlab_iid)
         except GitlabError as e:
             # The project is still in the mapping, so the issue itself is gone
             if e.status_code != 404:
@@ -947,13 +1031,7 @@ class GitlabSyncer(ExtrasMixin):
         Reactions and parents of every issue, for a full run. Only read to be compared, so it needs no lock and does
         not hold up other syncs. Raises GitlabError.
         """
-        path = self.sync.source_path
-        if self.sync.source_type == GitlabProjectSync.SourceType.GROUP:
-            # It may have been renamed
-            path = self.client.source("group", self.sync.source_id)["full_path"]
-        elif self.sync.source_id in self.projects:
-            path = self.projects[self.sync.source_id]["path_with_namespace"]
-        return self.client.all_issue_details(self.sync.source_type, path)
+        return self.client.all_issue_details(self.sync.source_type, self._source_path())
 
     def run(self, full=False, details=None):
         """
@@ -966,6 +1044,14 @@ class GitlabSyncer(ExtrasMixin):
         errors = []
         create_routing_labels(self.sync, self.projects.values())
         self._settings_unchanged().update(gitlab_project_ids=list(self.projects))
+
+        # First, as it is not an edit of the work items a label is on
+        if full or self.sync.applied_state_labels is None or self.labels_changed_in_plane():
+            with collect_errors(self._label_errors, "labels"):
+                self.sync_labels()
+        # Another choice of labels for states, or a mapping from before there were any, concerns every issue
+        state_labels = self.states.signature
+        full = full or self.sync.applied_state_labels != state_labels
 
         # Before reading GitLab's issues, so that one left behind by a failed attempt is recognised
         waiting = self.changed_work_items().filter(updated_at__lt=timezone.now() - QUIET_PERIOD)
@@ -989,13 +1075,14 @@ class GitlabSyncer(ExtrasMixin):
                 if len(errors) == failed_before:
                     updated_at = parse_datetime(gitlab_issue["updated_at"])
                     reached = max(reached, updated_at) if reached else updated_at
+            self._settings_unchanged().update(applied_state_labels=state_labels)
         finally:
             self._settings_unchanged().update(cursor=reached)
         for link, known in list(self._orphans):
             # A task can come before its parent
             with collect_errors(errors, link.url):
                 self._sync_parent(link, self._known_details(link, known).get("parent"))
-        messages = [f"{subject}: {describe_error(error)}" for subject, error in errors]
+        messages = [f"{subject}: {describe_error(error)}" for subject, error in [*self._label_errors, *errors]]
         if self._unsupported:
             messages.append(f"This GitLab is too old to sync reactions and parents. {self._unsupported}")
         return messages + self._report_skipped_files()

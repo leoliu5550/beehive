@@ -38,7 +38,8 @@
       "label_max_char": "Etiket adı 255 karakteri geçmemeli",
       "toast": {
         "error": "Etiket güncellenirken hata oluştu"
-      }
+      },
+      "gitlab_delete_note": "Bu proje GitLab ile eşitleniyor. Etiket {source} kaynağına aitse oradan da silinir. Üst gruptan gelen bir etiket GitLab'da kalır."
     },
     "estimates": {
       "heading": "Tahminler",
@@ -241,6 +242,21 @@
         "description": "Yeni kaynağın dışındaki konulara bağlı iş öğeleri Plane'de kalır ancak artık eşitlenmez ve yeni kaynakta oluşturulmaz. Yeni kaynaktaki mevcut tüm konular içe aktarılır.",
         "button": "Kaynağı değiştir",
         "loading": "Kaydediliyor"
+      },
+      "state_labels": {
+        "heading": "Durum etiketleri",
+        "description": "GitLab'da bir iş öğesinin durumunu bir etiket gösterir. Bu etiket GitLab'da değiştirildiğinde, konu bir panoda taşındığında da, iş öğesi ilgili duruma geçer. Burada başka bir etiket seçerseniz konuların etiketleri bir sonraki eşitlemede değiştirilir.",
+        "picker": "{state} için GitLab etiketi",
+        "just_open": "Etiket yok, yalnızca açık",
+        "just_closed": "Etiket yok, yalnızca kapalı",
+        "reset": "{state} için varsayılana dön",
+        "inherited": "Üst grup",
+        "empty": "GitLab'da henüz etiket yok.",
+        "no_states": "Bu projede durum yok.",
+        "load_error": "Durum etiketleri yüklenemedi.",
+        "save": "Etiketleri kaydet",
+        "saved": "Durum etiketleri kaydedildi",
+        "save_error": "Etiketler kaydedilemedi"
       },
       "toast": {
         "started": "Eşitleme başlatıldı",

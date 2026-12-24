@@ -14,8 +14,11 @@ from .gitlab import (
     GitlabCommentSync,
     GitlabConnection,
     GitlabIssueSync,
+    GitlabLabelSync,
     GitlabProjectSync,
     GitlabReactionSync,
     GitlabRelationSync,
+    GitlabStateLabel,
+    GitlabStateNote,
 )
 from .slack import SlackProjectSync

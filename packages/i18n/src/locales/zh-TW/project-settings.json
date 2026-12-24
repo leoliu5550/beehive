@@ -38,7 +38,8 @@
       "label_max_char": "標籤名稱不應超過 255 個字元",
       "toast": {
         "error": "更新標籤時發生錯誤"
-      }
+      },
+      "gitlab_delete_note": "此專案會與 GitLab 同步。如果此標籤屬於 {source}，也會一併從 GitLab 中刪除；來自上層群組的標籤則會保留在 GitLab。"
     },
     "estimates": {
       "heading": "評估",
@@ -241,6 +242,21 @@
         "description": "若工作事項連結的議題不在新的同步對象中，這些工作事項會保留在 Plane，但會停止同步，也不會在新的同步對象中建立。新同步對象的所有現有議題都會匯入。",
         "button": "變更同步對象",
         "loading": "正在儲存"
+      },
+      "state_labels": {
+        "heading": "狀態對應的標籤",
+        "description": "GitLab 會以標籤顯示工作事項的狀態。在 GitLab 中變更該標籤，或在議題看板上移動議題，工作事項就會移到對應的狀態。若在此改選其他標籤，下次同步時會更新議題的標籤。",
+        "picker": "{state} 的 GitLab 標籤",
+        "just_open": "無標籤，僅顯示為開啟",
+        "just_closed": "無標籤，僅顯示為關閉",
+        "reset": "將 {state} 恢復為預設值",
+        "inherited": "上層群組",
+        "empty": "GitLab 中還沒有任何標籤。",
+        "no_states": "此專案沒有任何狀態。",
+        "load_error": "無法載入狀態對應的標籤。",
+        "save": "儲存標籤",
+        "saved": "已儲存狀態對應的標籤",
+        "save_error": "無法儲存標籤"
       },
       "toast": {
         "started": "已開始同步",

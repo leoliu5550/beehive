@@ -38,7 +38,8 @@
       "label_max_char": "El nombre de la etiqueta no debe exceder 255 caracteres",
       "toast": {
         "error": "Error al actualizar la etiqueta"
-      }
+      },
+      "gitlab_delete_note": "Este proyecto se sincroniza con GitLab. La etiqueta también se elimina allí si pertenece a {source}. Una etiqueta de un grupo superior permanece en GitLab."
     },
     "estimates": {
       "heading": "Estimaciones",
@@ -241,6 +242,21 @@
         "description": "Los elementos de trabajo vinculados a incidencias que no están en el nuevo origen permanecen en Plane, pero dejan de sincronizarse y no se crean en el nuevo origen. Se importan todas las incidencias existentes del nuevo origen.",
         "button": "Cambiar origen",
         "loading": "Guardando"
+      },
+      "state_labels": {
+        "heading": "Etiquetas de los estados",
+        "description": "En GitLab, una etiqueta muestra el estado de un elemento de trabajo. Al cambiar esa etiqueta en GitLab, también al mover la incidencia en un tablero, el elemento de trabajo pasa al estado correspondiente. Si elige aquí otra etiqueta, las incidencias la recibirán en la próxima sincronización.",
+        "picker": "Etiqueta de GitLab para {state}",
+        "just_open": "Sin etiqueta, solo abierta",
+        "just_closed": "Sin etiqueta, solo cerrada",
+        "reset": "Volver al valor predeterminado para {state}",
+        "inherited": "Grupo superior",
+        "empty": "Todavía no hay etiquetas en GitLab.",
+        "no_states": "Este proyecto no tiene estados.",
+        "load_error": "No se pudieron cargar las etiquetas de los estados.",
+        "save": "Guardar etiquetas",
+        "saved": "Etiquetas de los estados guardadas",
+        "save_error": "No se pudieron guardar las etiquetas"
       },
       "toast": {
         "started": "Sincronización iniciada",

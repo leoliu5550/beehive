@@ -236,6 +236,8 @@ from .webhook.base import (
 from .gitlab.base import (
     GitlabConnectionEndpoint,
     GitlabGroupProjectsEndpoint,
+    GitlabProjectLabelsEndpoint,
+    GitlabProjectStatesEndpoint,
     GitlabProjectSyncEndpoint,
     GitlabProjectSyncRunEndpoint,
     GitlabSourcesEndpoint,

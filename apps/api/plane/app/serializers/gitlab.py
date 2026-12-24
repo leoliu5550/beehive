@@ -69,6 +69,21 @@ class GitlabProjectSyncWriteSerializer(serializers.Serializer):
         return attrs
 
 
+class GitlabStateChoiceSerializer(serializers.Serializer):
+    state_id = serializers.UUIDField()
+    # Null for the default. GitLab separates labels by commas, so none has one.
+    label = serializers.RegexField(r"\A[^,]+\Z", max_length=255, allow_null=True)
+
+
+class GitlabStateLabelsWriteSerializer(serializers.Serializer):
+    states = GitlabStateChoiceSerializer(many=True, allow_empty=False)
+
+    def validate_states(self, value):
+        if len({choice["state_id"] for choice in value}) != len(value):
+            raise serializers.ValidationError("A state is given more than once")
+        return value
+
+
 class GitlabWorkItemSerializer(BaseSerializer):
     web_url = serializers.CharField(source="url")
 

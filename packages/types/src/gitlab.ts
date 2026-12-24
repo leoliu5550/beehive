@@ -64,3 +64,26 @@ export type TGitlabWorkItemPayload = {
   /** Added to the time spent, so a negative number corrects it. */
   add_time_spent?: number;
 };
+
+/** A GitLab label that can stand for a state. */
+export type TGitlabLabel = {
+  name: string;
+  color: string;
+  /** It belongs to a group above the synced one, or above the synced project. */
+  is_inherited: boolean;
+};
+
+export type TGitlabStateLabelChoice = {
+  state_id: string;
+  /** The name of a GitLab label, `null` for the default. */
+  label: string | null;
+};
+
+/** How GitLab shows a state. */
+export type TGitlabStateLabel = {
+  state_id: string;
+  /** The name of the GitLab label, `null` when an issue is just open or closed. */
+  label: string | null;
+  /** `false` when an admin chose the label. */
+  is_default: boolean;
+};
