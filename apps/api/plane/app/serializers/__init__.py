@@ -140,11 +140,13 @@ from .draft import (
 from .gitlab import (
     GitlabConnectionSerializer,
     GitlabConnectionWriteSerializer,
+    GitlabProjectSyncDefaultWriteSerializer,
     GitlabProjectSyncSerializer,
     GitlabProjectSyncWriteSerializer,
     GitlabStateLabelsWriteSerializer,
     GitlabTimeWriteSerializer,
     GitlabWorkItemSerializer,
+    GitlabWorkItemSyncWriteSerializer,
 )
 
 from .resource_booking import (

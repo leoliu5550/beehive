@@ -196,6 +196,14 @@
       "no_downvotes": "Încă nu există voturi negative"
     },
     "gitlab": {
+      "sync": "Sincronizează cu GitLab",
+      "only_in_beehive": "Doar în Beehive",
+      "pending": "Tichetul GitLab va fi creat la următoarea sincronizare.",
+      "sync_error": "Sincronizarea GitLab a acestei activități nu a putut fi modificată",
+      "stop": {
+        "title": "Opriți sincronizarea acestei activități?",
+        "description": "Activitatea și tichetul ei GitLab sunt păstrate, dar modificările nu mai sunt copiate între ele. Sincronizarea poate fi pornită din nou oricând."
+      },
       "issue": "Tichet",
       "open": "Deschideți în GitLab",
       "time_estimate": "Timp estimat",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "a setat starea la {state}.",
-      "set_state_for": "a setat starea activității {item} la {state}."
+      "set_state_for": "a setat starea activității {item} la {state}.",
+      "gitlab_sync_on": "a activat sincronizarea GitLab.",
+      "gitlab_sync_off": "a dezactivat sincronizarea GitLab.",
+      "gitlab_sync_on_for": "a activat sincronizarea GitLab pentru {item}.",
+      "gitlab_sync_off_for": "a dezactivat sincronizarea GitLab pentru {item}."
     }
   },
   "sub_work_item": {

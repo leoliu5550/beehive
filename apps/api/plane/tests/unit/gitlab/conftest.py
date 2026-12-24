@@ -63,6 +63,10 @@ class FakeGitlab:
         # Requests about labels, and about who owns them
         self.label_reads = []
         self.failing = {}
+        # What the engine has done before every request
+        self.before_request = None
+        # {name of a request: what happens while GitLab works on it}
+        self.during = {}
         self.ids = itertools.count(1000)
 
     # --- What a person does in GitLab
@@ -192,8 +196,16 @@ class FakeGitlab:
         return f"[{name}](/uploads/{secret}/{quote(name)})"
 
     # --- The client
+    def connect(self, url, token, before_request=None):
+        self.before_request = before_request
+        return self
+
     def _write(self, name, *args):
+        if self.before_request:
+            self.before_request()
         self.writes.append((name, *args))
+        if happens := self.during.pop(name, None):
+            happens()
         if error := self.failing.get(name):
             raise error
 
@@ -371,6 +383,8 @@ class FakeGitlab:
 
     def issue_with_labels(self, project_id, iid):
         self.reads.append("issue")
+        if happens := self.during.pop("issue", None):
+            happens()
         return self._listed(self._find(project_id, iid))
 
     def own_issues(self, project_id, created_after):
@@ -408,6 +422,8 @@ class FakeGitlab:
 
     def notes(self, project_id, iid):
         self.reads.append("notes")
+        if happens := self.during.pop("notes", None):
+            happens()
         return [dict(note) for note in self.all_notes[self._find(project_id, iid)["id"]].values()]
 
     def create_note(self, project_id, iid, body):
@@ -459,7 +475,7 @@ def activity(mocker):
 @pytest.fixture
 def gitlab(mocker, monkeypatch, activity):
     fake = FakeGitlab()
-    mocker.patch("plane.utils.gitlab.sync.GitlabClient", return_value=fake)
+    mocker.patch("plane.utils.gitlab.sync.GitlabClient", side_effect=fake.connect)
     # Tests edit and sync right away
     monkeypatch.setattr(sync, "QUIET_PERIOD", timedelta(0))
     return fake

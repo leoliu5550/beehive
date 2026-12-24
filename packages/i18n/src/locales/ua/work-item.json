@@ -196,6 +196,14 @@
       "no_downvotes": "Поки немає голосів проти"
     },
     "gitlab": {
+      "sync": "Синхронізувати з GitLab",
+      "only_in_beehive": "Лише в Beehive",
+      "pending": "Задачу GitLab буде створено під час наступної синхронізації.",
+      "sync_error": "Не вдалося змінити синхронізацію цієї робочої одиниці з GitLab",
+      "stop": {
+        "title": "Зупинити синхронізацію цієї робочої одиниці?",
+        "description": "Робоча одиниця та її задача GitLab збережуться, але зміни більше не передаватимуться між ними. Синхронізацію можна знову запустити будь-коли."
+      },
       "issue": "Задача",
       "open": "Відкрити в GitLab",
       "time_estimate": "Оцінка часу",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "— стан змінено на {state}.",
-      "set_state_for": "— стан {item} змінено на {state}."
+      "set_state_for": "— стан {item} змінено на {state}.",
+      "gitlab_sync_on": "— синхронізацію з GitLab увімкнено.",
+      "gitlab_sync_off": "— синхронізацію з GitLab вимкнено.",
+      "gitlab_sync_on_for": "— синхронізацію {item} з GitLab увімкнено.",
+      "gitlab_sync_off_for": "— синхронізацію {item} з GitLab вимкнено."
     }
   },
   "sub_work_item": {

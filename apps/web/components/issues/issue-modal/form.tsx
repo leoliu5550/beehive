@@ -26,6 +26,8 @@ import {
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
 import { setToast } from "@plane/blocks/toast";
+import { getGitlabSyncOfNewWorkItem, isGitlabSyncChosenInDialog } from "@plane/services";
+import type { TGitlabSyncChoice } from "@plane/services";
 import type { TIssue, TWorkspaceDraftIssue } from "@plane/types";
 // hooks
 import { Switch } from "@makeplane/propel/components/switch";
@@ -50,6 +52,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
+import { useActiveGitlabSync } from "@/hooks/use-gitlab";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
 
@@ -105,6 +108,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   // states
   const [gptAssistantModal, setGptAssistantModal] = useState(false);
   const [isMoving, setIsMoving] = useState<boolean>(false);
+  const [gitlabSyncChoice, setGitlabSyncChoice] = useState<TGitlabSyncChoice | null>(null);
 
   // refs
   const editorRef = useRef<EditorRefApi>(null);
@@ -154,6 +158,16 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   } = methods;
 
   const projectId = watch("project_id");
+
+  // `undefined` while the mapping is not known: nothing is shown or sent, and the server applies the default
+  const isGitlabSyncChosenHere = isGitlabSyncChosenInDialog({ issueId: data?.id, isDraft, moveToIssue });
+  const activeGitlabSync = useActiveGitlabSync(
+    isGitlabSyncChosenHere ? workspaceSlug?.toString() : undefined,
+    projectId ?? undefined
+  );
+  const gitlabSync = isGitlabSyncChosenHere
+    ? getGitlabSyncOfNewWorkItem(projectId, activeGitlabSync, gitlabSyncChoice)
+    : undefined;
 
   const isDisabled = isSubmitting || isApplyingTemplate;
 
@@ -240,12 +254,16 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
           type_id: getValues<"type_id">("type_id"),
         };
 
+    // a draft does not keep it
+    if (!data?.id && !isDraft && !is_draft_issue && gitlabSync !== undefined) submitData.gitlab_sync = gitlabSync;
+
     // this condition helps to move the issues from draft to project issues
     if (formData.hasOwnProperty("is_draft")) submitData.is_draft = formData.is_draft;
 
     await onSubmit(submitData, is_draft_issue)
       .then(() => {
         setGptAssistantModal(false);
+        setGitlabSyncChoice(null);
         if (isCreateMoreToggleEnabled && workItemTemplateId) {
           handleTemplateChange({
             workspaceSlug: workspaceSlug?.toString(),
@@ -283,6 +301,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
       await moveIssue(workspaceSlug.toString(), data.id, {
         ...data,
         ...getValues(),
+        ...(gitlabSync !== undefined && { gitlab_sync: gitlabSync }),
       } as TWorkspaceDraftIssue);
     } catch {
       setToast({
@@ -428,6 +447,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 isDraft={isDraft}
                 handleFormChange={handleFormChange}
                 setSelectedParentIssue={setSelectedParentIssue}
+                gitlabSync={gitlabSync}
+                onGitlabSyncChange={(enabled) => projectId && setGitlabSyncChoice({ projectId, enabled })}
               />
             </div>
           </DialogMain>

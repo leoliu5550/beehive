@@ -33,12 +33,15 @@ export type TGitlabProjectSync = {
   source_path: string;
   default_gitlab_project_id: number;
   include_confidential: boolean;
+  /** Applied to a work item when it is created, unless its creator chose otherwise. */
+  sync_new_items_by_default: boolean;
   is_active: boolean;
   last_synced_at: string | null;
   /** Empty when the last sync succeeded. */
   last_error: string;
 };
 
+/** Without `sync_new_items_by_default`, which has its own request and is kept as it is. */
 export type TGitlabProjectSyncPayload = {
   source_type: TGitlabSourceType;
   source_id: number;
@@ -46,6 +49,16 @@ export type TGitlabProjectSyncPayload = {
   default_gitlab_project_id?: number;
   include_confidential?: boolean;
   is_active?: boolean;
+};
+
+/** Whether a work item syncs with GitLab, in a project that does. */
+export type TGitlabWorkItemSync = {
+  enabled: boolean;
+  /** It has a GitLab issue, which stays linked while the sync is off. */
+  is_linked: boolean;
+  /** Of the GitLab issue, `null` when there is none or the user may not see it. */
+  url: string | null;
+  can_change: boolean;
 };
 
 /** The GitLab issue of a work item. GitLab is where the times are kept; these are the last ones read. */

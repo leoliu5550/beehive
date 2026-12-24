@@ -196,6 +196,14 @@
       "no_downvotes": "Nog geen negatieve stemmen"
     },
     "gitlab": {
+      "sync": "Synchroniseren met GitLab",
+      "only_in_beehive": "Alleen in Beehive",
+      "pending": "Het GitLab-issue wordt bij de volgende synchronisatie aangemaakt.",
+      "sync_error": "De GitLab-synchronisatie van dit werkitem kon niet worden gewijzigd",
+      "stop": {
+        "title": "Synchronisatie van dit werkitem stoppen?",
+        "description": "Het werkitem en het GitLab-issue blijven allebei behouden, maar wijzigingen worden niet meer tussen beide gekopieerd. Je kunt de synchronisatie altijd opnieuw starten."
+      },
       "issue": "Issue",
       "open": "Openen in GitLab",
       "time_estimate": "Geschatte tijd",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "heeft de status ingesteld op {state}.",
-      "set_state_for": "heeft de status van {item} ingesteld op {state}."
+      "set_state_for": "heeft de status van {item} ingesteld op {state}.",
+      "gitlab_sync_on": "heeft GitLab-synchronisatie ingeschakeld.",
+      "gitlab_sync_off": "heeft GitLab-synchronisatie uitgeschakeld.",
+      "gitlab_sync_on_for": "heeft GitLab-synchronisatie ingeschakeld voor {item}.",
+      "gitlab_sync_off_for": "heeft GitLab-synchronisatie uitgeschakeld voor {item}."
     }
   },
   "sub_work_item": {

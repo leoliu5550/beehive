@@ -303,6 +303,7 @@ class TestMapping:
             "source_path": "group",
             "default_gitlab_project_id": 100,
             "include_confidential": False,
+            "sync_new_items_by_default": True,
             "is_active": True,
             "last_synced_at": None,
             "last_error": "",

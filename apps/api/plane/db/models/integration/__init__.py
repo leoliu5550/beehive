@@ -13,6 +13,7 @@ from .gitlab import (
     GitlabAttachmentSync,
     GitlabCommentSync,
     GitlabConnection,
+    GitlabIssueSwitch,
     GitlabIssueSync,
     GitlabLabelSync,
     GitlabProjectSync,

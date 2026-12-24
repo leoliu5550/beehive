@@ -69,17 +69,29 @@ export const useGitlabStateLabels = (workspaceSlug: string, projectId: string) =
   );
 
 /**
- * `data` is `null` when the work item has no GitLab issue. Nothing is requested once a settings page has
- * found that the workspace is not connected; the connection itself is not fetched for this.
+ * Whether the work item syncs, `data` is `null` when its project does not. Nothing is requested once it is known
+ * that the workspace is not connected; the connection itself is not fetched for this.
  */
-export const useGitlabWorkItem = (workspaceSlug: string, projectId: string, issueId: string) => {
+export const useGitlabWorkItemSync = (workspaceSlug: string, projectId: string, issueId: string) => {
   const { data: connection } = useSWR<TGitlabConnection | null>(getConnectionKey(workspaceSlug), null);
   return useSWR(
-    connection === null ? null : `GITLAB_WORK_ITEM_${workspaceSlug}_${projectId}_${issueId}`,
+    connection === null ? null : `GITLAB_WORK_ITEM_SYNC_${workspaceSlug}_${projectId}_${issueId}`,
+    () => gitlabService.getWorkItemSync(workspaceSlug, projectId, issueId),
+    {
+      shouldRetryOnError: false,
+      // the GitLab issue is created in the background, and can be shown once its first sync is done
+      refreshInterval: (sync) => (sync?.enabled && !sync.url && sync.can_change ? 15000 : 0),
+    }
+  );
+};
+
+/** `data` is `null` when the work item has no GitLab issue. Only requested while the work item syncs with one. */
+export const useGitlabWorkItem = (workspaceSlug: string, projectId: string, issueId: string, isSyncing: boolean) =>
+  useSWR(
+    isSyncing ? `GITLAB_WORK_ITEM_${workspaceSlug}_${projectId}_${issueId}` : null,
     () => gitlabService.getWorkItem(workspaceSlug, projectId, issueId),
     { shouldRetryOnError: false }
   );
-};
 
 /** The backend's `error` message when it sent one. */
 export const getGitlabErrorMessage = (error: unknown): string | undefined => {

@@ -104,6 +104,8 @@ export type TIssue = TBaseIssue & {
   // sourceIssueId is used to store the original issue id when creating a copy of an issue. Used in cloning property values. It is not a part of the API response.
   sourceIssueId?: string;
   state__group?: TStateGroups | null;
+  // gitlab_sync is only sent when creating a work item: whether it syncs with GitLab. Left out, the project's default applies. It is not a part of the API response.
+  gitlab_sync?: boolean;
 };
 
 export type TIssueMap = {

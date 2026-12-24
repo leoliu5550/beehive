@@ -232,6 +232,10 @@
         "description": "Alle leden van dit Beehive-project krijgen vertrouwelijke issues en interne notities te zien.",
         "admin_only": "Alleen een beheerder van de werkruimte kan dit inschakelen."
       },
+      "new_items": {
+        "label": "Nieuwe werkitems standaard synchroniseren",
+        "description": "Dit kan per werkitem worden gewijzigd. Bestaande werkitems blijven zoals ze zijn."
+      },
       "import_note": "Alle bestaande GitLab-issues worden geïmporteerd. Werkitems die al in dit project staan, blijven alleen in Beehive.",
       "start": "Synchronisatie starten",
       "run": "Nu synchroniseren",

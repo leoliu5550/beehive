@@ -177,7 +177,8 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
         db_table = "issues"
         ordering = ("-created_at",)
 
-    def save(self, *args, **kwargs):
+    def save(self, *args, gitlab_sync=None, **kwargs):
+        """gitlab_sync is whether a new work item is to be synced with GitLab, or None for the project's default"""
         self._ensure_default_state()
         kwargs = self._sync_completed_at(kwargs)
 
@@ -212,6 +213,7 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
                 super(Issue, self).save(*args, **kwargs)
 
                 IssueSequence.objects.create(issue=self, sequence=self.sequence_id, project=self.project)
+                self._set_gitlab_switch(gitlab_sync)
         else:
             # Strip the html tags using html parser
             self.description_stripped = (
@@ -224,6 +226,11 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
     def __str__(self):
         """Return name of the issue"""
         return f"{self.name} <{self.project.name}>"
+
+    def _set_gitlab_switch(self, gitlab_sync):
+        from plane.db.models import GitlabIssueSwitch
+
+        GitlabIssueSwitch.set_for_new(self.project_id, [self], gitlab_sync)
 
     def _ensure_default_state(self):
         """Assign a default state when none is set."""

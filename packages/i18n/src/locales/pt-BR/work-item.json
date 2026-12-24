@@ -196,6 +196,14 @@
       "no_downvotes": "Ainda não há votos contra"
     },
     "gitlab": {
+      "sync": "Sincronizar com o GitLab",
+      "only_in_beehive": "Somente no Beehive",
+      "pending": "A issue do GitLab será criada na próxima sincronização.",
+      "sync_error": "Não foi possível alterar a sincronização deste item de trabalho com o GitLab",
+      "stop": {
+        "title": "Parar a sincronização deste item de trabalho?",
+        "description": "O item de trabalho e a issue do GitLab são mantidos, mas as alterações deixam de ser copiadas entre eles. Você pode iniciar a sincronização novamente a qualquer momento."
+      },
       "issue": "Issue",
       "open": "Abrir no GitLab",
       "time_estimate": "Tempo estimado",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "definiu o estado como {state}.",
-      "set_state_for": "definiu o estado de {item} como {state}."
+      "set_state_for": "definiu o estado de {item} como {state}.",
+      "gitlab_sync_on": "ativou a sincronização com o GitLab.",
+      "gitlab_sync_off": "desativou a sincronização com o GitLab.",
+      "gitlab_sync_on_for": "ativou a sincronização de {item} com o GitLab.",
+      "gitlab_sync_off_for": "desativou a sincronização de {item} com o GitLab."
     }
   },
   "sub_work_item": {

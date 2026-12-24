@@ -232,6 +232,10 @@
         "description": "Všetci členovia tohto projektu Beehive uvidia dôverné issues a interné poznámky.",
         "admin_only": "Zapnúť to môže iba správca pracovného priestoru."
       },
+      "new_items": {
+        "label": "Predvolene synchronizovať nové pracovné položky",
+        "description": "Pri každej pracovnej položke sa to dá zmeniť. Existujúce pracovné položky zostanú bez zmeny."
+      },
       "import_note": "Všetky existujúce issues z GitLabu sa importujú. Pracovné položky, ktoré už v tomto projekte sú, zostanú iba v Beehive.",
       "start": "Spustiť synchronizáciu",
       "run": "Synchronizovať teraz",

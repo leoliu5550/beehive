@@ -196,6 +196,14 @@
       "no_downvotes": "아직 비추천이 없습니다"
     },
     "gitlab": {
+      "sync": "GitLab에 동기화",
+      "only_in_beehive": "Beehive에만 있음",
+      "pending": "GitLab 이슈는 다음 동기화 때 생성됩니다.",
+      "sync_error": "이 작업 항목의 GitLab 동기화를 변경할 수 없습니다",
+      "stop": {
+        "title": "이 작업 항목의 동기화를 중지하시겠습니까?",
+        "description": "작업 항목과 GitLab 이슈는 모두 유지되지만 변경 사항이 더 이상 서로 반영되지 않습니다. 언제든지 동기화를 다시 시작할 수 있습니다."
+      },
       "issue": "이슈",
       "open": "GitLab에서 열기",
       "time_estimate": "예상 시간",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "님이 상태를 {state}(으)로 설정했습니다.",
-      "set_state_for": "님이 {item}의 상태를 {state}(으)로 설정했습니다."
+      "set_state_for": "님이 {item}의 상태를 {state}(으)로 설정했습니다.",
+      "gitlab_sync_on": "님이 GitLab 동기화를 켰습니다.",
+      "gitlab_sync_off": "님이 GitLab 동기화를 껐습니다.",
+      "gitlab_sync_on_for": "님이 {item}의 GitLab 동기화를 켰습니다.",
+      "gitlab_sync_off_for": "님이 {item}의 GitLab 동기화를 껐습니다."
     }
   },
   "sub_work_item": {

@@ -196,6 +196,14 @@
       "no_downvotes": "No downvotes yet"
     },
     "gitlab": {
+      "sync": "Sync to GitLab",
+      "only_in_beehive": "Only in Beehive",
+      "pending": "The GitLab issue will be created with the next sync.",
+      "sync_error": "The GitLab sync of this work item could not be changed",
+      "stop": {
+        "title": "Stop syncing this work item?",
+        "description": "The work item and its GitLab issue are both kept, but changes are no longer copied between them. You can start syncing it again at any time."
+      },
       "issue": "Issue",
       "open": "Open in GitLab",
       "time_estimate": "Time estimate",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "set the state to {state}.",
-      "set_state_for": "set the state to {state} for {item}."
+      "set_state_for": "set the state to {state} for {item}.",
+      "gitlab_sync_on": "turned GitLab sync on.",
+      "gitlab_sync_off": "turned GitLab sync off.",
+      "gitlab_sync_on_for": "turned GitLab sync on for {item}.",
+      "gitlab_sync_off_for": "turned GitLab sync off for {item}."
     }
   },
   "sub_work_item": {

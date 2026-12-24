@@ -20,6 +20,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 import { useGitlabConnection, useGitlabProjectSync } from "@/hooks/use-gitlab";
 // local imports
 import { GitlabLoadError } from "./load-error";
+import { GitlabNewItemsDefault } from "./new-items-default";
 import { GitlabStateLabels } from "./state-labels";
 import { GitlabSyncFields } from "./sync-fields";
 import { GitlabSyncStatus } from "./sync-status";
@@ -165,6 +166,14 @@ export const GitlabProjectSyncRoot = observer(function GitlabProjectSyncRoot(pro
           projectId={projectId}
           sync={sync}
           onStopped={() => void mutateSync({ ...sync, is_active: false })}
+        />
+      )}
+      {sync && (
+        <GitlabNewItemsDefault
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          sync={sync}
+          onSaved={(saved) => mutateSync(saved, { revalidate: false })}
         />
       )}
       <GitlabSyncSettingsForm

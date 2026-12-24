@@ -4,6 +4,6 @@
 # A merge conflict here means another PR added a migration to the same app first:
 # merge main, delete your migration, and run makemigrations again.
 
-db: 0132_resource_booking
+db: 0133_gitlab_issue_switch
 
 license: 0007_remove_instance_is_telemetry_enabled

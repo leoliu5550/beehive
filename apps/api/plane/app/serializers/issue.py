@@ -99,6 +99,8 @@ class IssueCreateSerializer(BaseSerializer):
         write_only=True,
         required=False,
     )
+    # Null for the project's default, as is leaving it out
+    gitlab_sync = serializers.BooleanField(write_only=True, required=False, allow_null=True)
     project_id = serializers.UUIDField(source="project.id", read_only=True)
     workspace_id = serializers.UUIDField(source="workspace.id", read_only=True)
 
@@ -127,6 +129,9 @@ class IssueCreateSerializer(BaseSerializer):
         # is_draft is set when a work item is created, not changed afterwards.
         if self.instance is not None:
             fields["is_draft"].read_only = True
+        # It has its own endpoint afterwards. Guests can fill the intake, and may not choose.
+        if self.instance is not None or self.context.get("allow_triage_state", False):
+            del fields["gitlab_sync"]
         return fields
 
     def to_representation(self, instance):
@@ -221,7 +226,9 @@ class IssueCreateSerializer(BaseSerializer):
         default_assignee_id = self.context["default_assignee_id"]
 
         # Create Issue
-        issue = Issue.objects.create(**validated_data, project_id=project_id)
+        gitlab_sync = validated_data.pop("gitlab_sync", None)
+        issue = Issue(**validated_data, project_id=project_id)
+        issue.save(force_insert=True, gitlab_sync=gitlab_sync)
 
         # Issue Audit Users
         created_by_id = issue.created_by_id

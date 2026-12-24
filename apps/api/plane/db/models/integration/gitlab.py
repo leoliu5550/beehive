@@ -5,6 +5,7 @@
 # Django imports
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 # Module imports
 from plane.db.models.base import BaseModel
@@ -56,6 +57,8 @@ class GitlabProjectSync(ProjectBaseModel):
     default_gitlab_project_id = models.BigIntegerField()
     # Every member of the Beehive project could read them, so they are left out by default
     include_confidential = models.BooleanField(default=False)
+    # Whether a new work item goes to GitLab when nobody chose. Applied when it is created; see GitlabIssueSwitch.
+    sync_new_items_by_default = models.BooleanField(default=True)
     is_active = models.BooleanField(default=True)
     # GitLab issues updated before this have been read
     cursor = models.DateTimeField(null=True)
@@ -127,6 +130,75 @@ class GitlabIssueSync(ProjectBaseModel):
 
     def __str__(self):
         return self.url
+
+
+class GitlabIssueSwitch(ProjectBaseModel):
+    """
+    Whether a work item is synced with GitLab, where that was decided for it. Without a row it is synced if it is
+    linked, or was created after its project was mapped. In a table of its own, as the sync is no property that
+    versions, exports or the API of a work item should carry.
+    """
+
+    issue = models.ForeignKey("db.Issue", on_delete=models.CASCADE, related_name="gitlab_switches")
+    is_enabled = models.BooleanField()
+    # A link that was synced before this is synced again, however old the changes on either side are
+    changed_at = models.DateTimeField()
+
+    class Meta:
+        verbose_name = "Gitlab Issue Switch"
+        verbose_name_plural = "Gitlab Issue Switches"
+        db_table = "gitlab_issue_switches"
+        ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["issue"],
+                condition=Q(deleted_at__isnull=True),
+                name="gitlab_issue_switch_unique_issue_when_deleted_at_null",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.issue_id}: {'on' if self.is_enabled else 'off'}"
+
+    @classmethod
+    def set_for_new(cls, project_id, issues, choice=None):
+        """
+        Keep work items out of GitLab if that was chosen, or else is the project's default. To be called in the
+        transaction that creates them, or a sync could come first. choice is None when nobody chose.
+        """
+        mapping = GitlabProjectSync.objects.filter(project_id=project_id).first()
+        if mapping is None:
+            return
+        # The default also counts while the sync is paused: it would take what was created meanwhile once resumed
+        is_enabled = choice if choice is not None and mapping.is_active else mapping.sync_new_items_by_default
+        if is_enabled:
+            # The rule for items without a row
+            return
+        cls.objects.bulk_create(
+            [
+                cls(
+                    issue=issue,
+                    project_id=project_id,
+                    workspace_id=mapping.workspace_id,
+                    is_enabled=False,
+                    changed_at=timezone.now(),
+                    created_by_id=issue.created_by_id,
+                )
+                for issue in issues
+            ],
+            batch_size=1000,
+        )
+
+    @classmethod
+    def is_on(cls, issue, mapping, link):
+        """Whether the sync of mapping takes a work item. GitlabSyncer.changed_work_items has the same rule."""
+        switch = cls.objects.filter(issue=issue).first()
+        if switch and not switch.is_enabled:
+            return False
+        if link or issue.created_at >= mapping.created_at:
+            return True
+        # Switched on for an earlier mapping, it is among what was there before this one
+        return switch is not None and switch.changed_at >= mapping.created_at
 
 
 class GitlabCommentSync(ProjectBaseModel):
