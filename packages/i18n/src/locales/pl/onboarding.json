@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Wstecz",
+    "skip": "Pomiń",
+    "profile": {
+      "title": "Utwórz swój profil",
+      "description": "Tak będzie wyglądać Twój profil w Beehive.",
+      "name_placeholder": "Wpisz imię i nazwisko",
+      "upload_image": "Prześlij obraz",
+      "change_image": "Zmień obraz"
+    },
+    "role": {
+      "title": "Jaka jest Twoja rola?",
+      "description": "Dostosujmy Beehive do Twojego sposobu pracy.",
+      "select": "Wybierz jedną opcję",
+      "product_manager": "Zarządzanie produktem",
+      "engineering_manager": "Zarządzanie inżynierią",
+      "designer": "Projektowanie",
+      "developer": "Programowanie",
+      "founder_executive": "Założyciel/kierownictwo",
+      "operations_manager": "Zarządzanie operacyjne",
+      "others": "Inne"
+    },
+    "use_case": {
+      "title": "Co Cię sprowadza do Beehive?",
+      "description": "Opowiedz nam o swoich celach.",
+      "select": "Wybierz jedną lub więcej opcji",
+      "roadmaps": "Planowanie i śledzenie map drogowych produktu",
+      "sprints": "Zarządzanie sprintami inżynieryjnymi",
+      "cross_functional": "Koordynowanie projektów międzyfunkcyjnych",
+      "replace_tool": "Zastąpienie obecnego narzędzia",
+      "exploring": "Tylko się rozglądam"
+    },
+    "team": {
+      "title": "Zaproś członków zespołu",
+      "description": "Praca w Beehive przebiega najlepiej w zespole. Zaproś swój zespół teraz.",
+      "add_another": "Dodaj kolejną osobę",
+      "later": "Zrobię to później"
+    },
+    "tour": {
+      "welcome": "Witamy w Beehive, {name}",
+      "welcome_description": "Teraz można łatwo zarządzać projektami. Zacznij od utworzenia projektu.",
+      "start": "Rozpocznij prezentację produktu",
+      "decline": "Nie, dziękuję, poznam go samodzielnie",
+      "get_started": "Zaczynajmy!",
+      "get_more": "Wykorzystaj Beehive jeszcze lepiej.",
+      "work_items": {
+        "title": "Planuj z elementami pracy",
+        "description": "Element pracy to podstawowa jednostka w Beehive. Większość innych pojęć wiąże się z elementami pracy i ich właściwościami."
+      },
+      "cycles": {
+        "title": "Działaj w cyklach",
+        "description": "Cykle pomagają zespołowi robić szybsze postępy, podobnie jak sprinty w programowaniu zwinnym."
+      },
+      "modules": {
+        "title": "Dziel na moduły",
+        "description": "Moduły dzielą duże projekty na mniejsze części i pomagają zachować porządek."
+      },
+      "views": {
+        "description": "Twórz własne filtry, aby widzieć tylko istotne elementy pracy. Zapisuj je i udostępniaj kilkoma kliknięciami."
+      },
+      "pages": {
+        "title": "Dokumentuj na stronach",
+        "description": "Używaj stron do szybkiego notowania na spotkaniu lub na początku dnia."
+      }
+    }
+  }
+}

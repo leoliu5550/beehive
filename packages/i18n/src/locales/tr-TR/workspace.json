@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Çalışma Alanınızı Oluşturun",
-    "subheading": "Plane'i kullanmaya başlamak için bir çalışma alanı oluşturmalı veya katılmalısınız.",
+    "subheading": "Beehive'ı kullanmaya başlamak için bir çalışma alanı oluşturmalı veya katılmalısınız.",
     "form": {
       "name": {
         "label": "Çalışma Alanınıza Ad Verin",
@@ -161,5 +161,16 @@
       "title": "Henüz çalışma alanı yok",
       "description": "Bu kurulumda oluşturulan çalışma alanları burada görünür."
     }
+  },
+  "workspace_invitation": {
+    "not_found": "Davet bulunamadı",
+    "invited": "{workspace} çalışma alanına davet edildiniz",
+    "already_member": "Zaten {workspace} çalışma alanının üyesisiniz",
+    "inactive": "Bu davet bağlantısı artık etkin değil.",
+    "description": "Bir çalışma alanında projeler oluşturur, iş öğeleri üzerinde birlikte çalışır ve işlerinizi Beehive'da düzenlersiniz.",
+    "ignore": "Yok say",
+    "continue_home": "Ana sayfaya devam et",
+    "sign_in": "Devam etmek için oturum açın",
+    "empty_project": "Boş bir projeyle başla"
   }
 }

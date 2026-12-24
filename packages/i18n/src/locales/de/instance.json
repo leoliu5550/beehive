@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Beehive-Instanz einrichten",
+      "setup_description": "Nach der Einrichtung können Sie diese Instanz hier verwalten.",
+      "company_name": "Name des Unternehmens",
+      "setup_done": "Ihre Beehive-Instanz ist eingerichtet. Erstellen Sie als Erstes einen Arbeitsbereich.",
+      "go_to_app": "Zu Beehive",
+      "menu": {
+        "general_description": "Die wichtigsten Angaben zu Ihrer Instanz ansehen und ändern.",
+        "email_description": "SMTP-Einstellungen konfigurieren.",
+        "authentication": "Authentifizierung",
+        "authentication_description": "Festlegen, wie sich Personen anmelden.",
+        "workspaces": "Arbeitsbereiche",
+        "workspaces_description": "Alle Arbeitsbereiche dieser Instanz verwalten.",
+        "ai": "Künstliche Intelligenz",
+        "ai_description": "Zugangsdaten für die KI-API konfigurieren.",
+        "images": "Bilder in Beehive",
+        "images_description": "Bildbibliotheken von Drittanbietern zulassen."
+      },
+      "auth": {
+        "codes": "Einmalcodes",
+        "codes_description": "Mit per E-Mail gesendeten Codes bei Beehive anmelden oder registrieren. Dafür muss zuerst SMTP eingerichtet werden.",
+        "passwords": "Passwörter",
+        "passwords_description": "Mitglieder können Konten mit Passwörtern erstellen und sich mit ihrer E-Mail-Adresse anmelden.",
+        "provider_description": "Mitglieder können sich mit ihrem {provider}-Konto bei Beehive anmelden oder registrieren.",
+        "provider_details": "Angaben von {provider} für Beehive",
+        "app_details": "Angaben von Beehive für {provider}"
+      },
+      "email": {
+        "title": "Sichere E-Mails von Ihrer eigenen Instanz",
+        "description": "Beehive kann Ihnen und Ihren Benutzern E-Mails über Ihren eigenen Mailserver senden.",
+        "test_first": "Nehmen Sie die Einrichtung unten vor und testen Sie die Einstellungen vor dem Speichern.",
+        "warning": "Falsche Einstellungen können zu unzustellbaren E-Mails und Fehlern führen."
+      },
+      "ai": {
+        "title": "KI-Funktionen für alle Ihre Arbeitsbereiche",
+        "description": "Konfigurieren Sie Ihre Zugangsdaten für die KI-API, um KI-Funktionen für alle Arbeitsbereiche zu aktivieren."
+      }
+    },
+    "maintenance": {
+      "title": "Beehive wurde nicht richtig gestartet",
+      "description": "Möglicherweise konnten einige Dienste nicht gestartet werden. Prüfen Sie die Container-Protokolle, um das Problem zu finden und zu beheben."
+    },
+    "not_ready": {
+      "title": "Willkommen bei Beehive",
+      "description": "Richten Sie Ihre Instanz ein und erstellen Sie Ihren ersten Arbeitsbereich, um Projekte und Arbeit zu verwalten."
+    },
+    "error": {
+      "description": "Laden Sie die Seite neu, um es erneut zu versuchen.",
+      "reload": "Neu laden"
+    }
+  }
+}

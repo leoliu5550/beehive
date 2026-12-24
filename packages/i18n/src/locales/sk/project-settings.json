@@ -39,7 +39,10 @@
       "toast": {
         "error": "Chyba pri aktualizácii štítka"
       },
-      "gitlab_delete_note": "Tento projekt sa synchronizuje s GitLabom. Štítok sa odstráni aj tam, ak patrí do {source}. Štítok z nadradenej skupiny v GitLabe zostane."
+      "gitlab_delete_note": "Tento projekt sa synchronizuje s GitLabom. Štítok sa odstráni aj tam, ak patrí do {source}. Štítok z nadradenej skupiny v GitLabe zostane.",
+      "delete_title": "Odstrániť štítok",
+      "delete_confirm": "Naozaj chcete odstrániť „{name}“? Štítok sa odoberie zo všetkých pracovných položiek a zo všetkých pohľadov, ktoré podľa neho filtrujú.",
+      "delete_error": "Štítok sa nepodarilo odstrániť. Skúste to znova."
     },
     "estimates": {
       "heading": "Odhady",
@@ -124,7 +127,9 @@
           "label": "Čas",
           "hours": "Hodiny"
         }
-      }
+      },
+      "archived_title": "Archivované odhady",
+      "archived_description": "Ide o odhady zo starších verzií, ktoré sa už nepoužívajú."
     },
     "automations": {
       "label": "Automatizácie",
@@ -132,12 +137,12 @@
       "description": "Nakonfigurujte automatizované akcie na zefektívnenie riadenia projektu a zníženie manuálnej práce.",
       "auto-archive": {
         "title": "Automaticky archivovať uzavreté položky",
-        "description": "Plane bude archivovať dokončené alebo zrušené položky.",
+        "description": "Beehive bude archivovať dokončené alebo zrušené položky.",
         "duration": "Archivovať položky uzavreté dlhšie ako"
       },
       "auto-close": {
         "title": "Automaticky uzatvárať položky",
-        "description": "Plane uzavrie neaktívne položky.",
+        "description": "Beehive uzavrie neaktívne položky.",
         "duration": "Uzatvoriť položky neaktívne dlhšie ako",
         "auto_close_status": "Stav pre automatické uzatvorenie"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Predvolený projekt GitLabu",
-        "description": "Nové pracovné položky sa vytvárajú v tomto projekte, pokiaľ nemajú štítok určujúci iný projekt, napríklad {label}. Plane pridá štítok pre každý projekt v skupine.",
+        "description": "Nové pracovné položky sa vytvárajú v tomto projekte, pokiaľ nemajú štítok určujúci iný projekt, napríklad {label}. Beehive pridá štítok pre každý projekt v skupine.",
         "empty": "Táto skupina nemá žiadne projekty.",
         "error": "Projekty tejto skupiny sa nepodarilo načítať."
       },
       "confidential": {
         "label": "Zahrnúť dôverné issues",
-        "description": "Všetci členovia tohto projektu Plane uvidia dôverné issues a interné poznámky."
+        "description": "Všetci členovia tohto projektu Beehive uvidia dôverné issues a interné poznámky."
       },
-      "import_note": "Všetky existujúce issues z GitLabu sa importujú. Pracovné položky, ktoré už v tomto projekte sú, zostanú iba v Plane.",
+      "import_note": "Všetky existujúce issues z GitLabu sa importujú. Pracovné položky, ktoré už v tomto projekte sú, zostanú iba v Beehive.",
       "start": "Spustiť synchronizáciu",
       "run": "Synchronizovať teraz",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Zastaviť synchronizáciu",
         "title": "Zastaviť synchronizáciu s GitLabom?",
-        "description": "Zmeny sa už nebudú prenášať medzi Plane a GitLabom. Pracovné položky aj issues v GitLabe zostanú zachované a synchronizáciu môžete kedykoľvek znova spustiť.",
+        "description": "Zmeny sa už nebudú prenášať medzi Beehive a GitLabom. Pracovné položky aj issues v GitLabe zostanú zachované a synchronizáciu môžete kedykoľvek znova spustiť.",
         "loading": "Zastavuje sa"
       },
       "change_source": {
         "title": "Zmeniť zdroj synchronizácie tohto projektu?",
-        "description": "Pracovné položky prepojené s issues mimo nového zdroja zostanú v Plane, ale prestanú sa synchronizovať a v novom zdroji sa nevytvoria. Všetky existujúce issues z nového zdroja sa importujú.",
+        "description": "Pracovné položky prepojené s issues mimo nového zdroja zostanú v Beehive, ale prestanú sa synchronizovať a v novom zdroji sa nevytvoria. Všetky existujúce issues z nového zdroja sa importujú.",
         "button": "Zmeniť zdroj",
         "loading": "Ukladá sa"
       },

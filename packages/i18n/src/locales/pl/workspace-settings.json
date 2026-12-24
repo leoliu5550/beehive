@@ -2,7 +2,7 @@
   "workspace_settings": {
     "page_label": "{workspace} - Ustawienia ogólne",
     "key_created": "Klucz utworzony",
-    "copy_key": "Skopiuj i zapisz ten klucz w Plane Pages. Po zamknięciu nie będzie widoczny ponownie. Plik CSV z kluczem został pobrany.",
+    "copy_key": "Skopiuj i zapisz ten klucz na Stronach w Beehive. Po zamknięciu nie będzie widoczny ponownie. Plik CSV z kluczem został pobrany.",
     "token_copied": "Token skopiowano do schowka.",
     "settings": {
       "general": {
@@ -58,11 +58,6 @@
         "leave_input_label": "Wpisz nazwę tego obszaru roboczego, aby kontynuować.",
         "description": "Zarządzaj dostępem do tego obszaru roboczego.",
         "leave_title": "Opuścić przestrzeń roboczą?"
-      },
-      "billing_and_plans": {
-        "heading": "Rozliczenia i plany",
-        "description": "Wybierz plan, zarządzaj subskrypcjami i łatwo dokonaj uaktualnienia w miarę rozwoju Twoich potrzeb.",
-        "title": "Rozliczenia i plany"
       },
       "exports": {
         "heading": "Eksporty",

@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Configurer votre instance Beehive",
+      "setup_description": "Après la configuration, vous pourrez gérer cette instance ici.",
+      "company_name": "Nom de l’entreprise",
+      "setup_done": "Votre instance Beehive est configurée. Commencez par créer votre premier espace de travail.",
+      "go_to_app": "Aller à Beehive",
+      "menu": {
+        "general_description": "Consultez et modifiez les principales informations de votre instance.",
+        "email_description": "Configurez vos paramètres SMTP.",
+        "authentication": "Authentification",
+        "authentication_description": "Configurez les modes de connexion.",
+        "workspaces": "Espaces de travail",
+        "workspaces_description": "Gérez tous les espaces de travail de cette instance.",
+        "ai": "Intelligence artificielle",
+        "ai_description": "Configurez vos identifiants d’API d’IA.",
+        "images": "Images dans Beehive",
+        "images_description": "Autorisez les bibliothèques d’images tierces."
+      },
+      "auth": {
+        "codes": "Codes uniques",
+        "codes_description": "Connectez-vous ou inscrivez-vous à Beehive avec des codes envoyés par e-mail. Vous devez d’abord configurer SMTP.",
+        "passwords": "Mots de passe",
+        "passwords_description": "Permettez aux membres de créer un compte avec un mot de passe et de se connecter avec leur adresse e-mail.",
+        "provider_description": "Permettez aux membres de se connecter ou de s’inscrire à Beehive avec leur compte {provider}.",
+        "provider_details": "Informations de {provider} pour Beehive",
+        "app_details": "Informations de Beehive pour {provider}"
+      },
+      "email": {
+        "title": "Des e-mails sécurisés depuis votre propre instance",
+        "description": "Beehive peut vous envoyer des e-mails, ainsi qu’à vos utilisateurs, via votre propre serveur de messagerie.",
+        "test_first": "Effectuez la configuration ci-dessous et testez vos paramètres avant de les enregistrer.",
+        "warning": "Des paramètres incorrects peuvent entraîner des e-mails non distribués et des erreurs."
+      },
+      "ai": {
+        "title": "Fonctionnalités d’IA pour tous vos espaces de travail",
+        "description": "Configurez vos identifiants d’API d’IA pour activer les fonctionnalités d’IA dans tous vos espaces de travail."
+      }
+    },
+    "maintenance": {
+      "title": "Beehive n’a pas démarré correctement",
+      "description": "Certains services n’ont peut-être pas démarré. Consultez les journaux des conteneurs pour identifier et résoudre le problème."
+    },
+    "not_ready": {
+      "title": "Bienvenue sur Beehive",
+      "description": "Configurez votre instance et créez votre premier espace de travail pour commencer à gérer vos projets et votre travail."
+    },
+    "error": {
+      "description": "Rechargez la page pour réessayer.",
+      "reload": "Recharger"
+    }
+  }
+}

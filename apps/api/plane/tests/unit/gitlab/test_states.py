@@ -45,7 +45,7 @@ def state_of():
 
 @pytest.fixture
 def change(state):
-    """Change a state in Plane, as the app does"""
+    """Change a state in Beehive, as the app does"""
 
     def change_state(issue, name, actor=None):
         old = Issue.objects.get(pk=issue.pk).state
@@ -260,7 +260,7 @@ class TestGitlabToPlane:
         choose("Done", "Finished")
         change(issue, "Todo")
         run()
-        # Only of the change in Plane
+        # Only of the change in Beehive
         notes = notes_of(gitlab, gitlab_issue)
         gitlab.writes.clear()
         activity.reset_mock()
@@ -679,7 +679,7 @@ class TestUpgrade:
 
 
 class TestNote:
-    """Who changed a state in Plane"""
+    """Who changed a state in Beehive"""
 
     def test_names_the_person_and_both_states(self, gitlab, run, linked, change, create_user, activity):
         issue, gitlab_issue = linked
@@ -687,7 +687,7 @@ class TestNote:
         create_user.save()
         change(issue, "In Progress", create_user)
         assert run() == []
-        assert notes_of(gitlab, gitlab_issue) == ["**Mi ng  all** (Plane) changed the state: Backlog → In Progress"]
+        assert notes_of(gitlab, gitlab_issue) == ["**Mi ng  all** (Beehive) changed the state: Backlog → In Progress"]
         assert not IssueComment.objects.filter(issue=issue).exists()
         assert_at_rest(gitlab, run, activity)
 
@@ -703,7 +703,7 @@ class TestNote:
         change(issue, "In Progress", create_user)
         change(issue, "Done", alice)
         run()
-        assert notes_of(gitlab, gitlab_issue) == ["**alice.plane** (Plane) changed the state: Backlog → Done"]
+        assert notes_of(gitlab, gitlab_issue) == ["**alice.plane** (Beehive) changed the state: Backlog → Done"]
 
     def test_none_when_it_ends_where_it_began(self, gitlab, run, linked, change, create_user):
         issue, gitlab_issue = linked
@@ -716,7 +716,7 @@ class TestNote:
         issue, gitlab_issue = linked
         edit(issue, state=state("Todo"), updated_by=create_user)
         run()
-        assert notes_of(gitlab, gitlab_issue)[0].startswith(f"**{create_user.display_name}** (Plane)")
+        assert notes_of(gitlab, gitlab_issue)[0].startswith(f"**{create_user.display_name}** (Beehive)")
 
     def test_the_same_words_by_a_person_are_a_comment(self, gitlab, run, linked, change, create_user):
         issue, gitlab_issue = linked

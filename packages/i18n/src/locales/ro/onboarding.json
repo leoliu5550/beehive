@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Înapoi",
+    "skip": "Omite",
+    "profile": {
+      "title": "Creați-vă profilul",
+      "description": "Așa veți apărea în Beehive.",
+      "name_placeholder": "Introduceți numele complet",
+      "upload_image": "Încarcă imaginea",
+      "change_image": "Schimbă imaginea"
+    },
+    "role": {
+      "title": "Care este rolul dumneavoastră?",
+      "description": "Să configurăm Beehive pentru modul în care lucrați.",
+      "select": "Selectați o opțiune",
+      "product_manager": "Manager de produs",
+      "engineering_manager": "Manager de inginerie",
+      "designer": "Designer",
+      "developer": "Dezvoltator",
+      "founder_executive": "Fondator/Director",
+      "operations_manager": "Manager de operațiuni",
+      "others": "Altele"
+    },
+    "use_case": {
+      "title": "Ce vă aduce la Beehive?",
+      "description": "Spuneți-ne despre obiectivele dumneavoastră.",
+      "select": "Selectați una sau mai multe opțiuni",
+      "roadmaps": "Planificarea și urmărirea foilor de parcurs ale produselor",
+      "sprints": "Gestionarea sprinturilor de dezvoltare",
+      "cross_functional": "Coordonarea proiectelor interfuncționale",
+      "replace_tool": "Înlocuirea instrumentului nostru actual",
+      "exploring": "Doar explorez"
+    },
+    "team": {
+      "title": "Invitați-vă colegii de echipă",
+      "description": "Munca în Beehive merge cel mai bine în echipă. Invitați-vă echipa acum.",
+      "add_another": "Adaugă încă o persoană",
+      "later": "Voi face asta mai târziu"
+    },
+    "tour": {
+      "welcome": "Bine ați venit în Beehive, {name}",
+      "welcome_description": "Acum vă puteți gestiona proiectele cu ușurință. Începeți prin a crea un proiect.",
+      "start": "Faceți un tur al produsului",
+      "decline": "Nu, mulțumesc, voi explora pe cont propriu",
+      "get_started": "Să începem!",
+      "get_more": "Profitați mai mult de Beehive.",
+      "work_items": {
+        "title": "Planificați cu activități",
+        "description": "Activitatea este elementul de bază al Beehive. Majoritatea celorlalte concepte sunt legate de activități și de proprietățile lor."
+      },
+      "cycles": {
+        "title": "Avansați cu cicluri",
+        "description": "Ciclurile vă ajută pe dumneavoastră și echipa să avansați mai repede, asemenea sprinturilor din dezvoltarea agilă."
+      },
+      "modules": {
+        "title": "Împărțiți în module",
+        "description": "Modulele împart proiectele mari în părți mai mici și vă ajută să păstrați ordinea."
+      },
+      "views": {
+        "description": "Creați filtre personalizate pentru a vedea doar activitățile importante pentru dumneavoastră. Salvați-le și partajați-le cu câteva clicuri."
+      },
+      "pages": {
+        "title": "Documentați cu pagini",
+        "description": "Folosiți paginile pentru a lua notițe rapide la o ședință sau la începutul zilei."
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Indietro",
+    "skip": "Salta",
+    "profile": {
+      "title": "Crei il Suo profilo",
+      "description": "Così apparirà in Beehive.",
+      "name_placeholder": "Inserisca il Suo nome completo",
+      "upload_image": "Carica immagine",
+      "change_image": "Cambia immagine"
+    },
+    "role": {
+      "title": "Qual è il Suo ruolo?",
+      "description": "Configuriamo Beehive in base al Suo modo di lavorare.",
+      "select": "Selezioni un'opzione",
+      "product_manager": "Product manager",
+      "engineering_manager": "Engineering manager",
+      "designer": "Design",
+      "developer": "Sviluppo",
+      "founder_executive": "Fondazione/Direzione",
+      "operations_manager": "Responsabile operativo",
+      "others": "Altro"
+    },
+    "use_case": {
+      "title": "Che cosa La porta in Beehive?",
+      "description": "Ci parli dei Suoi obiettivi.",
+      "select": "Selezioni una o più opzioni",
+      "roadmaps": "Pianificare e monitorare le roadmap di prodotto",
+      "sprints": "Gestire gli sprint di sviluppo",
+      "cross_functional": "Coordinare progetti interfunzionali",
+      "replace_tool": "Sostituire il nostro strumento attuale",
+      "exploring": "Solo per esplorare"
+    },
+    "team": {
+      "title": "Inviti i membri del Suo team",
+      "description": "Beehive dà il meglio quando si lavora in team. Inviti subito il Suo.",
+      "add_another": "Aggiungi un'altra persona",
+      "later": "Lo farò più tardi"
+    },
+    "tour": {
+      "welcome": "Le diamo il benvenuto in Beehive, {name}",
+      "welcome_description": "Ora può gestire i Suoi progetti con facilità. Inizi creando un progetto.",
+      "start": "Segui un tour del prodotto",
+      "decline": "No, grazie, esplorerò per conto mio",
+      "get_started": "Iniziamo!",
+      "get_more": "Ottenga di più da Beehive.",
+      "work_items": {
+        "title": "Pianifichi con gli elementi di lavoro",
+        "description": "L'elemento di lavoro è l'unità di base di Beehive. La maggior parte degli altri concetti è collegata agli elementi di lavoro e alle loro proprietà."
+      },
+      "cycles": {
+        "title": "Avanzi con i cicli",
+        "description": "I cicli aiutano Lei e il Suo team a procedere più velocemente, in modo simile agli sprint dello sviluppo agile."
+      },
+      "modules": {
+        "title": "Suddivida in moduli",
+        "description": "I moduli suddividono i progetti grandi in parti più piccole per aiutarLa a mantenere l'ordine."
+      },
+      "views": {
+        "description": "Crei filtri personalizzati per vedere solo gli elementi di lavoro che Le interessano. Li salvi e li condivida in pochi clic."
+      },
+      "pages": {
+        "title": "Documenti con le pagine",
+        "description": "Usi le pagine per prendere appunti rapidi durante una riunione o a inizio giornata."
+      }
+    }
+  }
+}

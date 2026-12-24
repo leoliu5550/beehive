@@ -20,6 +20,12 @@ EXTERNAL_SOURCE = "gitlab"
 # Failures that are not about one issue. RedisError covers the loss of the lock.
 FATAL = (GitlabUnavailable, RedisError)
 
+# The notes posted for people name the app they come from. Those from before it was named Beehive say Plane, and
+# are to be recognised for as long as GitLab has them.
+APP_NAME = "Beehive"
+FORMER_APP_NAME = "Plane"
+APP_NAMES = rf"(?:{APP_NAME}|{FORMER_APP_NAME})"
+
 MARKUP = re.compile(r"[*\n\\\[\]<>`@]")
 
 

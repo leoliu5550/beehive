@@ -205,6 +205,10 @@
       "estimate_hint": "Leave empty to remove the estimate.",
       "time_spent_hint": "Start with a minus sign to subtract time.",
       "duration_invalid": "Enter a duration such as {example}, using mo, w, d, h and m."
+    },
+    "activity": {
+      "set_state": "set the state to {state}.",
+      "set_state_for": "set the state to {state} for {item}."
     }
   },
   "sub_work_item": {
@@ -232,12 +236,6 @@
       "no_issues": {
         "title": "No work items found"
       }
-    }
-  },
-  "bulk_operations": {
-    "upgrade_banner": {
-      "message": "Change state, priority, and more for several work items at once. Save three minutes on an average per operation.",
-      "cta": "Upgrade to One"
     }
   },
   "epic": {

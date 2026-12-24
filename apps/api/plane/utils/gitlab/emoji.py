@@ -3,10 +3,10 @@
 # See the LICENSE file for details.
 
 """
-Plane stores a reaction as the decimal code points of its emoji ("10084-65039"), GitLab as a name ("heart").
+Beehive stores a reaction as the decimal code points of its emoji ("10084-65039"), GitLab as a name ("heart").
 
 emoji.json holds {name: code points} of every emoji GitLab 19.7 has, taken from its own index, with the
-code points in the form Plane's emoji picker produces.
+code points in the form Beehive's emoji picker produces.
 """
 
 # Python imports
@@ -29,10 +29,10 @@ def _tables():
 
 
 def emoji_name(code):
-    """GitLab's name of a Plane reaction, or "" when GitLab does not have the emoji"""
+    """GitLab's name of a Beehive reaction, or "" when GitLab does not have the emoji"""
     return _tables()[1].get(_key(code), "")
 
 
 def emoji_code(name):
-    """The Plane reaction for an emoji of GitLab, or None"""
+    """The Beehive reaction for an emoji of GitLab, or None"""
     return _tables()[0].get(name)

@@ -1,5 +1,14 @@
 {
   "integrations": {
     "integrations": "Integrácie"
+  },
+  "integration_card": {
+    "github_installed": "Aktivujte GitHub v jednotlivých projektoch a synchronizujte ich s konkrétnymi repozitármi.",
+    "slack_installed": "Aktivujte Slack v jednotlivých projektoch a synchronizujte ich s konkrétnymi kanálmi.",
+    "not_installed": "Prepojte {provider} so svojím pracovným priestorom Beehive a synchronizujte pracovné položky projektov.",
+    "install": "Nainštalovať",
+    "installing": "Inštalácia",
+    "uninstall": "Odinštalovať",
+    "uninstalling": "Odinštalovanie"
   }
 }

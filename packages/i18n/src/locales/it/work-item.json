@@ -205,6 +205,10 @@
       "estimate_hint": "Lasci vuoto per rimuovere la stima.",
       "time_spent_hint": "Inizi con un segno meno per sottrarre tempo.",
       "duration_invalid": "Inserisca una durata come {example}, con mo, w, d, h e m."
+    },
+    "activity": {
+      "set_state": "ha impostato lo stato su {state}.",
+      "set_state_for": "ha impostato lo stato di {item} su {state}."
     }
   },
   "sub_work_item": {
@@ -232,12 +236,6 @@
       "no_issues": {
         "title": "Nessun elemento di lavoro trovato"
       }
-    }
-  },
-  "bulk_operations": {
-    "upgrade_banner": {
-      "message": "Cambia stato, priorità e altro per più elementi di lavoro contemporaneamente. Risparmia in media tre minuti per operazione.",
-      "cta": "Aggiorna a One"
     }
   },
   "epic": {

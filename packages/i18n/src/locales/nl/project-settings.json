@@ -39,7 +39,10 @@
       "toast": {
         "error": "Fout bij het bijwerken van het label"
       },
-      "gitlab_delete_note": "Dit project wordt gesynchroniseerd met GitLab. Het label wordt daar ook verwijderd als het bij {source} hoort. Een label van een bovenliggende groep blijft in GitLab staan."
+      "gitlab_delete_note": "Dit project wordt gesynchroniseerd met GitLab. Het label wordt daar ook verwijderd als het bij {source} hoort. Een label van een bovenliggende groep blijft in GitLab staan.",
+      "delete_title": "Label verwijderen",
+      "delete_confirm": "Weet je zeker dat je \"{name}\" wilt verwijderen? Het label wordt verwijderd uit alle werkitems en uit alle weergaven die erop filteren.",
+      "delete_error": "Het label kon niet worden verwijderd. Probeer het opnieuw."
     },
     "estimates": {
       "heading": "Inschattingen",
@@ -124,7 +127,9 @@
           "label": "Tijd",
           "hours": "Uren"
         }
-      }
+      },
+      "archived_title": "Gearchiveerde schattingen",
+      "archived_description": "Dit zijn schattingen uit eerdere versies die niet meer worden gebruikt."
     },
     "automations": {
       "label": "Automatiseringen",
@@ -132,12 +137,12 @@
       "description": "Configureer geautomatiseerde acties om je projectbeheerworkflow te stroomlijnen en handmatige taken te verminderen.",
       "auto-archive": {
         "title": "Gesloten werkitems automatisch archiveren",
-        "description": "Plane archiveert automatisch werkitems die zijn voltooid of geannuleerd.",
+        "description": "Beehive archiveert automatisch werkitems die zijn voltooid of geannuleerd.",
         "duration": "Archiveer automatisch werkitems die gesloten zijn gedurende"
       },
       "auto-close": {
         "title": "Werkitems automatisch sluiten",
-        "description": "Plane sluit automatisch werkitems die niet zijn voltooid of geannuleerd.",
+        "description": "Beehive sluit automatisch werkitems die niet zijn voltooid of geannuleerd.",
         "duration": "Sluit automatisch werkitems die inactief zijn gedurende",
         "auto_close_status": "Status bij automatisch sluiten"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Standaard GitLab-project",
-        "description": "Nieuwe werkitems gaan naar dit project, tenzij ze een label hebben dat een ander project noemt, zoals {label}. Plane voegt een label toe voor elk project in de groep.",
+        "description": "Nieuwe werkitems gaan naar dit project, tenzij ze een label hebben dat een ander project noemt, zoals {label}. Beehive voegt een label toe voor elk project in de groep.",
         "empty": "Deze groep heeft geen projecten.",
         "error": "De projecten van deze groep konden niet worden geladen."
       },
       "confidential": {
         "label": "Vertrouwelijke issues opnemen",
-        "description": "Alle leden van dit Plane-project krijgen vertrouwelijke issues en interne notities te zien."
+        "description": "Alle leden van dit Beehive-project krijgen vertrouwelijke issues en interne notities te zien."
       },
-      "import_note": "Alle bestaande GitLab-issues worden geïmporteerd. Werkitems die al in dit project staan, blijven alleen in Plane.",
+      "import_note": "Alle bestaande GitLab-issues worden geïmporteerd. Werkitems die al in dit project staan, blijven alleen in Beehive.",
       "start": "Synchronisatie starten",
       "run": "Nu synchroniseren",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Synchronisatie stoppen",
         "title": "Synchronisatie met GitLab stoppen?",
-        "description": "Wijzigingen worden niet meer gekopieerd tussen Plane en GitLab. Werkitems en GitLab-issues blijven behouden en je kunt de synchronisatie altijd opnieuw starten.",
+        "description": "Wijzigingen worden niet meer gekopieerd tussen Beehive en GitLab. Werkitems en GitLab-issues blijven behouden en je kunt de synchronisatie altijd opnieuw starten.",
         "loading": "Bezig met stoppen"
       },
       "change_source": {
         "title": "De synchronisatiebron van dit project wijzigen?",
-        "description": "Werkitems die gekoppeld zijn aan issues buiten de nieuwe bron blijven in Plane, maar worden niet meer gesynchroniseerd en niet in de nieuwe bron aangemaakt. Alle bestaande issues van de nieuwe bron worden geïmporteerd.",
+        "description": "Werkitems die gekoppeld zijn aan issues buiten de nieuwe bron blijven in Beehive, maar worden niet meer gesynchroniseerd en niet in de nieuwe bron aangemaakt. Alle bestaande issues van de nieuwe bron worden geïmporteerd.",
         "button": "Bron wijzigen",
         "loading": "Bezig met opslaan"
       },

@@ -2,7 +2,7 @@
   "name": "beehive",
   "version": "1.5.2",
   "private": true,
-  "description": "Open-source project management, a modified version of Plane Community Edition",
+  "description": "Open-source project management for your own server",
   "license": "AGPL-3.0",
   "repository": "https://github.com/leoliu5550/beehive.git",
   "scripts": {

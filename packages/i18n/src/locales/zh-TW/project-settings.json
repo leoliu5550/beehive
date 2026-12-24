@@ -39,7 +39,10 @@
       "toast": {
         "error": "更新標籤時發生錯誤"
       },
-      "gitlab_delete_note": "此專案會與 GitLab 同步。如果此標籤屬於 {source}，也會一併從 GitLab 中刪除；來自上層群組的標籤則會保留在 GitLab。"
+      "gitlab_delete_note": "此專案會與 GitLab 同步。如果此標籤屬於 {source}，也會一併從 GitLab 中刪除；來自上層群組的標籤則會保留在 GitLab。",
+      "delete_title": "刪除標籤",
+      "delete_confirm": "您確定要刪除「{name}」嗎？此標籤將從所有工作事項，以及所有以它篩選的檢視中移除。",
+      "delete_error": "無法刪除標籤。請再試一次。"
     },
     "estimates": {
       "heading": "評估",
@@ -124,7 +127,9 @@
           "label": "時間",
           "hours": "小時"
         }
-      }
+      },
+      "archived_title": "已封存的估算",
+      "archived_description": "這些是先前版本中已不再使用的估算。"
     },
     "automations": {
       "label": "自動化",
@@ -132,12 +137,12 @@
       "description": "設定自動化動作以簡化您的專案管理流程並減少手動任務。",
       "auto-archive": {
         "title": "自動封存已關閉的工作項目",
-        "description": "Plane將自動封存已完成或已取消的工作項目。",
+        "description": "Beehive 將自動封存已完成或已取消的工作項目。",
         "duration": "自動封存已關閉的工作項目"
       },
       "auto-close": {
         "title": "自動關閉工作項目",
-        "description": "Plane將自動關閉未完成或未取消的工作項目。",
+        "description": "Beehive 將自動關閉未完成或未取消的工作項目。",
         "duration": "自動關閉非活動工作項目",
         "auto_close_status": "自動關閉狀態"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "預設 GitLab 專案",
-        "description": "新的工作事項預設會建立在這個 GitLab 專案；若要改送到其他專案，請加上對應的標籤，例如 {label}。Plane 會為群組中的每個專案建立一個這樣的標籤。",
+        "description": "新的工作事項預設會建立在這個 GitLab 專案；若要改送到其他專案，請加上對應的標籤，例如 {label}。Beehive 會為群組中的每個專案建立一個這樣的標籤。",
         "empty": "此群組沒有任何專案。",
         "error": "無法載入此群組的專案。"
       },
       "confidential": {
         "label": "包含機密議題",
-        "description": "此 Plane 專案的所有成員都會看到機密議題和內部備註。"
+        "description": "此 Beehive 專案的所有成員都會看到機密議題和內部備註。"
       },
-      "import_note": "所有現有的 GitLab 議題都會匯入。此專案中原有的工作事項只會保留在 Plane 中。",
+      "import_note": "所有現有的 GitLab 議題都會匯入。此專案中原有的工作事項只會保留在 Beehive 中。",
       "start": "開始同步",
       "run": "立即同步",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "停止同步",
         "title": "要停止與 GitLab 同步嗎？",
-        "description": "Plane 與 GitLab 之間的變更將不再互相同步。工作事項和 GitLab 議題都會保留，您可以隨時重新開始同步。",
+        "description": "Beehive 與 GitLab 之間的變更將不再互相同步。工作事項和 GitLab 議題都會保留，您可以隨時重新開始同步。",
         "loading": "正在停止"
       },
       "change_source": {
         "title": "要變更此專案的同步對象嗎？",
-        "description": "若工作事項連結的議題不在新的同步對象中，這些工作事項會保留在 Plane，但會停止同步，也不會在新的同步對象中建立。新同步對象的所有現有議題都會匯入。",
+        "description": "若工作事項連結的議題不在新的同步對象中，這些工作事項會保留在 Beehive，但會停止同步，也不會在新的同步對象中建立。新同步對象的所有現有議題都會匯入。",
         "button": "變更同步對象",
         "loading": "正在儲存"
       },

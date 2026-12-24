@@ -7,7 +7,7 @@
 const GITLAB_ACTOR = /^(.*\S \(GitLab\)) updated the state to$/s;
 
 /**
- * Who changed a state in GitLab without having a Plane account, as `<name> (GitLab)`, read from the comment of
+ * Who changed a state in GitLab without having a Beehive account, as `<name> (GitLab)`, read from the comment of
  * the activity. `undefined` for every other comment: the activity's actor made the change then.
  */
 export function getGitlabStateActor(comment: string | null | undefined): string | undefined {

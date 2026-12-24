@@ -2,7 +2,7 @@
   "workspace_settings": {
     "page_label": "{workspace} - Všeobecné nastavenia",
     "key_created": "Kľúč vytvorený",
-    "copy_key": "Skopírujte a uložte tento kľúč do Plane Pages. Po zatvorení ho neuvidíte. CSV súbor s kľúčom bol stiahnutý.",
+    "copy_key": "Skopírujte a uložte tento kľúč do Stránok v Beehive. Po zatvorení ho neuvidíte. CSV súbor s kľúčom bol stiahnutý.",
     "token_copied": "Token skopírovaný do schránky.",
     "settings": {
       "general": {
@@ -58,11 +58,6 @@
         "leave_input_label": "Ak chcete pokračovať, zadajte názov tohto pracovného priestoru.",
         "description": "Spravujte prístup k tomuto pracovnému priestoru.",
         "leave_title": "Opustiť pracovný priestor?"
-      },
-      "billing_and_plans": {
-        "heading": "Fakturácia a plány",
-        "description": "Vyberte si plán, spravujte predplatné a jednoducho upgradujte podľa vašich potrieb.",
-        "title": "Fakturácia a plány"
       },
       "exports": {
         "heading": "Exporty",

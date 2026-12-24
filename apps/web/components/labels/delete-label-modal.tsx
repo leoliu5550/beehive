@@ -53,10 +53,10 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       const error =
         err && typeof err === "object" && "error" in err && typeof err.error === "string" && err.error
           ? err.error
-          : "Label could not be deleted. Please try again.";
+          : t("project_settings.labels.delete_error");
       setToast({
         type: "error",
-        title: "Error!",
+        title: t("toast.error"),
         message: error,
       });
     }
@@ -68,11 +68,10 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       handleSubmit={handleDeletion}
       isSubmitting={isDeleteLoading}
       isOpen={isOpen}
-      title="Delete Label"
+      title={t("project_settings.labels.delete_title")}
       content={
         <>
-          Are you sure you want to delete <span className="font-medium text-primary">{data?.name}</span>? This will
-          remove the label from all the work item and from any views where the label is being filtered upon.
+          {t("project_settings.labels.delete_confirm", { name: data?.name ?? "" })}
           {gitlabSync && (
             <span className="mt-2 block">
               {t("project_settings.labels.gitlab_delete_note", { source: gitlabSync.source_path })}

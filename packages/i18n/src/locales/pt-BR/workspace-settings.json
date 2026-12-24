@@ -2,7 +2,7 @@
   "workspace_settings": {
     "page_label": "{workspace} - Configurações gerais",
     "key_created": "Chave criada",
-    "copy_key": "Copie e salve esta chave secreta no Páginas do Plane. Você não pode ver esta chave depois de clicar em Fechar. Um arquivo CSV contendo a chave foi baixado.",
+    "copy_key": "Copie e salve esta chave secreta no Páginas do Beehive. Você não pode ver esta chave depois de clicar em Fechar. Um arquivo CSV contendo a chave foi baixado.",
     "token_copied": "Token copiado para a área de transferência.",
     "settings": {
       "general": {
@@ -58,11 +58,6 @@
         "leave_input_label": "Digite o nome deste espaço de trabalho para continuar.",
         "description": "Gerencie o acesso a este espaço de trabalho.",
         "leave_title": "Sair do espaço de trabalho?"
-      },
-      "billing_and_plans": {
-        "heading": "Faturamento e planos",
-        "description": "Escolha seu plano, gerencie assinaturas e faça upgrade facilmente conforme suas necessidades crescem.",
-        "title": "Faturamento e planos"
       },
       "exports": {
         "heading": "Exportações",
@@ -136,7 +131,7 @@
         "generating": "Gerando",
         "delete": {
           "title": "Excluir token de API",
-          "description": "Qualquer aplicativo que use este token não terá mais acesso aos dados do Plane. Esta ação não pode ser desfeita.",
+          "description": "Qualquer aplicativo que use este token não terá mais acesso aos dados do Beehive. Esta ação não pode ser desfeita.",
           "success": {
             "title": "Sucesso!",
             "message": "O token de API foi excluído com sucesso"

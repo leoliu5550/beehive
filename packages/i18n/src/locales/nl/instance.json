@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Stel je Beehive-instantie in",
+      "setup_description": "Na de installatie kun je deze instantie hier beheren.",
+      "company_name": "Bedrijfsnaam",
+      "setup_done": "Je Beehive-instantie is ingesteld. Begin met het aanmaken van je eerste werkruimte.",
+      "go_to_app": "Naar Beehive",
+      "menu": {
+        "general_description": "Bekijk en wijzig de belangrijkste gegevens van je instantie.",
+        "email_description": "Configureer je SMTP-instellingen.",
+        "authentication": "Authenticatie",
+        "authentication_description": "Configureer hoe mensen inloggen.",
+        "workspaces": "Werkruimtes",
+        "workspaces_description": "Beheer alle werkruimtes op deze instantie.",
+        "ai": "Kunstmatige intelligentie",
+        "ai_description": "Configureer je inloggegevens voor de AI-API.",
+        "images": "Afbeeldingen in Beehive",
+        "images_description": "Sta afbeeldingsbibliotheken van derden toe."
+      },
+      "auth": {
+        "codes": "Unieke codes",
+        "codes_description": "Log in of registreer je bij Beehive met codes die per e-mail worden verstuurd. Hiervoor moet je eerst SMTP instellen.",
+        "passwords": "Wachtwoorden",
+        "passwords_description": "Laat leden accounts met een wachtwoord aanmaken en inloggen met hun e-mailadres.",
+        "provider_description": "Laat leden met hun {provider}-account inloggen of zich registreren bij Beehive.",
+        "provider_details": "Gegevens van {provider} voor Beehive",
+        "app_details": "Gegevens van Beehive voor {provider}"
+      },
+      "email": {
+        "title": "Veilige e-mails vanaf je eigen instantie",
+        "description": "Beehive kan via je eigen mailserver e-mails sturen naar jou en je gebruikers.",
+        "test_first": "Stel het hieronder in en test je instellingen voordat je ze opslaat.",
+        "warning": "Verkeerde instellingen kunnen leiden tot onbestelbare e-mails en fouten."
+      },
+      "ai": {
+        "title": "AI-functies voor al je werkruimtes",
+        "description": "Configureer je inloggegevens voor de AI-API om AI-functies voor al je werkruimtes in te schakelen."
+      }
+    },
+    "maintenance": {
+      "title": "Beehive is niet goed opgestart",
+      "description": "Sommige services zijn mogelijk niet gestart. Controleer de containerlogs om het probleem te vinden en op te lossen."
+    },
+    "not_ready": {
+      "title": "Welkom bij Beehive",
+      "description": "Stel je instantie in en maak je eerste werkruimte aan om projecten en werk te beheren."
+    },
+    "error": {
+      "description": "Laad de pagina opnieuw om het nog eens te proberen.",
+      "reload": "Opnieuw laden"
+    }
+  }
+}

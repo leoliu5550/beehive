@@ -7,7 +7,7 @@ The part of the sync that keeps labels the same on both sides.
 
 Every label GitLab has for the mapping has a row, which remembers what each side held after its last sync. Issues
 remember the ids of their labels, so that renaming a label is no edit of the issues it is on. A label stays one label
-in Plane however many GitLab projects have one of that name.
+in Beehive however many GitLab projects have one of that name.
 """
 
 # Python imports
@@ -24,7 +24,7 @@ from plane.utils.cache import invalidate_cache_directly
 from plane.utils.gitlab.client import GitlabError
 from plane.utils.gitlab.common import FATAL, collect_errors
 
-# Labels that say which GitLab project a new work item goes to. They stay in Plane.
+# Labels that say which GitLab project a new work item goes to. They stay in Beehive.
 ROUTING_PREFIX = "gitlab:"
 DEFAULT_COLOR = "#6b7280"
 COLOR = re.compile(r"\A#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\Z")
@@ -55,14 +55,14 @@ class LabelsMixin:
         return name.startswith(ROUTING_PREFIX) or name in self.states.reserved
 
     def _label_of(self, gitlab_label_id):
-        """The Plane label that a GitLab label is shown as, or None"""
+        """The Beehive label that a GitLab label is shown as, or None"""
         row = self.label_rows.get(gitlab_label_id)
         if row is None or row.is_status or self._is_reserved(row.gitlab_name):
             return None
         return row.label if row.label and row.label.deleted_at is None else None
 
     def _labels_of(self, gitlab_label_ids):
-        """The ids of the Plane labels that GitLab labels are shown as"""
+        """The ids of the Beehive labels that GitLab labels are shown as"""
         return {str(label.id) for label in map(self._label_of, gitlab_label_ids) if label}
 
     def _plane_label_ids(self, issue):
@@ -96,7 +96,7 @@ class LabelsMixin:
     # ---- Reading
 
     def labels_changed_in_plane(self):
-        """Whether a label or state was edited in Plane, or a choice of state labels, since labels were last synced"""
+        """Whether a label or state was edited in Beehive, or a choice of state labels, since labels were last synced"""
         rows = GitlabLabelSync.objects.filter(project_sync=self.sync, is_dismissed=False).exclude(
             # At rest, and so is the label
             Q(owner_type="project") & ~Q(owner_id__in=list(self.projects))
@@ -249,7 +249,7 @@ class LabelsMixin:
         self.label_rows.pop(row.gitlab_label_id, None)
 
     def _siblings(self, row):
-        """The other GitLab labels that are the same label in Plane"""
+        """The other GitLab labels that are the same label in Beehive"""
         if row.label_id is None:
             return []
         return [other for other in self.label_rows.values() if other is not row and other.label_id == row.label_id]
@@ -260,7 +260,7 @@ class LabelsMixin:
         return list(links.filter(snapshot__gitlab__labels__contains=[row.gitlab_label_id]))
 
     def _named_label(self, name):
-        """The Plane label of a name. One of the workspace also counts, but one of the project is preferred."""
+        """The Beehive label of a name. One of the workspace also counts, but one of the project is preferred."""
         of_workspace = Q(project__isnull=True, workspace_id=self.project.workspace_id)
         labels = Label.objects.filter(Q(project=self.project) | of_workspace, name=name)
         return labels.order_by(F("project").asc(nulls_last=True)).first()
@@ -278,7 +278,7 @@ class LabelsMixin:
         return label
 
     def _edit_label(self, label, **values):
-        """Change a label in Plane, and what is known of it: the other GitLab labels it stands for are no edits"""
+        """Change a label in Beehive, and what is known of it: the other GitLab labels it stands for are no edits"""
         changed = {key: value for key, value in values.items() if getattr(label, key) != value}
         if not changed:
             return
@@ -309,7 +309,7 @@ class LabelsMixin:
         return row
 
     def _show_label(self, row, label):
-        """Link a label of GitLab to the Plane label of its name, which is created if there is none"""
+        """Link a label of GitLab to the Beehive label of its name, which is created if there is none"""
         found = self._named_label(label["name"])
         is_new_to_gitlab = found and not any(
             other.label_id == found.id for other in self.label_rows.values() if other is not row
@@ -343,7 +343,7 @@ class LabelsMixin:
                 self._update_snapshot(link, {"labels": sorted(snapshot)}, {})
 
     def _drop_label_unless_used(self, label):
-        """Delete a Plane label that GitLab no longer has, unless a work item has it that GitLab does not know"""
+        """Delete a Beehive label that GitLab no longer has, unless a work item has it that GitLab does not know"""
         if label.project_id and not IssueLabel.objects.filter(label=label, issue__deleted_at__isnull=True).exists():
             label.delete()
             self._are_labels_changed = True
@@ -423,7 +423,7 @@ class LabelsMixin:
         self._save_row(row, label)
 
     def _rename_in_plane(self, row, label, remote, is_split=False):
-        """Give the Plane label the name it has in GitLab. With is_split only for this GitLab label."""
+        """Give the Beehive label the name it has in GitLab. With is_split only for this GitLab label."""
         old, name = row.label, label["name"]
         target = self._named_label(name)
         # Those that did not get the new name stay the label they are
@@ -441,7 +441,7 @@ class LabelsMixin:
             self._drop_label_unless_used(old)
 
     def _edit_in_gitlab(self, row, label, remote, is_renamed, is_recolored):
-        """Bring a new name or colour from Plane to GitLab. Returns the label as GitLab now has it."""
+        """Bring a new name or colour from Beehive to GitLab. Returns the label as GitLab now has it."""
         if not row.owner_type and "owner" not in label:
             raise GitlabError("GitLab did not say which project the label belongs to, so it was not changed")
         owner = label.get("owner") or (row.owner_type, row.owner_id)
@@ -482,7 +482,7 @@ class LabelsMixin:
             self._edit_label(row.label, name=label["name"])
 
     def _delete_in_gitlab(self, row, label):
-        # Deleting the Plane project, or the workspace, deletes its labels as well
+        # Deleting the Beehive project, or the workspace, deletes its labels as well
         in_use = self._settings_unchanged().filter(
             project__deleted_at__isnull=True, project__archived_at__isnull=True, workspace__deleted_at__isnull=True
         )
@@ -522,7 +522,7 @@ class LabelsMixin:
 
     def _sync_missing_label(self, row, remote):
         if any(other.gitlab_label_id in remote for other in self._siblings(row)):
-            # Still a label in Plane, and issues tell for themselves that they no longer have this one
+            # Still a label in Beehive, and issues tell for themselves that they no longer have this one
             if not self._links_with(row) and self._is_gone(row):
                 self._drop_row(row)
             return
@@ -587,7 +587,7 @@ class LabelsMixin:
         return label
 
     def _label_for_gitlab(self, label_id, gitlab_project_id):
-        """GitLab's label for a Plane label on an issue of the project"""
+        """GitLab's label for a Beehive label on an issue of the project"""
         label = Label.objects.get(pk=label_id)
         rows = [row for row in self.label_rows.values() if row.label_id == label.id]
         found = self._gitlab_label(
@@ -595,7 +595,7 @@ class LabelsMixin:
         )
         row = self.label_rows[found["id"]]
         if row.label_id != label.id and not self._is_reserved(found["name"]):
-            # Dismissed before, or it goes by another name in Plane
+            # Dismissed before, or it goes by another name in Beehive
             replaced = row.label if row.label and row.label.deleted_at is None else None
             self._save_row(row, label=label, is_dismissed=False)
             self._put_on_work_items(row, replaced)
@@ -604,11 +604,11 @@ class LabelsMixin:
         return found
 
     def _label_changes(self, label_ids, gitlab_issue, gitlab_project_id):
-        """(labels to add to an issue, labels to take off) for it to have the Plane labels label_ids"""
+        """(labels to add to an issue, labels to take off) for it to have the Beehive labels label_ids"""
         present = {label["id"]: label for label in gitlab_issue["labels"]}
         shown = self._labels_of(present)
         add = [self._label_for_gitlab(label_id, gitlab_project_id) for label_id in label_ids if label_id not in shown]
-        # Those that Plane does not show are not Plane's to remove
+        # Those that Beehive does not show are not Beehive's to remove
         remove = [
             label
             for label in present.values()

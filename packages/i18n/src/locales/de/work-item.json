@@ -205,6 +205,10 @@
       "estimate_hint": "Leer lassen, um die Schätzung zu entfernen.",
       "time_spent_hint": "Mit einem Minuszeichen beginnen, um Zeit abzuziehen.",
       "duration_invalid": "Geben Sie eine Dauer wie {example} ein, mit mo, w, d, h und m."
+    },
+    "activity": {
+      "set_state": "hat den Status auf {state} gesetzt.",
+      "set_state_for": "hat den Status von {item} auf {state} gesetzt."
     }
   },
   "sub_work_item": {
@@ -232,12 +236,6 @@
       "no_issues": {
         "title": "Keine Elemente"
       }
-    }
-  },
-  "bulk_operations": {
-    "upgrade_banner": {
-      "message": "Status, Priorität und mehr für mehrere Arbeitselemente gleichzeitig ändern. Im Schnitt drei Minuten pro Vorgang sparen.",
-      "cta": "Upgrade auf One"
     }
   },
   "epic": {

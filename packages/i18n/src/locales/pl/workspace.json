@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Utwórz przestrzeń roboczą",
-    "subheading": "Aby korzystać z Plane, musisz utworzyć lub dołączyć do przestrzeni roboczej.",
+    "subheading": "Aby korzystać z Beehive, musisz utworzyć lub dołączyć do przestrzeni roboczej.",
     "form": {
       "name": {
         "label": "Nazwij swoją przestrzeń roboczą",
@@ -161,5 +161,16 @@
       "title": "Brak przestrzeni roboczych",
       "description": "Tutaj pojawią się przestrzenie robocze utworzone w tej instancji."
     }
+  },
+  "workspace_invitation": {
+    "not_found": "Nie znaleziono zaproszenia",
+    "invited": "Zaproszenie do {workspace}",
+    "already_member": "Członkostwo w {workspace} jest już aktywne",
+    "inactive": "Ten link z zaproszeniem nie jest już aktywny.",
+    "description": "W przestrzeni roboczej można tworzyć projekty, współpracować nad elementami pracy i organizować pracę w Beehive.",
+    "ignore": "Ignoruj",
+    "continue_home": "Przejdź do strony głównej",
+    "sign_in": "Zaloguj się, aby kontynuować",
+    "empty_project": "Zacznij od pustego projektu"
   }
 }

@@ -39,7 +39,10 @@
       "toast": {
         "error": "Błąd podczas aktualizacji etykiety"
       },
-      "gitlab_delete_note": "Ten projekt jest synchronizowany z GitLab. Etykieta zostanie usunięta także tam, jeśli należy do {source}. Etykieta z grupy nadrzędnej pozostanie w GitLab."
+      "gitlab_delete_note": "Ten projekt jest synchronizowany z GitLab. Etykieta zostanie usunięta także tam, jeśli należy do {source}. Etykieta z grupy nadrzędnej pozostanie w GitLab.",
+      "delete_title": "Usuń etykietę",
+      "delete_confirm": "Czy na pewno usunąć „{name}”? Etykieta zostanie usunięta ze wszystkich elementów pracy i ze wszystkich widoków, które według niej filtrują.",
+      "delete_error": "Nie udało się usunąć etykiety. Spróbuj ponownie."
     },
     "estimates": {
       "heading": "Szacunki",
@@ -124,7 +127,9 @@
           "label": "Czas",
           "hours": "Godziny"
         }
-      }
+      },
+      "archived_title": "Zarchiwizowane szacunki",
+      "archived_description": "Są to szacunki z wcześniejszych wersji, które nie są już używane."
     },
     "automations": {
       "label": "Automatyzacja",
@@ -132,12 +137,12 @@
       "description": "Skonfiguruj automatyczne akcje, aby usprawnić przepływ zarządzania projektem i zmniejszyć liczbę zadań ręcznych.",
       "auto-archive": {
         "title": "Automatyczna archiwizacja zamkniętych elementów",
-        "description": "Plane będzie automatycznie archiwizował elementy, które zostały ukończone lub anulowane.",
+        "description": "Beehive będzie automatycznie archiwizował elementy, które zostały ukończone lub anulowane.",
         "duration": "Archiwizuj elementy zamknięte dłużej niż"
       },
       "auto-close": {
         "title": "Automatyczne zamykanie elementów",
-        "description": "Plane będzie automatycznie zamykał elementy, które nie zostały ukończone lub anulowane.",
+        "description": "Beehive będzie automatycznie zamykał elementy, które nie zostały ukończone lub anulowane.",
         "duration": "Zamknij elementy nieaktywne dłużej niż",
         "auto_close_status": "Status automatycznego zamknięcia"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Domyślny projekt GitLab",
-        "description": "Nowe elementy pracy trafiają do tego projektu, chyba że mają etykietę wskazującą inny, na przykład {label}. Plane dodaje etykietę dla każdego projektu w grupie.",
+        "description": "Nowe elementy pracy trafiają do tego projektu, chyba że mają etykietę wskazującą inny, na przykład {label}. Beehive dodaje etykietę dla każdego projektu w grupie.",
         "empty": "Ta grupa nie ma żadnych projektów.",
         "error": "Nie udało się wczytać projektów tej grupy."
       },
       "confidential": {
         "label": "Uwzględnij poufne zgłoszenia",
-        "description": "Wszyscy członkowie tego projektu Plane zobaczą poufne zgłoszenia i notatki wewnętrzne."
+        "description": "Wszyscy członkowie tego projektu Beehive zobaczą poufne zgłoszenia i notatki wewnętrzne."
       },
-      "import_note": "Wszystkie istniejące zgłoszenia GitLab zostaną zaimportowane. Elementy pracy, które już są w tym projekcie, pozostaną tylko w Plane.",
+      "import_note": "Wszystkie istniejące zgłoszenia GitLab zostaną zaimportowane. Elementy pracy, które już są w tym projekcie, pozostaną tylko w Beehive.",
       "start": "Rozpocznij synchronizację",
       "run": "Synchronizuj teraz",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Zatrzymaj synchronizację",
         "title": "Zatrzymać synchronizację z GitLab?",
-        "description": "Zmiany nie będą już kopiowane między Plane a GitLab. Elementy pracy i zgłoszenia GitLab zostaną zachowane, a synchronizację można w każdej chwili uruchomić ponownie.",
+        "description": "Zmiany nie będą już kopiowane między Beehive a GitLab. Elementy pracy i zgłoszenia GitLab zostaną zachowane, a synchronizację można w każdej chwili uruchomić ponownie.",
         "loading": "Zatrzymywanie"
       },
       "change_source": {
         "title": "Zmienić źródło synchronizacji tego projektu?",
-        "description": "Elementy pracy powiązane ze zgłoszeniami spoza nowego źródła pozostaną w Plane, ale nie będą już synchronizowane ani tworzone w nowym źródle. Wszystkie istniejące zgłoszenia z nowego źródła zostaną zaimportowane.",
+        "description": "Elementy pracy powiązane ze zgłoszeniami spoza nowego źródła pozostaną w Beehive, ale nie będą już synchronizowane ani tworzone w nowym źródle. Wszystkie istniejące zgłoszenia z nowego źródła zostaną zaimportowane.",
         "button": "Zmień źródło",
         "loading": "Zapisywanie"
       },

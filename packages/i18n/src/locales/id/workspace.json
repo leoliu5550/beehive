@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Buat ruang kerja Anda",
-    "subheading": "Untuk mulai menggunakan Plane, Anda perlu membuat atau bergabung dengan ruang kerja.",
+    "subheading": "Untuk mulai menggunakan Beehive, Anda perlu membuat atau bergabung dengan ruang kerja.",
     "form": {
       "name": {
         "label": "Nama ruang kerja Anda",
@@ -161,5 +161,16 @@
       "title": "Belum ada ruang kerja",
       "description": "Ruang kerja yang dibuat di instans ini akan muncul di sini."
     }
+  },
+  "workspace_invitation": {
+    "not_found": "Undangan tidak ditemukan",
+    "invited": "Anda diundang ke {workspace}",
+    "already_member": "Anda sudah menjadi anggota {workspace}",
+    "inactive": "Tautan undangan ini sudah tidak aktif.",
+    "description": "Di ruang kerja, Anda membuat proyek, berkolaborasi pada item kerja, dan mengatur pekerjaan Anda di Beehive.",
+    "ignore": "Abaikan",
+    "continue_home": "Lanjutkan ke beranda",
+    "sign_in": "Masuk untuk melanjutkan",
+    "empty_project": "Mulai dengan proyek kosong"
   }
 }

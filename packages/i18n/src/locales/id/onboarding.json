@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Kembali",
+    "skip": "Lewati",
+    "profile": {
+      "title": "Buat profil Anda",
+      "description": "Seperti inilah Anda akan tampil di Beehive.",
+      "name_placeholder": "Masukkan nama lengkap Anda",
+      "upload_image": "Unggah gambar",
+      "change_image": "Ubah gambar"
+    },
+    "role": {
+      "title": "Apa peran Anda?",
+      "description": "Mari siapkan Beehive sesuai cara kerja Anda.",
+      "select": "Pilih satu",
+      "product_manager": "Manajer produk",
+      "engineering_manager": "Manajer rekayasa",
+      "designer": "Desainer",
+      "developer": "Pengembang",
+      "founder_executive": "Pendiri/Eksekutif",
+      "operations_manager": "Manajer operasional",
+      "others": "Lainnya"
+    },
+    "use_case": {
+      "title": "Apa yang membawa Anda ke Beehive?",
+      "description": "Ceritakan tujuan Anda kepada kami.",
+      "select": "Pilih satu atau lebih",
+      "roadmaps": "Merencanakan dan melacak peta jalan produk",
+      "sprints": "Mengelola sprint rekayasa",
+      "cross_functional": "Mengoordinasikan proyek lintas fungsi",
+      "replace_tool": "Mengganti alat kami saat ini",
+      "exploring": "Hanya menjelajah"
+    },
+    "team": {
+      "title": "Undang rekan tim Anda",
+      "description": "Bekerja di Beehive paling baik bersama tim Anda. Undang mereka sekarang.",
+      "add_another": "Tambah lagi",
+      "later": "Saya akan melakukannya nanti"
+    },
+    "tour": {
+      "welcome": "Selamat datang di Beehive, {name}",
+      "welcome_description": "Kini Anda dapat mengelola proyek dengan mudah. Mulailah dengan membuat proyek.",
+      "start": "Ikuti tur produk",
+      "decline": "Tidak, terima kasih, saya akan menjelajah sendiri",
+      "get_started": "Mari mulai!",
+      "get_more": "Manfaatkan Beehive dengan lebih baik.",
+      "work_items": {
+        "title": "Rencanakan dengan item kerja",
+        "description": "Item kerja adalah unsur dasar Beehive. Sebagian besar konsep lain terkait dengan item kerja dan propertinya."
+      },
+      "cycles": {
+        "title": "Maju dengan siklus",
+        "description": "Siklus membantu Anda dan tim bergerak lebih cepat, mirip dengan sprint dalam pengembangan agile."
+      },
+      "modules": {
+        "title": "Bagi menjadi modul",
+        "description": "Modul membagi proyek besar menjadi bagian yang lebih kecil agar Anda tetap teratur."
+      },
+      "views": {
+        "description": "Buat filter khusus untuk melihat hanya item kerja yang penting bagi Anda. Simpan dan bagikan dengan beberapa klik."
+      },
+      "pages": {
+        "title": "Dokumentasikan dengan halaman",
+        "description": "Gunakan halaman untuk membuat catatan cepat saat rapat atau di awal hari."
+      }
+    }
+  }
+}

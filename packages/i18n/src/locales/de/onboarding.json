@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Zurück",
+    "skip": "Überspringen",
+    "profile": {
+      "title": "Profil erstellen",
+      "description": "So werden Sie in Beehive angezeigt.",
+      "name_placeholder": "Vollständigen Namen eingeben",
+      "upload_image": "Bild hochladen",
+      "change_image": "Bild ändern"
+    },
+    "role": {
+      "title": "Welche Rolle haben Sie?",
+      "description": "Richten wir Beehive für Ihre Arbeitsweise ein.",
+      "select": "Eine Option auswählen",
+      "product_manager": "Produktmanagement",
+      "engineering_manager": "Engineering-Management",
+      "designer": "Design",
+      "developer": "Entwicklung",
+      "founder_executive": "Gründung/Geschäftsleitung",
+      "operations_manager": "Operations-Management",
+      "others": "Sonstiges"
+    },
+    "use_case": {
+      "title": "Was führt Sie zu Beehive?",
+      "description": "Erzählen Sie uns von Ihren Zielen.",
+      "select": "Eine oder mehrere Optionen auswählen",
+      "roadmaps": "Produkt-Roadmaps planen und verfolgen",
+      "sprints": "Entwicklungs-Sprints verwalten",
+      "cross_functional": "Bereichsübergreifende Projekte koordinieren",
+      "replace_tool": "Unser aktuelles Tool ersetzen",
+      "exploring": "Nur umsehen"
+    },
+    "team": {
+      "title": "Teammitglieder einladen",
+      "description": "Mit Ihrem Team funktioniert die Arbeit in Beehive am besten. Laden Sie es jetzt ein.",
+      "add_another": "Weitere hinzufügen",
+      "later": "Später erledigen"
+    },
+    "tour": {
+      "welcome": "Willkommen bei Beehive, {name}",
+      "welcome_description": "Sie können Ihre Projekte jetzt ganz einfach verwalten. Erstellen Sie als Erstes ein Projekt.",
+      "start": "Produkttour starten",
+      "decline": "Nein danke, ich sehe mich selbst um",
+      "get_started": "Los geht's!",
+      "get_more": "Holen Sie mehr aus Beehive heraus.",
+      "work_items": {
+        "title": "Mit Arbeitselementen planen",
+        "description": "Das Arbeitselement ist der Grundbaustein von Beehive. Die meisten anderen Konzepte hängen mit Arbeitselementen und deren Eigenschaften zusammen."
+      },
+      "cycles": {
+        "title": "Mit Zyklen vorankommen",
+        "description": "Zyklen helfen Ihnen und Ihrem Team, schneller voranzukommen, ähnlich wie Sprints in der agilen Entwicklung."
+      },
+      "modules": {
+        "title": "In Module aufteilen",
+        "description": "Module teilen große Projekte in kleinere Teile auf und helfen Ihnen, den Überblick zu behalten."
+      },
+      "views": {
+        "description": "Erstellen Sie eigene Filter, um nur die für Sie wichtigen Arbeitselemente zu sehen. Speichern und teilen Sie sie mit wenigen Klicks."
+      },
+      "pages": {
+        "title": "Mit Seiten dokumentieren",
+        "description": "Halten Sie in einer Besprechung oder zu Beginn des Tages schnell Notizen auf Seiten fest."
+      }
+    }
+  }
+}

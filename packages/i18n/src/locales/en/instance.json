@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Set up your Beehive instance",
+      "setup_description": "After the setup you can manage this instance here.",
+      "company_name": "Company name",
+      "setup_done": "Your Beehive instance is set up. Start by creating your first workspace.",
+      "go_to_app": "Go to Beehive",
+      "menu": {
+        "general_description": "View and change the main details of your instance.",
+        "email_description": "Configure your SMTP settings.",
+        "authentication": "Authentication",
+        "authentication_description": "Configure how people sign in.",
+        "workspaces": "Workspaces",
+        "workspaces_description": "Manage all workspaces on this instance.",
+        "ai": "Artificial intelligence",
+        "ai_description": "Configure your AI API credentials.",
+        "images": "Images in Beehive",
+        "images_description": "Allow third-party image libraries."
+      },
+      "auth": {
+        "codes": "Unique codes",
+        "codes_description": "Log in or sign up for Beehive with codes sent by email. You need to set up SMTP first.",
+        "passwords": "Passwords",
+        "passwords_description": "Let members create accounts with passwords and sign in with their email addresses.",
+        "provider_description": "Let members log in to or sign up for Beehive with their {provider} accounts.",
+        "provider_details": "Details from {provider} for Beehive",
+        "app_details": "Details from Beehive for {provider}"
+      },
+      "email": {
+        "title": "Secure emails from your own instance",
+        "description": "Beehive can send emails to you and your users through your own mail server.",
+        "test_first": "Set it up below and test your settings before you save them.",
+        "warning": "Wrong settings can cause bounced emails and errors."
+      },
+      "ai": {
+        "title": "AI features for all your workspaces",
+        "description": "Configure your AI API credentials to turn on AI features for all your workspaces."
+      }
+    },
+    "maintenance": {
+      "title": "Beehive didn't start up correctly",
+      "description": "Some services might have failed to start. Check the container logs to find and fix the problem."
+    },
+    "not_ready": {
+      "title": "Welcome to Beehive",
+      "description": "Set up your instance and create your first workspace to start managing projects and work."
+    },
+    "error": {
+      "description": "Reload the page to try again.",
+      "reload": "Reload"
+    }
+  }
+}

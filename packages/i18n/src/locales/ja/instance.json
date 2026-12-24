@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Beehiveインスタンスのセットアップ",
+      "setup_description": "セットアップが完了すると、ここでこのインスタンスを管理できます。",
+      "company_name": "会社名",
+      "setup_done": "Beehiveインスタンスのセットアップが完了しました。最初のワークスペースを作成して始めましょう。",
+      "go_to_app": "Beehiveに移動",
+      "menu": {
+        "general_description": "インスタンスの主な情報を確認、変更します。",
+        "email_description": "SMTPを設定します。",
+        "authentication": "認証",
+        "authentication_description": "サインイン方法を設定します。",
+        "workspaces": "ワークスペース",
+        "workspaces_description": "このインスタンスのすべてのワークスペースを管理します。",
+        "ai": "人工知能",
+        "ai_description": "AI APIの認証情報を設定します。",
+        "images": "Beehiveの画像",
+        "images_description": "サードパーティの画像ライブラリを許可します。"
+      },
+      "auth": {
+        "codes": "ワンタイムコード",
+        "codes_description": "メールで送信されたコードを使用して、Beehiveにログインまたは登録します。先にSMTPを設定する必要があります。",
+        "passwords": "パスワード",
+        "passwords_description": "メンバーがパスワードでアカウントを作成し、メールアドレスでサインインできるようにします。",
+        "provider_description": "メンバーが{provider}アカウントでBeehiveにログインまたは登録できるようにします。",
+        "provider_details": "{provider}から取得してBeehiveに入力する情報",
+        "app_details": "Beehiveから取得して{provider}に入力する情報"
+      },
+      "email": {
+        "title": "自分のインスタンスから安全にメールを送信",
+        "description": "Beehiveは、お使いのメールサーバーを通じて、あなたとユーザーにメールを送信できます。",
+        "test_first": "以下で設定し、保存する前にテストしてください。",
+        "warning": "設定に誤りがあると、メールの不達やエラーが発生することがあります。"
+      },
+      "ai": {
+        "title": "すべてのワークスペースで使えるAI機能",
+        "description": "AI APIの認証情報を設定して、すべてのワークスペースでAI機能を有効にします。"
+      }
+    },
+    "maintenance": {
+      "title": "Beehiveが正常に起動しませんでした",
+      "description": "一部のサービスが起動に失敗した可能性があります。コンテナのログを確認し、問題を特定して解決してください。"
+    },
+    "not_ready": {
+      "title": "Beehiveへようこそ",
+      "description": "インスタンスをセットアップし、最初のワークスペースを作成して、プロジェクトと作業の管理を始めましょう。"
+    },
+    "error": {
+      "description": "ページを再読み込みして、もう一度お試しください。",
+      "reload": "再読み込み"
+    }
+  }
+}

@@ -39,7 +39,10 @@
       "toast": {
         "error": "Kesalahan saat memperbarui label"
       },
-      "gitlab_delete_note": "Proyek ini disinkronkan dengan GitLab. Label juga dihapus di sana jika milik {source}. Label dari grup induk tetap ada di GitLab."
+      "gitlab_delete_note": "Proyek ini disinkronkan dengan GitLab. Label juga dihapus di sana jika milik {source}. Label dari grup induk tetap ada di GitLab.",
+      "delete_title": "Hapus label",
+      "delete_confirm": "Apakah Anda yakin ingin menghapus \"{name}\"? Label akan dihapus dari semua item kerja dan dari semua tampilan yang memfilter berdasarkan label ini.",
+      "delete_error": "Label tidak dapat dihapus. Silakan coba lagi."
     },
     "estimates": {
       "heading": "Perkiraan",
@@ -124,7 +127,9 @@
           "label": "Waktu",
           "hours": "Jam"
         }
-      }
+      },
+      "archived_title": "Perkiraan yang diarsipkan",
+      "archived_description": "Ini adalah perkiraan dari versi sebelumnya yang sudah tidak digunakan."
     },
     "automations": {
       "label": "Otomatisasi",
@@ -132,12 +137,12 @@
       "description": "Konfigurasikan aksi otomatis untuk menyederhanakan alur kerja manajemen proyek Anda dan mengurangi tugas manual.",
       "auto-archive": {
         "title": "Arsip otomatis item kerja yang ditutup",
-        "description": "Plane akan mengarsipkan secara otomatis item kerja yang telah selesai atau dibatalkan.",
+        "description": "Beehive akan mengarsipkan secara otomatis item kerja yang telah selesai atau dibatalkan.",
         "duration": "Arsip otomatis item kerja yang ditutup selama"
       },
       "auto-close": {
         "title": "Tutup otomatis item kerja",
-        "description": "Plane akan menutup secara otomatis item kerja yang belum selesai atau dibatalkan.",
+        "description": "Beehive akan menutup secara otomatis item kerja yang belum selesai atau dibatalkan.",
         "duration": "Tutup otomatis item kerja yang tidak aktif selama",
         "auto_close_status": "Status penutupan otomatis"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Proyek GitLab default",
-        "description": "Item kerja baru masuk ke proyek ini, kecuali memiliki label yang menyebutkan proyek lain, misalnya {label}. Plane menambahkan satu label untuk setiap proyek dalam grup.",
+        "description": "Item kerja baru masuk ke proyek ini, kecuali memiliki label yang menyebutkan proyek lain, misalnya {label}. Beehive menambahkan satu label untuk setiap proyek dalam grup.",
         "empty": "Grup ini tidak memiliki proyek.",
         "error": "Proyek dalam grup ini tidak dapat dimuat."
       },
       "confidential": {
         "label": "Sertakan issue rahasia",
-        "description": "Semua anggota proyek Plane ini akan melihat issue rahasia dan catatan internal."
+        "description": "Semua anggota proyek Beehive ini akan melihat issue rahasia dan catatan internal."
       },
-      "import_note": "Semua issue GitLab yang ada akan diimpor. Item kerja yang sudah ada di proyek ini tetap hanya berada di Plane.",
+      "import_note": "Semua issue GitLab yang ada akan diimpor. Item kerja yang sudah ada di proyek ini tetap hanya berada di Beehive.",
       "start": "Mulai sinkronisasi",
       "run": "Sinkronkan sekarang",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Hentikan sinkronisasi",
         "title": "Hentikan sinkronisasi dengan GitLab?",
-        "description": "Perubahan tidak lagi disalin antara Plane dan GitLab. Item kerja dan issue GitLab tetap disimpan, dan Anda dapat memulai sinkronisasi lagi kapan saja.",
+        "description": "Perubahan tidak lagi disalin antara Beehive dan GitLab. Item kerja dan issue GitLab tetap disimpan, dan Anda dapat memulai sinkronisasi lagi kapan saja.",
         "loading": "Menghentikan"
       },
       "change_source": {
         "title": "Ubah sumber sinkronisasi proyek ini?",
-        "description": "Item kerja yang tertaut ke issue di luar sumber baru tetap berada di Plane, tetapi tidak lagi disinkronkan dan tidak dibuat di sumber baru. Semua issue yang ada di sumber baru akan diimpor.",
+        "description": "Item kerja yang tertaut ke issue di luar sumber baru tetap berada di Beehive, tetapi tidak lagi disinkronkan dan tidak dibuat di sumber baru. Semua issue yang ada di sumber baru akan diimpor.",
         "button": "Ubah sumber",
         "loading": "Menyimpan"
       },

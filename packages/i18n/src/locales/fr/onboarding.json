@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Retour",
+    "skip": "Passer",
+    "profile": {
+      "title": "Créez votre profil",
+      "description": "Voici comment vous apparaîtrez dans Beehive.",
+      "name_placeholder": "Saisissez votre nom complet",
+      "upload_image": "Téléverser une image",
+      "change_image": "Modifier l’image"
+    },
+    "role": {
+      "title": "Quel est votre rôle ?",
+      "description": "Configurons Beehive selon votre façon de travailler.",
+      "select": "Sélectionnez une option",
+      "product_manager": "Responsable produit",
+      "engineering_manager": "Responsable de l’ingénierie",
+      "designer": "Design",
+      "developer": "Développement",
+      "founder_executive": "Fondation/direction",
+      "operations_manager": "Responsable des opérations",
+      "others": "Autre"
+    },
+    "use_case": {
+      "title": "Qu’est-ce qui vous amène sur Beehive ?",
+      "description": "Parlez-nous de vos objectifs.",
+      "select": "Sélectionnez une ou plusieurs options",
+      "roadmaps": "Planifier et suivre des feuilles de route produit",
+      "sprints": "Gérer des sprints d’ingénierie",
+      "cross_functional": "Coordonner des projets interfonctionnels",
+      "replace_tool": "Remplacer notre outil actuel",
+      "exploring": "Simple découverte"
+    },
+    "team": {
+      "title": "Invitez vos coéquipiers",
+      "description": "Travailler dans Beehive est plus efficace avec votre équipe. Invitez-la dès maintenant.",
+      "add_another": "Ajouter une autre personne",
+      "later": "Je le ferai plus tard"
+    },
+    "tour": {
+      "welcome": "Bienvenue sur Beehive, {name}",
+      "welcome_description": "Vous pouvez désormais gérer facilement vos projets. Commencez par créer un projet.",
+      "start": "Suivre une visite guidée",
+      "decline": "Non merci, je vais explorer par moi-même",
+      "get_started": "Commençons !",
+      "get_more": "Tirez le meilleur parti de Beehive.",
+      "work_items": {
+        "title": "Planifiez avec les éléments de travail",
+        "description": "L’élément de travail est la brique de base de Beehive. La plupart des autres concepts sont liés aux éléments de travail et à leurs propriétés."
+      },
+      "cycles": {
+        "title": "Avancez avec les cycles",
+        "description": "Les cycles vous aident, vous et votre équipe, à progresser plus vite, à la manière des sprints du développement agile."
+      },
+      "modules": {
+        "title": "Découpez en modules",
+        "description": "Les modules divisent les grands projets en parties plus petites pour vous aider à rester organisé."
+      },
+      "views": {
+        "description": "Créez des filtres personnalisés pour ne voir que les éléments de travail qui comptent pour vous. Enregistrez-les et partagez-les en quelques clics."
+      },
+      "pages": {
+        "title": "Documentez avec les pages",
+        "description": "Utilisez les pages pour prendre rapidement des notes en réunion ou en début de journée."
+      }
+    }
+  }
+}

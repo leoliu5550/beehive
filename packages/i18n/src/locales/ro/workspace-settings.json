@@ -2,7 +2,7 @@
   "workspace_settings": {
     "page_label": "{workspace} - Setări generale",
     "key_created": "Cheie creată",
-    "copy_key": "Copiază și salvează această cheie secretă în Plane Documentație. Nu vei mai putea vedea această cheie după ce închizi. Un fișier CSV care conține cheia a fost descărcat.",
+    "copy_key": "Copiază și salvează această cheie secretă în Paginile din Beehive. Nu vei mai putea vedea această cheie după ce închizi. Un fișier CSV care conține cheia a fost descărcat.",
     "token_copied": "Token-ul a fost copiat în memoria temporară.",
     "settings": {
       "general": {
@@ -58,11 +58,6 @@
         "leave_input_label": "Introdu numele acestui spațiu de lucru pentru a continua.",
         "description": "Gestionează accesul la acest spațiu de lucru.",
         "leave_title": "Părăsești spațiul de lucru?"
-      },
-      "billing_and_plans": {
-        "heading": "Facturare și abonamente",
-        "description": "Alege abonamentul tău, gestionează abonamentele și actualizează cu ușurință pe măsură ce nevoile tale cresc.",
-        "title": "Facturare și Abonamente"
       },
       "exports": {
         "heading": "Exporturi",
@@ -136,7 +131,7 @@
         "generating": "Se generează",
         "delete": {
           "title": "Șterge cheia secretă API",
-          "description": "Orice aplicație care folosește această cheie secretă nu va mai avea acces la datele Plane. Această acțiune este ireversibilă.",
+          "description": "Orice aplicație care folosește această cheie secretă nu va mai avea acces la datele Beehive. Această acțiune este ireversibilă.",
           "success": {
             "title": "Succes!",
             "message": "Cheia secretă API a fost ștearsă cu succes"

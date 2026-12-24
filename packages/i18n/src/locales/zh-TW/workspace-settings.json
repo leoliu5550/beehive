@@ -2,7 +2,7 @@
   "workspace_settings": {
     "page_label": "{workspace} - 一般設定",
     "key_created": "金鑰已建立",
-    "copy_key": "複製並儲存此金鑰到 Plane Pages。關閉後您將無法看到此金鑰。已下載包含金鑰的 CSV 檔案。",
+    "copy_key": "複製並儲存此金鑰到 Beehive 頁面。關閉後您將無法看到此金鑰。已下載包含金鑰的 CSV 檔案。",
     "token_copied": "權杖已複製到剪貼簿。",
     "settings": {
       "general": {
@@ -58,11 +58,6 @@
         "leave_input_label": "輸入此工作區的名稱以繼續。",
         "description": "管理此工作區的存取權限。",
         "leave_title": "離開工作區？"
-      },
-      "billing_and_plans": {
-        "heading": "計費與方案",
-        "description": "選擇您的方案、管理訂閱，並在需求增加時輕鬆升級。",
-        "title": "計費和方案"
       },
       "exports": {
         "heading": "匯出",
@@ -136,7 +131,7 @@
         "generating": "產生中",
         "delete": {
           "title": "刪除 API 權杖",
-          "description": "使用此權杖的任何應用程式將無法再存取 Plane 資料。此操作無法復原。",
+          "description": "使用此權杖的任何應用程式將無法再存取 Beehive 資料。此操作無法復原。",
           "success": {
             "title": "成功！",
             "message": "API 權杖已成功刪除"

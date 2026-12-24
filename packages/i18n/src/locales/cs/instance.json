@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Nastavte svou instanci Beehive",
+      "setup_description": "Po nastavení zde můžete tuto instanci spravovat.",
+      "company_name": "Název společnosti",
+      "setup_done": "Vaše instance Beehive je nastavena. Začněte vytvořením prvního pracovního prostoru.",
+      "go_to_app": "Přejít do Beehive",
+      "menu": {
+        "general_description": "Zobrazení a změna hlavních údajů o instanci.",
+        "email_description": "Konfigurace nastavení SMTP.",
+        "authentication": "Ověřování",
+        "authentication_description": "Konfigurace způsobů přihlášení.",
+        "workspaces": "Pracovní prostory",
+        "workspaces_description": "Správa všech pracovních prostorů v této instanci.",
+        "ai": "Umělá inteligence",
+        "ai_description": "Konfigurace přihlašovacích údajů k API umělé inteligence.",
+        "images": "Obrázky v Beehive",
+        "images_description": "Povolení knihoven obrázků třetích stran."
+      },
+      "auth": {
+        "codes": "Jednorázové kódy",
+        "codes_description": "Přihlášení nebo registrace v Beehive pomocí kódů zaslaných e-mailem. Nejprve je třeba nastavit SMTP.",
+        "passwords": "Hesla",
+        "passwords_description": "Členové si mohou vytvářet účty s heslem a přihlašovat se svou e-mailovou adresou.",
+        "provider_description": "Členové se mohou přihlašovat nebo registrovat v Beehive pomocí svých účtů {provider}.",
+        "provider_details": "Údaje od {provider} pro Beehive",
+        "app_details": "Údaje od Beehive pro {provider}"
+      },
+      "email": {
+        "title": "Bezpečné e-maily z vlastní instance",
+        "description": "Beehive může posílat e-maily vám a vašim uživatelům přes váš vlastní poštovní server.",
+        "test_first": "Proveďte nastavení níže a před uložením ho otestujte.",
+        "warning": "Chybné nastavení může vést k nedoručeným e-mailům a chybám."
+      },
+      "ai": {
+        "title": "Funkce AI pro všechny vaše pracovní prostory",
+        "description": "Nastavte přihlašovací údaje k API umělé inteligence a zapněte funkce AI ve všech pracovních prostorech."
+      }
+    },
+    "maintenance": {
+      "title": "Beehive se nespustil správně",
+      "description": "Některé služby se možná nespustily. Zkontrolujte protokoly kontejnerů, abyste problém našli a vyřešili."
+    },
+    "not_ready": {
+      "title": "Vítejte v Beehive",
+      "description": "Nastavte svou instanci a vytvořte první pracovní prostor, abyste mohli začít spravovat projekty a práci."
+    },
+    "error": {
+      "description": "Načtěte stránku znovu a zkuste to ještě jednou.",
+      "reload": "Načíst znovu"
+    }
+  }
+}

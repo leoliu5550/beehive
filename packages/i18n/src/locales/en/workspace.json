@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Create your workspace",
-    "subheading": "To start using Plane, you need to create or join a workspace.",
+    "subheading": "To start using Beehive, you need to create or join a workspace.",
     "form": {
       "name": {
         "label": "Name your workspace",
@@ -161,5 +161,16 @@
       "title": "No workspaces yet",
       "description": "Workspaces created on this instance show up here."
     }
+  },
+  "workspace_invitation": {
+    "not_found": "Invitation not found",
+    "invited": "You have been invited to {workspace}",
+    "already_member": "You are already a member of {workspace}",
+    "inactive": "This invitation link is no longer active.",
+    "description": "In a workspace, you create projects, collaborate on work items, and organize your work in Beehive.",
+    "ignore": "Ignore",
+    "continue_home": "Continue to home",
+    "sign_in": "Sign in to continue",
+    "empty_project": "Start with an empty project"
   }
 }

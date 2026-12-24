@@ -2,7 +2,7 @@
   "workspace_settings": {
     "page_label": "{workspace} - General settings",
     "key_created": "Key created",
-    "copy_key": "Copy and save this secret key in Plane Pages. You can't see this key after you hit Close. A CSV file containing the key has been downloaded.",
+    "copy_key": "Copy and save this secret key in Beehive Pages. You can't see this key after you hit Close. A CSV file containing the key has been downloaded.",
     "token_copied": "Token copied to clipboard.",
     "settings": {
       "general": {
@@ -58,11 +58,6 @@
         "leave_input_label": "Type in this workspace's name to continue.",
         "description": "Manage access to this workspace.",
         "leave_title": "Leave workspace?"
-      },
-      "billing_and_plans": {
-        "heading": "Billing & Plans",
-        "description": "Choose your plan, manage subscriptions, and easily upgrade as your needs grow.",
-        "title": "Billing & Plans"
       },
       "exports": {
         "heading": "Exports",
@@ -136,7 +131,7 @@
         "generating": "Generating",
         "delete": {
           "title": "Delete access token",
-          "description": "Any application using this token will no longer have the access to Plane data. This action cannot be undone.",
+          "description": "Any application using this token will no longer have the access to Beehive data. This action cannot be undone.",
           "success": {
             "title": "Success!",
             "message": "The token has been successfully deleted"

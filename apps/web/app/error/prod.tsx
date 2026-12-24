@@ -6,29 +6,12 @@
 
 // plane imports
 import { REPORT_BUG_URL } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { Button } from "@makeplane/propel/components/button";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 // layouts
 import DefaultLayout from "@/layouts/default-layout";
-
-const linkMap = [
-  {
-    key: "mail_to",
-    label: "Contact Support",
-    value: REPORT_BUG_URL,
-  },
-  {
-    key: "status",
-    label: "Status Page",
-    value: "https://status.plane.so/",
-  },
-  {
-    key: "twitter_handle",
-    label: "@planepowers",
-    value: "https://x.com/planepowers",
-  },
-];
 
 // Production Error Component
 interface ProdErrorComponentProps {
@@ -37,6 +20,8 @@ interface ProdErrorComponentProps {
 }
 
 export function ProdErrorComponent({ onGoHome, onReload }: ProdErrorComponentProps) {
+  // plane hooks
+  const { t } = useTranslation();
   return (
     <DefaultLayout>
       {/* The blocks illustration is themed through CSS tokens, so no theme lookup is needed here. */}
@@ -45,26 +30,33 @@ export function ProdErrorComponent({ onGoHome, onReload }: ProdErrorComponentPro
           align="center"
           assetKey="server-error"
           assetClassName="size-40"
-          title="🚧 Looks like something went wrong!"
-          description="We track these errors automatically and working on getting things back up and running. If the problem persists feel free to contact us. In the meantime, try refreshing."
+          title={t("something_went_wrong")}
+          description={t("instance.error.description")}
           customButton={
             <div className="flex flex-col items-center gap-4">
-              <div className="flex flex-wrap items-center justify-center gap-6">
-                {linkMap.map((link) => (
-                  <AnchorButton
-                    key={link.key}
-                    variant="primary"
-                    size="sm"
-                    href={link.value}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    label={link.label}
-                  />
-                ))}
-              </div>
+              <AnchorButton
+                variant="primary"
+                size="sm"
+                href={REPORT_BUG_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                label={t("power_k.help_actions.report_bug")}
+              />
               <div className="flex flex-col gap-4 sm:flex-row">
-                <Button variant="primary" size="lg" stretch="auto" label="Reload" onClick={onReload} />
-                <Button variant="secondary" size="lg" stretch="auto" label="Go to home" onClick={onGoHome} />
+                <Button
+                  variant="primary"
+                  size="lg"
+                  stretch="auto"
+                  label={t("instance.error.reload")}
+                  onClick={onReload}
+                />
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  stretch="auto"
+                  label={t("power_k.navigation_actions.nav_home")}
+                  onClick={onGoHome}
+                />
               </div>
             </div>
           }

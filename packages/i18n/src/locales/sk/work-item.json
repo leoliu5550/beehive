@@ -205,6 +205,10 @@
       "estimate_hint": "Ak chcete odhad odstrániť, nechajte pole prázdne.",
       "time_spent_hint": "Ak chcete čas odpočítať, začnite znamienkom mínus.",
       "duration_invalid": "Zadajte trvanie, napríklad {example}, pomocou mo, w, d, h a m."
+    },
+    "activity": {
+      "set_state": "– stav zmenený na {state}.",
+      "set_state_for": "– stav {item} zmenený na {state}."
     }
   },
   "sub_work_item": {
@@ -232,12 +236,6 @@
       "no_issues": {
         "title": "Žiadne položky"
       }
-    }
-  },
-  "bulk_operations": {
-    "upgrade_banner": {
-      "message": "Menite stav, prioritu a ďalšie vlastnosti viacerých pracovných položiek naraz. V priemere ušetríte tri minúty na operáciu.",
-      "cta": "Upgradovať na One"
     }
   },
   "epic": {

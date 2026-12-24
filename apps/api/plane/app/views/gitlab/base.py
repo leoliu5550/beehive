@@ -103,7 +103,7 @@ class GitlabConnectionEndpoint(BaseAPIView):
         return user
 
     def _bot(self, workspace):
-        """Writes for GitLab users without a Plane account. Not a member, so it cannot be assigned or managed."""
+        """Writes for GitLab users without a Beehive account. Not a member, so it cannot be assigned or managed."""
         username = f"gitlab_bot_{workspace.id}"
         bot, _ = User.objects.get_or_create(
             username=username,
@@ -112,7 +112,7 @@ class GitlabConnectionEndpoint(BaseAPIView):
                 "first_name": "GitLab",
                 "is_bot": True,
                 "bot_type": BotTypeEnum.GITLAB_SYNC,
-                "email": f"{username}@{urlsplit(settings.WEB_URL or '').hostname or 'plane.so'}",
+                "email": f"{username}@{urlsplit(settings.WEB_URL or '').hostname or 'beehive.invalid'}",
                 "password": make_password(uuid.uuid4().hex),
                 "is_password_autoset": True,
             },

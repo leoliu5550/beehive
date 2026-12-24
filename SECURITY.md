@@ -1,6 +1,6 @@
 # Security policy
 
-This policy covers Beehive, the code in this repository. Beehive is a separate project from Plane, on which it is based: do not send reports about Beehive to Plane.
+This policy covers Beehive, the code in this repository.
 
 ## Report a vulnerability
 
@@ -12,9 +12,7 @@ Please include:
 
 - the commit or version of Beehive, and how you run it
 - the steps to reproduce the problem, and what an attacker gains
-- whether you know it to exist in an unmodified version of Plane, too
-
-If it does, Plane's users are affected as well, and Plane has its [own security policy](https://github.com/makeplane/plane/security/policy). Tell us in your report whether you have informed them.
+- whether you know it to affect other projects too, and whether you have informed them
 
 ## What we ask
 

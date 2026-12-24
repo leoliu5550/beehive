@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Beehive örneğinizi kurun",
+      "setup_description": "Kurulumdan sonra bu örneği buradan yönetebilirsiniz.",
+      "company_name": "Şirket adı",
+      "setup_done": "Beehive örneğiniz kuruldu. İlk çalışma alanınızı oluşturarak başlayın.",
+      "go_to_app": "Beehive'a git",
+      "menu": {
+        "general_description": "Örneğinizin temel bilgilerini görüntüleyin ve değiştirin.",
+        "email_description": "SMTP ayarlarınızı yapılandırın.",
+        "authentication": "Kimlik doğrulama",
+        "authentication_description": "Kullanıcıların nasıl oturum açacağını yapılandırın.",
+        "workspaces": "Çalışma alanları",
+        "workspaces_description": "Bu örnekteki tüm çalışma alanlarını yönetin.",
+        "ai": "Yapay zekâ",
+        "ai_description": "Yapay zekâ API kimlik bilgilerinizi yapılandırın.",
+        "images": "Beehive'daki görseller",
+        "images_description": "Üçüncü taraf görsel kitaplıklarına izin verin."
+      },
+      "auth": {
+        "codes": "Tek kullanımlık kodlar",
+        "codes_description": "E-postayla gönderilen kodlarla Beehive'da oturum açın veya kaydolun. Önce SMTP'yi kurmanız gerekir.",
+        "passwords": "Şifreler",
+        "passwords_description": "Üyelerin şifreyle hesap oluşturmasına ve e-posta adresleriyle oturum açmasına izin verin.",
+        "provider_description": "Üyelerin {provider} hesaplarıyla Beehive'da oturum açmasına veya kaydolmasına izin verin.",
+        "provider_details": "Beehive için {provider} bilgileri",
+        "app_details": "{provider} için Beehive bilgileri"
+      },
+      "email": {
+        "title": "Kendi örneğinizden güvenli e-postalar",
+        "description": "Beehive, size ve kullanıcılarınıza kendi e-posta sunucunuz üzerinden e-posta gönderebilir.",
+        "test_first": "Aşağıdan kurulumu yapın ve kaydetmeden önce ayarlarınızı test edin.",
+        "warning": "Yanlış ayarlar, geri dönen e-postalara ve hatalara neden olabilir."
+      },
+      "ai": {
+        "title": "Tüm çalışma alanlarınız için yapay zekâ özellikleri",
+        "description": "Tüm çalışma alanlarınızda yapay zekâ özelliklerini açmak için yapay zekâ API kimlik bilgilerinizi yapılandırın."
+      }
+    },
+    "maintenance": {
+      "title": "Beehive düzgün başlatılamadı",
+      "description": "Bazı hizmetler başlatılamamış olabilir. Sorunu bulup çözmek için kapsayıcı günlüklerini kontrol edin."
+    },
+    "not_ready": {
+      "title": "Beehive'a hoş geldiniz",
+      "description": "Projeleri ve işleri yönetmeye başlamak için örneğinizi kurun ve ilk çalışma alanınızı oluşturun."
+    },
+    "error": {
+      "description": "Yeniden denemek için sayfayı yeniden yükleyin.",
+      "reload": "Yeniden yükle"
+    }
+  }
+}

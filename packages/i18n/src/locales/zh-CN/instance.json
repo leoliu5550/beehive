@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "设置您的 Beehive 实例",
+      "setup_description": "设置完成后，您可以在这里管理此实例。",
+      "company_name": "公司名称",
+      "setup_done": "您的 Beehive 实例已设置完成。请先创建第一个工作区。",
+      "go_to_app": "前往 Beehive",
+      "menu": {
+        "general_description": "查看并更改实例的主要信息。",
+        "email_description": "配置 SMTP 设置。",
+        "authentication": "身份验证",
+        "authentication_description": "配置用户的登录方式。",
+        "workspaces": "工作区",
+        "workspaces_description": "管理此实例上的所有工作区。",
+        "ai": "人工智能",
+        "ai_description": "配置 AI API 凭据。",
+        "images": "Beehive 中的图片",
+        "images_description": "允许使用第三方图片库。"
+      },
+      "auth": {
+        "codes": "一次性验证码",
+        "codes_description": "使用通过电子邮件发送的验证码登录或注册 Beehive。您需要先设置 SMTP。",
+        "passwords": "密码",
+        "passwords_description": "允许成员使用密码创建账户，并使用电子邮件地址登录。",
+        "provider_description": "允许成员使用 {provider} 账户登录或注册 Beehive。",
+        "provider_details": "由 {provider} 提供给 Beehive 的信息",
+        "app_details": "由 Beehive 提供给 {provider} 的信息"
+      },
+      "email": {
+        "title": "从您自己的实例安全地发送电子邮件",
+        "description": "Beehive 可以通过您自己的邮件服务器向您和您的用户发送电子邮件。",
+        "test_first": "请在下方完成设置，并在保存前进行测试。",
+        "warning": "设置错误可能导致邮件退回和其他错误。"
+      },
+      "ai": {
+        "title": "适用于所有工作区的 AI 功能",
+        "description": "配置 AI API 凭据，为所有工作区启用 AI 功能。"
+      }
+    },
+    "maintenance": {
+      "title": "Beehive 未能正常启动",
+      "description": "部分服务可能未能启动。请检查容器日志，查找并解决问题。"
+    },
+    "not_ready": {
+      "title": "欢迎使用 Beehive",
+      "description": "设置您的实例并创建第一个工作区，开始管理项目和工作。"
+    },
+    "error": {
+      "description": "请重新加载页面后再试。",
+      "reload": "重新加载"
+    }
+  }
+}

@@ -1,5 +1,14 @@
 {
   "integrations": {
     "integrations": "集成"
+  },
+  "integration_card": {
+    "github_installed": "在各个项目中启用 GitHub，与特定仓库同步。",
+    "slack_installed": "在各个项目中启用 Slack，与特定频道同步。",
+    "not_installed": "将 {provider} 连接到您的 Beehive 工作区，以同步项目的工作项。",
+    "install": "安装",
+    "installing": "正在安装",
+    "uninstall": "卸载",
+    "uninstalling": "正在卸载"
   }
 }

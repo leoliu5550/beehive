@@ -5,6 +5,7 @@
  */
 
 import { GOD_MODE_URL } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 // assets
 import notReadyImage from "@/app/assets/instance/not-ready.webp?url";
 // layouts
@@ -13,6 +14,9 @@ import { BeehiveLogo } from "@plane/blocks/brand";
 import { Button } from "@makeplane/propel/components/button";
 
 export function InstanceNotReady() {
+  // plane hooks
+  const { t } = useTranslation();
+
   return (
     <DefaultLayout>
       <div className="relative z-10 flex h-screen w-screen overflow-hidden">
@@ -31,10 +35,8 @@ export function InstanceNotReady() {
                 className="h-auto w-full max-w-147.5 rounded-xl border border-subtle"
               />
               <div className="flex max-w-124 flex-col items-center gap-3">
-                <h1 className="text-h2-semibold text-primary">Welcome to Plane</h1>
-                <p className="text-center text-body-md-regular text-secondary">
-                  Set up your instance and create your first workspace to begin managing projects and work.
-                </p>
+                <h1 className="text-h2-semibold text-primary">{t("instance.not_ready.title")}</h1>
+                <p className="text-center text-body-md-regular text-secondary">{t("instance.not_ready.description")}</p>
               </div>
             </div>
             <div className="w-72">
@@ -43,8 +45,8 @@ export function InstanceNotReady() {
                 size="lg"
                 stretch="full"
                 nativeButton={false}
-                render={<a href={GOD_MODE_URL}>Get started</a>}
-                label="Get started"
+                render={<a href={GOD_MODE_URL}>{t("home.empty.create_project.cta")}</a>}
+                label={t("home.empty.create_project.cta")}
               />
             </div>
           </div>

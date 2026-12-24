@@ -205,6 +205,10 @@
       "estimate_hint": "Pozostaw puste, aby usunąć oszacowanie.",
       "time_spent_hint": "Zacznij od znaku minus, aby odjąć czas.",
       "duration_invalid": "Wprowadź czas trwania, na przykład {example}, używając mo, w, d, h i m."
+    },
+    "activity": {
+      "set_state": "– zmieniono stan na {state}.",
+      "set_state_for": "– zmieniono stan {item} na {state}."
     }
   },
   "sub_work_item": {
@@ -232,12 +236,6 @@
       "no_issues": {
         "title": "Brak elementów"
       }
-    }
-  },
-  "bulk_operations": {
-    "upgrade_banner": {
-      "message": "Zmieniaj stan, priorytet i inne właściwości wielu elementów pracy jednocześnie. Zaoszczędź średnio trzy minuty na operację.",
-      "cta": "Uaktualnij do One"
     }
   },
   "epic": {

@@ -39,7 +39,10 @@
       "toast": {
         "error": "Etiket güncellenirken hata oluştu"
       },
-      "gitlab_delete_note": "Bu proje GitLab ile eşitleniyor. Etiket {source} kaynağına aitse oradan da silinir. Üst gruptan gelen bir etiket GitLab'da kalır."
+      "gitlab_delete_note": "Bu proje GitLab ile eşitleniyor. Etiket {source} kaynağına aitse oradan da silinir. Üst gruptan gelen bir etiket GitLab'da kalır.",
+      "delete_title": "Etiketi sil",
+      "delete_confirm": "\"{name}\" etiketini silmek istediğinizden emin misiniz? Etiket, tüm iş öğelerinden ve ona göre filtreleyen tüm görünümlerden kaldırılır.",
+      "delete_error": "Etiket silinemedi. Lütfen tekrar deneyin."
     },
     "estimates": {
       "heading": "Tahminler",
@@ -124,7 +127,9 @@
           "label": "Zaman",
           "hours": "Saat"
         }
-      }
+      },
+      "archived_title": "Arşivlenmiş tahminler",
+      "archived_description": "Bunlar, önceki sürümlerden kalan ve artık kullanılmayan tahminlerdir."
     },
     "automations": {
       "label": "Otomasyonlar",
@@ -132,12 +137,12 @@
       "description": "Proje yönetimi iş akışınızı kolaylaştırmak ve manuel görevleri azaltmak için otomatik eylemleri yapılandırın.",
       "auto-archive": {
         "title": "Tamamlanan iş öğelerini otomatik arşivle",
-        "description": "Plane, tamamlanan veya iptal edilen iş öğelerini otomatik arşivleyecek.",
+        "description": "Beehive, tamamlanan veya iptal edilen iş öğelerini otomatik arşivleyecek.",
         "duration": "Şu süre kapalı kalan iş öğelerini otomatik arşivle"
       },
       "auto-close": {
         "title": "İş öğelerini otomatik kapat",
-        "description": "Plane, tamamlanmamış veya iptal edilmemiş iş öğelerini otomatik kapatacak.",
+        "description": "Beehive, tamamlanmamış veya iptal edilmemiş iş öğelerini otomatik kapatacak.",
         "duration": "Şu süre etkin olmayan iş öğelerini otomatik kapat",
         "auto_close_status": "Otomatik kapatma durumu"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Varsayılan GitLab projesi",
-        "description": "Yeni iş öğeleri, {label} gibi başka bir projeyi belirten bir etiket taşımadıkça bu projeye eklenir. Plane, gruptaki her proje için bir etiket ekler.",
+        "description": "Yeni iş öğeleri, {label} gibi başka bir projeyi belirten bir etiket taşımadıkça bu projeye eklenir. Beehive, gruptaki her proje için bir etiket ekler.",
         "empty": "Bu grupta proje yok.",
         "error": "Bu grubun projeleri yüklenemedi."
       },
       "confidential": {
         "label": "Gizli konuları dahil et",
-        "description": "Bu Plane projesinin tüm üyeleri gizli konuları ve dahili notları görür."
+        "description": "Bu Beehive projesinin tüm üyeleri gizli konuları ve dahili notları görür."
       },
-      "import_note": "Mevcut tüm GitLab konuları içe aktarılır. Bu projede zaten bulunan iş öğeleri yalnızca Plane'de kalır.",
+      "import_note": "Mevcut tüm GitLab konuları içe aktarılır. Bu projede zaten bulunan iş öğeleri yalnızca Beehive'da kalır.",
       "start": "Eşitlemeyi başlat",
       "run": "Şimdi eşitle",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Eşitlemeyi durdur",
         "title": "GitLab ile eşitleme durdurulsun mu?",
-        "description": "Değişiklikler artık Plane ile GitLab arasında kopyalanmaz. İş öğeleri ve GitLab konuları korunur; eşitlemeyi istediğiniz zaman yeniden başlatabilirsiniz.",
+        "description": "Değişiklikler artık Beehive ile GitLab arasında kopyalanmaz. İş öğeleri ve GitLab konuları korunur; eşitlemeyi istediğiniz zaman yeniden başlatabilirsiniz.",
         "loading": "Durduruluyor"
       },
       "change_source": {
         "title": "Bu projenin eşitleme kaynağı değiştirilsin mi?",
-        "description": "Yeni kaynağın dışındaki konulara bağlı iş öğeleri Plane'de kalır ancak artık eşitlenmez ve yeni kaynakta oluşturulmaz. Yeni kaynaktaki mevcut tüm konular içe aktarılır.",
+        "description": "Yeni kaynağın dışındaki konulara bağlı iş öğeleri Beehive'da kalır ancak artık eşitlenmez ve yeni kaynakta oluşturulmaz. Yeni kaynaktaki mevcut tüm konular içe aktarılır.",
         "button": "Kaynağı değiştir",
         "loading": "Kaydediliyor"
       },

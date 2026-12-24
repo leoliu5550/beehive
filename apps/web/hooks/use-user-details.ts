@@ -5,6 +5,7 @@
  */
 
 // plane imports
+import { SITE_SHORT_NAME } from "@plane/constants";
 import type { IUserLite, TIssue } from "@plane/types";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
@@ -21,5 +22,5 @@ export const useUserDetails = (userId: string | null | undefined, detail: IUserL
 /** The name to show for the creator of a work item, or `undefined` when nobody knows them. */
 export const useWorkItemCreatorName = (issue: TIssue | undefined) => {
   const name = useUserDetails(issue?.created_by, issue?.created_by_detail)?.display_name;
-  return name?.includes("-intake") ? "Plane" : name || undefined;
+  return name?.includes("-intake") ? SITE_SHORT_NAME : name || undefined;
 };

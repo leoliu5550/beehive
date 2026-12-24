@@ -205,6 +205,10 @@
       "estimate_hint": "Để trống để xóa ước tính.",
       "time_spent_hint": "Bắt đầu bằng dấu trừ để trừ bớt thời gian.",
       "duration_invalid": "Nhập khoảng thời gian như {example}, dùng mo, w, d, h và m."
+    },
+    "activity": {
+      "set_state": "đã đặt trạng thái thành {state}.",
+      "set_state_for": "đã đặt trạng thái của {item} thành {state}."
     }
   },
   "sub_work_item": {
@@ -232,12 +236,6 @@
       "no_issues": {
         "title": "Không tìm thấy mục công việc"
       }
-    }
-  },
-  "bulk_operations": {
-    "upgrade_banner": {
-      "message": "Thay đổi trạng thái, mức ưu tiên và nhiều thứ khác cho nhiều mục công việc cùng lúc. Tiết kiệm trung bình ba phút cho mỗi thao tác.",
-      "cta": "Nâng cấp lên One"
     }
   },
   "epic": {

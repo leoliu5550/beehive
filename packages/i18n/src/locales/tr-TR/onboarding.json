@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Geri",
+    "skip": "Atla",
+    "profile": {
+      "title": "Profilinizi oluşturun",
+      "description": "Beehive'da böyle görüneceksiniz.",
+      "name_placeholder": "Tam adınızı girin",
+      "upload_image": "Görsel yükle",
+      "change_image": "Görseli değiştir"
+    },
+    "role": {
+      "title": "Rolünüz nedir?",
+      "description": "Beehive'ı çalışma şeklinize göre ayarlayalım.",
+      "select": "Birini seçin",
+      "product_manager": "Ürün yöneticisi",
+      "engineering_manager": "Mühendislik yöneticisi",
+      "designer": "Tasarımcı",
+      "developer": "Geliştirici",
+      "founder_executive": "Kurucu/Üst düzey yönetici",
+      "operations_manager": "Operasyon yöneticisi",
+      "others": "Diğer"
+    },
+    "use_case": {
+      "title": "Sizi Beehive'a getiren nedir?",
+      "description": "Bize hedeflerinizden bahsedin.",
+      "select": "Bir veya daha fazlasını seçin",
+      "roadmaps": "Ürün yol haritalarını planlamak ve izlemek",
+      "sprints": "Mühendislik sprintlerini yönetmek",
+      "cross_functional": "Ekipler arası projeleri koordine etmek",
+      "replace_tool": "Mevcut aracımızı değiştirmek",
+      "exploring": "Sadece göz atıyorum"
+    },
+    "team": {
+      "title": "Ekip arkadaşlarınızı davet edin",
+      "description": "Beehive'da çalışmak en iyi ekibinizle olur. Onları şimdi davet edin.",
+      "add_another": "Bir tane daha ekle",
+      "later": "Daha sonra yapacağım"
+    },
+    "tour": {
+      "welcome": "Beehive'a hoş geldiniz, {name}",
+      "welcome_description": "Artık projelerinizi kolayca yönetebilirsiniz. Bir proje oluşturarak başlayın.",
+      "start": "Ürün turuna katıl",
+      "decline": "Hayır, teşekkürler, kendim keşfedeceğim",
+      "get_started": "Haydi başlayalım!",
+      "get_more": "Beehive'dan daha fazla yararlanın.",
+      "work_items": {
+        "title": "İş öğeleriyle planlayın",
+        "description": "İş öğesi, Beehive'ın yapı taşıdır. Diğer kavramların çoğu iş öğeleri ve özellikleriyle bağlantılıdır."
+      },
+      "cycles": {
+        "title": "Döngülerle ilerleyin",
+        "description": "Döngüler, çevik geliştirmedeki sprintler gibi sizin ve ekibinizin daha hızlı ilerlemesine yardımcı olur."
+      },
+      "modules": {
+        "title": "Modüllere bölün",
+        "description": "Modüller büyük projeleri daha küçük parçalara böler ve düzenli kalmanıza yardımcı olur."
+      },
+      "views": {
+        "description": "Yalnızca sizin için önemli olan iş öğelerini görmek üzere özel filtreler oluşturun. Birkaç tıklamayla kaydedip paylaşın."
+      },
+      "pages": {
+        "title": "Sayfalarla belgeleyin",
+        "description": "Bir toplantıda veya güne başlarken hızlıca not almak için sayfaları kullanın."
+      }
+    }
+  }
+}

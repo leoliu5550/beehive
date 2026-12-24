@@ -205,6 +205,10 @@
       "estimate_hint": "留空即可移除预估时间。",
       "time_spent_hint": "在开头加上减号即可扣除时间。",
       "duration_invalid": "请输入时长，例如 {example}，可使用 mo、w、d、h 和 m。"
+    },
+    "activity": {
+      "set_state": "将状态设置为 {state}。",
+      "set_state_for": "将 {item} 的状态设置为 {state}。"
     }
   },
   "sub_work_item": {
@@ -232,12 +236,6 @@
       "no_issues": {
         "title": "未找到工作项"
       }
-    }
-  },
-  "bulk_operations": {
-    "upgrade_banner": {
-      "message": "一次性更改多个工作项的状态、优先级等。平均每次操作可节省三分钟。",
-      "cta": "升级到 One"
     }
   },
   "epic": {

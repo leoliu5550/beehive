@@ -39,7 +39,10 @@
       "toast": {
         "error": "Error al actualizar la etiqueta"
       },
-      "gitlab_delete_note": "Este proyecto se sincroniza con GitLab. La etiqueta también se elimina allí si pertenece a {source}. Una etiqueta de un grupo superior permanece en GitLab."
+      "gitlab_delete_note": "Este proyecto se sincroniza con GitLab. La etiqueta también se elimina allí si pertenece a {source}. Una etiqueta de un grupo superior permanece en GitLab.",
+      "delete_title": "Eliminar etiqueta",
+      "delete_confirm": "¿Seguro que desea eliminar «{name}»? La etiqueta se quitará de todos los elementos de trabajo y de todas las vistas que filtran por ella.",
+      "delete_error": "No se pudo eliminar la etiqueta. Inténtelo de nuevo."
     },
     "estimates": {
       "heading": "Estimaciones",
@@ -124,7 +127,9 @@
           "label": "Tiempo",
           "hours": "Horas"
         }
-      }
+      },
+      "archived_title": "Estimaciones archivadas",
+      "archived_description": "Son estimaciones de versiones anteriores que ya no se usan."
     },
     "automations": {
       "label": "Automatizaciones",
@@ -132,12 +137,12 @@
       "description": "Configura acciones automatizadas para optimizar tu flujo de trabajo de gestión de proyectos y reducir tareas manuales.",
       "auto-archive": {
         "title": "Archivar automáticamente elementos de trabajo cerrados",
-        "description": "Plane archivará automáticamente los elementos de trabajo que hayan sido completados o cancelados.",
+        "description": "Beehive archivará automáticamente los elementos de trabajo que hayan sido completados o cancelados.",
         "duration": "Archivar automáticamente elementos de trabajo cerrados durante"
       },
       "auto-close": {
         "title": "Cerrar automáticamente elementos de trabajo",
-        "description": "Plane cerrará automáticamente los elementos de trabajo que no hayan sido completados o cancelados.",
+        "description": "Beehive cerrará automáticamente los elementos de trabajo que no hayan sido completados o cancelados.",
         "duration": "Cerrar automáticamente elementos de trabajo inactivos durante",
         "auto_close_status": "Estado de cierre automático"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Proyecto de GitLab predeterminado",
-        "description": "Los nuevos elementos de trabajo van a este proyecto, salvo que lleven una etiqueta que indique otro, como {label}. Plane añade una etiqueta por cada proyecto del grupo.",
+        "description": "Los nuevos elementos de trabajo van a este proyecto, salvo que lleven una etiqueta que indique otro, como {label}. Beehive añade una etiqueta por cada proyecto del grupo.",
         "empty": "Este grupo no tiene proyectos.",
         "error": "No se pudieron cargar los proyectos de este grupo."
       },
       "confidential": {
         "label": "Incluir incidencias confidenciales",
-        "description": "Todos los miembros de este proyecto de Plane verán las incidencias confidenciales y las notas internas."
+        "description": "Todos los miembros de este proyecto de Beehive verán las incidencias confidenciales y las notas internas."
       },
-      "import_note": "Se importan todas las incidencias existentes de GitLab. Los elementos de trabajo que ya están en este proyecto permanecen solo en Plane.",
+      "import_note": "Se importan todas las incidencias existentes de GitLab. Los elementos de trabajo que ya están en este proyecto permanecen solo en Beehive.",
       "start": "Iniciar sincronización",
       "run": "Sincronizar ahora",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Detener sincronización",
         "title": "¿Detener la sincronización con GitLab?",
-        "description": "Los cambios dejan de copiarse entre Plane y GitLab. Los elementos de trabajo y las incidencias de GitLab se conservan, y puede volver a iniciar la sincronización en cualquier momento.",
+        "description": "Los cambios dejan de copiarse entre Beehive y GitLab. Los elementos de trabajo y las incidencias de GitLab se conservan, y puede volver a iniciar la sincronización en cualquier momento.",
         "loading": "Deteniendo"
       },
       "change_source": {
         "title": "¿Cambiar el origen de sincronización de este proyecto?",
-        "description": "Los elementos de trabajo vinculados a incidencias que no están en el nuevo origen permanecen en Plane, pero dejan de sincronizarse y no se crean en el nuevo origen. Se importan todas las incidencias existentes del nuevo origen.",
+        "description": "Los elementos de trabajo vinculados a incidencias que no están en el nuevo origen permanecen en Beehive, pero dejan de sincronizarse y no se crean en el nuevo origen. Se importan todas las incidencias existentes del nuevo origen.",
         "button": "Cambiar origen",
         "loading": "Guardando"
       },

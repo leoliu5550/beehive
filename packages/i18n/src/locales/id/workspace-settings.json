@@ -2,7 +2,7 @@
   "workspace_settings": {
     "page_label": "{workspace} - Pengaturan Umum",
     "key_created": "Kunci dibuat",
-    "copy_key": "Salin dan simpan kunci rahasia ini di Halaman Plane. Anda tidak dapat melihat kunci ini setelah Anda menekan Tutup. File CSV yang berisi kunci telah diunduh.",
+    "copy_key": "Salin dan simpan kunci rahasia ini di Halaman Beehive. Anda tidak dapat melihat kunci ini setelah Anda menekan Tutup. File CSV yang berisi kunci telah diunduh.",
     "token_copied": "Token disalin ke clipboard.",
     "settings": {
       "general": {
@@ -58,11 +58,6 @@
         "leave_input_label": "Ketik nama ruang kerja ini untuk melanjutkan.",
         "description": "Kelola akses ke ruang kerja ini.",
         "leave_title": "Tinggalkan ruang kerja?"
-      },
-      "billing_and_plans": {
-        "heading": "Penagihan & Rencana",
-        "description": "Pilih rencana Anda, kelola langganan, dan tingkatkan dengan mudah seiring pertumbuhan kebutuhan Anda.",
-        "title": "Penagihan & Rencana"
       },
       "exports": {
         "heading": "Ekspor",
@@ -136,7 +131,7 @@
         "generating": "Menghasilkan",
         "delete": {
           "title": "Hapus token API",
-          "description": "Setiap aplikasi yang menggunakan token ini tidak akan memiliki akses ke data Plane. Tindakan ini tidak dapat dibatalkan.",
+          "description": "Setiap aplikasi yang menggunakan token ini tidak akan memiliki akses ke data Beehive. Tindakan ini tidak dapat dibatalkan.",
           "success": {
             "title": "Sukses!",
             "message": "Token API telah berhasil dihapus"

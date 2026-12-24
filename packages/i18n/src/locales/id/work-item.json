@@ -205,6 +205,10 @@
       "estimate_hint": "Kosongkan untuk menghapus perkiraan.",
       "time_spent_hint": "Awali dengan tanda minus untuk mengurangi waktu.",
       "duration_invalid": "Masukkan durasi seperti {example}, menggunakan mo, w, d, h, dan m."
+    },
+    "activity": {
+      "set_state": "mengatur status menjadi {state}.",
+      "set_state_for": "mengatur status {item} menjadi {state}."
     }
   },
   "sub_work_item": {
@@ -232,12 +236,6 @@
       "no_issues": {
         "title": "Tidak ada item kerja ditemukan"
       }
-    }
-  },
-  "bulk_operations": {
-    "upgrade_banner": {
-      "message": "Ubah status, prioritas, dan lainnya untuk beberapa item kerja sekaligus. Hemat rata-rata tiga menit per operasi.",
-      "cta": "Tingkatkan ke One"
     }
   },
   "epic": {

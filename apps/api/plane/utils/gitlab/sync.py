@@ -54,7 +54,7 @@ from plane.db.models import (
 from plane.db.models.project import ROLE
 from plane.license.utils.encryption import decrypt_data
 from plane.utils.gitlab.client import GitlabClient, GitlabError, GitlabUnsupported
-from plane.utils.gitlab.common import EXTERNAL_SOURCE, FATAL, collect_errors
+from plane.utils.gitlab.common import APP_NAME, APP_NAMES, EXTERNAL_SOURCE, FATAL, FORMER_APP_NAME, collect_errors
 from plane.utils.gitlab.extras import ExtrasMixin
 from plane.utils.gitlab.labels import ROUTING_PREFIX, LabelsMixin
 from plane.utils.gitlab.markdown import (
@@ -80,7 +80,7 @@ OVERLAP = timedelta(minutes=3)
 QUIET_PERIOD = timedelta(seconds=10)
 
 # Who wrote a comment, when it had to be posted by the bot
-NOTE_AUTHOR = re.compile(r"\A\*\*[^\n]*\*\* \(Plane\)\n\n")
+NOTE_AUTHOR = re.compile(rf"\A\*\*[^\n]*\*\* \({APP_NAMES}\)\n\n")
 COMMENT_AUTHOR = re.compile(r"\A<p[^>]*><strong[^>]*>[^<]*</strong> \(GitLab\)</p>")
 
 # GitLab's types of work items that are not issues, but behave like them
@@ -89,6 +89,14 @@ ISSUE_TYPES = ("issue", "incident", "task")
 
 def routing_label(gitlab_project):
     return f"{ROUTING_PREFIX}{gitlab_project['path_with_namespace']}"[:255]
+
+
+def former_note_body(body):
+    """How a comment's note was written before the app was named Beehive"""
+    signature, newline, text = body.partition("\n")
+    if signature.endswith(f" ({APP_NAME})"):
+        signature = f"{signature.removesuffix(f'({APP_NAME})')}({FORMER_APP_NAME})"
+    return f"{signature}{newline}{text}"
 
 
 def describe_error(error):
@@ -118,7 +126,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
         self._states = None
         # Rows of notes that were never posted, so that there is no point in looking for them
         self._new_state_notes = set()
-        # Issues whose parent was not in Plane when they were synced
+        # Issues whose parent was not in Beehive when they were synced
         self._orphans = []
         self._unsupported = None
         # Nothing GitLab said in this sync is older than this
@@ -324,7 +332,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
     # ---- Writing to GitLab
 
     def _gitlab_payload(self, values, gitlab_project_id, old_values, gitlab_issue):
-        """values are the fields to write; old_values is what Plane held at the last sync"""
+        """values are the fields to write; old_values is what Beehive held at the last sync"""
         payload = {}
         if "title" in values:
             payload["title"] = values["title"]
@@ -350,7 +358,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
 
     def _gitlab_assignees(self, new, old, current, gitlab_project_id):
         """
-        Apply what changed in Plane to GitLab's assignees, so that people unknown to Plane stay.
+        Apply what changed in Beehive to GitLab's assignees, so that people unknown to Beehive stay.
         GitLab Free takes only the first one, hence the order.
         """
         ids = {user_id: user["id"] for user_id, user in self.users(gitlab_project_id).items()}
@@ -408,7 +416,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
             self._reconcile(link, gitlab_issue)
         return link, gitlab_issue
 
-    # ---- Writing to Plane
+    # ---- Writing to Beehive
 
     def _set_assignees(self, issue, new, old, gitlab_project_id):
         """Apply what changed in GitLab, so that people GitLab does not know or have room for stay"""
@@ -417,7 +425,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
         added = {users[gitlab_id] for gitlab_id in new if gitlab_id in users}
         current = IssueAssignee.objects.filter(issue=issue)
         current.filter(assignee_id__in=removed).delete()
-        # Plane does not assign work items to guests
+        # Beehive does not assign work items to guests
         allowed = ProjectMember.objects.filter(
             project=self.project, member_id__in=added, is_active=True, role__gte=ROLE.MEMBER.value
         ).exclude(member_id__in=current.values("assignee_id"))
@@ -514,7 +522,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
                 self._set_assignees(issue, values["assignees"], old, project_id)
             if "milestone" in values:
                 self._set_milestone(issue, gitlab_issue.get("milestone"), replaced_milestone)
-            # Saved with the edit, which would otherwise look like one made in Plane
+            # Saved with the edit, which would otherwise look like one made in Beehive
             written = self.plane_values(issue, self.gitlab_values(gitlab_issue)["milestone"])
             self._update_snapshot(link, {key: written[key] for key in values}, values)
         self._record_activity(issue, before, state_author)
@@ -560,7 +568,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
         }
 
     def _record_activity(self, issue, before, state_author=None):
-        """state_author is who changed the state in GitLab: (Plane user id or None, name)"""
+        """state_author is who changed the state in GitLab: (Beehive user id or None, name)"""
         after = self._activity_values(issue)
         changed = {key: value for key, value in after.items() if value != before[key]}
         user_id, name = state_author or (None, None)
@@ -639,7 +647,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
         time_estimate, time_spent = self._time_values(gitlab_issue)
         if (link.time_estimate, link.time_spent) == (time_estimate, time_spent):
             return
-        # Not over what someone entered in Plane after the issue was read. The next sync stores what came after.
+        # Not over what someone entered in Beehive after the issue was read. The next sync stores what came after.
         up_to_date = Q(time_written_at__isnull=True) | Q(time_written_at__lt=self._reading_since)
         GitlabIssueSync.objects.filter(up_to_date, pk=link.pk).update(
             time_estimate=time_estimate, time_spent=time_spent
@@ -699,7 +707,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
     def _reconcile_state(self, link, issue, plane, gitlab_issue, gitlab_is_newer):
         """
         Returns the state to take from GitLab or None, who changed it there if known, and the note for a
-        change in Plane or None
+        change in Beehive or None
         """
         old = link.snapshot["plane"]["state"]
         plane_changed = plane["state"] != old
@@ -766,7 +774,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
         if author is None or author.is_bot or comment.external_source == EXTERNAL_SOURCE:
             # GitLab refuses an empty note
             return body or "-"
-        return f"**{self._author_name(author)}** (Plane)\n\n{body}".strip()
+        return f"**{self._author_name(author)}** ({APP_NAME})\n\n{body}".strip()
 
     def _comment_html(self, body, link):
         return self._to_html(body, link.gitlab_project_id, link.issue, FileAsset.EntityTypeContext.COMMENT_DESCRIPTION)
@@ -788,7 +796,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
         return {note_id for note_id, note in notes.items() if note.get("internal") or note.get("confidential")}
 
     def _sync_comments(self, link, notes, hidden):
-        """notes are the ones that are comments, hidden the ids of those that may not be shown in Plane"""
+        """notes are the ones that are comments, hidden the ids of those that may not be shown in Beehive"""
         comments = {
             comment.id: comment
             for comment in IssueComment.objects.filter(issue_id=link.issue_id)
@@ -822,11 +830,12 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
             if comment_id not in linked_comments:
                 with collect_errors(errors, f"comment {comment_id}"):
                     body = self._note_body(comment, project_id)
+                    bodies = (body, former_note_body(body))
                     note = next(
                         (
                             note
                             for note in new_notes.values()
-                            if note["body"] == body and note["author"]["id"] == self.connection.gitlab_user_id
+                            if note["body"] in bodies and note["author"]["id"] == self.connection.gitlab_user_id
                         ),
                         None,
                     )
@@ -948,7 +957,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
             .first()
         )
         if link and not Issue.objects.filter(pk=link.issue_id).exists():
-            # Deleted in Plane: the issue does not come back
+            # Deleted in Beehive: the issue does not come back
             return
         read_at = timezone.now()
         if is_hidden:
@@ -1014,7 +1023,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
         edited = active.filter(Q(synced_at__isnull=True) | Q(synced_at__lt=OuterRef("updated_at")))
         return (
             Issue.issue_objects.filter(project=self.project)
-            # What was there before the mapping stays in Plane
+            # What was there before the mapping stays in Beehive
             .filter((Q(created_at__gte=self.sync.created_at) & ~Exists(links)) | Exists(edited) | self.unsent_extras())
             .order_by("created_at")
         )

@@ -37,6 +37,7 @@ import {
 } from "@makeplane/propel/icons";
 // components
 
+import { SITE_SHORT_NAME } from "@plane/constants";
 import { store } from "@/lib/store-context";
 import type { TProjectActivity } from "@plane/types";
 
@@ -102,7 +103,7 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
     case "archived_at":
       return {
         message: newValue === "restore" ? "restored the project" : "archived the project",
-        customUserName: newValue === "archive" ? "Plane" : undefined,
+        customUserName: newValue === "archive" ? SITE_SHORT_NAME : undefined,
       };
     case "name":
       return {

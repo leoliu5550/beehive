@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "戻る",
+    "skip": "スキップ",
+    "profile": {
+      "title": "プロフィールを作成",
+      "description": "Beehiveではこのように表示されます。",
+      "name_placeholder": "氏名を入力",
+      "upload_image": "画像をアップロード",
+      "change_image": "画像を変更"
+    },
+    "role": {
+      "title": "あなたの役割は何ですか？",
+      "description": "あなたの働き方に合わせてBeehiveを設定しましょう。",
+      "select": "1つ選択してください",
+      "product_manager": "プロダクトマネージャー",
+      "engineering_manager": "エンジニアリングマネージャー",
+      "designer": "デザイナー",
+      "developer": "開発者",
+      "founder_executive": "創業者／経営幹部",
+      "operations_manager": "オペレーションマネージャー",
+      "others": "その他"
+    },
+    "use_case": {
+      "title": "Beehiveを使う目的は何ですか？",
+      "description": "目標をお聞かせください。",
+      "select": "1つ以上選択してください",
+      "roadmaps": "製品ロードマップの計画と進捗管理",
+      "sprints": "エンジニアリングのスプリント管理",
+      "cross_functional": "部門横断プロジェクトの調整",
+      "replace_tool": "現在のツールからの置き換え",
+      "exploring": "試しに使ってみる"
+    },
+    "team": {
+      "title": "チームメイトを招待",
+      "description": "Beehiveはチームで使うと最も効果的です。今すぐ招待しましょう。",
+      "add_another": "さらに追加",
+      "later": "後で行う"
+    },
+    "tour": {
+      "welcome": "{name}さん、Beehiveへようこそ",
+      "welcome_description": "プロジェクトを簡単に管理できるようになりました。まずはプロジェクトを作成しましょう。",
+      "start": "製品ツアーを見る",
+      "decline": "いいえ、自分で試します",
+      "get_started": "始めましょう！",
+      "get_more": "Beehiveをもっと活用しましょう。",
+      "work_items": {
+        "title": "作業項目で計画する",
+        "description": "作業項目はBeehiveの基本単位です。ほかのほとんどの概念は、作業項目とそのプロパティに関連しています。"
+      },
+      "cycles": {
+        "title": "サイクルで進める",
+        "description": "サイクルは、アジャイル開発のスプリントのように、あなたとチームがより速く前進するのに役立ちます。"
+      },
+      "modules": {
+        "title": "モジュールに分割する",
+        "description": "モジュールは大きなプロジェクトを小さな部分に分け、整理しやすくします。"
+      },
+      "views": {
+        "description": "カスタムフィルターを作成して、必要な作業項目だけを表示できます。数回のクリックで保存や共有ができます。"
+      },
+      "pages": {
+        "title": "ページに記録する",
+        "description": "会議中や一日の始まりに、ページを使ってすばやくメモを取りましょう。"
+      }
+    }
+  }
+}

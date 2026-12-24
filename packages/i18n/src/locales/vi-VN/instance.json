@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Thiết lập phiên bản cài đặt Beehive của bạn",
+      "setup_description": "Sau khi thiết lập, bạn có thể quản lý phiên bản cài đặt này tại đây.",
+      "company_name": "Tên công ty",
+      "setup_done": "Phiên bản cài đặt Beehive của bạn đã được thiết lập. Hãy bắt đầu bằng cách tạo không gian làm việc đầu tiên.",
+      "go_to_app": "Đi đến Beehive",
+      "menu": {
+        "general_description": "Xem và thay đổi thông tin chính của phiên bản cài đặt.",
+        "email_description": "Cấu hình cài đặt SMTP.",
+        "authentication": "Xác thực",
+        "authentication_description": "Cấu hình cách mọi người đăng nhập.",
+        "workspaces": "Không gian làm việc",
+        "workspaces_description": "Quản lý tất cả không gian làm việc trên phiên bản cài đặt này.",
+        "ai": "Trí tuệ nhân tạo",
+        "ai_description": "Cấu hình thông tin xác thực API AI.",
+        "images": "Hình ảnh trong Beehive",
+        "images_description": "Cho phép thư viện hình ảnh của bên thứ ba."
+      },
+      "auth": {
+        "codes": "Mã dùng một lần",
+        "codes_description": "Đăng nhập hoặc đăng ký Beehive bằng mã được gửi qua email. Bạn cần thiết lập SMTP trước.",
+        "passwords": "Mật khẩu",
+        "passwords_description": "Cho phép thành viên tạo tài khoản bằng mật khẩu và đăng nhập bằng địa chỉ email.",
+        "provider_description": "Cho phép thành viên đăng nhập hoặc đăng ký Beehive bằng tài khoản {provider}.",
+        "provider_details": "Thông tin từ {provider} cho Beehive",
+        "app_details": "Thông tin từ Beehive cho {provider}"
+      },
+      "email": {
+        "title": "Email an toàn từ phiên bản cài đặt của riêng bạn",
+        "description": "Beehive có thể gửi email cho bạn và người dùng của bạn qua máy chủ thư của riêng bạn.",
+        "test_first": "Hãy thiết lập bên dưới và kiểm tra cài đặt trước khi lưu.",
+        "warning": "Cài đặt sai có thể khiến email bị trả lại và gây ra lỗi."
+      },
+      "ai": {
+        "title": "Tính năng AI cho tất cả không gian làm việc",
+        "description": "Cấu hình thông tin xác thực API AI để bật tính năng AI cho tất cả không gian làm việc."
+      }
+    },
+    "maintenance": {
+      "title": "Beehive không khởi động đúng cách",
+      "description": "Một số dịch vụ có thể đã không khởi động được. Hãy kiểm tra nhật ký container để tìm và khắc phục sự cố."
+    },
+    "not_ready": {
+      "title": "Chào mừng bạn đến với Beehive",
+      "description": "Thiết lập phiên bản cài đặt và tạo không gian làm việc đầu tiên để bắt đầu quản lý dự án và công việc."
+    },
+    "error": {
+      "description": "Hãy tải lại trang để thử lại.",
+      "reload": "Tải lại"
+    }
+  }
+}

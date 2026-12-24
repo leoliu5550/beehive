@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Tạo không gian làm việc của bạn",
-    "subheading": "Để bắt đầu với Plane, bạn cần tạo hoặc tham gia một không gian làm việc.",
+    "subheading": "Để bắt đầu với Beehive, bạn cần tạo hoặc tham gia một không gian làm việc.",
     "form": {
       "name": {
         "label": "Đặt tên cho không gian làm việc của bạn",
@@ -161,5 +161,16 @@
       "title": "Chưa có không gian làm việc nào",
       "description": "Các không gian làm việc được tạo trên phiên bản này sẽ hiển thị tại đây."
     }
+  },
+  "workspace_invitation": {
+    "not_found": "Không tìm thấy lời mời",
+    "invited": "Bạn đã được mời tham gia {workspace}",
+    "already_member": "Bạn đã là thành viên của {workspace}",
+    "inactive": "Liên kết mời này không còn hiệu lực.",
+    "description": "Trong không gian làm việc, bạn tạo dự án, cộng tác trên các mục công việc và sắp xếp công việc của mình trong Beehive.",
+    "ignore": "Bỏ qua",
+    "continue_home": "Tiếp tục đến trang chủ",
+    "sign_in": "Đăng nhập để tiếp tục",
+    "empty_project": "Bắt đầu với một dự án trống"
   }
 }

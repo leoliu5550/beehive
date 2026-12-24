@@ -39,7 +39,10 @@
       "toast": {
         "error": "Errore durante l'aggiornamento dell'etichetta"
       },
-      "gitlab_delete_note": "Questo progetto è sincronizzato con GitLab. L'etichetta viene eliminata anche lì se appartiene a {source}. Un'etichetta di un gruppo superiore resta in GitLab."
+      "gitlab_delete_note": "Questo progetto è sincronizzato con GitLab. L'etichetta viene eliminata anche lì se appartiene a {source}. Un'etichetta di un gruppo superiore resta in GitLab.",
+      "delete_title": "Elimina etichetta",
+      "delete_confirm": "Vuole davvero eliminare «{name}»? L'etichetta verrà rimossa da tutti gli elementi di lavoro e da tutte le visualizzazioni che la usano come filtro.",
+      "delete_error": "Impossibile eliminare l'etichetta. Riprovi."
     },
     "estimates": {
       "heading": "Stime",
@@ -124,7 +127,9 @@
           "label": "Tempo",
           "hours": "Ore"
         }
-      }
+      },
+      "archived_title": "Stime archiviate",
+      "archived_description": "Sono stime di versioni precedenti che non vengono più utilizzate."
     },
     "automations": {
       "label": "Automatizzazioni",
@@ -132,12 +137,12 @@
       "description": "Configura azioni automatizzate per ottimizzare il flusso di gestione del progetto e ridurre le attività manuali.",
       "auto-archive": {
         "title": "Archivia automaticamente gli elementi di lavoro chiusi",
-        "description": "Plane archiverà automaticamente gli elementi di lavoro che sono stati completati o annullati.",
+        "description": "Beehive archiverà automaticamente gli elementi di lavoro che sono stati completati o annullati.",
         "duration": "Archivia automaticamente gli elementi di lavoro chiusi per"
       },
       "auto-close": {
         "title": "Chiudi automaticamente gli elementi di lavoro",
-        "description": "Plane chiuderà automaticamente gli elementi di lavoro che non sono stati completati o annullati.",
+        "description": "Beehive chiuderà automaticamente gli elementi di lavoro che non sono stati completati o annullati.",
         "duration": "Chiudi automaticamente gli elementi di lavoro inattivi per",
         "auto_close_status": "Stato di chiusura automatica"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Progetto GitLab predefinito",
-        "description": "I nuovi elementi di lavoro vanno in questo progetto, a meno che non abbiano un'etichetta che ne indica un altro, come {label}. Plane aggiunge un'etichetta per ogni progetto del gruppo.",
+        "description": "I nuovi elementi di lavoro vanno in questo progetto, a meno che non abbiano un'etichetta che ne indica un altro, come {label}. Beehive aggiunge un'etichetta per ogni progetto del gruppo.",
         "empty": "Questo gruppo non contiene progetti.",
         "error": "Impossibile caricare i progetti di questo gruppo."
       },
       "confidential": {
         "label": "Includi issue riservate",
-        "description": "Tutti i membri di questo progetto Plane vedranno le issue riservate e le note interne."
+        "description": "Tutti i membri di questo progetto Beehive vedranno le issue riservate e le note interne."
       },
-      "import_note": "Tutte le issue esistenti di GitLab vengono importate. Gli elementi di lavoro già presenti in questo progetto restano solo in Plane.",
+      "import_note": "Tutte le issue esistenti di GitLab vengono importate. Gli elementi di lavoro già presenti in questo progetto restano solo in Beehive.",
       "start": "Avvia sincronizzazione",
       "run": "Sincronizza ora",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Interrompi sincronizzazione",
         "title": "Interrompere la sincronizzazione con GitLab?",
-        "description": "Le modifiche non vengono più copiate tra Plane e GitLab. Gli elementi di lavoro e le issue di GitLab vengono conservati e può riavviare la sincronizzazione in qualsiasi momento.",
+        "description": "Le modifiche non vengono più copiate tra Beehive e GitLab. Gli elementi di lavoro e le issue di GitLab vengono conservati e può riavviare la sincronizzazione in qualsiasi momento.",
         "loading": "Interruzione in corso"
       },
       "change_source": {
         "title": "Cambiare l'origine di sincronizzazione di questo progetto?",
-        "description": "Gli elementi di lavoro collegati a issue esterne alla nuova origine restano in Plane, ma non vengono più sincronizzati e non vengono creati nella nuova origine. Tutte le issue esistenti della nuova origine vengono importate.",
+        "description": "Gli elementi di lavoro collegati a issue esterne alla nuova origine restano in Beehive, ma non vengono più sincronizzati e non vengono creati nella nuova origine. Tutte le issue esistenti della nuova origine vengono importate.",
         "button": "Cambia origine",
         "loading": "Salvataggio in corso"
       },

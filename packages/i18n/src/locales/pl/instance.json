@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "admin": {
+      "setup_title": "Skonfiguruj swoją instancję Beehive",
+      "setup_description": "Po zakończeniu konfiguracji można tutaj zarządzać tą instancją.",
+      "company_name": "Nazwa firmy",
+      "setup_done": "Instancja Beehive jest skonfigurowana. Zacznij od utworzenia pierwszej przestrzeni roboczej.",
+      "go_to_app": "Przejdź do Beehive",
+      "menu": {
+        "general_description": "Wyświetlanie i zmiana głównych danych instancji.",
+        "email_description": "Konfiguracja ustawień SMTP.",
+        "authentication": "Uwierzytelnianie",
+        "authentication_description": "Konfiguracja sposobów logowania.",
+        "workspaces": "Przestrzenie robocze",
+        "workspaces_description": "Zarządzanie wszystkimi przestrzeniami roboczymi tej instancji.",
+        "ai": "Sztuczna inteligencja",
+        "ai_description": "Konfiguracja danych uwierzytelniających API AI.",
+        "images": "Obrazy w Beehive",
+        "images_description": "Zezwalanie na zewnętrzne biblioteki obrazów."
+      },
+      "auth": {
+        "codes": "Jednorazowe kody",
+        "codes_description": "Logowanie lub rejestracja w Beehive za pomocą kodów wysyłanych e-mailem. Najpierw należy skonfigurować SMTP.",
+        "passwords": "Hasła",
+        "passwords_description": "Członkowie mogą tworzyć konta z hasłem i logować się za pomocą adresu e-mail.",
+        "provider_description": "Członkowie mogą logować się i rejestrować w Beehive za pomocą kont {provider}.",
+        "provider_details": "Dane z {provider} dla Beehive",
+        "app_details": "Dane z Beehive dla {provider}"
+      },
+      "email": {
+        "title": "Bezpieczne e-maile z własnej instancji",
+        "description": "Beehive może wysyłać e-maile do administratorów i użytkowników przez własny serwer pocztowy.",
+        "test_first": "Skonfiguruj poniższe ustawienia i przetestuj je przed zapisaniem.",
+        "warning": "Błędne ustawienia mogą powodować zwroty wiadomości i błędy."
+      },
+      "ai": {
+        "title": "Funkcje AI dla wszystkich przestrzeni roboczych",
+        "description": "Skonfiguruj dane uwierzytelniające API AI, aby włączyć funkcje AI we wszystkich przestrzeniach roboczych."
+      }
+    },
+    "maintenance": {
+      "title": "Beehive nie uruchomił się poprawnie",
+      "description": "Niektóre usługi mogły się nie uruchomić. Sprawdź logi kontenerów, aby znaleźć i rozwiązać problem."
+    },
+    "not_ready": {
+      "title": "Witamy w Beehive",
+      "description": "Skonfiguruj instancję i utwórz pierwszą przestrzeń roboczą, aby rozpocząć zarządzanie projektami i pracą."
+    },
+    "error": {
+      "description": "Odśwież stronę, aby spróbować ponownie.",
+      "reload": "Odśwież"
+    }
+  }
+}

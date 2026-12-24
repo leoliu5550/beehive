@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "创建您的工作区",
-    "subheading": "要开始使用 Plane，您需要创建或加入一个工作区。",
+    "subheading": "要开始使用 Beehive，您需要创建或加入一个工作区。",
     "form": {
       "name": {
         "label": "为您的工作区命名",
@@ -161,5 +161,16 @@
       "title": "暂无工作区",
       "description": "在此实例上创建的工作区将显示在这里。"
     }
+  },
+  "workspace_invitation": {
+    "not_found": "未找到邀请",
+    "invited": "您已受邀加入 {workspace}",
+    "already_member": "您已是 {workspace} 的成员",
+    "inactive": "此邀请链接已失效。",
+    "description": "您可以在工作区中创建项目、协作处理工作项，并在 Beehive 中安排您的工作。",
+    "ignore": "忽略",
+    "continue_home": "继续前往主页",
+    "sign_in": "登录以继续",
+    "empty_project": "从空白项目开始"
   }
 }

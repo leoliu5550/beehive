@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Zpět",
+    "skip": "Přeskočit",
+    "profile": {
+      "title": "Vytvořte si profil",
+      "description": "Takto se budete zobrazovat v Beehive.",
+      "name_placeholder": "Zadejte celé jméno",
+      "upload_image": "Nahrát obrázek",
+      "change_image": "Změnit obrázek"
+    },
+    "role": {
+      "title": "Jaká je vaše role?",
+      "description": "Nastavme Beehive podle vašeho způsobu práce.",
+      "select": "Vyberte jednu možnost",
+      "product_manager": "Produktový management",
+      "engineering_manager": "Řízení vývoje",
+      "designer": "Design",
+      "developer": "Vývoj",
+      "founder_executive": "Zakladatel/vedení",
+      "operations_manager": "Provozní management",
+      "others": "Jiné"
+    },
+    "use_case": {
+      "title": "Co vás přivádí do Beehive?",
+      "description": "Řekněte nám o svých cílech.",
+      "select": "Vyberte jednu nebo více možností",
+      "roadmaps": "Plánovat a sledovat produktové plány",
+      "sprints": "Řídit vývojové sprinty",
+      "cross_functional": "Koordinovat mezioborové projekty",
+      "replace_tool": "Nahradit náš současný nástroj",
+      "exploring": "Jen se rozhlížím"
+    },
+    "team": {
+      "title": "Pozvěte své kolegy",
+      "description": "V Beehive se nejlépe pracuje s týmem. Pozvěte ho hned.",
+      "add_another": "Přidat dalšího",
+      "later": "Udělám to později"
+    },
+    "tour": {
+      "welcome": "Vítejte v Beehive, {name}",
+      "welcome_description": "Nyní můžete snadno spravovat své projekty. Začněte vytvořením projektu.",
+      "start": "Spustit prohlídku produktu",
+      "decline": "Ne, děkuji, prozkoumám si to po svém",
+      "get_started": "Začněme!",
+      "get_more": "Získejte z Beehive více.",
+      "work_items": {
+        "title": "Plánujte s pracovními položkami",
+        "description": "Pracovní položka je základním stavebním prvkem Beehive. Většina ostatních pojmů souvisí s pracovními položkami a jejich vlastnostmi."
+      },
+      "cycles": {
+        "title": "Postupujte v cyklech",
+        "description": "Cykly pomáhají vám i vašemu týmu postupovat rychleji, podobně jako sprinty v agilním vývoji."
+      },
+      "modules": {
+        "title": "Rozdělte práci do modulů",
+        "description": "Moduly rozdělují velké projekty na menší části a pomáhají vám udržet pořádek."
+      },
+      "views": {
+        "description": "Vytvářejte vlastní filtry a zobrazujte jen pracovní položky, které jsou pro vás důležité. Uložíte je a nasdílíte několika kliknutími."
+      },
+      "pages": {
+        "title": "Dokumentujte na stránkách",
+        "description": "Používejte stránky k rychlým poznámkám na schůzce nebo na začátku dne."
+      }
+    }
+  }
+}

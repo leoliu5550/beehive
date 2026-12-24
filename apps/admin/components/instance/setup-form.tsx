@@ -10,6 +10,7 @@ import { useSearchParams } from "next/navigation";
 import { HideOutline, ShowOutline } from "@makeplane/propel/icons";
 // plane internal packages
 import { API_BASE_URL, E_PASSWORD_STRENGTH } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -41,6 +42,8 @@ const defaultFromData: TFormData = {
 };
 
 export function InstanceSetupForm() {
+  // plane hooks
+  const { t } = useTranslation();
   // search params
   const searchParams = useSearchParams();
   const firstNameParam = searchParams?.get("first_name") || undefined;
@@ -91,10 +94,7 @@ export function InstanceSetupForm() {
       <AuthHeader />
       <div className="mt-10 flex w-full flex-grow flex-col items-center justify-center py-6">
         <div className="relative flex w-full max-w-[22.5rem] flex-col gap-6">
-          <FormHeader
-            heading="Setup your Plane Instance"
-            subHeading="Post setup you will be able to manage this Plane instance."
-          />
+          <FormHeader heading={t("instance.admin.setup_title")} subHeading={t("instance.admin.setup_description")} />
           <form
             className="space-y-4"
             method="POST"
@@ -124,7 +124,7 @@ export function InstanceSetupForm() {
                   autoFocus
                   maxLength={50}
                   orientation="vertical"
-                  label="First name"
+                  label={t("first_name")}
                   required
                 />
               </div>
@@ -145,7 +145,7 @@ export function InstanceSetupForm() {
                   autoComplete="off"
                   maxLength={50}
                   orientation="vertical"
-                  label="Last name"
+                  label={t("last_name")}
                   required
                 />
               </div>
@@ -161,7 +161,7 @@ export function InstanceSetupForm() {
               onChange={(e) => handleFormChange("email", e.target.value)}
               autoComplete="off"
               orientation="vertical"
-              label="Email"
+              label={t("email")}
               required
             />
 
@@ -170,7 +170,7 @@ export function InstanceSetupForm() {
               id="company_name"
               name="company_name"
               type="text"
-              placeholder="Company name"
+              placeholder={t("instance.admin.company_name")}
               value={formData.company_name}
               onChange={(e) => {
                 const validation = validateCompanyName(e.target.value, false);
@@ -180,7 +180,7 @@ export function InstanceSetupForm() {
               }}
               maxLength={80}
               orientation="vertical"
-              label="Company name"
+              label={t("instance.admin.company_name")}
               required
             />
 
@@ -190,21 +190,25 @@ export function InstanceSetupForm() {
                 id="password"
                 name="password"
                 type={showPassword.password ? "text" : "password"}
-                placeholder="New password"
+                placeholder={t("auth.common.password.new_password.label")}
                 value={formData.password}
                 onChange={(e) => handleFormChange("password", e.target.value)}
                 onFocus={() => setIsPasswordInputFocused(true)}
                 onBlur={() => setIsPasswordInputFocused(false)}
                 autoComplete="new-password"
                 orientation="vertical"
-                label="Set a password"
+                label={t("auth.common.password.set_password")}
                 required
                 endIcon={
                   <IconButton
                     type="button"
                     variant="ghost"
                     size="sm"
-                    aria-label={showPassword.password ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword.password
+                        ? t("aria_labels.auth_forms.hide_password")
+                        : t("aria_labels.auth_forms.show_password")
+                    }
                     aria-pressed={showPassword.password}
                     icon={<Icon icon={showPassword.password ? HideOutline : ShowOutline} />}
                     onClick={() => handleShowPassword("password")}
@@ -222,19 +226,23 @@ export function InstanceSetupForm() {
                 name="confirm_password"
                 value={formData.confirm_password}
                 onChange={(e) => handleFormChange("confirm_password", e.target.value)}
-                placeholder="Confirm password"
+                placeholder={t("auth.common.password.confirm_password.placeholder")}
                 onFocus={() => setIsRetryPasswordInputFocused(true)}
                 onBlur={() => setIsRetryPasswordInputFocused(false)}
                 autoComplete="new-password"
                 orientation="vertical"
-                label="Confirm password"
+                label={t("auth.common.password.confirm_password.label")}
                 required
                 endIcon={
                   <IconButton
                     type="button"
                     variant="ghost"
                     size="sm"
-                    aria-label={showPassword.retypePassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword.retypePassword
+                        ? t("aria_labels.auth_forms.hide_password")
+                        : t("aria_labels.auth_forms.show_password")
+                    }
                     aria-pressed={showPassword.retypePassword}
                     icon={<Icon icon={showPassword.retypePassword ? HideOutline : ShowOutline} />}
                     onClick={() => handleShowPassword("retypePassword")}
@@ -244,7 +252,9 @@ export function InstanceSetupForm() {
               {!!formData.confirm_password &&
                 formData.password !== formData.confirm_password &&
                 renderPasswordMatchError && (
-                  <span className="text-body-xs-regular text-danger-primary">Passwords don{"'"}t match</span>
+                  <span className="text-body-xs-regular text-danger-primary">
+                    {t("auth.common.password.errors.match")}
+                  </span>
                 )}
             </div>
 
@@ -256,7 +266,7 @@ export function InstanceSetupForm() {
                 stretch="full"
                 disabled={isButtonDisabled}
                 loading={isSubmitting}
-                label="Continue"
+                label={t("common.continue")}
               />
             </div>
           </form>

@@ -1,0 +1,68 @@
+{
+  "onboarding": {
+    "back": "Quay lại",
+    "skip": "Bỏ qua",
+    "profile": {
+      "title": "Tạo hồ sơ của bạn",
+      "description": "Đây là cách bạn sẽ hiển thị trong Beehive.",
+      "name_placeholder": "Nhập họ và tên của bạn",
+      "upload_image": "Tải hình ảnh lên",
+      "change_image": "Thay đổi hình ảnh"
+    },
+    "role": {
+      "title": "Vai trò của bạn là gì?",
+      "description": "Hãy thiết lập Beehive theo cách bạn làm việc.",
+      "select": "Chọn một mục",
+      "product_manager": "Quản lý sản phẩm",
+      "engineering_manager": "Quản lý kỹ thuật",
+      "designer": "Nhà thiết kế",
+      "developer": "Nhà phát triển",
+      "founder_executive": "Nhà sáng lập/Lãnh đạo",
+      "operations_manager": "Quản lý vận hành",
+      "others": "Khác"
+    },
+    "use_case": {
+      "title": "Điều gì đưa bạn đến với Beehive?",
+      "description": "Hãy cho chúng tôi biết mục tiêu của bạn.",
+      "select": "Chọn một hoặc nhiều mục",
+      "roadmaps": "Lập kế hoạch và theo dõi lộ trình sản phẩm",
+      "sprints": "Quản lý các sprint kỹ thuật",
+      "cross_functional": "Điều phối các dự án liên phòng ban",
+      "replace_tool": "Thay thế công cụ hiện tại của chúng tôi",
+      "exploring": "Chỉ đang khám phá"
+    },
+    "team": {
+      "title": "Mời đồng đội của bạn",
+      "description": "Làm việc trong Beehive hiệu quả nhất khi có nhóm của bạn. Hãy mời họ ngay.",
+      "add_another": "Thêm người khác",
+      "later": "Tôi sẽ làm sau"
+    },
+    "tour": {
+      "welcome": "Chào mừng đến với Beehive, {name}",
+      "welcome_description": "Giờ đây bạn có thể dễ dàng quản lý các dự án của mình. Hãy bắt đầu bằng cách tạo một dự án.",
+      "start": "Xem giới thiệu sản phẩm",
+      "decline": "Không, cảm ơn, tôi sẽ tự khám phá",
+      "get_started": "Hãy bắt đầu nào!",
+      "get_more": "Khai thác Beehive hiệu quả hơn.",
+      "work_items": {
+        "title": "Lập kế hoạch với mục công việc",
+        "description": "Mục công việc là thành phần cơ bản của Beehive. Hầu hết các khái niệm khác đều gắn với mục công việc và thuộc tính của chúng."
+      },
+      "cycles": {
+        "title": "Tiến lên với chu kỳ",
+        "description": "Chu kỳ giúp bạn và nhóm tiến triển nhanh hơn, tương tự như các sprint trong phát triển linh hoạt."
+      },
+      "modules": {
+        "title": "Chia thành mô-đun",
+        "description": "Mô-đun chia các dự án lớn thành những phần nhỏ hơn để giúp bạn luôn ngăn nắp."
+      },
+      "views": {
+        "description": "Tạo bộ lọc tùy chỉnh để chỉ xem các mục công việc quan trọng với bạn. Lưu và chia sẻ chúng chỉ với vài cú nhấp chuột."
+      },
+      "pages": {
+        "title": "Ghi lại bằng trang",
+        "description": "Dùng trang để ghi chú nhanh trong cuộc họp hoặc khi bắt đầu ngày mới."
+      }
+    }
+  }
+}

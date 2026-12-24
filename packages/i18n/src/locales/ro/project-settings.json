@@ -39,7 +39,10 @@
       "toast": {
         "error": "Eroare la actualizarea etichetei"
       },
-      "gitlab_delete_note": "Acest proiect se sincronizează cu GitLab. Eticheta este ștearsă și acolo dacă aparține de {source}. O etichetă dintr-un grup superior rămâne în GitLab."
+      "gitlab_delete_note": "Acest proiect se sincronizează cu GitLab. Eticheta este ștearsă și acolo dacă aparține de {source}. O etichetă dintr-un grup superior rămâne în GitLab.",
+      "delete_title": "Șterge eticheta",
+      "delete_confirm": "Sigur doriți să ștergeți „{name}”? Eticheta va fi eliminată din toate activitățile și din toate perspectivele care filtrează după ea.",
+      "delete_error": "Eticheta nu a putut fi ștearsă. Încercați din nou."
     },
     "estimates": {
       "heading": "Estimări",
@@ -124,7 +127,9 @@
           "label": "Timp",
           "hours": "Ore"
         }
-      }
+      },
+      "archived_title": "Estimări arhivate",
+      "archived_description": "Acestea sunt estimări din versiuni anterioare care nu mai sunt utilizate."
     },
     "automations": {
       "label": "Automatizări",
@@ -132,12 +137,12 @@
       "description": "Configurează acțiuni automate pentru a-ți eficientiza fluxul de lucru al proiectului și a reduce sarcinile manuale.",
       "auto-archive": {
         "title": "Auto-arhivează activitățile finalizate",
-        "description": "Plane va arhiva automat activitățile care au fost finalizate sau anulate.",
+        "description": "Beehive va arhiva automat activitățile care au fost finalizate sau anulate.",
         "duration": "Auto-arhivează activitățile finalizate de"
       },
       "auto-close": {
         "title": "Închide automat activitățile",
-        "description": "Plane va închide automat activitățile care nu au fost finalizate sau anulate.",
+        "description": "Beehive va închide automat activitățile care nu au fost finalizate sau anulate.",
         "duration": "Închide automat activitățile inactive de",
         "auto_close_status": "Stare închidere automată"
       }
@@ -213,15 +218,15 @@
       },
       "default_project": {
         "label": "Proiect GitLab implicit",
-        "description": "Activitățile noi ajung în acest proiect, cu excepția celor care au o etichetă ce indică alt proiect, de exemplu {label}. Plane adaugă câte o etichetă pentru fiecare proiect din grup.",
+        "description": "Activitățile noi ajung în acest proiect, cu excepția celor care au o etichetă ce indică alt proiect, de exemplu {label}. Beehive adaugă câte o etichetă pentru fiecare proiect din grup.",
         "empty": "Acest grup nu are proiecte.",
         "error": "Proiectele acestui grup nu au putut fi încărcate."
       },
       "confidential": {
         "label": "Include tichetele confidențiale",
-        "description": "Toți membrii acestui proiect Plane vor vedea tichetele confidențiale și notele interne."
+        "description": "Toți membrii acestui proiect Beehive vor vedea tichetele confidențiale și notele interne."
       },
-      "import_note": "Toate tichetele GitLab existente sunt importate. Activitățile aflate deja în acest proiect rămân doar în Plane.",
+      "import_note": "Toate tichetele GitLab existente sunt importate. Activitățile aflate deja în acest proiect rămân doar în Beehive.",
       "start": "Pornește sincronizarea",
       "run": "Sincronizează acum",
       "status": {
@@ -234,12 +239,12 @@
       "stop": {
         "button": "Oprește sincronizarea",
         "title": "Opriți sincronizarea cu GitLab?",
-        "description": "Modificările nu mai sunt copiate între Plane și GitLab. Activitățile și tichetele GitLab sunt păstrate, iar sincronizarea poate fi pornită din nou oricând.",
+        "description": "Modificările nu mai sunt copiate între Beehive și GitLab. Activitățile și tichetele GitLab sunt păstrate, iar sincronizarea poate fi pornită din nou oricând.",
         "loading": "Se oprește"
       },
       "change_source": {
         "title": "Schimbați sursa de sincronizare a acestui proiect?",
-        "description": "Activitățile asociate cu tichete din afara noii surse rămân în Plane, dar nu mai sunt sincronizate și nu sunt create în noua sursă. Toate tichetele existente din noua sursă sunt importate.",
+        "description": "Activitățile asociate cu tichete din afara noii surse rămân în Beehive, dar nu mai sunt sincronizate și nu sunt create în noua sursă. Toate tichetele existente din noua sursă sunt importate.",
         "button": "Schimbă sursa",
         "loading": "Se salvează"
       },

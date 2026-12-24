@@ -1,5 +1,14 @@
 {
   "integrations": {
     "integrations": "Integrări"
+  },
+  "integration_card": {
+    "github_installed": "Activați GitHub în proiecte individuale pentru a le sincroniza cu anumite depozite.",
+    "slack_installed": "Activați Slack în proiecte individuale pentru a le sincroniza cu anumite canale.",
+    "not_installed": "Conectați {provider} la spațiul dumneavoastră de lucru Beehive pentru a sincroniza activitățile proiectelor.",
+    "install": "Instalează",
+    "installing": "Se instalează",
+    "uninstall": "Dezinstalează",
+    "uninstalling": "Se dezinstalează"
   }
 }

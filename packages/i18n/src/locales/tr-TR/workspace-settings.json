@@ -2,7 +2,7 @@
   "workspace_settings": {
     "page_label": "{workspace} - Genel ayarlar",
     "key_created": "Anahtar oluşturuldu",
-    "copy_key": "Bu gizli anahtarı Plane Pages'e kopyalayıp kaydedin. Kapat düğmesine bastıktan sonra bu anahtarı göremezsiniz. Anahtar içeren bir CSV dosyası indirildi.",
+    "copy_key": "Bu gizli anahtarı Beehive Sayfalarına kopyalayıp kaydedin. Kapat düğmesine bastıktan sonra bu anahtarı göremezsiniz. Anahtar içeren bir CSV dosyası indirildi.",
     "token_copied": "Token panoya kopyalandı.",
     "settings": {
       "general": {
@@ -58,11 +58,6 @@
         "leave_input_label": "Devam etmek için bu çalışma alanının adını yazın.",
         "description": "Bu çalışma alanına erişimi yönetin.",
         "leave_title": "Çalışma alanından ayrılmak istiyor musunuz?"
-      },
-      "billing_and_plans": {
-        "heading": "Faturalandırma ve Planlar",
-        "description": "Planınızı seçin, abonelikleri yönetin ve ihtiyaçlarınız arttıkça kolayca yükseltin.",
-        "title": "Faturalandırma ve Planlar"
       },
       "exports": {
         "heading": "Dışa Aktarımlar",
@@ -136,7 +131,7 @@
         "generating": "Oluşturuluyor",
         "delete": {
           "title": "API Token'ını sil",
-          "description": "Bu token'ı kullanan uygulamalar artık Plane verilerine erişemeyecek. Bu işlem geri alınamaz.",
+          "description": "Bu token'ı kullanan uygulamalar artık Beehive verilerine erişemeyecek. Bu işlem geri alınamaz.",
           "success": {
             "title": "Başarılı!",
             "message": "API token'ı başarıyla silindi"

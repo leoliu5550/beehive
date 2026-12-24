@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "建立您的工作區",
-    "subheading": "若要開始使用 Plane，您需要建立或加入工作區。",
+    "subheading": "若要開始使用 Beehive，您需要建立或加入工作區。",
     "form": {
       "name": {
         "label": "為您的工作區命名",
@@ -161,5 +161,16 @@
       "title": "尚無工作區",
       "description": "在此執行個體上建立的工作區會顯示在這裡。"
     }
+  },
+  "workspace_invitation": {
+    "not_found": "找不到邀請",
+    "invited": "您已受邀加入 {workspace}",
+    "already_member": "您已是 {workspace} 的成員",
+    "inactive": "此邀請連結已失效。",
+    "description": "您可以在工作區中建立專案、協作處理工作事項，並在 Beehive 中安排您的工作。",
+    "ignore": "忽略",
+    "continue_home": "繼續前往首頁",
+    "sign_in": "登入以繼續",
+    "empty_project": "從空白專案開始"
   }
 }

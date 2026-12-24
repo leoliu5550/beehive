@@ -205,6 +205,10 @@
       "estimate_hint": "Lăsați gol pentru a elimina estimarea.",
       "time_spent_hint": "Începeți cu semnul minus pentru a scădea timp.",
       "duration_invalid": "Introduceți o durată precum {example}, folosind mo, w, d, h și m."
+    },
+    "activity": {
+      "set_state": "a setat starea la {state}.",
+      "set_state_for": "a setat starea activității {item} la {state}."
     }
   },
   "sub_work_item": {
@@ -232,12 +236,6 @@
       "no_issues": {
         "title": "Nu au fost găsite activități"
       }
-    }
-  },
-  "bulk_operations": {
-    "upgrade_banner": {
-      "message": "Schimbă starea, prioritatea și multe altele pentru mai multe activități simultan. Economisește în medie trei minute per operațiune.",
-      "cta": "Treci la One"
     }
   },
   "epic": {

@@ -1,7 +1,7 @@
 {
   "workspace_creation": {
     "heading": "Créez votre espace de travail",
-    "subheading": "Pour commencer à utiliser Plane, vous devez créer ou rejoindre un espace de travail.",
+    "subheading": "Pour commencer à utiliser Beehive, vous devez créer ou rejoindre un espace de travail.",
     "form": {
       "name": {
         "label": "Nommez votre espace de travail",
@@ -161,5 +161,16 @@
       "title": "Aucun espace de travail pour le moment",
       "description": "Les espaces de travail créés sur cette instance s’affichent ici."
     }
+  },
+  "workspace_invitation": {
+    "not_found": "Invitation introuvable",
+    "invited": "Vous avez été invité à rejoindre {workspace}",
+    "already_member": "Vous êtes déjà membre de {workspace}",
+    "inactive": "Ce lien d’invitation n’est plus actif.",
+    "description": "Dans un espace de travail, vous créez des projets, collaborez sur des éléments de travail et organisez votre travail dans Beehive.",
+    "ignore": "Ignorer",
+    "continue_home": "Continuer vers l’accueil",
+    "sign_in": "Se connecter pour continuer",
+    "empty_project": "Commencer avec un projet vide"
   }
 }

@@ -49,3 +49,6 @@ jobs:
 
       - name: Run sync check
         run: pnpm dlx tsx packages/i18n/scripts/sync-check.ts --ci
+
+      - name: Check the product name in translations
+        run: pnpm dlx tsx --test packages/i18n/scripts/lib/brand.test.ts

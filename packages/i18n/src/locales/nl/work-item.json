@@ -205,6 +205,10 @@
       "estimate_hint": "Laat leeg om de schatting te verwijderen.",
       "time_spent_hint": "Begin met een minteken om tijd af te trekken.",
       "duration_invalid": "Voer een duur in zoals {example}, met mo, w, d, h en m."
+    },
+    "activity": {
+      "set_state": "heeft de status ingesteld op {state}.",
+      "set_state_for": "heeft de status van {item} ingesteld op {state}."
     }
   },
   "sub_work_item": {
@@ -232,12 +236,6 @@
       "no_issues": {
         "title": "Geen werkitems gevonden"
       }
-    }
-  },
-  "bulk_operations": {
-    "upgrade_banner": {
-      "message": "Wijzig de status, prioriteit en meer van meerdere werkitems tegelijk. Bespaar gemiddeld drie minuten per handeling.",
-      "cta": "Upgrade naar One"
     }
   },
   "epic": {
