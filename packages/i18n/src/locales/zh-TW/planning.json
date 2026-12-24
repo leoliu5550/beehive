@@ -40,6 +40,20 @@
       "shares": "各專案占比",
       "work_items": "顯示工作事項"
     },
+    "projects": {
+      "load_error": "無法載入專案總覽。",
+      "completed_of": "已完成：{completed} / {total}",
+      "in_progress": "進行中",
+      "overdue": "逾期",
+      "due_this_week": "本週到期",
+      "hours_this_week": "本週預排工時",
+      "not_assigned": "{hours} 小時待指派",
+      "no_work_items": "沒有工作事項",
+      "filter": "依專案名稱篩選",
+      "empty_title": "沒有可顯示的專案",
+      "empty_description": "您參與的專案會顯示在這裡。",
+      "join": "加入 {name}"
+    },
     "form": {
       "edit_title": "編輯預排工時",
       "project": "專案",

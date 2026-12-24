@@ -131,6 +131,10 @@
       "joined": "Rejoint",
       "archived": "Archivé",
       "no_lead": "Aucun responsable"
+    },
+    "join": {
+      "description": "Voulez-vous rejoindre le projet {name} ?",
+      "error": "Impossible de rejoindre le projet"
     }
   },
   "workspace_views": {

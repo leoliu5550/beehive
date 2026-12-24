@@ -15,6 +15,7 @@
     "intake": "Intake",
     "drafts": "Brouillons",
     "planning": "Planification",
-    "team_overview": "Vue d’ensemble de l’équipe"
+    "team_overview": "Vue d’ensemble de l’équipe",
+    "project_overview": "Vue d’ensemble des projets"
   }
 }

@@ -40,6 +40,20 @@
       "shares": "各项目占比",
       "work_items": "显示工作项"
     },
+    "projects": {
+      "load_error": "无法加载项目总览。",
+      "completed_of": "已完成：{completed} / {total}",
+      "in_progress": "进行中",
+      "overdue": "逾期",
+      "due_this_week": "本周到期",
+      "hours_this_week": "本周计划工时",
+      "not_assigned": "{hours} 小时待指派",
+      "no_work_items": "没有工作项",
+      "filter": "按项目名称筛选",
+      "empty_title": "没有可显示的项目",
+      "empty_description": "您参与的项目会显示在这里。",
+      "join": "加入 {name}"
+    },
     "form": {
       "edit_title": "编辑预排工时",
       "project": "项目",

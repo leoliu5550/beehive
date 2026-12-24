@@ -12,6 +12,7 @@ import {
   InboxOutline,
   MembersOutline,
   MultipleStickyOutline,
+  OverviewOutline,
   ProjectsOutline,
   ViewsOutline,
   YourWorkOutline,
@@ -26,6 +27,8 @@ export const getSidebarNavigationItemIcon = (key: string, className: string = ""
       return <InboxOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "projects":
       return <ProjectsOutline className={cn("size-4 flex-shrink-0", className)} />;
+    case "projects_overview":
+      return <OverviewOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "planning":
       return <MembersOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "views":

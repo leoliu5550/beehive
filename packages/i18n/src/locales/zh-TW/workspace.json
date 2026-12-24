@@ -131,6 +131,10 @@
       "joined": "已加入",
       "archived": "已封存",
       "no_lead": "無負責人"
+    },
+    "join": {
+      "description": "您要加入專案「{name}」嗎？",
+      "error": "無法加入專案"
     }
   },
   "workspace_views": {

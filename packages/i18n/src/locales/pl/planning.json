@@ -40,6 +40,20 @@
       "shares": "Udział projektów",
       "work_items": "Pokaż elementy pracy"
     },
+    "projects": {
+      "load_error": "Nie udało się wczytać przeglądu projektów.",
+      "completed_of": "Ukończono: {completed} z {total}",
+      "in_progress": "W toku",
+      "overdue": "Po terminie",
+      "due_this_week": "Termin w tym tygodniu",
+      "hours_this_week": "Zaplanowano w tym tygodniu",
+      "not_assigned": "{hours} godz. nieprzydzielonych",
+      "no_work_items": "Brak elementów pracy",
+      "filter": "Filtruj według nazwy projektu",
+      "empty_title": "Brak projektów do wyświetlenia",
+      "empty_description": "Tutaj pojawiają się projekty, w których bierze się udział.",
+      "join": "Dołącz do: {name}"
+    },
     "form": {
       "edit_title": "Edytuj zaplanowane godziny",
       "project": "Projekt",

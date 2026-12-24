@@ -131,6 +131,10 @@
       "joined": "Participando",
       "archived": "Arquivado",
       "no_lead": "Sem líder"
+    },
+    "join": {
+      "description": "Você quer participar do projeto {name}?",
+      "error": "Não foi possível participar do projeto"
     }
   },
   "workspace_views": {

@@ -40,6 +40,20 @@
       "shares": "Projelerin payı",
       "work_items": "İş öğelerini göster"
     },
+    "projects": {
+      "load_error": "Projelere genel bakış yüklenemedi.",
+      "completed_of": "Tamamlanan: {completed} / {total}",
+      "in_progress": "Devam ediyor",
+      "overdue": "Gecikmiş",
+      "due_this_week": "Bu hafta bitecek",
+      "hours_this_week": "Bu hafta planlanan",
+      "not_assigned": "{hours} sa. atanmadı",
+      "no_work_items": "İş öğesi yok",
+      "filter": "Proje adına göre filtrele",
+      "empty_title": "Gösterilecek proje yok",
+      "empty_description": "Katıldığınız projeler burada görünür.",
+      "join": "Katıl: {name}"
+    },
     "form": {
       "edit_title": "Planlanan saatleri düzenle",
       "project": "Proje",

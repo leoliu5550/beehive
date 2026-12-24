@@ -131,6 +131,10 @@
       "joined": "已加入",
       "archived": "已归档",
       "no_lead": "无负责人"
+    },
+    "join": {
+      "description": "您要加入项目“{name}”吗？",
+      "error": "无法加入项目"
     }
   },
   "workspace_views": {

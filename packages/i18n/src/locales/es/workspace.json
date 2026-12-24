@@ -131,6 +131,10 @@
       "joined": "Unido",
       "archived": "Archivado",
       "no_lead": "Sin líder"
+    },
+    "join": {
+      "description": "¿Desea unirse al proyecto {name}?",
+      "error": "No se pudo unir al proyecto"
     }
   },
   "workspace_views": {

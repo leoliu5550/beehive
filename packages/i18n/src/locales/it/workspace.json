@@ -131,6 +131,10 @@
       "joined": "Iscritto",
       "archived": "Archiviato",
       "no_lead": "Nessun responsabile"
+    },
+    "join": {
+      "description": "Desidera unirsi al progetto {name}?",
+      "error": "Impossibile unirsi al progetto"
     }
   },
   "workspace_views": {

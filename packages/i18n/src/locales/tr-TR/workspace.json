@@ -131,6 +131,10 @@
       "joined": "Katıldı",
       "archived": "Arşivlendi",
       "no_lead": "Lider yok"
+    },
+    "join": {
+      "description": "{name} projesine katılmak istiyor musunuz?",
+      "error": "Projeye katılınamadı"
     }
   },
   "workspace_views": {

@@ -40,6 +40,20 @@
       "shares": "Share of each project",
       "work_items": "Show work items"
     },
+    "projects": {
+      "load_error": "The project overview could not be loaded.",
+      "completed_of": "Completed: {completed} of {total}",
+      "in_progress": "In progress",
+      "overdue": "Overdue",
+      "due_this_week": "Due this week",
+      "hours_this_week": "Planned this week",
+      "not_assigned": "{hours} h not assigned",
+      "no_work_items": "No work items",
+      "filter": "Filter by project name",
+      "empty_title": "No projects to show",
+      "empty_description": "Projects that you take part in appear here.",
+      "join": "Join {name}"
+    },
     "form": {
       "edit_title": "Edit planned hours",
       "project": "Project",

@@ -40,6 +40,20 @@
       "shares": "Aandeel per project",
       "work_items": "Werkitems tonen"
     },
+    "projects": {
+      "load_error": "Het projectoverzicht kon niet worden geladen.",
+      "completed_of": "Voltooid: {completed} van {total}",
+      "in_progress": "In uitvoering",
+      "overdue": "Te laat",
+      "due_this_week": "Deze week verwacht",
+      "hours_this_week": "Deze week gepland",
+      "not_assigned": "{hours} u niet toegewezen",
+      "no_work_items": "Geen werkitems",
+      "filter": "Filteren op projectnaam",
+      "empty_title": "Geen projecten om te tonen",
+      "empty_description": "Projecten waaraan u deelneemt, verschijnen hier.",
+      "join": "Deelnemen aan {name}"
+    },
     "form": {
       "edit_title": "Geplande uren bewerken",
       "project": "Project",

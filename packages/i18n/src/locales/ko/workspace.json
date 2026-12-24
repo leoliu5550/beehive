@@ -131,6 +131,10 @@
       "joined": "참여함",
       "archived": "보관됨",
       "no_lead": "리드 없음"
+    },
+    "join": {
+      "description": "\"{name}\" 프로젝트에 참여하시겠습니까?",
+      "error": "프로젝트에 참여할 수 없습니다"
     }
   },
   "workspace_views": {

@@ -131,6 +131,10 @@
       "joined": "Membru",
       "archived": "Arhivat",
       "no_lead": "Fără lider"
+    },
+    "join": {
+      "description": "Doriți să vă alăturați proiectului {name}?",
+      "error": "Alăturarea la proiect nu a reușit"
     }
   },
   "workspace_views": {

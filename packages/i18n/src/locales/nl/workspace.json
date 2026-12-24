@@ -131,6 +131,10 @@
       "joined": "Lid",
       "archived": "Gearchiveerd",
       "no_lead": "Geen lead"
+    },
+    "join": {
+      "description": "Wilt u deelnemen aan het project {name}?",
+      "error": "Deelnemen aan het project is mislukt"
     }
   },
   "workspace_views": {

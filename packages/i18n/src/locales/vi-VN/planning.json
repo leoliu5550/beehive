@@ -40,6 +40,20 @@
       "shares": "Tỷ lệ của từng dự án",
       "work_items": "Hiển thị mục công việc"
     },
+    "projects": {
+      "load_error": "Không thể tải tổng quan dự án.",
+      "completed_of": "Đã hoàn thành: {completed} trên {total}",
+      "in_progress": "Đang thực hiện",
+      "overdue": "Quá hạn",
+      "due_this_week": "Đến hạn tuần này",
+      "hours_this_week": "Kế hoạch tuần này",
+      "not_assigned": "{hours} giờ chưa phân công",
+      "no_work_items": "Không có mục công việc",
+      "filter": "Lọc theo tên dự án",
+      "empty_title": "Không có dự án để hiển thị",
+      "empty_description": "Các dự án bạn tham gia sẽ hiển thị ở đây.",
+      "join": "Tham gia {name}"
+    },
     "form": {
       "edit_title": "Chỉnh sửa giờ đã lên kế hoạch",
       "project": "Dự án",

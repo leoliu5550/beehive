@@ -131,6 +131,10 @@
       "joined": "Beigetreten",
       "archived": "Archiviert",
       "no_lead": "Keine Leitung"
+    },
+    "join": {
+      "description": "Möchten Sie dem Projekt {name} beitreten?",
+      "error": "Der Beitritt zum Projekt ist fehlgeschlagen"
     }
   },
   "workspace_views": {

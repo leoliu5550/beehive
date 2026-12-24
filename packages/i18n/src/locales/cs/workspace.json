@@ -131,6 +131,10 @@
       "joined": "Připojeno",
       "archived": "Archivováno",
       "no_lead": "Bez vedoucího"
+    },
+    "join": {
+      "description": "Chcete se připojit k projektu {name}?",
+      "error": "K projektu se nepodařilo připojit"
     }
   },
   "workspace_views": {

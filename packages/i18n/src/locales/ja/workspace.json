@@ -131,6 +131,10 @@
       "joined": "参加済み",
       "archived": "アーカイブ済み",
       "no_lead": "リーダーなし"
+    },
+    "join": {
+      "description": "プロジェクト「{name}」に参加しますか？",
+      "error": "プロジェクトに参加できませんでした"
     }
   },
   "workspace_views": {
