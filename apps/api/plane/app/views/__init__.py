@@ -247,6 +247,13 @@ from .gitlab.base import (
     GitlabWorkItemSyncEndpoint,
 )
 
+from .workspace.directory import (
+    ProjectDirectoryEndpoint,
+    WorkspaceDirectoryEndpoint,
+    WorkspaceDirectoryGroupsEndpoint,
+    WorkspaceDirectoryPreviewEndpoint,
+    WorkspaceDirectorySyncEndpoint,
+)
 from .workspace.role import WorkspaceChangesEndpoint, WorkspaceRoleEndpoint, WorkspaceRolesEndpoint
 
 from .resource_booking.base import (

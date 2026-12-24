@@ -7,7 +7,8 @@ from uuid import UUID
 
 # Django imports
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q
+from django.db.models import Count, IntegerField, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
 
 # Third party imports
 from rest_framework import status
@@ -17,10 +18,19 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, Right, allow_permission, can_run_gitlab, has_right
 from plane.app.serializers import WorkspaceChangeSerializer, WorkspaceRoleSerializer
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Workspace, WorkspaceChange, WorkspaceMember, WorkspaceRole
+from plane.db.models import DirectoryGroupRole, Workspace, WorkspaceChange, WorkspaceMember, WorkspaceRole
 from plane.utils.workspace_roles import denied, record_role_change, role_name, role_watchers, user_name
 
-ROLE_KINDS = ("role_created", "role_updated", "role_deleted", "member_role_changed", "project_engineer_changed")
+ROLE_KINDS = (
+    "role_created",
+    "role_updated",
+    "role_deleted",
+    "member_role_changed",
+    "project_engineer_changed",
+    "directory_changed",
+    "directory_project_changed",
+    "directory_members_changed",
+)
 GITLAB_KINDS = ("gitlab_connected", "gitlab_changed", "gitlab_disconnected", "gitlab_mapping_changed")
 CHANGES_PER_PAGE = 20
 
@@ -46,8 +56,17 @@ def name_taken():
 
 class WorkspaceRoleBaseEndpoint(BaseAPIView):
     def roles(self, slug):
+        # Somebody from the directory can have several
+        holders = (
+            WorkspaceMember.objects.filter(
+                Q(custom_role=OuterRef("pk")) | Q(directory_roles=OuterRef("pk")), workspace__slug=slug, is_active=True
+            )
+            .order_by()
+            .values("workspace_id")
+            .annotate(count=Count("id", distinct=True))
+        )
         return WorkspaceRole.objects.filter(workspace__slug=slug).annotate(
-            member_count=Count("members", filter=Q(members__is_active=True, members__deleted_at__isnull=True))
+            member_count=Coalesce(Subquery(holders.values("count"), output_field=IntegerField()), 0)
         )
 
     def answer(self, slug, pk, code=status.HTTP_200_OK):
@@ -121,12 +140,12 @@ class WorkspaceRoleEndpoint(WorkspaceRoleBaseEndpoint):
         with transaction.atomic():
             # Whoever assigns the role locks it too
             role = WorkspaceRole.objects.select_for_update().get(pk=pk, workspace__slug=slug)
-            member_count = WorkspaceMember.objects.filter(custom_role=role).count()
-            if member_count:
+            member_count = self.roles(slug).get(pk=pk).member_count
+            if member_count or DirectoryGroupRole.objects.filter(custom_role=role).exists():
                 return Response(
                     {
                         "code": "ROLE_IN_USE",
-                        "error": "People have this role. Give them another one first.",
+                        "error": "People or groups have this role. Give them another one first.",
                         "member_count": member_count,
                     },
                     status=status.HTTP_409_CONFLICT,

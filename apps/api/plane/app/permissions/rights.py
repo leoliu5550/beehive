@@ -40,16 +40,23 @@ NEEDS = {
 }
 
 
+def custom_roles_of(member):
+    """All of them, custom_role first. Only somebody from the directory can have several."""
+    if member.custom_role is None:
+        return []
+    return list(member.directory_roles.all()) or [member.custom_role]
+
+
 def rights_of_member(member):
     """The rights of a WorkspaceMember, in the order of Right. Select custom_role with it."""
     if member is None or not member.is_active:
         return []
     if member.role == ROLE.ADMIN.value:
         return [right.value for right in Right]
-    role = member.custom_role if member.role == ROLE.MEMBER.value else None
-    if role is None or role.deleted_at:
+    if member.role != ROLE.MEMBER.value:
         return []
-    return [right.value for right in Right if right in role.rights]
+    given = {right for role in custom_roles_of(member) if not role.deleted_at for right in role.rights}
+    return [right.value for right in Right if right in given]
 
 
 def rights_of(user, slug):
@@ -120,6 +127,18 @@ def can_read_gitlab(user, slug, project_id):
 
 def can_run_gitlab(user, slug, project_id):
     return project_role(user, slug, project_id) == ROLE.ADMIN.value or can_set_up_gitlab(user, slug, project_id)
+
+
+def can_map_directory_groups(user, slug, project_id):
+    """Who decides who leads projects, also without being in this one: only the groups let them join"""
+    return Project.objects.filter(pk=project_id, workspace__slug=slug).exists() and has_right(
+        user, slug, Right.PROJECTS_CREATE
+    )
+
+
+def can_read_directory_groups(user, slug, project_id):
+    role = project_role(user, slug, project_id)
+    return (role is not None and role >= ROLE.MEMBER.value) or can_map_directory_groups(user, slug, project_id)
 
 
 def allow_in_project(check):

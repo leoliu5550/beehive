@@ -274,12 +274,20 @@ class ProjectMember(ProjectBaseModel):
     is_active = models.BooleanField(default=True)
     # Sets up GitLab for the project. Beside any role but guest, and never outlives the membership.
     is_system_engineer = models.BooleanField(default=False)
+    # The role is given by groups in Active Directory, not by hand
+    is_from_directory = models.BooleanField(default=False)
+    directory_groups = models.JSONField(default=list)
 
     def save(self, *args, **kwargs):
+        cleared = []
         if self.is_system_engineer and not (self.is_active and self.role >= ROLE.MEMBER.value):
             self.is_system_engineer = False
-            if kwargs.get("update_fields") is not None:
-                kwargs["update_fields"] = [*kwargs["update_fields"], "is_system_engineer"]
+            cleared.append("is_system_engineer")
+        if self.is_from_directory and not self.is_active:
+            self.is_from_directory, self.directory_groups = False, []
+            cleared += ["is_from_directory", "directory_groups"]
+        if cleared and kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = [*kwargs["update_fields"], *cleared]
 
         if self._state.adding and self.member:
             # Get the minimum sort_order for this member in the workspace
@@ -310,6 +318,10 @@ class ProjectMember(ProjectBaseModel):
             models.CheckConstraint(
                 condition=Q(is_system_engineer=False) | Q(is_active=True, role__gte=15),
                 name="project_member_system_engineer_only_as_active_member",
+            ),
+            models.CheckConstraint(
+                condition=Q(is_from_directory=False) | Q(is_active=True),
+                name="project_member_from_directory_only_while_active",
             ),
         ]
         verbose_name = "Project Member"

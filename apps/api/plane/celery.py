@@ -40,6 +40,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.gitlab_sync_task.queue_gitlab_syncs",
         "schedule": crontab(),  # Every minute
     },
+    "check-every-hour-to-sync-directory-groups": {
+        "task": "plane.bgtasks.directory_sync_task.queue_directory_syncs",
+        "schedule": crontab(minute=17),  # Every hour
+    },
     # Occurs once every day
     "check-every-day-to-delete-hard-delete": {
         "task": "plane.bgtasks.deletion_task.hard_delete",

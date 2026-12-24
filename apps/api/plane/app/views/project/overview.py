@@ -18,6 +18,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, Right, allow_permission, has_right
 from plane.db.models import Issue, Project, ProjectMember, ProjectNetwork, StateGroup
+from plane.utils.directory_groups import is_managed_by_directory
 from plane.utils.resource_planning import days_in_range, in_range, open_bookings, project_leads, taken_bookings
 from ..base import BaseAPIView
 
@@ -79,7 +80,8 @@ class WorkspaceProjectsOverviewEndpoint(BaseAPIView):
             .annotate(
                 is_member=Exists(
                     ProjectMember.objects.filter(project_id=OuterRef("id"), member=request.user, is_active=True)
-                )
+                ),
+                is_managed=is_managed_by_directory("id"),
             )
             .select_related("project_lead__avatar_asset")
             .order_by("name")
@@ -104,6 +106,7 @@ class WorkspaceProjectsOverviewEndpoint(BaseAPIView):
                         "logo_props": project.logo_props,
                         "is_member": project.is_member,
                         "can_join": not project.is_member
+                        and not project.is_managed
                         and (may_join_private or project.network == ProjectNetwork.PUBLIC.value),
                         "leads": [
                             {"id": str(user.id), "display_name": user.display_name, "avatar_url": user.avatar_url}

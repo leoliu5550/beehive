@@ -21,6 +21,38 @@ LDAP_CA_CERT_FILE='/certs/company-ca.pem'
 
 If nobody can sign in, `docker compose logs api` shows the cause; the sign-in page does not.
 
+## Roles from Active Directory groups
+
+Beehive can take over who is in the workspace and its projects, and with which role, from groups in Active Directory. It only reads. This is off until a platform admin turns it on, and needs the sign-in above. Other LDAP servers can be used to sign in, but not for this.
+
+What to prepare in Active Directory:
+
+- Groups with the people in them. Their names do not matter, as they are chosen in Beehive. A group can give several roles, and a role can come from several groups. Groups within groups count, and so does the primary group of a person. Distribution groups count like security groups.
+- A group for the platform admins. Whoever sets this up must be in it.
+- A mail address or user principal name for everybody. No two accounts may share it.
+- `LDAP_BASE_DN` must contain the groups and all the people in them.
+- The account in `LDAP_BIND_DN` must be able to read the groups, their members, and `userAccountControl` of the people. It needs no right to write.
+
+The first setup:
+
+1. Sign in with your directory account. Its mail must be that of the platform admin who set up the workspace.
+2. In the workspace settings, choose the groups for each role. The preview shows who would come, change and go. Nothing has changed yet.
+3. Turn it on. From then on, groups can also be chosen for each project, with at least one for its leads.
+
+What happens then:
+
+- Beehive reads the groups every hour, and those of a person when they sign in. A platform admin can start it at any time.
+- People in the groups get an account before they first sign in. They get no email.
+- **Whoever is in no chosen group is removed from the workspace**, also people who were added by hand or have no directory account. The same goes for each project with groups. Projects without groups keep their members, as long as these are in the workspace.
+- Whoever is only in a group of a project becomes a member of the workspace, or a guest if it is a group of guests. A guest of the workspace is a guest in every project.
+- Whoever is disabled or deleted in the directory is removed too, and signed out. If they come back, so do their roles.
+- Roles that come from groups cannot be changed in Beehive. People can still be added by hand, until the next time the groups are read.
+- The last platform admin always stays, so that somebody can repair the groups.
+- If Active Directory cannot be reached or answers only in part, nothing changes.
+- If a chosen group was deleted, what it decided on stays as it is until another group is chosen: for a group of a project, the members of this project; for a group of the workspace, its roles and who is in it. Disabled and deleted accounts are removed all the same. Groups of archived projects are not read.
+
+The page in the workspace settings shows when the groups were last read and what went wrong. `docker compose logs worker` has the details.
+
 ## GitLab issue sync
 
 Each project has its own connection to GitLab, with its own token. A system engineer of the project or a platform admin sets it up in the project's settings. A GitLab server with a public address needs nothing in `apps/api/.env`. For one on a private network:
@@ -42,14 +74,14 @@ Put values in single quotes, as above. Without quotes, `$` and `#` change or cut
 
 ## CA files
 
-The two `*_CA_CERT_FILE` settings are paths inside the containers, so the file on your server has to be mounted there. LDAP needs it in `api`, GitLab in both `api` and `worker`. Create `docker-compose.override.yml` next to `docker-compose.yml`:
+The two `*_CA_CERT_FILE` settings are paths inside the containers, so the file on your server has to be mounted there. LDAP and GitLab need it in both `api` and `worker`. Create `docker-compose.override.yml` next to `docker-compose.yml`:
 
 ```yaml
 services:
   api:
     volumes:
       - /etc/ssl/company-ca.pem:/certs/company-ca.pem:ro
-  worker: # only for GitLab
+  worker:
     volumes:
       - /etc/ssl/company-ca.pem:/certs/company-ca.pem:ro
 ```

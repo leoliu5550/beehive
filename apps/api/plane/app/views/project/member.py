@@ -16,6 +16,8 @@ from django.db.models import Min
 # Module imports
 from .base import BaseViewSet, BaseAPIView
 from plane.app.serializers import (
+    PROJECT_DIRECTORY_FIELDS,
+    PROJECT_MEMBER_FIELDS,
     ProjectMemberSerializer,
     ProjectMemberAdminSerializer,
     ProjectMemberRoleSerializer,
@@ -139,7 +141,7 @@ class ProjectMemberViewSet(BaseViewSet):
             # Who becomes a guest stops being one without a decision about it
             was_engineer = member_id in were_engineers and role >= ROLE.MEMBER.value
             engineers.setdefault(member_id, was_engineer)
-            check_engineer_change(request.user, slug, project_id, was_engineer, engineers[member_id], role)
+            check_engineer_change(request.user, slug, project_id, known, was_engineer, engineers[member_id], role)
             check_lead_change(
                 request.user, workspace, project_id, member_id, known.role if known and known.is_active else None, role
             )
@@ -255,9 +257,13 @@ class ProjectMemberViewSet(BaseViewSet):
             member__member_workspace__is_active=True,
         ).select_related("project", "member", "workspace")
 
+        is_guest = not any(
+            project_member.member_id == request.user.id and project_member.role > ROLE.GUEST.value
+            for project_member in project_members
+        )
         serializer = ProjectMemberRoleSerializer(
             project_members,
-            fields=("id", "member", "role", "is_system_engineer", "original_role", "created_at"),
+            fields=PROJECT_MEMBER_FIELDS if is_guest else (*PROJECT_MEMBER_FIELDS, *PROJECT_DIRECTORY_FIELDS),
             many=True,
         )
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -292,9 +298,7 @@ class ProjectMemberViewSet(BaseViewSet):
         if requesting_project_member.role > ROLE.GUEST.value:
             serializer = ProjectMemberAdminSerializer(project_member)
         else:
-            serializer = ProjectMemberRoleSerializer(
-                project_member, fields=("id", "member", "role", "is_system_engineer", "original_role", "created_at")
-            )
+            serializer = ProjectMemberRoleSerializer(project_member, fields=PROJECT_MEMBER_FIELDS)
 
         return Response(
             _without_personal_fields(serializer.data, project_member, request.user), status=status.HTTP_200_OK
@@ -393,7 +397,9 @@ class ProjectMemberViewSet(BaseViewSet):
             # Who stops being a member stops being one without a decision about it
             was_engineer = project_member.is_system_engineer and stays_member
             if "is_system_engineer" in values:
-                check_engineer_change(request.user, slug, project_id, was_engineer, values["is_system_engineer"], role)
+                check_engineer_change(
+                    request.user, slug, project_id, project_member, was_engineer, values["is_system_engineer"], role
+                )
             check_lead_change(
                 request.user,
                 workspace,
