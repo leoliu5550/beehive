@@ -13,11 +13,7 @@ SPECTACULAR_SETTINGS = {
     # Basic API Information
     # ========================================================================
     "TITLE": "The Beehive REST API",
-    "DESCRIPTION": (
-        "The Beehive REST API\n\n"
-        "Beehive is a modified version of Plane. Plane's quick start guide and API documentation are at "
-        "[developers.plane.so](https://developers.plane.so/api-reference/introduction)."
-    ),
+    "DESCRIPTION": "Read and change the projects, work items and other data of a Beehive workspace.",
     "CONTACT": {
         "name": "Beehive",
         "url": "https://github.com/leoliu5550/beehive",

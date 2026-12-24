@@ -7,7 +7,7 @@ The part of the sync that shows a work item's state in GitLab, and takes it from
 
 GitLab Free only knows open and closed, so a label stands for the state. An issue therefore has a form its state asks
 for: open or closed, with one label or none. Whatever the reason an issue is not in the form of its state, it is put
-in it; only what a person changed in GitLab since the last sync changes the state in Plane.
+in it; only what a person changed in GitLab since the last sync changes the state in Beehive.
 """
 
 # Python imports
@@ -16,7 +16,7 @@ import logging
 # Module imports
 from plane.db.models import GitlabStateLabel, GitlabStateNote, IssueActivity, Label, State
 from plane.utils.gitlab.client import GitlabError
-from plane.utils.gitlab.common import collect_errors, plain_text
+from plane.utils.gitlab.common import APP_NAME, collect_errors, plain_text
 from plane.utils.gitlab.labels import gitlab_label_name
 
 logger = logging.getLogger("plane.worker")
@@ -185,7 +185,7 @@ class StatesMixin:
             return []
 
     def _state_of_new(self, gitlab_issue):
-        """The state for an issue that is new to Plane"""
+        """The state for an issue that is new to Beehive"""
         closed = gitlab_issue["state"] == "closed"
         statuses = self._statuses(self.gitlab_values(gitlab_issue)["labels"])
         fitting = {label_id: state for label_id, state in statuses.items() if is_closed(state) == closed}
@@ -194,7 +194,7 @@ class StatesMixin:
     def _state_change(self, old, gitlab_issue, current, is_changed_in_plane):
         """
         What a person did to the state in GitLab since the last sync: (the state it asks for, what tells who it was),
-        or None. old is what GitLab held then, current the state in Plane.
+        or None. old is what GitLab held then, current the state in Beehive.
         """
         closed = gitlab_issue["state"] == "closed"
         before, now = self._statuses(old["labels"]), self._statuses(self.gitlab_values(gitlab_issue)["labels"])
@@ -255,7 +255,7 @@ class StatesMixin:
     # ---- Who changed it in GitLab
 
     def _who_changed_state(self, reasons, gitlab_issue):
-        """Who made the change _state_change found: (Plane user id or None, name in GitLab), or None when unknown"""
+        """Who made the change _state_change found: (Beehive user id or None, name in GitLab), or None when unknown"""
         for kind, what in reasons:
             if kind == "state":
                 events = self._events(self.client.state_events, gitlab_issue)
@@ -276,10 +276,10 @@ class StatesMixin:
                 return user_id, user["name"]
         return None
 
-    # ---- Who changed it in Plane
+    # ---- Who changed it in Beehive
 
     def _state_note(self, issue, old_state_id):
-        """What to tell GitLab of a state changed in Plane, or None"""
+        """What to tell GitLab of a state changed in Beehive, or None"""
         old = State.all_state_objects.filter(pk=old_state_id, project=self.project).first() if old_state_id else None
         if old is None or issue.state is None:
             return None
@@ -290,7 +290,7 @@ class StatesMixin:
         if author is None and issue.updated_by and not issue.updated_by.is_bot:
             author = issue.updated_by
         names = [plain_text(state.name) or "-" for state in (old, issue.state)]
-        return f"**{self._author_name(author)}** (Plane) changed the state: {names[0]} → {names[1]}"
+        return f"**{self._author_name(author)}** ({APP_NAME}) changed the state: {names[0]} → {names[1]}"
 
     def _add_state_note(self, link, body):
         """Have a note posted. Stored before that, so that it is recognised should the answer be lost."""
@@ -357,7 +357,7 @@ class StatesMixin:
         statuses = self._statuses([label["id"] for label in gitlab_issue["labels"]])
         closed = gitlab_issue["state"] == "closed"
         fitting = {label_id for label_id, state in statuses.items() if is_closed(state) == closed}
-        # A label for a state counts as just added, unless Plane has a newer state. One that contradicts open or
+        # A label for a state counts as just added, unless Beehive has a newer state. One that contradicts open or
         # closed never does: it may be old, and must not close the issue.
         labels = labels | statuses.keys() if is_changed else (labels | statuses.keys()) - fitting
         named = Label.objects.filter(workspace_id=self.project.workspace_id, name__in=plane.get("labels") or [])

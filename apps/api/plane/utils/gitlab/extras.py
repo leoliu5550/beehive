@@ -6,7 +6,7 @@
 The part of the sync that goes beyond an issue's fields and comments: attachments, relations, reactions and parents.
 
 Everything that is synced has a row that links its two sides. What has no row is new, and a row that misses a side
-tells that it was deleted there. That is also how a change in Plane is found, however it was made: none of these
+tells that it was deleted there. That is also how a change in Beehive is found, however it was made: none of these
 reliably touch the work item's updated_at.
 """
 
@@ -40,7 +40,7 @@ from plane.db.models import (
 from plane.db.models.issue import IssueRelationChoices
 from plane.settings.storage import S3Storage
 from plane.utils.gitlab.client import GitlabError, GitlabTooLarge
-from plane.utils.gitlab.common import EXTERNAL_SOURCE, FATAL, collect_errors, plain_text
+from plane.utils.gitlab.common import APP_NAME, APP_NAMES, EXTERNAL_SOURCE, FATAL, collect_errors, plain_text
 from plane.utils.gitlab.emoji import emoji_code, emoji_name
 from plane.utils.gitlab.markdown import linked_uploads, upload_markdown_path
 from plane.utils.path_validator import sanitize_filename
@@ -50,9 +50,9 @@ logger = logging.getLogger("plane.worker")
 ATTACHMENT = FileAsset.EntityTypeContext.ISSUE_ATTACHMENT
 RELATES_TO = IssueRelationChoices.RELATES_TO.value
 
-# The note that stands for an attachment of Plane
+# The note that stands for an attachment of Beehive
 ATTACHMENT_NOTE = re.compile(
-    r"\A\*\*[^\n]*\*\* \(Plane\) attached \[[^\n]*\]\(/uploads/(?P<secret>[0-9a-f]{32})/[^\n]*\)\Z"
+    rf"\A\*\*[^\n]*\*\* \({APP_NAMES}\) attached \[[^\n]*\]\(/uploads/(?P<secret>[0-9a-f]{{32}})/[^\n]*\)\Z"
 )
 
 
@@ -92,7 +92,7 @@ class ExtrasMixin:
 
         # Found from one of the two work items, which is enough
         relations = GitlabRelationSync.objects.filter(issue_sync__project_sync=self.sync)
-        # Plane can hold the same relation once each way round
+        # Beehive can hold the same relation once each way round
         same_pair = Q(issue_sync__issue=OuterRef("issue"), related_issue_sync__issue=OuterRef("related_issue")) | Q(
             issue_sync__issue=OuterRef("related_issue"), related_issue_sync__issue=OuterRef("issue")
         )
@@ -161,7 +161,7 @@ class ExtrasMixin:
     @staticmethod
     def _attachment_notes(link, notes):
         """
-        The ids of the notes that stand for an attachment of Plane, and are not comments. Also those of another
+        The ids of the notes that stand for an attachment of Beehive, and are not comments. Also those of another
         mapping, and those whose id is unknown as GitLab's answer was lost: the file is known before the note.
         """
         rows = GitlabAttachmentSync.objects.filter(
@@ -179,7 +179,7 @@ class ExtrasMixin:
         return found
 
     def _sync_attachments(self, link, gitlab_issue, notes):
-        """notes are all that may be shown in Plane, those that stand for an attachment included"""
+        """notes are all that may be shown in Beehive, those that stand for an attachment included"""
         rows = list(GitlabAttachmentSync.objects.filter(issue_sync=link))
         assets = FileAsset.objects.filter(issue_id=link.issue_id, entity_type=ATTACHMENT, is_uploaded=True)
         assets = {asset.id: asset for asset in assets.select_related("created_by").order_by("created_at")}
@@ -251,7 +251,7 @@ class ExtrasMixin:
         if note_id is None:
             _, _, path = row.upload.partition("/")
             body = (
-                f"**{self._author_name(asset.created_by)}** (Plane) attached "
+                f"**{self._author_name(asset.created_by)}** ({APP_NAME}) attached "
                 f"[{plain_text(asset.attributes.get('name')) or 'file'}]({upload_markdown_path(path)})"
             )
             note_id = self.client.create_note(link.gitlab_project_id, link.gitlab_iid, body)["id"]
@@ -263,7 +263,7 @@ class ExtrasMixin:
 
     @staticmethod
     def _author_name(user):
-        return plain_text((user.display_name or user.first_name) if user else "") or "Plane"
+        return plain_text((user.display_name or user.first_name) if user else "") or APP_NAME
 
     def _receive_attachment(self, link, upload, secret, filename):
         content_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
@@ -277,7 +277,7 @@ class ExtrasMixin:
                 link.gitlab_project_id, secret, filename, max_bytes=settings.FILE_SIZE_LIMIT
             )
         except GitlabTooLarge:
-            row.message = f"{name} is too large to be brought to Plane"
+            row.message = f"{name} is too large to be brought to {APP_NAME}"
             row.save(created_by_id=self.bot_id)
             return
         except FATAL:
@@ -371,13 +371,13 @@ class ExtrasMixin:
                     relation.delete()
             row.delete(soft=False)
         elif row and not here:
-            # Removed in Plane
+            # Removed in Beehive
             if row.link_id:
                 self.client.delete_link(link.gitlab_project_id, link.gitlab_iid, there["issue_link_id"])
             row.delete(soft=False)
         elif there or here:
             if here is None:
-                # The two are already related in another way, and Plane keeps one relation between them
+                # The two are already related in another way, and Beehive keeps one relation between them
                 if relations:
                     return
             link_id = there["issue_link_id"] if there else row.link_id if row else None
@@ -410,7 +410,7 @@ class ExtrasMixin:
     # ---- Reactions
 
     def _sync_reactions(self, link, details, hidden):
-        """hidden are the ids of the notes that may not be shown in Plane"""
+        """hidden are the ids of the notes that may not be shown in Beehive"""
         rows = list(GitlabReactionSync.objects.filter(issue_sync=link))
         comment_links = list(
             GitlabCommentSync.objects.filter(issue_sync=link, comment__isnull=False, comment__deleted_at__isnull=True)
@@ -482,7 +482,7 @@ class ExtrasMixin:
 
     def _sync_reactions_to(self, link, comment_link, live, rows, awards):
         """
-        One issue or comment. live are its reactions in Plane, awards those in GitLab. Returns the awards it has now.
+        One issue or comment. live are its reactions in Beehive, awards those in GitLab. Returns the awards it has now.
         """
         token_user = self.connection.gitlab_user_id
         note_id = comment_link.note_id if comment_link else None
@@ -490,7 +490,7 @@ class ExtrasMixin:
         there = {(user_id, name) for user_id, name in awards}
         live = {reaction.id: reaction for reaction in live}
         names = {reaction.id: emoji_name(reaction.reaction) for reaction in live.values()}
-        # Of people in GitLab, and of people in Plane, for whom the token's user awards
+        # Of people in GitLab, and of people in Beehive, for whom the token's user awards
         received = {(row.gitlab_user_id, row.name): row for row in rows if row.gitlab_user_id is not None}
         sent = {row.reaction_id: row for row in rows if row.gitlab_user_id is None}
         ours = {row.name for row in sent.values() if row.name}
@@ -530,7 +530,7 @@ class ExtrasMixin:
             live[reaction.id], names[reaction.id] = reaction, name
             new.discard(reaction.id)
 
-        # Taken back in Plane and made again, while GitLab has it all along
+        # Taken back in Beehive and made again, while GitLab has it all along
         for (user_id, name), row in received.items():
             if row.reaction_id not in live:
                 actor_id = self._plane_user_id(link.gitlab_project_id, {"id": user_id})
@@ -539,7 +539,7 @@ class ExtrasMixin:
                     self._save_link(row, reaction_id=reaction_id)
                     new.discard(reaction_id)
 
-        # Made in Plane
+        # Made in Beehive
         wanted = {names[reaction_id] for reaction_id in {*new, *sent} if names.get(reaction_id)}
         wanted -= {names[row.reaction_id] for row in sent.values() if row.reaction_id in live and not row.name}
         missing = sorted(name for name in wanted if (token_user, name) not in there)
@@ -549,7 +549,7 @@ class ExtrasMixin:
             name = names[reaction_id]
             self._link_reaction(link, comment_link, live[reaction_id], "" if name in unknown else name)
 
-        # Withdrawn in Plane by everyone who had it
+        # Withdrawn in Beehive by everyone who had it
         for name in sorted(ours - wanted):
             if (token_user, name) in there and (token_user, name) not in received:
                 if not self._wanted_by_another_mapping(link, note_id, name):
@@ -561,7 +561,7 @@ class ExtrasMixin:
         return sorted([user_id, name] for user_id, name in there)
 
     def _wanted_by_another_mapping(self, link, note_id, name):
-        """Whether the same award also stands for someone of another Plane project"""
+        """Whether the same award also stands for someone of another Beehive project"""
         return (
             GitlabReactionSync.objects.filter(
                 issue_sync__gitlab_issue_id=link.gitlab_issue_id,
@@ -578,7 +578,7 @@ class ExtrasMixin:
     # ---- Parents of tasks
 
     def _known_details(self, link, details):
-        """Details as they are stored, where a parent that is not in Plane is none"""
+        """Details as they are stored, where a parent that is not in Beehive is none"""
         parent = details.get("parent")
         known = {key: value for key, value in details.items() if key != "parent"}
         if parent:
@@ -594,7 +594,7 @@ class ExtrasMixin:
         return known
 
     def _sync_parent(self, link, parent):
-        """Make the parent GitLab names the parent in Plane, if that changed since the last sync"""
+        """Make the parent GitLab names the parent in Beehive, if that changed since the last sync"""
         old = link.gitlab_details.get("parent")
         if parent == old:
             return

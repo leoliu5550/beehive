@@ -44,7 +44,7 @@ class Command(BaseCommand):
                 raise CommandError("Machine signature is required")
 
             instance = Instance.objects.create(
-                instance_name="Plane Community Edition",
+                instance_name="Beehive",
                 instance_id=secrets.token_hex(12),
                 current_version=current_version,
                 last_checked_at=timezone.now(),

@@ -123,6 +123,14 @@ class TestConnection:
         again = session_client.post(connection_url, {"url": URL, "token": TOKEN}, format="json")
         assert again.status_code == 400
 
+    @pytest.mark.parametrize("web_url, host", [(None, "beehive.invalid"), (URL, "gitlab.example.com")])
+    def test_the_bots_email_is_of_this_server_or_of_none(
+        self, session_client, gitlab, connection_url, settings, web_url, host
+    ):
+        settings.WEB_URL = web_url
+        session_client.post(connection_url, {"url": URL, "token": TOKEN}, format="json")
+        assert GitlabConnection.objects.get().actor.email.endswith(f"@{host}")
+
     @pytest.mark.parametrize(
         "data",
         [

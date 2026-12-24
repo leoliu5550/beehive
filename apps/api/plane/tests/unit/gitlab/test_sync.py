@@ -385,7 +385,7 @@ class TestEdits:
 
     def test_conflict_later_edit_in_gitlab_wins(self, gitlab, run, linked, activity):
         issue, gitlab_issue = linked
-        edit(issue, name="Plane")
+        edit(issue, name="Beehive")
         gitlab.edit(gitlab_issue, title="GitLab")
         run()
         issue.refresh_from_db()
@@ -395,10 +395,10 @@ class TestEdits:
     def test_conflict_later_edit_in_plane_wins(self, gitlab, run, linked, activity):
         issue, gitlab_issue = linked
         gitlab.edit(gitlab_issue, title="GitLab")
-        edit(issue, name="Plane")
+        edit(issue, name="Beehive")
         run()
         issue.refresh_from_db()
-        assert issue.name == gitlab_issue["title"] == "Plane"
+        assert issue.name == gitlab_issue["title"] == "Beehive"
         assert_at_rest(gitlab, run, activity)
 
     def test_state_that_already_agrees_is_kept(self, gitlab, run, linked, project):
@@ -421,7 +421,7 @@ class TestEdits:
         gitlab.failing.clear()
         gitlab.writes.clear()
         assert run() == []
-        # The converted text that was pulled is not taken for an edit made in Plane
+        # The converted text that was pulled is not taken for an edit made in Beehive
         assert gitlab.writes == [("update_issue", 100, {"due_date": "2027-01-01"})]
         assert gitlab_issue["description"] == "a\n\n\n<b>raw</b>"
 
@@ -627,15 +627,15 @@ class TestComments:
         comment = comment_on(issue, "<p>Hello</p>", create_user)
         assert run() == []
         (note,) = gitlab.all_notes[gitlab_issue["id"]].values()
-        assert note["body"] == "**Te st  all** (Plane)\n\nHello"
+        assert note["body"] == "**Te st  all** (Beehive)\n\nHello"
         assert_at_rest(gitlab, run, activity)
 
         comment.comment_html = "<p>Edited</p>"
         comment.save()
         touch(issue)
         run()
-        assert note["body"].endswith("(Plane)\n\nEdited")
-        gitlab.edit(note, body="**Te st  all** (Plane)\n\nEdited in GitLab")
+        assert note["body"].endswith("(Beehive)\n\nEdited")
+        gitlab.edit(note, body="**Te st  all** (Beehive)\n\nEdited in GitLab")
         gitlab.edit(gitlab_issue)
         run()
         comment.refresh_from_db()
@@ -680,7 +680,7 @@ class TestComments:
         comment = comment_on(issue, "<p>Hello</p>", create_user)
         run()
         (note,) = gitlab.all_notes[gitlab_issue["id"]].values()
-        comment.comment_html = "<p>Plane</p>"
+        comment.comment_html = "<p>Beehive</p>"
         comment.save()
         gitlab.edit(note, body="GitLab")
         touch(issue)
@@ -871,7 +871,7 @@ def test_mentions(gitlab, run, new_work_item, alice, create_user):
 
 
 def test_token_user_is_not_taken_for_someone_else(gitlab, run, linked):
-    """A note the token's user wrote in GitLab, rather than one posted for a Plane user"""
+    """A note the token's user wrote in GitLab, rather than one posted for a Beehive user"""
     issue, gitlab_issue = linked
     gitlab.add_note(gitlab_issue, "By hand", author=TOKEN_USER)
     run()

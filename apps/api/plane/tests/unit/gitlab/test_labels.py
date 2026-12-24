@@ -432,7 +432,7 @@ class TestDeletedInGitlab:
         del gitlab.all_labels[there["id"]]
         assert run(full=True) == []
         assert names() == {"app only"}
-        # Nor does deleting it in Plane meanwhile
+        # Nor does deleting it in Beehive meanwhile
         assert gitlab.writes == []
         gitlab.gitlab_projects[100], gitlab.all_labels[there["id"]] = archived, there
         assert_at_rest(gitlab, run, activity)

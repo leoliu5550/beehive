@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Converts between the HTML of Plane's editor and GitLab's Markdown"""
+"""Converts between the HTML of Beehive's editor and GitLab's Markdown"""
 
 # Python imports
 import mimetypes
@@ -180,7 +180,7 @@ def _normalize(soup, lift_all_images=False):
 def html_to_markdown(html, upload_asset=None, mention=None, project_url=""):
     """
     upload_asset(asset id) returns the GitLab path of an image of the editor, or None.
-    mention(user id) returns the text a mention of a Plane user becomes.
+    mention(user id) returns the text a mention of a Beehive user becomes.
     project_url is the address of the GitLab project, which upload paths are made relative to.
     """
     soup = BeautifulSoup(html or "", "html.parser")
@@ -212,7 +212,7 @@ def _convert(soup, upload_asset=None, mention=None, project_url=""):
 def _content_of(html, project_url="", is_gitlabs=False):
     """
     The Markdown of each block, without what the editor drops on its own: two texts with the same say the same.
-    is_gitlabs is for HTML straight from GitLab's Markdown. What Plane has no place for is left out of it.
+    is_gitlabs is for HTML straight from GitLab's Markdown. What Beehive has no place for is left out of it.
     """
     soup = BeautifulSoup(html or "", "html.parser")
     for link in soup.find_all("a"):
@@ -245,7 +245,7 @@ def _content_of(html, project_url="", is_gitlabs=False):
 
 
 def is_same_content(html, other):
-    """Whether two descriptions of Plane are the same text to GitLab, however different their HTML is"""
+    """Whether two descriptions of Beehive are the same text to GitLab, however different their HTML is"""
     return html == other or _content_of(html) == _content_of(other)
 
 
@@ -266,13 +266,13 @@ def _source_blocks(markdown, project_url):
 
 def keep_source(source, markdown, project_url=""):
     """
-    The Markdown of an edited text, with the blocks nobody edited as they were written in GitLab. Plane knows no raw
+    The Markdown of an edited text, with the blocks nobody edited as they were written in GitLab. Beehive knows no raw
     HTML, for example, and writes lists and tables in its own way.
     """
     source, markdown = (source or "").replace("\r\n", "\n"), markdown or ""
     old_lines, new_lines = source.split("\n"), markdown.split("\n")
     old, new = _source_blocks(source, project_url), _source_blocks(markdown, project_url)
-    # One block of GitLab can be several in Plane, when there is an image in it
+    # One block of GitLab can be several in Beehive, when there is an image in it
     old_contents = [(content, index) for index, block in enumerate(old) for content in block[2]]
     new_contents = [(content, index) for index, block in enumerate(new) for content in block[2]]
     matcher = SequenceMatcher(None, [content for content, _ in old_contents], [content for content, _ in new_contents])

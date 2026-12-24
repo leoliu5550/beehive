@@ -44,7 +44,7 @@ ATTACHMENT = FileAsset.EntityTypeContext.ISSUE_ATTACHMENT
 
 
 def rows():
-    """Everything the sync writes in Plane, to tell whether a run wrote something"""
+    """Everything the sync writes in Beehive, to tell whether a run wrote something"""
     models = (Issue, IssueComment, FileAsset, IssueRelation, IssueReaction, CommentReaction)
     links = (GitlabAttachmentSync, GitlabRelationSync, GitlabReactionSync)
     return [sorted(model.objects.values_list("pk", "updated_at")) for model in (*models, *links)]
@@ -130,7 +130,7 @@ def pair(gitlab, run, linked, project):
 
 @pytest.fixture
 def second_mapping(mapping, workspace):
-    """Another Plane project with the same GitLab group"""
+    """Another Beehive project with the same GitLab group"""
     project = Project.objects.create(name="Second", identifier="SEC", workspace=workspace)
     State.objects.create(project=project, name="Todo", group="unstarted", default=True)
     second = GitlabProjectSync.objects.create(
@@ -235,7 +235,7 @@ class TestAttachmentsFromPlane:
         asset = attach(issue, alice)
         assert run() == []
         (note,) = notes_of(gitlab, gitlab_issue)
-        assert note.startswith("**alice.plane** (Plane) attached [plan.pdf](/uploads/")
+        assert note.startswith("**alice.plane** (Beehive) attached [plan.pdf](/uploads/")
         assert not IssueComment.objects.exists() and len(attachments_of(issue)) == 1
         assert_at_rest(gitlab, run)
         asset.delete()
@@ -259,7 +259,7 @@ class TestAttachmentsFromPlane:
         assert run() == []
         assert len(attachments_of(issue)) == 1 and notes_of(gitlab, gitlab_issue) == []
         assert_at_rest(gitlab, run)
-        # Deleting it in Plane as well finds no note
+        # Deleting it in Beehive as well finds no note
         attachments_of(issue)[0].delete()
         assert run() == []
         assert_at_rest(gitlab, run)
@@ -657,7 +657,7 @@ class TestTasks:
         issue = Issue.objects.get(name="Task")
         assert issue.parent.name == "Parent"
         assert_at_rest(gitlab, run)
-        # Changed in Plane, it stays so while GitLab's does not change
+        # Changed in Beehive, it stays so while GitLab's does not change
         Issue.objects.filter(pk=issue.pk).update(parent=None, updated_at=timezone.now())
         assert run() == []
         issue.refresh_from_db()

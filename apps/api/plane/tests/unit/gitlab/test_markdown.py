@@ -176,7 +176,7 @@ ASSET = "11111111-1111-4111-8111-111111111111"
 UPLOAD = f"/uploads/{SECRET}/pic.png"
 P = 'class="editor-paragraph-block" data-id="1"'
 
-# (GitLab's Markdown, what Plane's editor makes of its HTML)
+# (GitLab's Markdown, what Beehive's editor makes of its HTML)
 IN_THE_EDITOR = {
     "nested list": (
         "1. one\n2. two\n   - nested\n\n* a\n* b",

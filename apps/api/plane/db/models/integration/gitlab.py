@@ -21,7 +21,7 @@ class GitlabConnection(BaseModel):
     token = models.TextField(blank=True)
     gitlab_user_id = models.BigIntegerField()
     gitlab_username = models.CharField(max_length=255)
-    # Bot that owns what GitLab users without a Plane account write
+    # Bot that owns what GitLab users without a Beehive account write
     actor = models.ForeignKey("db.User", on_delete=models.CASCADE, related_name="gitlab_connections")
 
     class Meta:
@@ -42,7 +42,7 @@ class GitlabConnection(BaseModel):
 
 
 class GitlabProjectSync(ProjectBaseModel):
-    """Maps a Plane project to a GitLab project, or to every project of a group"""
+    """Maps a Beehive project to a GitLab project, or to every project of a group"""
 
     class SourceType(models.TextChoices):
         PROJECT = "project", "Project"
@@ -54,7 +54,7 @@ class GitlabProjectSync(ProjectBaseModel):
     source_path = models.CharField(max_length=1024)
     # Where new work items go unless a routing label says otherwise
     default_gitlab_project_id = models.BigIntegerField()
-    # Every member of the Plane project could read them, so they are left out by default
+    # Every member of the Beehive project could read them, so they are left out by default
     include_confidential = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     # GitLab issues updated before this have been read
@@ -110,7 +110,7 @@ class GitlabIssueSync(ProjectBaseModel):
     # In seconds, for display. GitLab holds the real ones.
     time_estimate = models.BigIntegerField(default=0)
     time_spent = models.BigIntegerField(default=0)
-    # When Plane last wrote them. What a sync had read before then is out of date.
+    # When Beehive last wrote them. What a sync had read before then is out of date.
     time_written_at = models.DateTimeField(null=True)
 
     class Meta:
@@ -162,7 +162,7 @@ class GitlabAttachmentSync(ProjectBaseModel):
     is_from_plane = models.BooleanField()
     # "<project id>/<secret>/<file name>". Empty when the file was not sent to GitLab.
     upload = models.TextField(blank=True)
-    # The note that shows an attachment of Plane in GitLab. Null with an upload when posting it was not confirmed.
+    # The note that shows an attachment of Beehive in GitLab. Null with an upload when posting it was not confirmed.
     note_id = models.BigIntegerField(null=True)
     # Why the file was skipped, until that has been reported
     message = models.TextField(blank=True)
@@ -215,7 +215,7 @@ class GitlabRelationSync(ProjectBaseModel):
 class GitlabReactionSync(ProjectBaseModel):
     """
     Links a reaction to an award in GitLab. Each award of someone in GitLab has a row, and so does each reaction
-    made in Plane, where all of one emoji stand behind a single award of the token's user.
+    made in Beehive, where all of one emoji stand behind a single award of the token's user.
     """
 
     issue_sync = models.ForeignKey(GitlabIssueSync, on_delete=models.CASCADE, related_name="reaction_syncs")
@@ -227,7 +227,7 @@ class GitlabReactionSync(ProjectBaseModel):
     reaction_id = models.UUIDField(db_index=True)
     # GitLab's name of the emoji. Empty when it has none.
     name = models.CharField(max_length=255, blank=True)
-    # Who awarded it in GitLab. Null for a reaction made in Plane.
+    # Who awarded it in GitLab. Null for a reaction made in Beehive.
     gitlab_user_id = models.BigIntegerField(null=True)
 
     class Meta:
@@ -276,11 +276,11 @@ class GitlabLabelSync(ProjectBaseModel):
     # "project" or "group", and its id. While unknown, the label is neither changed nor taken for deleted.
     owner_type = models.CharField(max_length=20, blank=True)
     owner_id = models.BigIntegerField(null=True)
-    # Of a group above the source, so never changed from Plane
+    # Of a group above the source, so never changed from Beehive
     is_inherited = models.BooleanField(default=False)
-    # Stands for a state, so it is no label in Plane
+    # Stands for a state, so it is no label in Beehive
     is_status = models.BooleanField(default=False)
-    # An inherited label that was deleted in Plane, where it does not come back
+    # An inherited label that was deleted in Beehive, where it does not come back
     is_dismissed = models.BooleanField(default=False)
     gitlab_name = models.CharField(max_length=255)
     gitlab_color = models.CharField(max_length=255, blank=True)
@@ -304,7 +304,7 @@ class GitlabLabelSync(ProjectBaseModel):
 
 
 class GitlabStateNote(ProjectBaseModel):
-    """A note in GitLab that tells who changed the state in Plane"""
+    """A note in GitLab that tells who changed the state in Beehive"""
 
     issue_sync = models.ForeignKey(GitlabIssueSync, on_delete=models.CASCADE, related_name="state_notes")
     # Null until posting it was confirmed

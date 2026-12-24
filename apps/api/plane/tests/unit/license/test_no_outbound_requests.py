@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Nothing reports to Plane, or contacts any other server, unless the owner has set that up."""
+"""Nothing reports usage, or contacts any other server, unless the owner has set that up."""
 
 # Python imports
 import importlib.util
