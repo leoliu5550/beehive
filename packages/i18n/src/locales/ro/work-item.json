@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# vot negativ} few {# voturi negative} other {# de voturi negative}}",
       "no_upvotes": "Încă nu există voturi pozitive",
       "no_downvotes": "Încă nu există voturi negative"
+    },
+    "gitlab": {
+      "issue": "Tichet",
+      "open": "Deschideți în GitLab",
+      "time_estimate": "Timp estimat",
+      "time_spent": "Timp petrecut",
+      "edit_estimate": "Editați timpul estimat",
+      "add_time_spent": "Adăugați timp petrecut",
+      "estimate_hint": "Lăsați gol pentru a elimina estimarea.",
+      "time_spent_hint": "Începeți cu semnul minus pentru a scădea timp.",
+      "duration_invalid": "Introduceți o durată precum {example}, folosind mo, w, d, h și m."
     }
   },
   "sub_work_item": {

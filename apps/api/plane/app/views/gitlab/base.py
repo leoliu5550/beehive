@@ -11,24 +11,29 @@ from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.db import transaction
 from django.http import JsonResponse
+from django.utils import timezone
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, allow_permission
+from plane.app.permissions import ROLE, allow_permission, issue_hidden_from_guest
 from plane.app.serializers import (
     GitlabConnectionSerializer,
     GitlabConnectionWriteSerializer,
     GitlabProjectSyncSerializer,
     GitlabProjectSyncWriteSerializer,
+    GitlabTimeWriteSerializer,
+    GitlabWorkItemSerializer,
 )
-from plane.bgtasks.gitlab_sync_task import sync_gitlab_mapping
+from plane.bgtasks.gitlab_sync_task import active_mappings, sync_gitlab_mapping
 from plane.db.models import (
     BotTypeEnum,
     GitlabConnection,
+    GitlabIssueSync,
     GitlabProjectSync,
+    Issue,
     Project,
     ProjectMember,
     User,
@@ -259,6 +264,7 @@ class GitlabProjectSyncEndpoint(BaseAPIView):
             "default_gitlab_project_id": default_id,
             "include_confidential": values["include_confidential"],
             "is_active": values["is_active"],
+            "gitlab_project_ids": [gitlab_project["id"] for gitlab_project in gitlab_projects],
             "last_error": "",
         }
         with transaction.atomic():
@@ -289,3 +295,87 @@ class GitlabProjectSyncRunEndpoint(BaseAPIView):
             return error_response("The sync is turned off")
         sync_gitlab_mapping.delay(str(mapping.id))
         return Response(status=status.HTTP_202_ACCEPTED)
+
+
+class GitlabWorkItemEndpoint(BaseAPIView):
+    """The GitLab issue of a work item, and the time tracked there"""
+
+    def _link(self, slug, project_id, issue_id):
+        """The work item's link, if there is one that is in use"""
+        # Not found if there is no such work item
+        Issue.objects.get(pk=issue_id, workspace__slug=slug, project_id=project_id)
+        link = (
+            GitlabIssueSync.objects.filter(
+                issue_id=issue_id,
+                project_sync__in=active_mappings().filter(project_id=project_id).exclude(connection__token=""),
+                is_deleted_in_gitlab=False,
+                # Nothing is known of it before
+                synced_at__isnull=False,
+            )
+            .select_related("project_sync__connection")
+            .first()
+        )
+        if link is None or link.gitlab_project_id not in link.project_sync.gitlab_project_ids:
+            return None
+        if link.is_confidential and not link.project_sync.include_confidential:
+            return None
+        return link
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
+    def get(self, request, slug, project_id, issue_id):
+        link = self._link(slug, project_id, issue_id)
+        if issue_hidden_from_guest(request, slug, project_id, issue_id):
+            return Response({"error": "You are not allowed to view this issue"}, status=status.HTTP_403_FORBIDDEN)
+        return json_or_null(GitlabWorkItemSerializer(link).data if link else None)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    def patch(self, request, slug, project_id, issue_id):
+        link = self._link(slug, project_id, issue_id)
+        serializer = GitlabTimeWriteSerializer(data=request.data)
+        if not serializer.is_valid():
+            return error_response(first_error(serializer.errors))
+        if link is None:
+            return error_response("The work item is not linked to a GitLab issue")
+        time_estimate = serializer.validated_data.get("time_estimate")
+        add_time_spent = serializer.validated_data.get("add_time_spent")
+        client = client_of(link.project_sync.connection)
+        issue = (link.gitlab_project_id, link.gitlab_iid)
+        try:
+            gitlab_issue = client.issue(*issue)
+        except GitlabError as e:
+            return error_response(str(e))
+        if gitlab_issue.get("confidential") and not link.project_sync.include_confidential:
+            return error_response("The work item is not linked to a GitLab issue")
+        if add_time_spent and gitlab_issue["time_stats"]["total_time_spent"] + add_time_spent < 0:
+            self._store(link, gitlab_issue["time_stats"])
+            return error_response("The time spent cannot go below 0")
+
+        stats, error, is_logged = None, None, False
+        try:
+            # First, as it is the one GitLab may still refuse: someone else can have changed the total
+            if add_time_spent:
+                stats = client.add_time_spent(*issue, add_time_spent)
+                is_logged = True
+            if time_estimate is not None:
+                stats = client.set_time_estimate(*issue, time_estimate)
+        except GitlabError as e:
+            # Or they would log it once more
+            error = f"The time spent was saved, but not the estimate. {e}" if is_logged else str(e)
+            try:
+                # It may have worked and only the answer was lost
+                stats = client.issue(*issue)["time_stats"]
+            except GitlabError:
+                pass
+        if stats:
+            self._store(link, stats)
+        if error:
+            return error_response(error)
+        return Response(GitlabWorkItemSerializer(link).data, status=status.HTTP_200_OK)
+
+    @staticmethod
+    def _store(link, stats):
+        """Keep what GitLab holds. A sync that is running does not overwrite it; see GitlabSyncer._store_time."""
+        link.time_estimate, link.time_spent = stats["time_estimate"] or 0, stats["total_time_spent"] or 0
+        GitlabIssueSync.objects.filter(pk=link.pk).update(
+            time_estimate=link.time_estimate, time_spent=link.time_spent, time_written_at=timezone.now()
+        )

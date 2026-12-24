@@ -16,9 +16,9 @@ import { DescriptionVersionsRoot } from "@/components/core/description-versions"
 import { DescriptionInput } from "@/components/editor/rich-text/description-input";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
-import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
 import useReloadConfirmations from "@/hooks/use-reload-confirmation";
+import { useWorkItemCreatorName } from "@/hooks/use-user-details";
 // plane web components
 import { IssueTypeSwitcher } from "@/components/issues/issue-type-switcher";
 // plane web hooks
@@ -55,7 +55,6 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
     issue: { getIssueById },
   } = useIssueDetail();
 
-  const { getUserDetails } = useMember();
   // reload confirmation
   const { setShowAlert } = useReloadConfirmations(isSubmitting === "submitting");
 
@@ -72,6 +71,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
 
   // derived values
   const issue = issueId ? getIssueById(issueId) : undefined;
+  const createdByName = useWorkItemCreatorName(issue);
 
   if (!issue || !issue.project_id) return <></>;
 
@@ -134,11 +134,10 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
           fileAssetType={EFileAssetType.ISSUE_DESCRIPTION}
           initialValue={issueDescription}
           key={issue.id}
-          onSubmit={async (value, isMigrationUpdate) => {
+          onSubmit={async (value) => {
             if (!issue.id || !issue.project_id) return;
             await issueOperations.update(workspaceSlug, issue.project_id, issue.id, {
               description_html: value.description_html,
-              ...(isMigrationUpdate ? { skip_activity: "true" } : {}),
             });
           }}
           setIsSubmitting={(value) => setIsSubmitting(value)}
@@ -163,7 +162,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
             className="shrink-0"
             entityInformation={{
               createdAt: issue.created_at ? new Date(issue.created_at) : new Date(),
-              createdByDisplayName: getUserDetails(issue.created_by ?? "")?.display_name ?? "",
+              createdByDisplayName: createdByName,
               id: issueId,
               isRestoreDisabled: disabled || isArchived,
             }}

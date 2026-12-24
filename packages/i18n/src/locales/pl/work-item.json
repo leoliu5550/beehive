@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# głos przeciw} few {# głosy przeciw} many {# głosów przeciw} other {# głosu przeciw}}",
       "no_upvotes": "Brak głosów za",
       "no_downvotes": "Brak głosów przeciw"
+    },
+    "gitlab": {
+      "issue": "Zgłoszenie",
+      "open": "Otwórz w GitLab",
+      "time_estimate": "Szacowany czas",
+      "time_spent": "Poświęcony czas",
+      "edit_estimate": "Edytuj szacowany czas",
+      "add_time_spent": "Dodaj poświęcony czas",
+      "estimate_hint": "Pozostaw puste, aby usunąć oszacowanie.",
+      "time_spent_hint": "Zacznij od znaku minus, aby odjąć czas.",
+      "duration_invalid": "Wprowadź czas trwania, na przykład {example}, używając mo, w, d, h i m."
     }
   },
   "sub_work_item": {

@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# phiếu chống} other {# phiếu chống}}",
       "no_upvotes": "Chưa có phiếu thuận nào",
       "no_downvotes": "Chưa có phiếu chống nào"
+    },
+    "gitlab": {
+      "issue": "Issue",
+      "open": "Mở trong GitLab",
+      "time_estimate": "Thời gian ước tính",
+      "time_spent": "Thời gian đã dùng",
+      "edit_estimate": "Chỉnh sửa thời gian ước tính",
+      "add_time_spent": "Thêm thời gian đã dùng",
+      "estimate_hint": "Để trống để xóa ước tính.",
+      "time_spent_hint": "Bắt đầu bằng dấu trừ để trừ bớt thời gian.",
+      "duration_invalid": "Nhập khoảng thời gian như {example}, dùng mo, w, d, h và m."
     }
   },
   "sub_work_item": {

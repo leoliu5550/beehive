@@ -22,12 +22,13 @@ import { calculateTimeAgo, cn, renderFormattedDate } from "@plane/utils";
 // components
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
+import { GitlabWorkItemProperties } from "@/components/gitlab/work-item-properties";
 import { IssueParentSelectRoot } from "@/components/issues/parent-select-root";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
-import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
+import { useWorkItemCreatorName } from "@/hooks/use-user-details";
 // local imports
 import { IssueCycleSelect } from "./cycle-select";
 import { IssueLabel } from "./label";
@@ -63,14 +64,12 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
   const {
     issue: { getIssueById },
   } = useIssueDetail();
-  const { getUserDetails } = useMember();
   // derived values
   const issue = getIssueById(issueId);
+  const createdByName = useWorkItemCreatorName(issue);
   if (!issue) return null;
 
   const projectDetails = getProjectById(issue.project_id);
-  const createdByDetails = getUserDetails(issue.created_by);
-  const createdByName = createdByDetails?.display_name?.includes("-intake") ? "Plane" : createdByDetails?.display_name;
   const hasProjectStructureProperties = !!projectDetails?.cycle_view || !!projectDetails?.module_view;
 
   const auditRows = [
@@ -177,6 +176,14 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
             </IssueDetailSidebarGroup>
           </>
         )}
+
+        <GitlabWorkItemProperties
+          key={issueId}
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          issueId={issueId}
+          disabled={disabled}
+        />
       </div>
 
       {auditRows.length > 0 && (

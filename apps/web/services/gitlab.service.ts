@@ -12,6 +12,8 @@ import type {
   TGitlabProjectSyncPayload,
   TGitlabSource,
   TGitlabSourceType,
+  TGitlabWorkItem,
+  TGitlabWorkItemPayload,
 } from "@plane/types";
 import { APIService } from "@/services/api.service";
 
@@ -99,6 +101,27 @@ export class GitlabService extends APIService {
   async runProjectSync(workspaceSlug: string, projectId: string): Promise<void> {
     return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/run/`)
       .then(() => undefined)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async getWorkItem(workspaceSlug: string, projectId: string, issueId: string): Promise<TGitlabWorkItem | null> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${issueId}/gitlab/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async updateWorkItem(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string,
+    data: TGitlabWorkItemPayload
+  ): Promise<TGitlabWorkItem> {
+    return this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${issueId}/gitlab/`, data)
+      .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;
       });

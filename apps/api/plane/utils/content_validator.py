@@ -121,6 +121,7 @@ ATTRIBUTES = {
         "aspectRatio",
         "aspectratio",
         "src",
+        "alt",
         "alignment",
         "status",
     },

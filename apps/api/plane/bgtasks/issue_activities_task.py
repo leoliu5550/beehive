@@ -1650,6 +1650,10 @@ def issue_activity(
 
         if issue_id is not None and issue:
             queue_gitlab_push(project_id=project_id, issue_id=issue_id, actor_id=actor_id)
+        elif type.startswith("comment_reaction."):
+            # Comes without the work item, which only its activity knows
+            for activity in issue_activities:
+                queue_gitlab_push(project_id=project_id, issue_id=activity.issue_id, actor_id=actor_id)
 
         return
     except Exception as e:

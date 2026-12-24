@@ -12,7 +12,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TDescriptionVersion } from "@plane/types";
 import { calculateTimeAgo, cn } from "@plane/utils";
 // hooks
-import { useMember } from "@/hooks/store/use-member";
+import { useUserDetails } from "@/hooks/use-user-details";
 // local imports
 import { DescriptionVersionsDropdownItem } from "./dropdown-item";
 import type { TDescriptionVersionEntityInformation } from "./root";
@@ -26,13 +26,12 @@ type Props = {
 
 export const DescriptionVersionsDropdown = observer(function DescriptionVersionsDropdown(props: Props) {
   const { disabled, entityInformation, onVersionClick, versions } = props;
-  // store hooks
-  const { getUserDetails } = useMember();
   // derived values
   const latestVersion = versions?.[0];
+  const latestVersionOwner = useUserDetails(latestVersion?.owned_by, latestVersion?.owned_by_detail);
   const lastUpdatedAt = latestVersion?.created_at ?? entityInformation.createdAt;
   const lastUpdatedByUserDisplayName = latestVersion?.owned_by
-    ? getUserDetails(latestVersion?.owned_by)?.display_name
+    ? latestVersionOwner?.display_name
     : entityInformation.createdByDisplayName;
   // translation
   const { t } = useTranslation();
@@ -57,7 +56,7 @@ export const DescriptionVersionsDropdown = observer(function DescriptionVersions
           </span>
           <p className="text-caption-sm-regular">
             {t("description_versions.last_edited_by")}{" "}
-            <span className="font-medium">{lastUpdatedByUserDisplayName ?? t("common.deactivated_user")}</span>{" "}
+            <span className="font-medium">{lastUpdatedByUserDisplayName || t("common.deactivated_user")}</span>{" "}
             {calculateTimeAgo(lastUpdatedAt)}
           </p>
         </div>

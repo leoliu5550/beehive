@@ -8,4 +8,6 @@ export enum CORE_EDITOR_META {
   SKIP_FILE_DELETION = "skipFileDeletion",
   INTENTIONAL_DELETION = "intentionalDeletion",
   ADD_TO_HISTORY = "addToHistory",
+  // The editor brought a document into its own form, nobody edited it: see `isNormalization`
+  NORMALIZATION = "normalization",
 }

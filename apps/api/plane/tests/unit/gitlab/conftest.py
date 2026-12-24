@@ -4,6 +4,7 @@
 
 import itertools
 from datetime import timedelta
+from urllib.parse import quote
 
 import pytest
 from django.utils import timezone
@@ -21,7 +22,7 @@ from plane.db.models.state import DEFAULT_STATES
 from plane.license.utils.encryption import encrypt_data
 from plane.tests.factories import UserFactory
 from plane.utils.gitlab import sync
-from plane.utils.gitlab.client import GitlabError
+from plane.utils.gitlab.client import GitlabError, GitlabTooLarge
 from plane.utils.gitlab.sync import GitlabSyncer
 
 TOKEN_USER = {"id": 1, "username": "sync-token", "name": "Sync Token"}
@@ -47,7 +48,14 @@ class FakeGitlab:
         self.all_milestones = []
         self.gitlab_members = [TOKEN_USER, ALICE, STRANGER]
         self.files = {}
+        # {(issue id, note id or None): {(user id, name)}}
+        self.all_awards = {}
+        # {link id: (issue id, issue id, type)}
+        self.all_links = {}
+        self.parents = {}
         self.writes = []
+        # Requests about a single issue
+        self.reads = []
         self.failing = {}
         self.ids = itertools.count(1000)
 
@@ -70,6 +78,7 @@ class FakeGitlab:
             "issue_type": "issue",
             "author": ALICE,
             "updated_at": timezone.now().isoformat(),
+            "time_stats": {"time_estimate": 0, "total_time_spent": 0},
             **values,
         }
         self.all_issues[issue["id"]] = issue
@@ -92,6 +101,34 @@ class FakeGitlab:
         self.all_notes[issue["id"]][note["id"]] = note
         self.edit(issue)
         return note
+
+    def award(self, issue, name, user=ALICE, note=None):
+        """Leaves the dates alone, as GitLab does"""
+        self.all_awards.setdefault((issue["id"], note and note["id"]), set()).add((user["id"], name))
+
+    def withdraw(self, issue, name, user=ALICE, note=None):
+        self.all_awards[(issue["id"], note and note["id"])].remove((user["id"], name))
+
+    def awards_of(self, issue, note=None):
+        return self.all_awards.get((issue["id"], note and note["id"]), set())
+
+    def link(self, one, other, kind="relates_to"):
+        link_id = next(self.ids)
+        self.all_links[link_id] = (one["id"], other["id"], kind)
+        self.edit(one)
+        self.edit(other)
+        return link_id
+
+    def unlink(self, link_id):
+        one, other, _ = self.all_links.pop(link_id)
+        self.edit(self.all_issues[one])
+        self.edit(self.all_issues[other])
+
+    def upload_file(self, name, content=b"content", project_id=100):
+        """Returns the Markdown of a link to it"""
+        secret = f"{next(self.ids):032x}"
+        self.files[(project_id, secret, name)] = content
+        return f"[{name}](/uploads/{secret}/{quote(name)})"
 
     # --- The client
     def _write(self, name, *args):
@@ -122,7 +159,63 @@ class FakeGitlab:
             if updated_after is None or issue["updated_at"] >= updated_after.isoformat():
                 yield self._listed(issue)
 
+    def source(self, source_type, source_id):
+        return {"id": source_id, "full_path": "group"}
+
+    def _details(self, issue):
+        def awards(note_id):
+            return sorted([user_id, name] for user_id, name in self.all_awards.get((issue["id"], note_id), ()))
+
+        notes = {str(note_id): awards(note_id) for note_id in self.all_notes[issue["id"]] if awards(note_id)}
+        found = {"awards": awards(None), "notes": notes, "parent": self.parents.get(issue["id"])}
+        return {key: value for key, value in found.items() if value}
+
+    def issue_details(self, project_path, iid):
+        (project_id,) = [p["id"] for p in self.gitlab_projects.values() if p["path_with_namespace"] == project_path]
+        self.reads.append("issue_details")
+        return self._details(self._find(project_id, iid))
+
+    def all_issue_details(self, source_type, path):
+        return {issue["id"]: self._details(issue) for issue in self.all_issues.values()}
+
+    def links(self, project_id, iid):
+        self.reads.append("links")
+        issue_id, found = self._find(project_id, iid)["id"], []
+        for link_id, (one, other, kind) in self.all_links.items():
+            if issue_id in (one, other):
+                partner = self.all_issues[other if issue_id == one else one]
+                found.append({**partner, "issue_link_id": link_id, "link_type": kind})
+        return found
+
+    def create_link(self, project_id, iid, target_project_id, target_iid):
+        self._write("create_link")
+        one, other = self._find(project_id, iid), self._find(target_project_id, target_iid)
+        pair = {one["id"], other["id"]}
+        if self.parents.get(one["id"]) == other["id"] or self.parents.get(other["id"]) == one["id"]:
+            return None
+        if any({first, second} == pair for first, second, _ in self.all_links.values()):
+            return None
+        return self.link(one, other)
+
+    def delete_link(self, project_id, iid, link_id):
+        self._write("delete_link", link_id)
+        self.unlink(link_id)
+
+    def add_award(self, project_id, iid, note_id, name):
+        self._write("add_award", name)
+        if name == "unknown_to_this_version":
+            return False
+        issue = self._find(project_id, iid)
+        self.award(issue, name, TOKEN_USER, note_id and {"id": note_id})
+        return True
+
+    def remove_award(self, project_id, iid, note_id, name, user_id):
+        self._write("remove_award", name)
+        assert user_id == TOKEN_USER["id"]
+        self.withdraw(self._find(project_id, iid), name, TOKEN_USER, note_id and {"id": note_id})
+
     def issue(self, project_id, iid):
+        self.reads.append("issue")
         return self._listed(self._find(project_id, iid))
 
     def own_issues(self, project_id, created_after):
@@ -155,6 +248,7 @@ class FakeGitlab:
         return self._apply(self._find(project_id, iid), data)
 
     def notes(self, project_id, iid):
+        self.reads.append("notes")
         return [dict(note) for note in self.all_notes[self._find(project_id, iid)["id"]].values()]
 
     def create_note(self, project_id, iid, body):
@@ -169,6 +263,8 @@ class FakeGitlab:
 
     def delete_note(self, project_id, iid, note_id):
         self._write("delete_note", note_id)
+        if note_id not in self.all_notes[self._find(project_id, iid)["id"]]:
+            raise GitlabError("GitLab answered 404", status_code=404)
         del self.all_notes[self._find(project_id, iid)["id"]][note_id]
 
     def milestones(self, project_id):
@@ -185,8 +281,13 @@ class FakeGitlab:
         self.files[(project_id, secret, filename)] = content
         return {"url": f"/uploads/{secret}/{filename}"}
 
-    def download_upload(self, project_id, secret, filename):
-        return self.files[(project_id, secret, filename)]
+    def download_upload(self, project_id, secret, filename, max_bytes=None):
+        if (project_id, secret, filename) not in self.files:
+            raise GitlabError("GitLab answered 404", status_code=404)
+        content = self.files[(project_id, secret, filename)]
+        if max_bytes and len(content) > max_bytes:
+            raise GitlabTooLarge("The GitLab response is too large")
+        return content
 
 
 @pytest.fixture
@@ -251,7 +352,8 @@ def run(gitlab, mapping):
     """Sync the mapping once, as the task does. Returns the errors."""
 
     def run_once(full=False):
-        return GitlabSyncer(GitlabProjectSync.objects.get(pk=mapping.pk)).run(full=full)
+        syncer = GitlabSyncer(GitlabProjectSync.objects.get(pk=mapping.pk))
+        return syncer.run(full=full, details=syncer.read_all_details() if full else None)
 
     return run_once
 

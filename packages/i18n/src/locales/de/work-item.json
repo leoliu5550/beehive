@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# Runterstimme} other {# Runterstimmen}}",
       "no_upvotes": "Noch keine Hochstimmen",
       "no_downvotes": "Noch keine Runterstimmen"
+    },
+    "gitlab": {
+      "issue": "Issue",
+      "open": "In GitLab öffnen",
+      "time_estimate": "Geschätzte Zeit",
+      "time_spent": "Aufgewendete Zeit",
+      "edit_estimate": "Geschätzte Zeit bearbeiten",
+      "add_time_spent": "Aufgewendete Zeit hinzufügen",
+      "estimate_hint": "Leer lassen, um die Schätzung zu entfernen.",
+      "time_spent_hint": "Mit einem Minuszeichen beginnen, um Zeit abzuziehen.",
+      "duration_invalid": "Geben Sie eine Dauer wie {example} ein, mit mo, w, d, h und m."
     }
   },
   "sub_work_item": {

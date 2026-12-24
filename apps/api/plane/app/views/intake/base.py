@@ -42,6 +42,7 @@ from plane.app.serializers import (
     IntakeIssueSerializer,
     IntakeIssueDetailSerializer,
     IssueDescriptionVersionDetailSerializer,
+    with_user_detail,
 )
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import INTAKE_ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
@@ -298,7 +299,7 @@ class IntakeIssueViewSet(BaseViewSet):
                 is_creating=True,
             )
             intake_issue = (
-                IntakeIssue.objects.select_related("issue")
+                IntakeIssue.objects.select_related("issue__created_by__avatar_asset")
                 .prefetch_related("issue__labels", "issue__assignees")
                 .annotate(
                     label_ids=Coalesce(
@@ -414,7 +415,10 @@ class IntakeIssueViewSet(BaseViewSet):
                     "description_json": issue_data.get("description_json", issue.description_json),
                 }
 
-            issue_current_instance = json.dumps(IssueDetailSerializer(issue).data, cls=DjangoJSONEncoder)
+            issue_current_instance = json.dumps(
+                IssueDetailSerializer(issue, fields=IssueDetailSerializer.Meta.snapshot_fields).data,
+                cls=DjangoJSONEncoder,
+            )
 
             issue_serializer = IssueCreateSerializer(
                 issue, data=issue_data, partial=True, context={"project_id": project_id, "allow_triage_state": True}
@@ -482,7 +486,7 @@ class IntakeIssueViewSet(BaseViewSet):
 
         # Fetch and return the updated intake issue
         intake_issue = (
-            IntakeIssue.objects.select_related("issue")
+            IntakeIssue.objects.select_related("issue__created_by__avatar_asset")
             .prefetch_related("issue__labels", "issue__assignees")
             .annotate(
                 label_ids=Coalesce(
@@ -514,7 +518,7 @@ class IntakeIssueViewSet(BaseViewSet):
         intake_id = Intake.objects.filter(workspace__slug=slug, project_id=project_id).first()
         project = Project.objects.get(pk=project_id)
         intake_issue = (
-            IntakeIssue.objects.select_related("issue")
+            IntakeIssue.objects.select_related("issue__created_by__avatar_asset")
             .prefetch_related("issue__labels", "issue__assignees")
             .annotate(
                 label_ids=Coalesce(
@@ -583,7 +587,7 @@ class IntakeWorkItemDescriptionVersionEndpoint(BaseAPIView):
         datetime_fields = ["created_at", "updated_at"]
         paginated_data = user_timezone_converter(paginated_data, datetime_fields, timezone)
 
-        return paginated_data
+        return with_user_detail(paginated_data, "owned_by")
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def get(self, request, slug, project_id, work_item_id, pk=None):

@@ -8,6 +8,8 @@ import { NodeSelection } from "@tiptap/pm/state";
 import React, { useRef, useState, useCallback, useLayoutEffect, useEffect } from "react";
 // plane imports
 import { cn } from "@plane/utils";
+// helpers
+import { markAsNormalization } from "@/helpers/normalization";
 // local imports
 import { ECustomImageAttributeNames } from "../types";
 import type { Pixel, TCustomImageAttributes, TCustomImageSize } from "../types";
@@ -79,6 +81,25 @@ export function CustomImageBlock(props: CustomImageBlockProps) {
     [updateAttributes]
   );
 
+  // The size of an image that had none, or only a part of it, follows from showing it: nobody edited the document
+  const initializeSize = useCallback(
+    (newSize: TCustomImageSize) => {
+      try {
+        const pos = getPos();
+        if (pos === undefined) return;
+        editor.commands.command(({ tr }) => {
+          const currentNode = tr.doc.nodeAt(pos);
+          if (!currentNode) return false;
+          markAsNormalization(tr).setNodeMarkup(pos, undefined, { ...currentNode.attrs, ...newSize });
+          return true;
+        });
+      } catch (error) {
+        console.error("Failed to update attributes while initializing the size of an image:", error);
+      }
+    },
+    [editor, getPos]
+  );
+
   const handleImageLoad = useCallback(() => {
     const img = imageRef.current;
     if (!img) return;
@@ -112,26 +133,20 @@ export function CustomImageBlock(props: CustomImageBlockProps) {
         aspectRatio: aspectRatioCalculated,
       };
       setSize(initialComputedSize);
-      updateAttributesSafely(
-        initialComputedSize,
-        "Failed to update attributes while initializing an image for the first time:"
-      );
+      initializeSize(initialComputedSize);
     } else {
       // as the aspect ratio in not stored for old images, we need to update the attrs
       // or if aspectRatioCalculated from the image's width and height doesn't match stored aspectRatio then also we'll update the attrs
       if (!nodeAspectRatio || nodeAspectRatio !== aspectRatioCalculated) {
         setSize((prevSize) => {
           const newSize = { ...prevSize, aspectRatio: aspectRatioCalculated };
-          updateAttributesSafely(
-            newSize,
-            "Failed to update attributes while initializing images with width but no aspect ratio:"
-          );
+          initializeSize(newSize);
           return newSize;
         });
       }
     }
     setInitialResizeComplete(true);
-  }, [nodeWidth, updateAttributesSafely, editorContainer, nodeAspectRatio, setEditorContainer]);
+  }, [nodeWidth, initializeSize, editorContainer, nodeAspectRatio, setEditorContainer]);
 
   // for real time resizing
   useLayoutEffect(() => {
@@ -235,6 +250,7 @@ export function CustomImageBlock(props: CustomImageBlockProps) {
         "ml-[100%] -translate-x-full": nodeAlignment === "right",
       })}
     >
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the mouse selects the block; the image inside speaks for itself */}
       <div
         ref={containerRef}
         className="group/image-component relative inline-block max-w-full"
@@ -333,6 +349,7 @@ export function CustomImageBlock(props: CustomImageBlockProps) {
                 }
               )}
             />
+            {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a drag handle for the pointer only, with no keyboard equivalent a role could promise */}
             <div
               className={cn(
                 "absolute bottom-0 size-4 translate-y-1/2 rounded-full border-2 border-white bg-accent-primary transition-opacity duration-100 ease-in-out",

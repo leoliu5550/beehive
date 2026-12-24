@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {反対票 #件} other {反対票 #件}}",
       "no_upvotes": "まだ賛成票はありません",
       "no_downvotes": "まだ反対票はありません"
+    },
+    "gitlab": {
+      "issue": "イシュー",
+      "open": "GitLab で開く",
+      "time_estimate": "見積もり時間",
+      "time_spent": "作業時間",
+      "edit_estimate": "見積もり時間を編集",
+      "add_time_spent": "作業時間を追加",
+      "estimate_hint": "空欄にすると見積もり時間が削除されます。",
+      "time_spent_hint": "先頭にマイナス記号を付けると時間を差し引けます。",
+      "duration_invalid": "{example} のように、mo、w、d、h、m を使って時間を入力してください。"
     }
   },
   "sub_work_item": {

@@ -18,6 +18,7 @@ from ..base import BaseAPIView
 from plane.app.serializers import (
     IssueVersionDetailSerializer,
     IssueDescriptionVersionDetailSerializer,
+    with_user_detail,
 )
 from plane.app.permissions import allow_permission, issue_hidden_from_guest, ROLE
 from plane.utils.global_paginator import paginate
@@ -88,7 +89,7 @@ class WorkItemDescriptionVersionEndpoint(BaseAPIView):
         datetime_fields = ["created_at", "updated_at"]
         paginated_data = user_timezone_converter(paginated_data, datetime_fields, timezone)
 
-        return paginated_data
+        return with_user_detail(paginated_data, "owned_by")
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def get(self, request, slug, project_id, work_item_id, pk=None):

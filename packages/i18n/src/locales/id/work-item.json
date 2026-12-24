@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# suara turun} other {# suara turun}}",
       "no_upvotes": "Belum ada suara naik",
       "no_downvotes": "Belum ada suara turun"
+    },
+    "gitlab": {
+      "issue": "Issue",
+      "open": "Buka di GitLab",
+      "time_estimate": "Perkiraan waktu",
+      "time_spent": "Waktu yang dihabiskan",
+      "edit_estimate": "Sunting perkiraan waktu",
+      "add_time_spent": "Tambah waktu yang dihabiskan",
+      "estimate_hint": "Kosongkan untuk menghapus perkiraan.",
+      "time_spent_hint": "Awali dengan tanda minus untuk mengurangi waktu.",
+      "duration_invalid": "Masukkan durasi seperti {example}, menggunakan mo, w, d, h, dan m."
     }
   },
   "sub_work_item": {

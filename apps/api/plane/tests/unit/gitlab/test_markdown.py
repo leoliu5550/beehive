@@ -7,7 +7,13 @@ import re
 import pytest
 from bs4 import BeautifulSoup
 
-from plane.utils.gitlab.markdown import html_to_markdown, markdown_to_html
+from plane.utils.gitlab.markdown import (
+    html_to_markdown,
+    is_same_content,
+    keep_source,
+    linked_uploads,
+    markdown_to_html,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -154,3 +160,152 @@ def test_images_are_imported_from_this_project_only():
 def test_other_uploads_link_to_gitlab():
     html = markdown_to_html(f"[log](/uploads/{SECRET}/log.txt)", project_url=PROJECT_URL)
     assert f'href="{PROJECT_URL}/uploads/{SECRET}/log.txt"' in html
+
+
+def test_linked_uploads():
+    text = (
+        f"[a](/uploads/{SECRET}/a%20b.pdf) ![film]({PROJECT_URL}/uploads/{SECRET}/film.mp4) "
+        f"![no type](/uploads/{SECRET}/image) [again](/uploads/{SECRET}/a%20b.pdf)\n\n"
+        f"`[code](/uploads/{SECRET}/code.pdf)` [other](https://elsewhere.example.com/uploads/{SECRET}/c.pdf)"
+    )
+    assert linked_uploads(text, PROJECT_URL) == [(SECRET, "a b.pdf"), (SECRET, "film.mp4")]
+    assert linked_uploads(None, PROJECT_URL) == linked_uploads("text") == []
+
+
+ASSET = "11111111-1111-4111-8111-111111111111"
+UPLOAD = f"/uploads/{SECRET}/pic.png"
+P = 'class="editor-paragraph-block" data-id="1"'
+
+# (GitLab's Markdown, what Plane's editor makes of its HTML)
+IN_THE_EDITOR = {
+    "nested list": (
+        "1. one\n2. two\n   - nested\n\n* a\n* b",
+        f'<ol class="tight" data-id="2"><li data-id="3"><p {P}>one</p></li><li><p {P}>two<br></p><ul><li>'
+        f"<p {P}>nested</p></li></ul></li></ol><ul><li><p {P}>a</p></li><li><p {P}>b</p></li></ul><p {P}></p>",
+    ),
+    "tasks": (
+        "* [x] done\n* [ ] todo",
+        '<ul class="not-prose" data-type="taskList"><li data-checked="true" data-type="taskItem"><label>'
+        f'<input type="checkbox" checked="checked"><span></span></label><div><p {P}>done</p></div></li>'
+        '<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label>'
+        f"<div><p {P}>todo</p></div></li></ul>",
+    ),
+    "table": (
+        "| a | b |\n|:--|---|\n| 1 | `x\\|y` |",
+        f'<table data-id="2"><tbody><tr style=""><th colspan="1" colwidth="150"><p {P}>a</p></th><th><p {P}>b</p></th>'
+        f'</tr><tr><td><p {P}>1</p></td><td><p {P}><code spellcheck="false">x|y</code></p></td></tr></tbody></table>',
+    ),
+    "rule": (
+        "Title\n===\n> quoted\n***\nend",
+        f'<h1 data-id="2">Title</h1><blockquote data-id="3"><p {P}>quoted</p></blockquote>'
+        f'<div class="py-4 border-strong-1" data-type="horizontalRule"><div></div></div><p {P}>end</p>',
+    ),
+    "line breaks": (
+        "line one\nline two\\\nline three",
+        f"<p {P}>line one<br>line two<br>line three</p>",
+    ),
+    "file": (
+        f"see [report.txt](/uploads/{SECRET}/report.txt)",
+        f'<p {P}>see <a href="{PROJECT_URL}/uploads/{SECRET}/report.txt" target="_blank">report.txt</a></p>',
+    ),
+    "image": (
+        f"see ![pic]({UPLOAD}){{width=300}} there",
+        f'<p {P}>see </p><image-component src="{ASSET}" alt="pic" width="237px" height="80px" id="{ASSET}" '
+        f'aspectratio="3" alignment="left" status="pending"></image-component><p {P}> there</p>',
+    ),
+    "raw html": (
+        "<details><summary>S</summary>\n\ninner\n\n</details>",
+        f"<p {P}>&lt;details&gt;&lt;summary&gt;S&lt;/summary&gt;</p><p {P}>inner</p><p {P}>&lt;/details&gt;</p>",
+    ),
+    "link title": (
+        '[a](https://example.com "T") and [b][1]\n\n[1]: https://example.com/b',
+        f'<p {P}><a href="https://example.com">a</a> and <a href="https://example.com/b">b</a></p>',
+    ),
+}
+in_the_editor = pytest.mark.parametrize("markdown, html", IN_THE_EDITOR.values(), ids=IN_THE_EDITOR)
+
+
+def to_html(markdown):
+    return markdown_to_html(markdown, import_upload=lambda secret, name: ASSET, project_url=PROJECT_URL)
+
+
+def to_gitlab(source, html):
+    markdown = html_to_markdown(html, upload_asset=lambda asset_id: UPLOAD, project_url=PROJECT_URL)
+    return keep_source(source, markdown, PROJECT_URL)
+
+
+@in_the_editor
+def test_what_the_editor_does_to_a_text_is_not_an_edit(markdown, html):
+    assert to_html(markdown) != html
+    assert is_same_content(to_html(markdown), html)
+
+
+@in_the_editor
+def test_blocks_nobody_edited_stay_as_they_were_written(markdown, html):
+    assert to_gitlab(markdown, html) == markdown
+    before, _, addresses = markdown.partition("\n\n[1]:")
+    edited = to_gitlab(markdown, f"<p>first</p>{html}<p>last</p>")
+    assert edited == f"first\n\n{before}\n\nlast" + (f"\n\n[1]:{addresses}" if addresses else "")
+
+
+@pytest.mark.parametrize(
+    "html, other",
+    [
+        ("<p>a</p>", "<p>b</p>"),
+        ("<p>a</p>", "<p><strong>a</strong></p>"),
+        ("<p>a<br>b</p>", "<p>a</p><p>b</p>"),
+        ("<p>a<br>b</p>", "<p>a<br><br>b</p>"),
+        ("<p>a &lt;b&gt;</p>", "<p>a b</p>"),
+        ("<ul><li>a</li><li>b</li></ul>", "<ul><li>a<ul><li>b</li></ul></li></ul>"),
+        ("<ul><li>a</li></ul>", "<ol><li>a</li></ol>"),
+        ("<pre><code>a\nb</code></pre>", "<pre><code>a\n\nb</code></pre>"),
+        (f'<image-component src="{ASSET}"></image-component>', "<p></p>"),
+        (
+            '<mention-component entity_identifier="1"></mention-component>',
+            '<mention-component entity_identifier="2"></mention-component>',
+        ),
+        (
+            '<ul data-type="taskList"><li data-type="taskItem" data-checked="true">a</li></ul>',
+            '<ul data-type="taskList"><li data-type="taskItem" data-checked="false">a</li></ul>',
+        ),
+    ],
+)
+def test_an_edit_is_an_edit(html, other):
+    assert not is_same_content(html, other)
+
+
+def test_only_the_edited_block_is_rewritten():
+    source = "Title\n===\n* a\n* b\n\n<b>raw</b>\n\n***\n| a |\n|--|"
+    html = (
+        "<h1>Title</h1><ul><li><p>a</p></li><li><p>c</p></li></ul><p>&lt;b&gt;raw&lt;/b&gt;</p>"
+        '<div data-type="horizontalRule"><div></div></div><table><tbody><tr><th><p>a</p></th></tr></tbody></table>'
+    )
+    assert to_gitlab(source, html) == "Title\n===\n\n- a\n- c\n\n<b>raw</b>\n\n***\n| a |\n|--|"
+
+
+def test_blocks_are_not_kept_where_they_would_mean_something_else():
+    # After a list, indented code is a part of it
+    markdown = to_gitlab("text\n\n    code", "<ul><li><p>text</p></li></ul><pre><code>code</code></pre>")
+    assert markdown == "- text\n\n```\ncode\n```"
+
+
+def test_a_kept_block_cannot_run_a_quick_action():
+    assert to_gitlab("one\n/close", "<p>one<br>/close</p><p>two</p>") == "one  \n\\/close\n\ntwo"
+    assert "\n/close" not in to_gitlab("[a][1]\n\n[1]:\n/close", '<p><a href="/close">a</a></p>')
+
+
+def test_image_text_is_kept_and_cannot_break_out():
+    markdown = f"![a \\] \\[b\\](x) \\`c]({UPLOAD})"
+    html = to_html(markdown)
+    assert BeautifulSoup(html, "html.parser").find("image-component")["alt"] == "a ] [b](x) `c"
+    assert html_to_markdown(html, upload_asset=lambda asset_id: UPLOAD) == markdown
+
+
+def test_only_uploads_of_this_project_become_relative():
+    other = f"https://elsewhere.example.com/uploads/{SECRET}/a.txt"
+    html = f'<p><a href="{PROJECT_URL}/uploads/{SECRET}/a.txt">a</a> <a href="{other}">b</a></p>'
+    assert html_to_markdown(html, project_url=PROJECT_URL) == f"[a](/uploads/{SECRET}/a.txt) [b]({other})"
+
+
+def test_a_block_of_invisible_text():
+    assert to_gitlab("\u00a0\n\n* a", "<ul><li><p>a</p></li></ul><p>b</p>") == "* a\n\nb"

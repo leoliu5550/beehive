@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# vote contre} many {# votes contre} other {# votes contre}}",
       "no_upvotes": "Pas encore de vote pour",
       "no_downvotes": "Pas encore de vote contre"
+    },
+    "gitlab": {
+      "issue": "Ticket",
+      "open": "Ouvrir dans GitLab",
+      "time_estimate": "Temps estimé",
+      "time_spent": "Temps passé",
+      "edit_estimate": "Modifier le temps estimé",
+      "add_time_spent": "Ajouter du temps passé",
+      "estimate_hint": "Laissez vide pour supprimer l’estimation.",
+      "time_spent_hint": "Commencez par un signe moins pour soustraire du temps.",
+      "duration_invalid": "Saisissez une durée comme {example}, avec mo, w, d, h et m."
     }
   },
   "sub_work_item": {

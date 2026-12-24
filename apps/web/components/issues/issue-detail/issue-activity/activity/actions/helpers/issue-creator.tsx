@@ -26,8 +26,9 @@ export function IssueCreatorDisplay(props: TIssueUser) {
 
   return (
     <>
-      {customUserName ? (
-        <span className="text-primary">{customUserName || "Plane"}</span>
+      {customUserName || activity.actor_detail?.is_bot ? (
+        // A bot is not a workspace member, so it has no profile page
+        <span className="text-primary">{customUserName || activity.actor_detail?.display_name}</span>
       ) : (
         <Link
           href={`/${activity?.workspace_detail?.slug}/profile/${activity?.actor_detail?.id}`}

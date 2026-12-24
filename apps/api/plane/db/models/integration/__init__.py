@@ -9,5 +9,13 @@ from .github import (
     GithubIssueSync,
     GithubCommentSync,
 )
-from .gitlab import GitlabCommentSync, GitlabConnection, GitlabIssueSync, GitlabProjectSync
+from .gitlab import (
+    GitlabAttachmentSync,
+    GitlabCommentSync,
+    GitlabConnection,
+    GitlabIssueSync,
+    GitlabProjectSync,
+    GitlabReactionSync,
+    GitlabRelationSync,
+)
 from .slack import SlackProjectSync

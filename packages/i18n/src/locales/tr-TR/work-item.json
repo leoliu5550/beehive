@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# olumsuz oy} other {# olumsuz oy}}",
       "no_upvotes": "Henüz olumlu oy yok",
       "no_downvotes": "Henüz olumsuz oy yok"
+    },
+    "gitlab": {
+      "issue": "Konu",
+      "open": "GitLab'da aç",
+      "time_estimate": "Tahmini süre",
+      "time_spent": "Harcanan süre",
+      "edit_estimate": "Tahmini süreyi düzenle",
+      "add_time_spent": "Harcanan süre ekle",
+      "estimate_hint": "Tahmini kaldırmak için boş bırakın.",
+      "time_spent_hint": "Süre çıkarmak için eksi işaretiyle başlayın.",
+      "duration_invalid": "mo, w, d, h ve m kullanarak {example} gibi bir süre girin."
     }
   },
   "sub_work_item": {

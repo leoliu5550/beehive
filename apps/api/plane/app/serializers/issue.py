@@ -960,13 +960,17 @@ class IssueDetailSerializer(IssueSerializer):
     description_html = serializers.CharField()
     is_subscribed = serializers.BooleanField(read_only=True)
     is_intake = serializers.BooleanField(read_only=True)
+    # Someone who is not a member, such as a bot, is not in the web app's list of members
+    created_by_detail = UserLiteSerializer(read_only=True, source="created_by")
 
     class Meta(IssueSerializer.Meta):
-        fields = IssueSerializer.Meta.fields + [
+        # What the activity log compares an edit with
+        snapshot_fields = IssueSerializer.Meta.fields + [
             "description_html",
             "is_subscribed",
             "is_intake",
         ]
+        fields = snapshot_fields + ["created_by_detail"]
         read_only_fields = fields
 
 

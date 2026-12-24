@@ -20,10 +20,10 @@ import { DescriptionInput } from "@/components/editor/rich-text/description-inpu
 import { IssueTypeSwitcher } from "@/components/issues/issue-type-switcher";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
-import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
 import useReloadConfirmations from "@/hooks/use-reload-confirmation";
 import useSize from "@/hooks/use-window-size";
+import { useWorkItemCreatorName } from "@/hooks/use-user-details";
 // services
 import { WorkItemVersionService } from "@/services/issue";
 // local imports
@@ -60,7 +60,6 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
   const { t } = useTranslation();
   const windowSize = useSize();
   const { data: currentUser } = useUser();
-  const { getUserDetails } = useMember();
   const {
     issue: { getIssueById, getIsFetchingIssueDetails },
     peekIssue,
@@ -68,6 +67,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
   const { setShowAlert } = useReloadConfirmations(isSubmitting === "submitting");
   // derived values
   const issue = issueId ? getIssueById(issueId) : undefined;
+  const createdByName = useWorkItemCreatorName(issue);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -175,11 +175,10 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
               fileAssetType={EFileAssetType.ISSUE_DESCRIPTION}
               initialValue={issue.description_html}
               key={issue.id}
-              onSubmit={async (value, isMigrationUpdate) => {
+              onSubmit={async (value) => {
                 if (!issue.id || !issue.project_id) return;
                 await issueOperations.update(workspaceSlug, issue.project_id, issue.id, {
                   description_html: value.description_html,
-                  ...(isMigrationUpdate ? { skip_activity: "true" } : {}),
                 });
               }}
               projectId={issue.project_id}
@@ -205,7 +204,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
               className="shrink-0"
               entityInformation={{
                 createdAt: issue.created_at ? new Date(issue.created_at) : new Date(),
-                createdByDisplayName: getUserDetails(issue.created_by ?? "")?.display_name ?? "",
+                createdByDisplayName: createdByName,
                 id: issueId,
                 isRestoreDisabled: !isEditable || isArchived,
               }}

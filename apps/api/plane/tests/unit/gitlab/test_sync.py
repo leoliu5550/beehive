@@ -448,6 +448,52 @@ class TestEdits:
         assert labels_of(issue) == {"quick"}
 
 
+class TestDescriptionsTheEditorRewrote:
+    """The editor saves its own form of a text, which nobody edited"""
+
+    SOURCE = "* a\n* b\n\n***\n\n<b>raw</b>"
+    IN_THE_EDITOR = (
+        '<ul data-id="1"><li><p data-id="2">a</p></li><li><p>b</p></li></ul>'
+        '<div data-type="horizontalRule"><div></div></div><p>&lt;b&gt;raw&lt;/b&gt;</p>'
+    )
+
+    @pytest.fixture
+    def pair(self, gitlab, run, project):
+        gitlab_issue = gitlab.add_issue(description=self.SOURCE)
+        assert run() == []
+        return Issue.objects.get(project=project), gitlab_issue
+
+    def test_is_not_pushed(self, gitlab, run, pair, activity):
+        issue, gitlab_issue = pair
+        edit(issue, description_html=self.IN_THE_EDITOR)
+        assert run() == []
+        assert gitlab.writes == []
+        assert gitlab_issue["description"] == self.SOURCE
+        assert_at_rest(gitlab, run, activity)
+
+    def test_does_not_win_over_an_edit_in_gitlab(self, gitlab, run, pair):
+        issue, gitlab_issue = pair
+        gitlab.edit(gitlab_issue, description="Edited in GitLab")
+        edit(issue, description_html=self.IN_THE_EDITOR)
+        assert run() == []
+        issue.refresh_from_db()
+        assert issue.description_html == "<p>Edited in GitLab</p>"
+        assert gitlab.writes == []
+
+    def test_another_field_is_pushed_without_it(self, gitlab, run, pair):
+        issue, _ = pair
+        edit(issue, description_html=self.IN_THE_EDITOR, name="Renamed")
+        assert run() == []
+        assert gitlab.writes == [("update_issue", 100, {"title": "Renamed"})]
+
+    def test_an_edit_changes_only_its_own_block(self, gitlab, run, pair, activity):
+        issue, gitlab_issue = pair
+        edit(issue, description_html=self.IN_THE_EDITOR + "<p>more</p>")
+        assert run() == []
+        assert gitlab_issue["description"] == f"{self.SOURCE}\n\nmore"
+        assert_at_rest(gitlab, run, activity)
+
+
 class TestAssignees:
     def test_address_beats_username(self, gitlab, run, project, mapping, alice):
         impostor = UserFactory(email="alice@elsewhere.com")
@@ -762,7 +808,7 @@ class TestImages:
         assert asset.issue == issue and asset.is_uploaded and asset.entity_type == "ISSUE_DESCRIPTION"
         assert (
             issue.description_html
-            == f'<p>See</p>\n<image-component id="{asset.id}" src="{asset.id}"></image-component>'
+            == f'<p>See</p>\n<image-component alt="x" id="{asset.id}" src="{asset.id}"></image-component>'
         )
         storage = S3Storage()
         stored = storage.s3_client.get_object(Bucket=storage.aws_storage_bucket_name, Key=asset.asset.name)
@@ -772,7 +818,7 @@ class TestImages:
         edit(issue, description_html=issue.description_html.replace("See", "Look"))
         run()
         # The same file, not a copy
-        assert gitlab_issue["description"] == f"Look\n\n![image](/uploads/{self.SECRET}/a%20b.png)"
+        assert gitlab_issue["description"] == (f"Look\n\n![x](/uploads/{self.SECRET}/a%20b.png){{width=600 height=4}}")
         assert [write[0] for write in gitlab.writes] == ["update_issue"]
 
     def test_plane_to_gitlab_and_back(self, gitlab, run, linked, create_user):

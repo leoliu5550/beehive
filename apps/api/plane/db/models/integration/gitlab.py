@@ -59,6 +59,8 @@ class GitlabProjectSync(ProjectBaseModel):
     is_active = models.BooleanField(default=True)
     # GitLab issues updated before this have been read
     cursor = models.DateTimeField(null=True)
+    # The GitLab projects within the source when it was last read
+    gitlab_project_ids = models.JSONField(default=list)
     last_synced_at = models.DateTimeField(null=True)
     last_error = models.TextField(blank=True)
 
@@ -99,6 +101,14 @@ class GitlabIssueSync(ProjectBaseModel):
     gitlab_notes_count = models.IntegerField(default=0)
     # The work item stays, and must not be taken for one that was never in GitLab
     is_deleted_in_gitlab = models.BooleanField(default=False)
+    is_confidential = models.BooleanField(default=False)
+    # What GitLab does not date: {"awards": [[user id, name]], "notes": {note id: awards}, "parent": issue id}
+    gitlab_details = models.JSONField(default=dict)
+    # In seconds, for display. GitLab holds the real ones.
+    time_estimate = models.BigIntegerField(default=0)
+    time_spent = models.BigIntegerField(default=0)
+    # When Plane last wrote them. What a sync had read before then is out of date.
+    time_written_at = models.DateTimeField(null=True)
 
     class Meta:
         verbose_name = "Gitlab Issue Sync"
@@ -138,3 +148,90 @@ class GitlabCommentSync(ProjectBaseModel):
 
     def __str__(self):
         return str(self.note_id)
+
+
+class GitlabAttachmentSync(ProjectBaseModel):
+    """Links an attachment to a file in GitLab"""
+
+    issue_sync = models.ForeignKey(GitlabIssueSync, on_delete=models.CASCADE, related_name="attachment_syncs")
+    # Null or soft-deleted once the attachment is deleted. The link stays, or a file of GitLab would come back.
+    asset = models.ForeignKey("db.FileAsset", on_delete=models.SET_NULL, null=True, related_name="gitlab_syncs")
+    is_from_plane = models.BooleanField()
+    # "<project id>/<secret>/<file name>". Empty when the file was not sent to GitLab.
+    upload = models.TextField(blank=True)
+    # The note that shows an attachment of Plane in GitLab. Null with an upload when posting it was not confirmed.
+    note_id = models.BigIntegerField(null=True)
+    # Why the file was skipped, until that has been reported
+    message = models.TextField(blank=True)
+
+    class Meta:
+        verbose_name = "Gitlab Attachment Sync"
+        verbose_name_plural = "Gitlab Attachment Syncs"
+        db_table = "gitlab_attachment_syncs"
+        ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["issue_sync", "upload"],
+                condition=~Q(upload=""),
+                name="gitlab_attachment_sync_unique_upload",
+            ),
+            models.UniqueConstraint(fields=["issue_sync", "asset"], name="gitlab_attachment_sync_unique_asset"),
+        ]
+
+    def __str__(self):
+        return self.upload
+
+
+class GitlabRelationSync(ProjectBaseModel):
+    """Links a "relates to" relation to a link between two GitLab issues"""
+
+    issue_sync = models.ForeignKey(GitlabIssueSync, on_delete=models.CASCADE, related_name="relation_syncs")
+    related_issue_sync = models.ForeignKey(
+        GitlabIssueSync, on_delete=models.CASCADE, related_name="related_relation_syncs"
+    )
+    # Null or soft-deleted once the relation is deleted, which is how the link is known to be deleted too
+    relation = models.ForeignKey("db.IssueRelation", on_delete=models.SET_NULL, null=True, related_name="gitlab_syncs")
+    # Null when GitLab refused the link, as it does between a task and its parent
+    link_id = models.BigIntegerField(null=True)
+
+    class Meta:
+        verbose_name = "Gitlab Relation Sync"
+        verbose_name_plural = "Gitlab Relation Syncs"
+        db_table = "gitlab_relation_syncs"
+        ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["issue_sync", "related_issue_sync"], name="gitlab_relation_sync_unique_issues"
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.link_id)
+
+
+class GitlabReactionSync(ProjectBaseModel):
+    """
+    Links a reaction to an award in GitLab. Each award of someone in GitLab has a row, and so does each reaction
+    made in Plane, where all of one emoji stand behind a single award of the token's user.
+    """
+
+    issue_sync = models.ForeignKey(GitlabIssueSync, on_delete=models.CASCADE, related_name="reaction_syncs")
+    # Null for a reaction to the issue itself
+    comment_sync = models.ForeignKey(
+        GitlabCommentSync, on_delete=models.CASCADE, null=True, related_name="reaction_syncs"
+    )
+    # Of an IssueReaction, or a CommentReaction when there is a comment_sync. It may be deleted by now.
+    reaction_id = models.UUIDField(db_index=True)
+    # GitLab's name of the emoji. Empty when it has none.
+    name = models.CharField(max_length=255, blank=True)
+    # Who awarded it in GitLab. Null for a reaction made in Plane.
+    gitlab_user_id = models.BigIntegerField(null=True)
+
+    class Meta:
+        verbose_name = "Gitlab Reaction Sync"
+        verbose_name_plural = "Gitlab Reaction Syncs"
+        db_table = "gitlab_reaction_syncs"
+        ordering = ("-created_at",)
+
+    def __str__(self):
+        return self.name

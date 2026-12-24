@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {비추천 #개} other {비추천 #개}}",
       "no_upvotes": "아직 추천이 없습니다",
       "no_downvotes": "아직 비추천이 없습니다"
+    },
+    "gitlab": {
+      "issue": "이슈",
+      "open": "GitLab에서 열기",
+      "time_estimate": "예상 시간",
+      "time_spent": "소요 시간",
+      "edit_estimate": "예상 시간 편집",
+      "add_time_spent": "소요 시간 추가",
+      "estimate_hint": "비워 두면 예상 시간이 삭제됩니다.",
+      "time_spent_hint": "앞에 빼기 기호를 붙이면 시간이 차감됩니다.",
+      "duration_invalid": "{example}처럼 mo, w, d, h, m을 사용하여 기간을 입력하세요."
     }
   },
   "sub_work_item": {

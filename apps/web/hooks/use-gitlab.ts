@@ -5,15 +5,19 @@
  */
 
 import useSWR from "swr";
+// plane imports
+import type { TGitlabConnection } from "@plane/types";
 // services
 import { GitlabService } from "@/services/gitlab.service";
 
 export const gitlabService = new GitlabService();
 
+const getConnectionKey = (workspaceSlug: string) => `GITLAB_CONNECTION_${workspaceSlug}`;
+
 /** `data` is `null` when the workspace is not connected. Pass no slug to skip the request. */
 export const useGitlabConnection = (workspaceSlug: string | undefined) =>
   useSWR(
-    workspaceSlug ? `GITLAB_CONNECTION_${workspaceSlug}` : null,
+    workspaceSlug ? getConnectionKey(workspaceSlug) : null,
     workspaceSlug ? () => gitlabService.getConnection(workspaceSlug) : null,
     { shouldRetryOnError: false }
   );
@@ -25,6 +29,19 @@ export const useGitlabProjectSync = (workspaceSlug: string, projectId: string) =
     () => gitlabService.getProjectSync(workspaceSlug, projectId),
     { shouldRetryOnError: false, refreshInterval: 15000 }
   );
+
+/**
+ * `data` is `null` when the work item has no GitLab issue. Nothing is requested once a settings page has
+ * found that the workspace is not connected; the connection itself is not fetched for this.
+ */
+export const useGitlabWorkItem = (workspaceSlug: string, projectId: string, issueId: string) => {
+  const { data: connection } = useSWR<TGitlabConnection | null>(getConnectionKey(workspaceSlug), null);
+  return useSWR(
+    connection === null ? null : `GITLAB_WORK_ITEM_${workspaceSlug}_${projectId}_${issueId}`,
+    () => gitlabService.getWorkItem(workspaceSlug, projectId, issueId),
+    { shouldRetryOnError: false }
+  );
+};
 
 /** The backend's `error` message when it sent one. */
 export const getGitlabErrorMessage = (error: unknown): string | undefined => {

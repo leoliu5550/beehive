@@ -194,6 +194,17 @@
       "downvotes_count": "{count, plural, one {# 张反对票} other {# 张反对票}}",
       "no_upvotes": "暂无赞成票",
       "no_downvotes": "暂无反对票"
+    },
+    "gitlab": {
+      "issue": "议题",
+      "open": "在 GitLab 中打开",
+      "time_estimate": "预估时间",
+      "time_spent": "已用时间",
+      "edit_estimate": "编辑预估时间",
+      "add_time_spent": "添加已用时间",
+      "estimate_hint": "留空即可移除预估时间。",
+      "time_spent_hint": "在开头加上减号即可扣除时间。",
+      "duration_invalid": "请输入时长，例如 {example}，可使用 mo、w、d、h 和 m。"
     }
   },
   "sub_work_item": {
