@@ -120,3 +120,6 @@ packages/i18n/src/types/keys.generated.ts
 
 # Changes to docker-compose.yml for one server
 /docker-compose.override.yml
+
+# Original artwork of the logo: large, and only needed to make new versions
+/image/
