@@ -196,6 +196,14 @@
       "no_downvotes": "Pas encore de vote contre"
     },
     "gitlab": {
+      "sync": "Synchroniser avec GitLab",
+      "only_in_beehive": "Uniquement dans Beehive",
+      "pending": "Le ticket GitLab sera créé lors de la prochaine synchronisation.",
+      "sync_error": "Impossible de modifier la synchronisation GitLab de cet élément de travail",
+      "stop": {
+        "title": "Arrêter la synchronisation de cet élément de travail ?",
+        "description": "L’élément de travail et son ticket GitLab sont conservés, mais les modifications ne sont plus copiées entre eux. Vous pouvez relancer la synchronisation à tout moment."
+      },
       "issue": "Ticket",
       "open": "Ouvrir dans GitLab",
       "time_estimate": "Temps estimé",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "a défini l’état sur {state}.",
-      "set_state_for": "a défini l’état de {item} sur {state}."
+      "set_state_for": "a défini l’état de {item} sur {state}.",
+      "gitlab_sync_on": "a activé la synchronisation GitLab.",
+      "gitlab_sync_off": "a désactivé la synchronisation GitLab.",
+      "gitlab_sync_on_for": "a activé la synchronisation GitLab de {item}.",
+      "gitlab_sync_off_for": "a désactivé la synchronisation GitLab de {item}."
     }
   },
   "sub_work_item": {

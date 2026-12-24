@@ -232,6 +232,10 @@
         "description": "Semua anggota proyek Beehive ini akan melihat issue rahasia dan catatan internal.",
         "admin_only": "Hanya admin ruang kerja yang dapat mengaktifkan ini."
       },
+      "new_items": {
+        "label": "Sinkronkan item kerja baru secara default",
+        "description": "Ini dapat diubah untuk setiap item kerja. Item kerja yang sudah ada tidak berubah."
+      },
       "import_note": "Semua issue GitLab yang ada akan diimpor. Item kerja yang sudah ada di proyek ini tetap hanya berada di Beehive.",
       "start": "Mulai sinkronisasi",
       "run": "Sinkronkan sekarang",

@@ -232,6 +232,10 @@
         "description": "此 Beehive 專案的所有成員都會看到機密議題和內部備註。",
         "admin_only": "只有工作區管理員可以開啟此選項。"
       },
+      "new_items": {
+        "label": "新工作事項預設同步",
+        "description": "每個工作事項都可以個別變更。現有的工作事項不受影響。"
+      },
       "import_note": "所有現有的 GitLab 議題都會匯入。此專案中原有的工作事項只會保留在 Beehive 中。",
       "start": "開始同步",
       "run": "立即同步",

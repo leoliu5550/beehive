@@ -232,6 +232,10 @@
         "description": "Toți membrii acestui proiect Beehive vor vedea tichetele confidențiale și notele interne.",
         "admin_only": "Doar un administrator al spațiului de lucru poate activa această opțiune."
       },
+      "new_items": {
+        "label": "Sincronizează implicit activitățile noi",
+        "description": "Acest lucru poate fi modificat pentru fiecare activitate. Activitățile existente rămân neschimbate."
+      },
       "import_note": "Toate tichetele GitLab existente sunt importate. Activitățile aflate deja în acest proiect rămân doar în Beehive.",
       "start": "Pornește sincronizarea",
       "run": "Sincronizează acum",

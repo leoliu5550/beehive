@@ -232,6 +232,10 @@
         "description": "Every member of this Beehive project will see confidential issues and internal notes.",
         "admin_only": "Only a workspace admin can switch this on."
       },
+      "new_items": {
+        "label": "Sync new work items by default",
+        "description": "This can be changed for each work item. Existing work items stay as they are."
+      },
       "import_note": "All existing GitLab issues are imported. Work items that are already in this project stay in Beehive only.",
       "start": "Start syncing",
       "run": "Sync now",

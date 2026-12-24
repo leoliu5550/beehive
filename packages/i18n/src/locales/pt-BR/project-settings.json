@@ -232,6 +232,10 @@
         "description": "Todos os membros deste projeto do Beehive verão as issues confidenciais e as notas internas.",
         "admin_only": "Somente um administrador do espaço de trabalho pode ativar esta opção."
       },
+      "new_items": {
+        "label": "Sincronizar novos itens de trabalho por padrão",
+        "description": "Isso pode ser alterado em cada item de trabalho. Os itens de trabalho existentes não mudam."
+      },
       "import_note": "Todas as issues existentes do GitLab são importadas. Os itens de trabalho que já estão neste projeto permanecem apenas no Beehive.",
       "start": "Iniciar sincronização",
       "run": "Sincronizar agora",

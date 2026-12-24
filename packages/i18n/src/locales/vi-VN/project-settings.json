@@ -232,6 +232,10 @@
         "description": "Mọi thành viên của dự án Beehive này sẽ thấy các issue bảo mật và ghi chú nội bộ.",
         "admin_only": "Chỉ quản trị viên không gian làm việc mới có thể bật tùy chọn này."
       },
+      "new_items": {
+        "label": "Đồng bộ mục công việc mới theo mặc định",
+        "description": "Có thể thay đổi điều này cho từng mục công việc. Các mục công việc hiện có không thay đổi."
+      },
       "import_note": "Tất cả issue hiện có trên GitLab sẽ được nhập. Các mục công việc đã có trong dự án này chỉ nằm trong Beehive.",
       "start": "Bắt đầu đồng bộ",
       "run": "Đồng bộ ngay",

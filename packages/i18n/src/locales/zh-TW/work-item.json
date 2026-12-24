@@ -196,6 +196,14 @@
       "no_downvotes": "尚無反對票"
     },
     "gitlab": {
+      "sync": "同步到 GitLab",
+      "only_in_beehive": "只留在 Beehive",
+      "pending": "GitLab 議題會在下次同步時建立。",
+      "sync_error": "無法變更此工作事項的 GitLab 同步",
+      "stop": {
+        "title": "要停止同步此工作事項嗎？",
+        "description": "工作事項和 GitLab 議題都會保留，但兩邊的變更將不再互相同步。您可以隨時重新開始同步。"
+      },
       "issue": "議題",
       "open": "在 GitLab 中開啟",
       "time_estimate": "預估時間",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "將狀態設為 {state}。",
-      "set_state_for": "將 {item} 的狀態設為 {state}。"
+      "set_state_for": "將 {item} 的狀態設為 {state}。",
+      "gitlab_sync_on": "開啟了 GitLab 同步。",
+      "gitlab_sync_off": "關閉了 GitLab 同步。",
+      "gitlab_sync_on_for": "開啟了 {item} 的 GitLab 同步。",
+      "gitlab_sync_off_for": "關閉了 {item} 的 GitLab 同步。"
     }
   },
   "sub_work_item": {

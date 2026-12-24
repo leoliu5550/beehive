@@ -17,6 +17,7 @@ import type {
   TGitlabStateLabelChoice,
   TGitlabWorkItem,
   TGitlabWorkItemPayload,
+  TGitlabWorkItemSync,
 } from "@plane/types";
 import { APIService } from "@/services/api.service";
 
@@ -93,6 +94,21 @@ export class GitlabService extends APIService {
       });
   }
 
+  /** Changes nothing else about the sync, and does not ask GitLab. */
+  async updateNewItemsDefault(
+    workspaceSlug: string,
+    projectId: string,
+    syncNewItemsByDefault: boolean
+  ): Promise<TGitlabProjectSync> {
+    return this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/`, {
+      sync_new_items_by_default: syncNewItemsByDefault,
+    })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
   async stopProjectSync(workspaceSlug: string, projectId: string): Promise<void> {
     return this.delete(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/`)
       .then(() => undefined)
@@ -133,6 +149,33 @@ export class GitlabService extends APIService {
     states: TGitlabStateLabelChoice[]
   ): Promise<TGitlabStateLabel[]> {
     return this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab-sync/states/`, { states })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async getWorkItemSync(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string
+  ): Promise<TGitlabWorkItemSync | null> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${issueId}/gitlab/sync/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async updateWorkItemSync(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string,
+    enabled: boolean
+  ): Promise<TGitlabWorkItemSync> {
+    return this.put(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${issueId}/gitlab/sync/`, {
+      enabled,
+    })
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;

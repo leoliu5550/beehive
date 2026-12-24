@@ -196,6 +196,14 @@
       "no_downvotes": "Zatím žádné hlasy dolů"
     },
     "gitlab": {
+      "sync": "Synchronizovat s GitLabem",
+      "only_in_beehive": "Pouze v Beehive",
+      "pending": "Issue v GitLabu se vytvoří při příští synchronizaci.",
+      "sync_error": "Synchronizaci této pracovní položky s GitLabem se nepodařilo změnit",
+      "stop": {
+        "title": "Zastavit synchronizaci této pracovní položky?",
+        "description": "Pracovní položka i její issue v GitLabu zůstanou zachovány, ale změny se mezi nimi už nebudou přenášet. Synchronizaci můžete kdykoli znovu spustit."
+      },
       "issue": "Issue",
       "open": "Otevřít v GitLabu",
       "time_estimate": "Odhadovaný čas",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "– stav změněn na {state}.",
-      "set_state_for": "– stav {item} změněn na {state}."
+      "set_state_for": "– stav {item} změněn na {state}.",
+      "gitlab_sync_on": "– synchronizace s GitLabem zapnuta.",
+      "gitlab_sync_off": "– synchronizace s GitLabem vypnuta.",
+      "gitlab_sync_on_for": "– synchronizace {item} s GitLabem zapnuta.",
+      "gitlab_sync_off_for": "– synchronizace {item} s GitLabem vypnuta."
     }
   },
   "sub_work_item": {

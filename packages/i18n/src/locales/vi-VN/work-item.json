@@ -196,6 +196,14 @@
       "no_downvotes": "Chưa có phiếu chống nào"
     },
     "gitlab": {
+      "sync": "Đồng bộ với GitLab",
+      "only_in_beehive": "Chỉ trong Beehive",
+      "pending": "Issue trên GitLab sẽ được tạo trong lần đồng bộ tiếp theo.",
+      "sync_error": "Không thể thay đổi đồng bộ GitLab của mục công việc này",
+      "stop": {
+        "title": "Dừng đồng bộ mục công việc này?",
+        "description": "Mục công việc và issue trên GitLab đều được giữ lại, nhưng các thay đổi sẽ không còn được sao chép giữa hai bên. Bạn có thể bắt đầu đồng bộ lại bất cứ lúc nào."
+      },
       "issue": "Issue",
       "open": "Mở trong GitLab",
       "time_estimate": "Thời gian ước tính",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "đã đặt trạng thái thành {state}.",
-      "set_state_for": "đã đặt trạng thái của {item} thành {state}."
+      "set_state_for": "đã đặt trạng thái của {item} thành {state}.",
+      "gitlab_sync_on": "đã bật đồng bộ GitLab.",
+      "gitlab_sync_off": "đã tắt đồng bộ GitLab.",
+      "gitlab_sync_on_for": "đã bật đồng bộ GitLab cho {item}.",
+      "gitlab_sync_off_for": "đã tắt đồng bộ GitLab cho {item}."
     }
   },
   "sub_work_item": {

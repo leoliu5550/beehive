@@ -232,6 +232,10 @@
         "description": "Wszyscy członkowie tego projektu Beehive zobaczą poufne zgłoszenia i notatki wewnętrzne.",
         "admin_only": "Tę opcję może włączyć tylko administrator przestrzeni roboczej."
       },
+      "new_items": {
+        "label": "Domyślnie synchronizuj nowe elementy pracy",
+        "description": "Można to zmienić dla każdego elementu pracy. Istniejące elementy pracy pozostają bez zmian."
+      },
       "import_note": "Wszystkie istniejące zgłoszenia GitLab zostaną zaimportowane. Elementy pracy, które już są w tym projekcie, pozostaną tylko w Beehive.",
       "start": "Rozpocznij synchronizację",
       "run": "Synchronizuj teraz",

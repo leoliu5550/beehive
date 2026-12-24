@@ -18,6 +18,7 @@ export const ISSUE_FORM_TAB_INDICES = [
   "module_ids",
   "estimate_point",
   "parent_id",
+  "gitlab_sync",
   "create_more",
   "discard_button",
   "draft_button",

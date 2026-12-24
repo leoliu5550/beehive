@@ -196,6 +196,14 @@
       "no_downvotes": "Belum ada suara turun"
     },
     "gitlab": {
+      "sync": "Sinkronkan ke GitLab",
+      "only_in_beehive": "Hanya di Beehive",
+      "pending": "Issue GitLab akan dibuat pada sinkronisasi berikutnya.",
+      "sync_error": "Sinkronisasi GitLab untuk item kerja ini tidak dapat diubah",
+      "stop": {
+        "title": "Hentikan sinkronisasi item kerja ini?",
+        "description": "Item kerja dan issue GitLab-nya tetap disimpan, tetapi perubahan tidak lagi disalin di antara keduanya. Anda dapat memulai sinkronisasi lagi kapan saja."
+      },
       "issue": "Issue",
       "open": "Buka di GitLab",
       "time_estimate": "Perkiraan waktu",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "mengatur status menjadi {state}.",
-      "set_state_for": "mengatur status {item} menjadi {state}."
+      "set_state_for": "mengatur status {item} menjadi {state}.",
+      "gitlab_sync_on": "mengaktifkan sinkronisasi GitLab.",
+      "gitlab_sync_off": "menonaktifkan sinkronisasi GitLab.",
+      "gitlab_sync_on_for": "mengaktifkan sinkronisasi GitLab untuk {item}.",
+      "gitlab_sync_off_for": "menonaktifkan sinkronisasi GitLab untuk {item}."
     }
   },
   "sub_work_item": {

@@ -232,6 +232,10 @@
         "description": "Tous les membres de ce projet Beehive verront les tickets confidentiels et les notes internes.",
         "admin_only": "Seul un administrateur de l’espace de travail peut activer cette option."
       },
+      "new_items": {
+        "label": "Synchroniser les nouveaux éléments de travail par défaut",
+        "description": "Ce choix peut être modifié pour chaque élément de travail. Les éléments de travail existants ne changent pas."
+      },
       "import_note": "Tous les tickets GitLab existants sont importés. Les éléments de travail déjà présents dans ce projet restent uniquement dans Beehive.",
       "start": "Démarrer la synchronisation",
       "run": "Synchroniser maintenant",

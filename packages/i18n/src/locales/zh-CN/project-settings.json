@@ -232,6 +232,10 @@
         "description": "此 Beehive 项目的所有成员都会看到机密议题和内部备注。",
         "admin_only": "只有工作区管理员可以开启此选项。"
       },
+      "new_items": {
+        "label": "默认同步新工作项",
+        "description": "每个工作项都可以单独更改。现有的工作项不受影响。"
+      },
       "import_note": "所有现有的 GitLab 议题都会导入。此项目中原有的工作项仅保留在 Beehive 中。",
       "start": "开始同步",
       "run": "立即同步",

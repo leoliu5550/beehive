@@ -232,6 +232,10 @@
         "description": "Bu Beehive projesinin tüm üyeleri gizli konuları ve dahili notları görür.",
         "admin_only": "Bunu yalnızca bir çalışma alanı yöneticisi açabilir."
       },
+      "new_items": {
+        "label": "Yeni iş öğelerini varsayılan olarak eşitle",
+        "description": "Bu, her iş öğesi için değiştirilebilir. Mevcut iş öğeleri olduğu gibi kalır."
+      },
       "import_note": "Mevcut tüm GitLab konuları içe aktarılır. Bu projede zaten bulunan iş öğeleri yalnızca Beehive'da kalır.",
       "start": "Eşitlemeyi başlat",
       "run": "Şimdi eşitle",

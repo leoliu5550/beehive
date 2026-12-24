@@ -196,6 +196,14 @@
       "no_downvotes": "Henüz olumsuz oy yok"
     },
     "gitlab": {
+      "sync": "GitLab ile eşitle",
+      "only_in_beehive": "Yalnızca Beehive'da",
+      "pending": "GitLab konusu bir sonraki eşitlemede oluşturulacak.",
+      "sync_error": "Bu iş öğesinin GitLab eşitlemesi değiştirilemedi",
+      "stop": {
+        "title": "Bu iş öğesinin eşitlemesi durdurulsun mu?",
+        "description": "İş öğesi ve GitLab konusu korunur ancak değişiklikler artık aralarında kopyalanmaz. Eşitlemeyi istediğiniz zaman yeniden başlatabilirsiniz."
+      },
       "issue": "Konu",
       "open": "GitLab'da aç",
       "time_estimate": "Tahmini süre",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "durumu {state} olarak ayarladı.",
-      "set_state_for": "{item} öğesinin durumunu {state} olarak ayarladı."
+      "set_state_for": "{item} öğesinin durumunu {state} olarak ayarladı.",
+      "gitlab_sync_on": "GitLab eşitlemesini açtı.",
+      "gitlab_sync_off": "GitLab eşitlemesini kapattı.",
+      "gitlab_sync_on_for": "{item} öğesinin GitLab eşitlemesini açtı.",
+      "gitlab_sync_off_for": "{item} öğesinin GitLab eşitlemesini kapattı."
     }
   },
   "sub_work_item": {

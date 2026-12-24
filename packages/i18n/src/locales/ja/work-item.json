@@ -196,6 +196,14 @@
       "no_downvotes": "まだ反対票はありません"
     },
     "gitlab": {
+      "sync": "GitLab に同期",
+      "only_in_beehive": "Beehive のみ",
+      "pending": "GitLab イシューは次回の同期時に作成されます。",
+      "sync_error": "この作業項目の GitLab 同期を変更できませんでした",
+      "stop": {
+        "title": "この作業項目の同期を停止しますか？",
+        "description": "作業項目と GitLab イシューはどちらも保持されますが、変更は相互に反映されなくなります。いつでも同期を再開できます。"
+      },
       "issue": "イシュー",
       "open": "GitLab で開く",
       "time_estimate": "見積もり時間",
@@ -208,7 +216,11 @@
     },
     "activity": {
       "set_state": "がステータスを{state}に設定しました。",
-      "set_state_for": "が{item}のステータスを{state}に設定しました。"
+      "set_state_for": "が{item}のステータスを{state}に設定しました。",
+      "gitlab_sync_on": "が GitLab 同期をオンにしました。",
+      "gitlab_sync_off": "が GitLab 同期をオフにしました。",
+      "gitlab_sync_on_for": "が{item}の GitLab 同期をオンにしました。",
+      "gitlab_sync_off_for": "が{item}の GitLab 同期をオフにしました。"
     }
   },
   "sub_work_item": {

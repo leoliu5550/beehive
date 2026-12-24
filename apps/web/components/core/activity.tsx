@@ -26,12 +26,15 @@ import {
   ModuleOutline,
   PriorityMedium,
   RelatesToOutline,
+  SyncOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
 import { BlockedIcon, BlockerIcon } from "@plane/blocks/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IIssueActivity } from "@plane/types";
 import { renderFormattedDate, generateWorkItemLink, capitalizeFirstLetter } from "@plane/utils";
+// components
+import { GitlabSyncActivityText } from "@/components/gitlab/sync-activity-text";
 // helpers
 import { useLabel } from "@/hooks/store/use-label";
 import { usePlatformOS } from "@/hooks/use-platform-os";
@@ -728,6 +731,15 @@ const activityDetails: {
         );
     },
     icon: <CalendarOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
+  },
+  gitlab_sync: {
+    message: (activity, showIssue) => (
+      <GitlabSyncActivityText
+        isOn={activity.new_value === "on"}
+        item={showIssue ? <IssueLink activity={activity} /> : undefined}
+      />
+    ),
+    icon: <SyncOutline className="size-3 text-secondary" aria-hidden="true" />,
   },
   inbox: {
     message: (activity, showIssue) => (

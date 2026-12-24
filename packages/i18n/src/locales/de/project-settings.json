@@ -232,6 +232,10 @@
         "description": "Alle Mitglieder dieses Beehive-Projekts sehen dann vertrauliche Issues und interne Notizen.",
         "admin_only": "Nur ein Admin des Arbeitsbereichs kann dies einschalten."
       },
+      "new_items": {
+        "label": "Neue Arbeitselemente standardmäßig synchronisieren",
+        "description": "Dies lässt sich für jedes Arbeitselement ändern. Vorhandene Arbeitselemente bleiben unverändert."
+      },
       "import_note": "Alle vorhandenen GitLab-Issues werden importiert. Bereits vorhandene Arbeitselemente dieses Projekts bleiben nur in Beehive.",
       "start": "Synchronisierung starten",
       "run": "Jetzt synchronisieren",

@@ -21,6 +21,7 @@ import type { ISearchIssueResponse, TIssue } from "@plane/types";
 import { DateSelect } from "@plane/blocks/property-select";
 import { getDate, renderFormattedPayloadDate, getTabIndex } from "@plane/utils";
 // components
+import { GitlabNewWorkItemSync } from "@/components/gitlab/new-work-item-sync";
 import { CycleSelect } from "@/components/dropdowns/cycle/cycle-select";
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
 import { LabelSelect } from "@/components/dropdowns/label/label-select";
@@ -49,6 +50,9 @@ type TIssueDefaultPropertiesProps = {
   isDraft: boolean;
   handleFormChange: () => void;
   setSelectedParentIssue: (issue: ISearchIssueResponse) => void;
+  /** Whether the new work item syncs with GitLab, `undefined` when that is not chosen here. */
+  gitlabSync: boolean | undefined;
+  onGitlabSyncChange: (enabled: boolean) => void;
 };
 
 export const IssueDefaultProperties = observer(function IssueDefaultProperties(props: TIssueDefaultPropertiesProps) {
@@ -64,6 +68,8 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
     isDraft,
     handleFormChange,
     setSelectedParentIssue,
+    gitlabSync,
+    onGitlabSyncChange,
   } = props;
   // states
   const [parentIssueListModalOpen, setParentIssueListModalOpen] = useState(false);
@@ -303,6 +309,9 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
           onClick={() => setParentIssueListModalOpen(true)}
           label={t("add_parent")}
         />
+      )}
+      {gitlabSync !== undefined && (
+        <GitlabNewWorkItemSync checked={gitlabSync} onChange={onGitlabSyncChange} tabIndex={getIndex("gitlab_sync")} />
       )}
       <Controller
         control={control}
