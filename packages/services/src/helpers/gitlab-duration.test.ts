@@ -64,6 +64,16 @@ describe("parseGitlabDuration", () => {
     expect(parseGitlabDuration(text)).toBeNull();
   });
 
+  it.each([
+    ["digits without a unit", "0".repeat(100_000)],
+    ["digits before a bad character", `${"0".repeat(100_000)}x`],
+    ["spaces between a count and a bad character", `1${" ".repeat(100_000)}x`],
+    ["spaces after a minus", `-${" ".repeat(100_000)}x`],
+    ["valid parts before a bad character", `${"1h ".repeat(30_000)}x`],
+  ])("rejects a long run of %s", (_, text) => {
+    expect(parseGitlabDuration(text)).toBeNull();
+  });
+
   it("reads back what the formatter writes", () => {
     for (const seconds of [60, 59 * 60, 7 * HOUR + 60, 4 * DAY, 3 * WEEK + 60, 25 * MONTH + DAY, -90 * 60]) {
       expect(parseGitlabDuration(formatGitlabDuration(seconds))).toBe(seconds);

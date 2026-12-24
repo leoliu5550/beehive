@@ -34,8 +34,12 @@ export function parseGitlabDuration(text: string): number | null {
   const match = /^(-?)\s*((?:\d+\s*(?:mo|[wdhm])\s*)+)$/.exec(text.trim().toLowerCase());
   if (!match) return null;
   let seconds = 0;
-  for (const [, count, unit] of match[2].matchAll(/(\d+)\s*(mo|[wdhm])/g)) {
-    seconds += Number(count) * (UNITS.find(([name]) => name === unit)?.[1] ?? 0);
+  let count = 0;
+  // The text is valid, so its tokens alternate between a count and a unit
+  for (const [token] of match[2].matchAll(/\d+|[a-z]+/g)) {
+    const size = UNITS.find(([unit]) => unit === token)?.[1];
+    if (size) seconds += count * size;
+    else count = Number(token);
   }
   if (!Number.isSafeInteger(seconds)) return null;
   return match[1] && seconds ? -seconds : seconds;
