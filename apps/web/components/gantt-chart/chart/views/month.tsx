@@ -74,7 +74,7 @@ export const MonthChartView = observer(function MonthChartView(_props: any) {
                   className={cn(
                     "flex flex-shrink-0 justify-between border-r-[0.5px] border-subtle-1 px-2 py-1 text-center capitalize",
                     {
-                      "bg-accent-primary/20": weekBlock.today,
+                      "bg-accent-subtle/40": weekBlock.today,
                     }
                   )}
                   style={{ width: `${currentViewData?.data.dayWidth * 7}px` }}
@@ -99,7 +99,7 @@ export const MonthChartView = observer(function MonthChartView(_props: any) {
               <div
                 key={`column-${weekBlock.startDate.toString()}-${weekBlock.endDate.toString()}`}
                 className={cn("h-full overflow-hidden border-r-[0.5px] border-subtle-1", {
-                  "bg-accent-primary/20": weekBlock.today,
+                  "bg-accent-subtle/40": weekBlock.today,
                 })}
                 style={{ width: `${currentViewData?.data.dayWidth * 7}px` }}
               />

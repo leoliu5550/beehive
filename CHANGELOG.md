@@ -6,6 +6,7 @@ The Git history has every change, with its author and date.
 
 - 2026-12-24: The dialog for joining a project is translated, and says so when joining fails.
 - 2026-12-24: The new "Project overview" in the sidebar shows the state of every project on one page: progress, overdue work items, what is due this week and the planned hours. Workspace admins see all projects, everyone else the projects they take part in.
+- 2026-12-24: Beehive has the colors of its logo: honey buttons with navy text, a cream background in the light themes and navy grounds in the dark ones. Emails and PDF exports follow. Custom themes keep the colors people chose.
 - 2026-12-24: In a project that syncs with GitLab, everyone who creates a work item can choose whether it goes to GitLab or stays only in Beehive, and change that later in the work item. Project admins set what applies to new work items.
 - 2026-12-24: Hours can be planned. The new "Planning" page of a project shows who is planned for what and when, also for positions that nobody is assigned to yet. Whoever plans a person sees at once who has time, and which project and project manager already took it. Only a workspace admin can book more than 8 hours a day.
 - 2026-12-24: Workspace admins have a "Team overview" in the sidebar: for every person the hours per project and day, and who is free, full or overbooked.

@@ -210,6 +210,7 @@ export function CustomImageUploader(props: CustomImageUploaderProps) {
   );
 
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a larger target for the pointer; the "Choose image" button inside does the same from the keyboard
     <div
       className={cn(
         "image-upload-component flex cursor-default items-center justify-start gap-2 rounded-lg border border-dashed bg-layer-3 px-2 py-3 text-tertiary transition-all duration-200 ease-in-out",
@@ -217,7 +218,7 @@ export function CustomImageUploader(props: CustomImageUploaderProps) {
           "border-subtle": !(selected && editor.isEditable && !isErrorState),
           "cursor-pointer hover:bg-layer-3-hover hover:text-secondary": editor.isEditable && !isErrorState,
           "bg-layer-3-hover text-secondary": draggedInside && editor.isEditable && !isErrorState,
-          "bg-accent-primary/10 text-accent-secondary hover:bg-accent-primary/10 hover:text-accent-secondary":
+          "bg-accent-subtle text-accent-secondary hover:bg-accent-subtle hover:text-accent-secondary":
             selected && editor.isEditable && !isErrorState,
           "cursor-default bg-danger-subtle text-danger-primary": isErrorState,
           "hover:bg-danger-subtle-hover hover:text-danger-primary": isErrorState && editor.isEditable,

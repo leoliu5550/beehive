@@ -39,7 +39,7 @@ export const SpreadsheetLabelColumn = observer(function SpreadsheetLabelColumn(p
         defaultOptions={defaultLabelOptions}
         onChange={(data) => onChange(issue, { label_ids: data }, { changed_property: "labels", change_details: data })}
         className="h-full w-full"
-        buttonClassName="px-page-x w-full h-full group-[.selected-issue-row]:bg-accent-primary/5 group-[.selected-issue-row]:hover:bg-accent-primary/10 rounded-none"
+        buttonClassName="px-page-x w-full h-full group-[.selected-issue-row]:bg-accent-subtle/60 group-[.selected-issue-row]:hover:bg-accent-subtle rounded-none"
         hideDropdownArrow
         maxRender={1}
         disabled={disabled}

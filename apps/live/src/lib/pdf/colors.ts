@@ -146,20 +146,20 @@ export const NEUTRAL_COLORS = {
   black: "#0f0f0f", // oklch(0.1472 0.0034 230.83) ≈ #0f0f0f
 } as const;
 
-// Brand colors (light theme accent)
+// Brand colors (light theme accent), from packages/tailwind-config/colors.css
 export const BRAND_COLORS = {
-  default: "#3f76ff", // oklch(0.4799 0.1158 242.91) - primary accent blue
-  100: "#f5f8ff",
-  200: "#e8f0ff",
-  300: "#d1e1ff",
-  400: "#b3d0ff",
-  500: "#8ab8ff",
-  600: "#5c9aff",
-  700: "#3f76ff",
-  900: "#2952b3",
-  1000: "#1e3d80",
-  1100: "#142b5c",
-  1200: "#0d1f40",
+  default: "#845a02", // oklch(0.5 0.104 77) - readable amber
+  100: "#fdfaf1",
+  200: "#fdf3dc",
+  300: "#fde8b8",
+  400: "#fada91",
+  500: "#fdca46",
+  600: "#f3b83b",
+  700: "#d98c2b",
+  900: "#6b4805",
+  1000: "#4e3306",
+  1100: "#352206",
+  1200: "#231705",
 } as const;
 
 // Semantic text colors
@@ -181,7 +181,7 @@ export const BACKGROUND_COLORS = {
   layer1: NEUTRAL_COLORS[200], // --bg-layer-1
   layer2: NEUTRAL_COLORS.white, // --bg-layer-2
   layer3: NEUTRAL_COLORS[300], // --bg-layer-3
-  accentSubtle: "#f5f8ff", // --bg-accent-subtle (brand-100)
+  accentSubtle: BRAND_COLORS[200], // --bg-accent-subtle
 } as const;
 
 // Semantic border colors
@@ -208,7 +208,7 @@ export const LINK_COLORS = {
 
 // Mention colors (bg-accent-primary/20 text-accent-primary)
 export const MENTION_COLORS = {
-  background: "#e0e9ff", // accent-primary with ~20% opacity on white
+  background: "#e6decc", // accent-primary with ~20% opacity on white
   text: BRAND_COLORS.default,
 } as const;
 

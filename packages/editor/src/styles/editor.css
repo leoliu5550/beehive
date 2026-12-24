@@ -127,7 +127,7 @@ ul[data-type="taskList"] li > label input[type="checkbox"] {
 ul[data-type="taskList"] li > label input[type="checkbox"]:checked {
   background-color: var(--background-color-accent-primary) !important;
   border-color: var(--border-color-accent-strong) !important;
-  color: var(--text-color-on-color) !important;
+  color: var(--txt-on-accent) !important;
 }
 
 ul[data-type="taskList"] li > label input[type="checkbox"]:checked:hover {

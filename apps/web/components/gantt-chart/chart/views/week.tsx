@@ -20,7 +20,7 @@ export const WeekChartView = observer(function WeekChartView(_props: any) {
   return (
     <div className={`absolute top-0 left-0 flex h-max min-h-full w-max`}>
       {currentViewData &&
-        weekBlocks?.map((block, rootIndex) => (
+        weekBlocks?.map((block) => (
           <div
             key={`month-${block?.startDate.toString()}-${block?.endDate.toString()}`}
             className="relative flex flex-col"
@@ -48,13 +48,13 @@ export const WeekChartView = observer(function WeekChartView(_props: any) {
               </div>
               {/** Days Sub title */}
               <div className="flex h-5 w-full">
-                {block?.children?.map((weekDay, index) => (
+                {block?.children?.map((weekDay) => (
                   <div
-                    key={`sub-title-${rootIndex}-${index}`}
+                    key={`sub-title-${weekDay.date.toString()}`}
                     className={cn(
                       "flex flex-shrink-0 justify-between border-r-[0.5px] border-subtle-1 p-1 text-center capitalize",
                       {
-                        "bg-accent-primary/20": weekDay.today,
+                        "bg-accent-subtle/40": weekDay.today,
                       }
                     )}
                     style={{ width: `${currentViewData?.data.dayWidth}px` }}
@@ -77,11 +77,11 @@ export const WeekChartView = observer(function WeekChartView(_props: any) {
             </div>
             {/** Day Columns */}
             <div className="flex h-full w-full flex-grow bg-surface-1">
-              {block?.children?.map((weekDay, index) => (
+              {block?.children?.map((weekDay) => (
                 <div
-                  key={`column-${rootIndex}-${index}`}
+                  key={`column-${weekDay.date.toString()}`}
                   className={cn("h-full overflow-hidden border-r-[0.5px] border-subtle-1", {
-                    "bg-accent-primary/20": weekDay.today,
+                    "bg-accent-subtle/40": weekDay.today,
                   })}
                   style={{ width: `${currentViewData?.data.dayWidth}px` }}
                 >

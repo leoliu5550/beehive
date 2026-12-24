@@ -18,6 +18,8 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
+          // Without this, the style sheets that a test reads with ?raw are empty
+          css: true,
           include: ["src/**/*.test.ts"],
           environment: "node",
         },
