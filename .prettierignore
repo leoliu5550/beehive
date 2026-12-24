@@ -2,6 +2,7 @@
 .react-router/
 .turbo/
 .vite/
+apps/*/public/emojibase/
 build/
 dist/
 node_modules/
