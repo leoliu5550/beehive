@@ -59,11 +59,6 @@
         "description": "Gerencie o acesso a este espaço de trabalho.",
         "leave_title": "Sair do espaço de trabalho?"
       },
-      "billing_and_plans": {
-        "heading": "Faturamento e planos",
-        "description": "Escolha seu plano, gerencie assinaturas e faça upgrade facilmente conforme suas necessidades crescem.",
-        "title": "Faturamento e planos"
-      },
       "exports": {
         "heading": "Exportações",
         "description": "Exporte os dados do seu projeto em vários formatos e acesse seu histórico de exportações com links para download.",

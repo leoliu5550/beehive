@@ -4,8 +4,6 @@ Beehive is a project management tool that you run on your own server. Teams use 
 
 > **Beehive is a modified version of [Plane](https://github.com/makeplane/plane) Community Edition.** It is based on version 1.5.2 (upstream commit `eb31f147f`) and has been modified since 23 December 2026. [CHANGELOG.md](./CHANGELOG.md) lists the changes, and the Git history after that commit is the complete record.
 
-The pages about paid plans still describe Plane's plans.
-
 ## What is in it
 
 - **Work items** with states, labels, priorities, estimates, relations, comments and attachments

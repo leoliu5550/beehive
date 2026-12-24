@@ -34,7 +34,7 @@ Skip only for trivial English-only typo fixes that don't change meaning or lengt
 
 ## The Two Iron Rules
 
-1. **Trademarks, brand marks, plan tier names, third-party product names, acronyms, and code tokens are never translated.** Beehive's brand marks (Beehive, Power K, PQL, Active Cycles, Sticky/Stickies, Intake), plan tiers (Pro, Business, Enterprise), third-party products (GitHub, Slack, Notion, etc.), and acronyms (API, OAuth, etc.) stay Latin in every locale.
+1. **Trademarks, brand marks, third-party product names, acronyms, and code tokens are never translated.** Beehive's brand marks (Beehive, Power K, Sticky/Stickies, Intake), third-party products (GitHub, Slack, Notion, etc.), and acronyms (API, OAuth, etc.) stay Latin in every locale.
 2. **CLDR plural categories are mandatory.** Every target locale must include **every** plural keyword the language requires. Missing a form renders the wrong word at runtime and passes `sync-check` silently.
 
 Common feature nouns — Cycle, Module, Epic, Page — **are translated** into the target language using the canonical glossary further down. They are not brand marks; they are everyday words that belong in the user's language.
@@ -47,17 +47,12 @@ For each term: the source, the required rendering per script group, and **forbid
 
 ### Beehive brand & features
 
-| Source term                        | Latin locales (fr, es, it, de, pt-BR, pl, cs, sk, ro, tr-TR, vi-VN, id) | ja (katakana-default) | ko (Hangul-default) | zh-CN / zh-TW                                 | ru                | ua                | bg                | **Forbidden** (never produce)                                                                                                                     |
-| ---------------------------------- | ----------------------------------------------------------------------- | --------------------- | ------------------- | --------------------------------------------- | ----------------- | ----------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Beehive**                        | Beehive                                                                 | Beehive               | Beehive             | Beehive                                       | Beehive           | Beehive           | Beehive           | 蜂巢, 蜂箱, ミツバチの巣, 벌집, Улей, Вулик, Кошер, Ruche, Colmena, Alveare, Colmeia, Bienenstock, Ul, Úl, Stup, Arı kovanı, Tổ ong, Sarang lebah |
-| **Power K**                        | Power K                                                                 | Power K               | Power K             | Power K                                       | Power K           | Power K           | Power K           | Command K, Command Palette, コマンドパレット, 命令面板, Палитра команд                                                                            |
-| **PQL**                            | PQL                                                                     | PQL                   | PQL                 | PQL                                           | PQL               | PQL               | PQL               | any expansion of the acronym into the target language                                                                                             |
-| **Intake** (feature name)          | Intake                                                                  | Intake                | Intake              | Intake                                        | Intake            | Intake            | Intake            | Inbox, 受信箱, 收件箱, Входящие, Triage, Boîte de réception                                                                                       |
-| **Active Cycles** (workspace view) | Active Cycles                                                           | Active Cycles         | Active Cycles       | Active Cycles                                 | Active Cycles     | Active Cycles     | Active Cycles     | Translate as a unit; never split into generic "active" + localized "cycles"                                                                       |
-| **Sticky** / **Stickies**          | Sticky / Stickies                                                       | Sticky / Stickies     | Sticky / Stickies   | Sticky / Stickies (Latin inside Chinese text) | Sticky / Stickies | Sticky / Stickies | Sticky / Stickies | 便签, 便利貼, メモ, 付箋, スティッキー, 메모, 스티키, заметка, Стикер, Note, Nota                                                                 |
-| **Pro** (plan tier)                | Pro                                                                     | Pro                   | Pro                 | Pro                                           | Pro               | Pro               | Pro               | Профессиональный, プロフェッショナル, 专业版, 專業版, Profesional                                                                                 |
-| **Business** (plan tier)           | Business                                                                | Business              | Business            | Business                                      | Business          | Business          | Business          | Бизнес, ビジネス, 商业版, 商務版, Negocios, Negócios                                                                                              |
-| **Enterprise** (plan tier)         | Enterprise                                                              | Enterprise            | Enterprise          | Enterprise                                    | Enterprise        | Enterprise        | Enterprise        | Корпоративный, エンタープライズ, 企业版, 企業版, Empresarial                                                                                      |
+| Source term               | Latin locales (fr, es, it, de, pt-BR, pl, cs, sk, ro, tr-TR, vi-VN, id) | ja (katakana-default) | ko (Hangul-default) | zh-CN / zh-TW                                 | ru                | ua                | bg                | **Forbidden** (never produce)                                                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------- | --------------------- | ------------------- | --------------------------------------------- | ----------------- | ----------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Beehive**               | Beehive                                                                 | Beehive               | Beehive             | Beehive                                       | Beehive           | Beehive           | Beehive           | 蜂巢, 蜂箱, ミツバチの巣, 벌집, Улей, Вулик, Кошер, Ruche, Colmena, Alveare, Colmeia, Bienenstock, Ul, Úl, Stup, Arı kovanı, Tổ ong, Sarang lebah |
+| **Power K**               | Power K                                                                 | Power K               | Power K             | Power K                                       | Power K           | Power K           | Power K           | Command K, Command Palette, コマンドパレット, 命令面板, Палитра команд                                                                            |
+| **Intake** (feature name) | Intake                                                                  | Intake                | Intake              | Intake                                        | Intake            | Intake            | Intake            | Inbox, 受信箱, 收件箱, Входящие, Triage, Boîte de réception                                                                                       |
+| **Sticky** / **Stickies** | Sticky / Stickies                                                       | Sticky / Stickies     | Sticky / Stickies   | Sticky / Stickies (Latin inside Chinese text) | Sticky / Stickies | Sticky / Stickies | Sticky / Stickies | 便签, 便利貼, メモ, 付箋, スティッキー, 메모, 스티키, заметка, Стикер, Note, Nota                                                                 |
 
 ### Beehive feature noun translation glossary (translate, do not preserve)
 
@@ -114,7 +109,7 @@ When a Slavic plural block counts a Beehive feature noun, use these forms:
 
 Per CLDR for ru/ua: `one` fires for 1, 21, 31… (nom.sg.); `few` for 2–4, 22–24… (gen.sg.); `many` for 0, 5–20, 25–30… (gen.pl.); `other` for non-integer counts (gen.sg.). For pl: `one` (1), `few` (2–4 not 12–14, nom.pl.), `many` (0, 5–20, gen.pl.), `other` (decimals, gen.sg.). cs/sk: `one` (1), `few` (2–4, nom.pl.), `many` (decimals, gen.sg.), `other` (0, 5+, gen.pl.).
 
-Bulgarian brand names remain Latin. Forbidden substitutions include `Кошер` for Beehive, `Входящи` for Intake, `Бележка` or `Стикер` for Sticky, and `Бизнес` or `Корпоративен` for plan tiers. The English word "sticky" in "sticky toolbar" is an ordinary adjective and translates normally.
+Bulgarian brand names remain Latin. Forbidden substitutions include `Кошер` for Beehive, `Входящи` for Intake, and `Бележка` or `Стикер` for Sticky. The English word "sticky" in "sticky toolbar" is an ordinary adjective and translates normally.
 
 ### Third-party products & standards (always Latin, every locale)
 
@@ -141,7 +136,7 @@ Apply by target-language script, not by locale list. Adding a new Latin-script l
 
 Currently includes fr, es, it, de, nl, pt-BR, pl, cs, sk, ro, tr-TR, vi-VN, id — and any future locale that uses the Latin alphabet (hu, sv, da, nb, fi, hr, bg-using-Latin variants, etc.). `nl` is not yet in the glossary tables above; follow the Latin-script rules and add its column when you next touch it.
 
-**Translate Beehive feature nouns** (Cycle, Cycles, Module, Modules, Epic, Epics, Page, Pages) using the per-locale form from the glossary above. **Keep Latin** for Beehive brand marks (Beehive, Power K, PQL, Active Cycles, Sticky, Stickies, Intake), plan tier names (Pro, Business, Enterprise), and third-party brands (GitHub, Slack, etc.).
+**Translate Beehive feature nouns** (Cycle, Cycles, Module, Modules, Epic, Epics, Page, Pages) using the per-locale form from the glossary above. **Keep Latin** for Beehive brand marks (Beehive, Power K, Sticky, Stickies, Intake), and third-party brands (GitHub, Slack, etc.).
 
 ```
 ✅ "Créer un Cycle"                         (fr — natural cognate from glossary, identical to English)
@@ -151,7 +146,6 @@ Currently includes fr, es, it, de, nl, pt-BR, pl, cs, sk, ro, tr-TR, vi-VN, id �
 ✅ "Archivieren Sie diesen Zyklus"          (de — natural German form from glossary)
 ✅ "Buat Siklus baru"                       (id — natural Indonesian form from glossary)
 ✅ "Buat Sticky baru"                       (id — Sticky is a Beehive brand mark, stays Latin)
-✅ "Wechseln Sie zum Pro-Plan"              (de — Pro is a plan tier name, stays Latin)
 ❌ "Créer un Cycle"                         WRONG when the locale should be `Zyklus` (de). Always use the glossary form.
 ❌ "Archivieren Sie diesen Cycle"           (de — feature noun was left in Latin; use Zyklus per glossary)
 ❌ "Créer un Cercle"                        (fr — invented translation; use the glossary form)
@@ -163,7 +157,7 @@ Generic uses translate normally and do not follow the glossary: a paginator's `n
 
 ### Japanese (ja) — natural Japanese rendering
 
-**Beehive feature nouns** (Cycle, Module, Epic, Page) use the natural Japanese form per the glossary above (サイクル, モジュール, エピック, ページ — katakana for foreign-origin nouns; native Japanese where one applies, like 付箋 for an Apple/Microsoft-style "sticky note"). **Brand marks** stay in Latin: Beehive, Power K, PQL, Active Cycles, Sticky, Stickies, Intake, GitHub, Slack, Pro/Business/Enterprise.
+**Beehive feature nouns** (Cycle, Module, Epic, Page) use the natural Japanese form per the glossary above (サイクル, モジュール, エピック, ページ — katakana for foreign-origin nouns; native Japanese where one applies, like 付箋 for an Apple/Microsoft-style "sticky note"). **Brand marks** stay in Latin: Beehive, Power K, Sticky, Stickies, Intake, GitHub, Slack.
 
 For new katakana coinages and existing translations, the long-vowel mark `ー` is added for words ending in `-er`, `-or`, `-ar`, `-y` in English. This is the Microsoft Japanese style-guide convention and the current industry default:
 
@@ -178,7 +172,7 @@ Quotation marks: 「」 for primary quotes, 『』 for nested or for titles of w
 
 ### Korean (ko) — Hangul rendering
 
-**Beehive feature nouns** (Cycle, Module, Epic, Page) use the natural Korean form per the glossary above (사이클, 모듈, 에픽, 페이지 — Hangul transliteration where the term is product-coined; native Korean word where one applies). **Brand marks** stay in Latin: Beehive, Power K, PQL, Active Cycles, Sticky, Stickies, Intake, GitHub, Slack, Pro/Business/Enterprise.
+**Beehive feature nouns** (Cycle, Module, Epic, Page) use the natural Korean form per the glossary above (사이클, 모듈, 에픽, 페이지 — Hangul transliteration where the term is product-coined; native Korean word where one applies). **Brand marks** stay in Latin: Beehive, Power K, Sticky, Stickies, Intake, GitHub, Slack.
 
 For new terms not on the glossary: prefer the native Korean word where one exists (`설정` for Settings); use Hangul phonetic transliteration for product-coined nouns with no native equivalent. Do not coerce a phonetic loanword when a natural Korean word exists — `버킷` for "Bucket" reads as a foreign trademark, `장바구니` reads as a Korean noun.
 
@@ -196,7 +190,7 @@ Punctuation: Western punctuation (`. , ? !`); straight quotes `"…"` and `'…'
 
 **Beehive feature nouns** (Cycle, Module, Epic, Page) translate to natural Chinese per the glossary above (zh-CN: 周期, 模块, 史诗, 页面 — zh-TW: 週期, 模組, 史詩, 頁面). This is what Microsoft's zh-CN style guide and every mainstream zh-localized SaaS product (Notion, Slack, Atlassian) does for common feature nouns.
 
-**Brand marks stay Latin**: Beehive, Power K, PQL, Active Cycles, Sticky, Stickies, Intake, GitHub, Slack, Pro/Business/Enterprise — these are trademark-style terms.
+**Brand marks stay Latin**: Beehive, Power K, Sticky, Stickies, Intake, GitHub, Slack — these are trademark-style terms.
 
 **Insert a half-width space on each side of embedded Latin tokens** — this is Microsoft's zh-CN guideline and required for legibility. **Exception**: no space between a Latin token and adjacent full-width punctuation (`。，；：？！`); the punctuation already supplies visual breathing room.
 
@@ -205,7 +199,6 @@ Punctuation: Western punctuation (`. , ? !`); straight quotes `"…"` and `'…'
 ✅ "创建周期"                    (zh-CN feature noun translated; no Latin = no spaces)
 ✅ "归档此史诗"                  (Beehive Epic → 史诗 per glossary)
 ✅ "添加 Sticky"                (Sticky is a brand mark → Latin + half-width space)
-✅ "升级到 Pro"                 (Pro is a plan tier → Latin)
 ✅ "登录 GitHub。"               (no space between Latin token and full-width period)
 ❌ "使用GitHub登录"               (Latin brand without surrounding half-width space)
 ❌ "创建 Cycle"                   (feature noun left in Latin — should be 周期)
@@ -228,7 +221,7 @@ Register: 您 (formal polite) in Beehive UI — the product is B2B/SaaS. Reserve
 
 Currently includes ru, ua, bg — and any future Cyrillic locale (sr-Cyrl, mk, be, kk-Cyrl, etc.).
 
-**Beehive feature nouns** (Cycle, Module, Epic, Page) use the natural Cyrillic form per the glossary above (Цикл/Циклы, Модуль/Модули, Эпик/Эпики, Страница/Страницы in ru — Цикл/Цикли, Модуль/Модулі, Епік/Епіки, Сторінка/Сторінки in ua — Цикъл/Цикли, Модул/Модули, Епик/Епици, Страница/Страници in bg). **Brand marks** stay in Latin: Beehive, Power K, PQL, Active Cycles, Sticky, Stickies, Intake, GitHub, Slack, Pro/Business/Enterprise.
+**Beehive feature nouns** (Cycle, Module, Epic, Page) use the natural Cyrillic form per the glossary above (Цикл/Циклы, Модуль/Модули, Эпик/Эпики, Страница/Страницы in ru — Цикл/Цикли, Модуль/Модулі, Епік/Епіки, Сторінка/Сторінки in ua — Цикъл/Цикли, Модул/Модули, Епик/Епици, Страница/Страници in bg). **Brand marks** stay in Latin: Beehive, Power K, Sticky, Stickies, Intake, GitHub, Slack.
 
 For new terms not on the glossary: prefer the native Cyrillic word where one exists; use phonetic transliteration only when no native word applies (`Бакет` is wrong for "Bucket" — use `Корзина`/`Кошик`).
 
@@ -509,10 +502,8 @@ pnpm --filter @plane/i18n run check:sync
 
 | Question                                           | Answer                                                                                                                                                                 |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Translate "Beehive" / "Power K" / "PQL"?           | Never. Latin, every locale.                                                                                                                                            |
+| Translate "Beehive" / "Power K"?                   | Never. Latin, every locale.                                                                                                                                            |
 | Translate "Sticky" / "Stickies" / "Intake"?        | Never. Beehive brand marks. Latin, every locale.                                                                                                                       |
-| Translate "Active Cycles"?                         | Never as a unit (it's a feature page name). Lowercase generic "active cycles" in prose translates normally per the glossary.                                           |
-| Translate "Pro" / "Business" / "Enterprise"?       | Never. Plan tier names. Latin, every locale.                                                                                                                           |
 | Translate "Cycle" / "Module" / "Epic" / "Page"?    | **Yes** — use the per-locale form from the translation glossary (zh-CN 周期/模块/史诗/页面, ja サイクル/モジュール/エピック/ページ, de Zyklus/Modul/Epic/Seite, etc.). |
 | Translate "GitHub" / "Slack" / third-party brands? | Never. Latin, every locale.                                                                                                                                            |
 | Translate a variable name `{name}`?                | Never. Preserve exactly.                                                                                                                                               |
@@ -543,8 +534,7 @@ pnpm --filter @plane/i18n run check:sync
 - **Using informal pronouns** — `du/tu/ты/tú/you (informal)` breaks Beehive's formal register in languages that distinguish.
 - **Translating keyboard keys** — `Ctrl` stays `Ctrl`, never `Strg` or `コントロール`, because the physical key says `Ctrl`.
 - **Hard-coded date/number strings** — `"Due on MM/DD/YYYY"` is a locale bug waiting to ship; use ICU formatters.
-- **Translating `PQL`, `SSO`, `API`** — acronyms are DNT. The prose around them may be translated.
-- **Translating plan tier names** — `Pro → Профессиональный`, `Business → 商业版`, `Enterprise → エンタープライズ`. Plan tiers stay Latin per industry convention (Notion/Slack/Linear/Asana).
+- **Translating `SSO`, `API`** — acronyms are DNT. The prose around them may be translated.
 - **Korean particle mismatch after Hangul transliteration** — `사이클를` is wrong (vowel-particle after consonant-ending noun); use `사이클을`. Same for 모듈, 에픽.
 - **Vietnamese diacritic stripping** — `bạn` is not `ban`; diacritics are mandatory.
 - **Lowercase `anda` in Indonesian** — `Anda` is always capitalized in product UI.
@@ -554,7 +544,7 @@ pnpm --filter @plane/i18n run check:sync
 
 You see yourself about to do any of the following → stop, delete, restart this string:
 
-- Replacing `Beehive`, `Power K`, `PQL`, `Active Cycles`, `Sticky`, `Stickies`, `Intake`, `Pro`, `Business`, `Enterprise`, or any third-party brand (`GitHub`, `Slack`, etc.) with a translated form.
+- Replacing `Beehive`, `Power K`, `Sticky`, `Stickies`, `Intake`, or any third-party brand (`GitHub`, `Slack`, etc.) with a translated form.
 - Leaving `Cycle` / `Module` / `Epic` / `Page` in Latin in a non-Latin locale (zh-CN, zh-TW, ja, ko, ru, ua) — these are common nouns and must be translated per the glossary.
 - Coining a feature-noun translation that's not in the glossary (`Cycle → 循环`, `Cycle → Cercle`, `Epic → Saga`).
 - Using a vowel-form Korean particle (을/은/이/과 vs. 를/는/가/와) that doesn't agree with the noun's final character.
@@ -575,7 +565,6 @@ You see yourself about to do any of the following → stop, delete, restart this
 | "史诗 is the established Chinese word for Epic, but Latin reads more brand-y."    | Brand-y is the wrong goal for a feature noun. The glossary form (`史诗` for zh-CN, `Эпик` for ru) is what users in those locales expect from a SaaS product.                   |
 | "Our Russian users understand `Cycle` Latin."                                     | They understand it; they don't expect to encounter it. The glossary form (`Цикл`) is what every other Russian SaaS product uses for the same concept.                          |
 | "I'll just transliterate the Beehive brand name into Cyrillic for accessibility." | Brand marks stay Latin in every locale. `Бихайв` is wrong; `Beehive` is right.                                                                                                 |
-| "Plan tier names should be translated since they're plain words."                 | Industry standard (Notion, Slack, Linear, Asana, GitHub) is to keep `Pro`, `Business`, `Enterprise` Latin for marketing consistency. Don't translate.                          |
 | "This string is internal / rarely seen, good-enough is fine."                     | Every string is someone's main screen. Rules are cheap to follow; consistency compounds.                                                                                       |
 | "`sync-check` passed, I'm done."                                                  | `sync-check` only compares presence, not value quality. Green does not mean translated.                                                                                        |
 | "I'll fix the missing plural forms later."                                        | Missing `few` in Russian renders the wrong word for counts 2–4 right now in production. Same PR.                                                                               |

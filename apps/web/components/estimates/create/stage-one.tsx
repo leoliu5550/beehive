@@ -14,7 +14,6 @@ import type { TEstimateSystemKeys } from "@plane/types";
 import { isEstimateSystemEnabled } from "./helper";
 import { convertMinutesToHoursMinutesString } from "@plane/utils";
 // components
-import { UpgradeBadge } from "@/components/workspace/upgrade-badge";
 import { RadioInput } from "../radio-select";
 
 type TEstimateCreateStageOne = {
@@ -39,8 +38,7 @@ export function EstimateCreateStageOne(props: TEstimateCreateStageOne) {
           options={Object.keys(ESTIMATE_SYSTEMS)
             .map((system) => {
               const currentSystem = system as TEstimateSystemKeys;
-              const isEnabled = isEstimateSystemEnabled(currentSystem);
-              if (!isEnabled) return null;
+              if (!isEstimateSystemEnabled(currentSystem)) return null;
               return {
                 label: !ESTIMATE_SYSTEMS[currentSystem]?.is_available ? (
                   <div className="relative flex cursor-no-drop items-center gap-2 text-tertiary">
@@ -49,16 +47,10 @@ export function EstimateCreateStageOne(props: TEstimateCreateStageOne) {
                       <InfoOutline width={12} height={12} />
                     </Tooltip>
                   </div>
-                ) : !isEnabled ? (
-                  <div className="relative flex cursor-no-drop items-center gap-2 text-tertiary">
-                    {t(ESTIMATE_SYSTEMS[currentSystem]?.i18n_name)}
-                    <UpgradeBadge />
-                  </div>
                 ) : (
                   <div>{t(ESTIMATE_SYSTEMS[currentSystem]?.i18n_name)}</div>
                 ),
                 value: system,
-                disabled: !isEnabled,
               };
             })
             .filter((option) => option !== null)}

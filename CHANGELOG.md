@@ -4,6 +4,7 @@ What people who use or run Beehive notice, newest first. Add a line for each suc
 
 The Git history has every change, with its author and date.
 
+- 2026-12-24: Beehive has no editions: the billing page, prices, upgrade buttons and "Pro" badges are gone, and so is the "Active cycles" page, which only advertised a paid feature.
 - 2026-12-24: The interface, emails and documents call the product Beehive. Links to documentation, a forum, a status page and sales contacts of others were removed, and new users are no longer asked to agree to marketing emails.
 - 2026-12-24: Projects can be kept in sync with GitLab issues, in both directions.
 - 2026-12-24: People can sign in with LDAP / Active Directory.
