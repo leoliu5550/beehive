@@ -41,6 +41,7 @@ const createFormatters = (currentLocale: string) => {
     percent: new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }),
     // lists of the type "unit" have no separator in several languages, Chinese and Japanese among them
     list: new Intl.ListFormat(locale, { type: "conjunction", style: "long" }),
+    collator: new Intl.Collator(locale, { numeric: true, sensitivity: "base" }),
   };
 };
 
@@ -86,6 +87,8 @@ export const usePlanningFormat = () => {
     project,
     takenBy,
     schedule,
+    /** The order of two names. */
+    compareNames: formatters.collator.compare,
     percent: (value: number) => formatters.percent.format(value / 100),
     day: (date: TPlainDate) => formatters.day.format(toUtcDate(date)),
     shortDate: (date: TPlainDate) => formatters.shortDate.format(toUtcDate(date)),

@@ -70,6 +70,12 @@ export const usePlanningOverview = (
     { shouldRetryOnError: false, keepPreviousData: true }
   );
 
+/** The state of the projects in numbers. Part of the planning, since it has the planned hours of the week. */
+export const useProjectsOverview = (workspaceSlug: string) =>
+  useSWR([KEY, workspaceSlug, "PROJECTS"], () => planningService.getProjectsOverview(workspaceSlug), {
+    shouldRetryOnError: false,
+  });
+
 export const useRefreshPlanning = (workspaceSlug: string) => {
   const { mutate } = useSWRConfig();
   return useCallback(

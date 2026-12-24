@@ -131,6 +131,10 @@
       "joined": "Joined",
       "archived": "Archived",
       "no_lead": "No lead"
+    },
+    "join": {
+      "description": "Do you want to join the project {name}?",
+      "error": "The project could not be joined"
     }
   },
   "workspace_views": {

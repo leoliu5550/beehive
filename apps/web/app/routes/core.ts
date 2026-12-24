@@ -82,6 +82,11 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/notifications", "./(all)/[workspaceSlug]/(projects)/notifications/page.tsx"),
         ]),
 
+        // Project overview
+        layout("./(all)/[workspaceSlug]/(projects)/projects-overview/layout.tsx", [
+          route(":workspaceSlug/projects-overview", "./(all)/[workspaceSlug]/(projects)/projects-overview/page.tsx"),
+        ]),
+
         // Team overview
         layout("./(all)/[workspaceSlug]/(projects)/planning/layout.tsx", [
           route(":workspaceSlug/planning", "./(all)/[workspaceSlug]/(projects)/planning/page.tsx"),

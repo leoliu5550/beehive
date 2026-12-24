@@ -40,6 +40,20 @@
       "shares": "プロジェクト別の割合",
       "work_items": "作業項目を表示"
     },
+    "projects": {
+      "load_error": "プロジェクト概要を読み込めませんでした。",
+      "completed_of": "完了：{completed} / {total}",
+      "in_progress": "進行中",
+      "overdue": "期限超過",
+      "due_this_week": "今週が期限",
+      "hours_this_week": "今週の予定時間",
+      "not_assigned": "{hours} 時間が未割り当て",
+      "no_work_items": "作業項目なし",
+      "filter": "プロジェクト名で絞り込む",
+      "empty_title": "表示するプロジェクトがありません",
+      "empty_description": "参加しているプロジェクトがここに表示されます。",
+      "join": "{name} に参加"
+    },
     "form": {
       "edit_title": "計画工数を編集",
       "project": "プロジェクト",

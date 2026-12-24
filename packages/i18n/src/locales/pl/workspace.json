@@ -131,6 +131,10 @@
       "joined": "Dołączono",
       "archived": "Zarchiwizowany",
       "no_lead": "Brak lidera"
+    },
+    "join": {
+      "description": "Czy dołączyć do projektu {name}?",
+      "error": "Nie udało się dołączyć do projektu"
     }
   },
   "workspace_views": {

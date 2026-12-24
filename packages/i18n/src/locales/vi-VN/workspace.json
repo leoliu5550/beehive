@@ -131,6 +131,10 @@
       "joined": "Đã tham gia",
       "archived": "Đã lưu trữ",
       "no_lead": "Không có người phụ trách"
+    },
+    "join": {
+      "description": "Bạn có muốn tham gia dự án {name} không?",
+      "error": "Không thể tham gia dự án"
     }
   },
   "workspace_views": {

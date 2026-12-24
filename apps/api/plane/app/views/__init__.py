@@ -17,6 +17,8 @@ from .project.invite import (
     ProjectJoinEndpoint,
 )
 
+from .project.overview import WorkspaceProjectsOverviewEndpoint
+
 from .project.member import (
     ProjectMemberViewSet,
     ProjectMemberUserEndpoint,

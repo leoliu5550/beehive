@@ -40,6 +40,20 @@
       "shares": "Anteil der Projekte",
       "work_items": "Arbeitselemente anzeigen"
     },
+    "projects": {
+      "load_error": "Die Projektübersicht konnte nicht geladen werden.",
+      "completed_of": "Abgeschlossen: {completed} von {total}",
+      "in_progress": "In Arbeit",
+      "overdue": "Überfällig",
+      "due_this_week": "Diese Woche fällig",
+      "hours_this_week": "Diese Woche geplant",
+      "not_assigned": "{hours} Std. nicht zugewiesen",
+      "no_work_items": "Keine Arbeitselemente",
+      "filter": "Nach Projektname filtern",
+      "empty_title": "Keine Projekte vorhanden",
+      "empty_description": "Projekte, an denen Sie beteiligt sind, erscheinen hier.",
+      "join": "{name} beitreten"
+    },
     "form": {
       "edit_title": "Geplante Stunden bearbeiten",
       "project": "Projekt",

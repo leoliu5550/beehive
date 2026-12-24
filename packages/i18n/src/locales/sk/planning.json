@@ -40,6 +40,20 @@
       "shares": "Podiel jednotlivých projektov",
       "work_items": "Zobraziť pracovné položky"
     },
+    "projects": {
+      "load_error": "Prehľad projektov sa nepodarilo načítať.",
+      "completed_of": "Dokončené: {completed} z {total}",
+      "in_progress": "Prebieha",
+      "overdue": "Po termíne",
+      "due_this_week": "Termín tento týždeň",
+      "hours_this_week": "Naplánované tento týždeň",
+      "not_assigned": "{hours} h nepriradených",
+      "no_work_items": "Žiadne pracovné položky",
+      "filter": "Filtrovať podľa názvu projektu",
+      "empty_title": "Žiadne projekty na zobrazenie",
+      "empty_description": "Tu sa zobrazujú projekty, na ktorých sa zúčastňujete.",
+      "join": "Pripojiť sa k projektu {name}"
+    },
     "form": {
       "edit_title": "Upraviť naplánované hodiny",
       "project": "Projekt",

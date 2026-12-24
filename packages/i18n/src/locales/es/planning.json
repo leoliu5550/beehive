@@ -40,6 +40,20 @@
       "shares": "Porcentaje de cada proyecto",
       "work_items": "Mostrar elementos de trabajo"
     },
+    "projects": {
+      "load_error": "No se pudo cargar el resumen de proyectos.",
+      "completed_of": "Completados: {completed} de {total}",
+      "in_progress": "En curso",
+      "overdue": "Vencidos",
+      "due_this_week": "Vencen esta semana",
+      "hours_this_week": "Planificado esta semana",
+      "not_assigned": "{hours} h sin asignar",
+      "no_work_items": "Sin elementos de trabajo",
+      "filter": "Filtrar por nombre del proyecto",
+      "empty_title": "No hay proyectos que mostrar",
+      "empty_description": "Aquí aparecen los proyectos en los que usted participa.",
+      "join": "Unirse a {name}"
+    },
     "form": {
       "edit_title": "Editar horas planificadas",
       "project": "Proyecto",

@@ -40,6 +40,20 @@
       "shares": "Ponderea fiecărui proiect",
       "work_items": "Afișează activitățile"
     },
+    "projects": {
+      "load_error": "Prezentarea proiectelor nu a putut fi încărcată.",
+      "completed_of": "Finalizate: {completed} din {total}",
+      "in_progress": "În lucru",
+      "overdue": "Întârziate",
+      "due_this_week": "Scadente săptămâna aceasta",
+      "hours_this_week": "Planificat săptămâna aceasta",
+      "not_assigned": "{hours} h nealocate",
+      "no_work_items": "Nicio activitate",
+      "filter": "Filtrează după numele proiectului",
+      "empty_title": "Niciun proiect de afișat",
+      "empty_description": "Proiectele la care participați apar aici.",
+      "join": "Alătură-te proiectului {name}"
+    },
     "form": {
       "edit_title": "Editează orele planificate",
       "project": "Proiect",

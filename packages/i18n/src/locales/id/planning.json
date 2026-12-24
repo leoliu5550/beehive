@@ -40,6 +40,20 @@
       "shares": "Porsi setiap proyek",
       "work_items": "Tampilkan item kerja"
     },
+    "projects": {
+      "load_error": "Ikhtisar proyek tidak dapat dimuat.",
+      "completed_of": "Selesai: {completed} dari {total}",
+      "in_progress": "Sedang dikerjakan",
+      "overdue": "Terlambat",
+      "due_this_week": "Jatuh tempo minggu ini",
+      "hours_this_week": "Direncanakan minggu ini",
+      "not_assigned": "{hours} jam belum ditugaskan",
+      "no_work_items": "Tidak ada item kerja",
+      "filter": "Filter menurut nama proyek",
+      "empty_title": "Tidak ada proyek untuk ditampilkan",
+      "empty_description": "Proyek yang Anda ikuti muncul di sini.",
+      "join": "Bergabung dengan {name}"
+    },
     "form": {
       "edit_title": "Edit jam yang direncanakan",
       "project": "Proyek",

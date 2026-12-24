@@ -11,12 +11,14 @@ import { useTranslation } from "@plane/i18n";
 import { getPlanningErrorMessage } from "@/hooks/use-planning";
 
 type Props = {
+  /** What could not be loaded, the planning unless given. */
+  title?: string;
   error: unknown;
   onRetry: () => void;
 };
 
 export function PlanningLoadError(props: Props) {
-  const { error, onRetry } = props;
+  const { title, error, onRetry } = props;
   // plane hooks
   const { t } = useTranslation();
 
@@ -25,7 +27,7 @@ export function PlanningLoadError(props: Props) {
       <Banner
         placement="inline"
         variant="danger"
-        title={t("planning.load_error")}
+        title={title ?? t("planning.load_error")}
         description={getPlanningErrorMessage(error)}
         actions={<Button variant="secondary" size="md" stretch="auto" label={t("common.retry")} onClick={onRetry} />}
       />

@@ -29,6 +29,7 @@ from plane.utils.resource_planning import (
     days_in_range,
     in_range,
     matching_days,
+    open_bookings,
     taken_bookings,
 )
 from ..base import BaseAPIView
@@ -275,9 +276,7 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
             for day in days_in_range(booking, start, end):
                 hours_of[booking.member_id][day.isoformat()][str(booking.project_id)] += booking.hours_per_day
 
-        open_positions = in_range(bookings(slug), start, end).filter(
-            member__isnull=True, project__archived_at__isnull=True
-        )
+        open_positions = in_range(open_bookings(slug), start, end)
         if project_id:
             open_positions = open_positions.filter(project_id=project_id)
 

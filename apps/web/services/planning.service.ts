@@ -10,6 +10,7 @@ import type {
   TBookingSchedule,
   TPlainDate,
   TPlanningOverview,
+  TProjectsOverview,
   TResourceBooking,
   TResourceBookingCreatePayload,
   TResourceBookingUpdatePayload,
@@ -98,6 +99,14 @@ export class PlanningService extends APIService {
     return this.get(`/api/workspaces/${workspaceSlug}/bookings/overview/`, {
       params: { from, to, project_id: projectId },
     })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async getProjectsOverview(workspaceSlug: string): Promise<TProjectsOverview> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects-overview/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;

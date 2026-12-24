@@ -40,6 +40,20 @@
       "shares": "Quota di ogni progetto",
       "work_items": "Mostra elementi di lavoro"
     },
+    "projects": {
+      "load_error": "Impossibile caricare la panoramica dei progetti.",
+      "completed_of": "Completati: {completed} di {total}",
+      "in_progress": "In corso",
+      "overdue": "In ritardo",
+      "due_this_week": "In scadenza questa settimana",
+      "hours_this_week": "Pianificato questa settimana",
+      "not_assigned": "{hours} h non assegnate",
+      "no_work_items": "Nessun elemento di lavoro",
+      "filter": "Filtra per nome del progetto",
+      "empty_title": "Nessun progetto da mostrare",
+      "empty_description": "Qui compaiono i progetti a cui partecipa.",
+      "join": "Unisciti a {name}"
+    },
     "form": {
       "edit_title": "Modifica ore pianificate",
       "project": "Progetto",

@@ -7,6 +7,8 @@
 import { useState } from "react";
 // types
 import { Button } from "@makeplane/propel/components/button";
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import type { IProject } from "@plane/types";
 // ui
 import {
@@ -27,14 +29,18 @@ import { useAppRouter } from "@/hooks/use-app-router";
 type TJoinProjectModalProps = {
   isOpen: boolean;
   workspaceSlug: string;
-  project: IProject;
+  project: Pick<IProject, "id" | "name">;
   handleClose: () => void;
+  /** Called after joining, instead of opening the project. */
+  onJoined?: () => void;
 };
 
 export function JoinProjectModal(props: TJoinProjectModalProps) {
-  const { handleClose, isOpen, project, workspaceSlug } = props;
+  const { handleClose, isOpen, onJoined, project, workspaceSlug } = props;
   // states
   const [isJoiningLoading, setIsJoiningLoading] = useState(false);
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { joinProject } = useUserPermissions();
   // router
@@ -45,12 +51,18 @@ export function JoinProjectModal(props: TJoinProjectModalProps) {
 
     await joinProject(workspaceSlug, project.id)
       .then(() => {
-        router.push(`/${workspaceSlug}/projects/${project.id}/issues`);
+        if (onJoined) onJoined();
+        else router.push(`/${workspaceSlug}/projects/${project.id}/issues`);
         handleClose();
         return;
       })
       .catch(() => {
-        console.error("Error joining project");
+        // the dialog stays open for another try
+        setToast({
+          type: "error",
+          title: t("workspace_projects.join.error"),
+          message: t("something_went_wrong_please_try_again"),
+        });
       })
       .finally(() => {
         setIsJoiningLoading(false);
@@ -68,24 +80,24 @@ export function JoinProjectModal(props: TJoinProjectModalProps) {
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Join Project?</DialogTitle>
+              <DialogTitle>{t("project_empty_state.no_access.cta_primary")}</DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody>
-            <p>
-              Are you sure you want to join the project{" "}
-              <span className="font-semibold break-words">{project?.name}</span>? Please click the &apos;Join
-              Project&apos; button below to continue.
-            </p>
+            <p className="break-words">{t("workspace_projects.join.description", { name: project.name })}</p>
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+          <Button variant="secondary" size="md" stretch="auto" label={t("common.cancel")} onClick={handleClose} />
           <Button
             variant="primary"
             size="md"
             stretch="auto"
-            label={isJoiningLoading ? "Joining..." : "Join Project"}
+            label={t(
+              isJoiningLoading
+                ? "project_empty_state.no_access.cta_loading"
+                : "project_empty_state.no_access.cta_primary"
+            )}
             onClick={handleJoin}
             loading={isJoiningLoading}
           />

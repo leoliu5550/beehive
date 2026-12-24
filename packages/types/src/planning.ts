@@ -129,3 +129,28 @@ export type TPlanningOverview = {
   members: TPlanningMember[];
   open_positions: TResourceBooking[];
 };
+
+/** The state of a project, in numbers only. */
+export type TProjectOverview = TPlanningProject & {
+  /** Whether the user is a member of the project, in any role. */
+  is_member: boolean;
+  /** The project lead, or the project admins when there is none. */
+  leads: { id: string; display_name: string; avatar_url: string | null }[];
+  /** All work items that are not cancelled. */
+  total: number;
+  completed: number;
+  in_progress: number;
+  overdue: number;
+  due_this_week: number;
+  /** Hours planned for people this week. */
+  week_hours: number;
+  /** Hours of this week that nobody is assigned to yet. */
+  week_open_hours: number;
+};
+
+export type TProjectsOverview = {
+  today: TPlainDate;
+  /** Monday to Sunday. */
+  week: { start: TPlainDate; end: TPlainDate };
+  projects: TProjectOverview[];
+};

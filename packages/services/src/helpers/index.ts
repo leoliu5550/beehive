@@ -9,3 +9,4 @@ export * from "./gitlab-duration";
 export * from "./gitlab-sync";
 export * from "./gitlab-text";
 export * from "./planning";
+export * from "./projects-overview";

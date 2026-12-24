@@ -131,6 +131,10 @@
       "joined": "Bergabung",
       "archived": "Diarsipkan",
       "no_lead": "Tanpa pemimpin"
+    },
+    "join": {
+      "description": "Apakah Anda ingin bergabung dengan proyek {name}?",
+      "error": "Tidak dapat bergabung dengan proyek"
     }
   },
   "workspace_views": {
