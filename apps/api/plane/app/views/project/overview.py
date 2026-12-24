@@ -16,8 +16,8 @@ from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, allow_permission
-from plane.db.models import Issue, Project, ProjectMember, StateGroup, WorkspaceMember
+from plane.app.permissions import ROLE, Right, allow_permission, has_right
+from plane.db.models import Issue, Project, ProjectMember, ProjectNetwork, StateGroup
 from plane.utils.resource_planning import days_in_range, in_range, open_bookings, project_leads, taken_bookings
 from ..base import BaseAPIView
 
@@ -28,9 +28,7 @@ def overview_projects(slug, user):
     Says nothing about users who may not see the overview at all.
     """
     projects = Project.objects.filter(workspace__slug=slug, archived_at__isnull=True)
-    if WorkspaceMember.objects.filter(
-        workspace__slug=slug, member=user, is_active=True, role=ROLE.ADMIN.value
-    ).exists():
+    if has_right(user, slug, Right.PROJECTS_OVERVIEW):
         return projects
     return projects.filter(
         Exists(
@@ -87,6 +85,7 @@ class WorkspaceProjectsOverviewEndpoint(BaseAPIView):
             .order_by("name")
         )
         project_ids = [project.id for project in projects]
+        may_join_private = has_right(request.user, slug, Right.PROJECTS_JOIN)
         leads = project_leads(projects)
         counts = work_item_counts(project_ids, today, week_end)
         no_work_items = {"total": 0, "completed": 0, "in_progress": 0, "overdue": 0, "due_this_week": 0}
@@ -104,6 +103,8 @@ class WorkspaceProjectsOverviewEndpoint(BaseAPIView):
                         "identifier": project.identifier,
                         "logo_props": project.logo_props,
                         "is_member": project.is_member,
+                        "can_join": not project.is_member
+                        and (may_join_private or project.network == ProjectNetwork.PUBLIC.value),
                         "leads": [
                             {"id": str(user.id), "display_name": user.display_name, "avatar_url": user.avatar_url}
                             for user in leads[project.id]

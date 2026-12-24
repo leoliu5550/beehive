@@ -64,7 +64,8 @@ class Command(BaseCommand):
         # disable_auto_set_user stops BaseModel.save from nulling created_by/updated_by when there
         # is no request user, as is the case in a management command.
         workspace_member.is_active = True
-        workspace_member.save(update_fields=["is_active", "updated_at"], disable_auto_set_user=True)
+        workspace_member.custom_role = None
+        workspace_member.save(update_fields=["is_active", "custom_role", "updated_at"], disable_auto_set_user=True)
 
         self.stdout.write(
             self.style.SUCCESS(

@@ -43,6 +43,7 @@ from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from plane.utils.exception_logger import log_exception
 from .base import BaseAPIView
 from plane.utils.host import base_host
+from plane.utils.workspace_roles import check_project_values, lock_memberships, make_lead
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.api.serializers import (
     ProjectSerializer,
@@ -52,9 +53,10 @@ from plane.api.serializers import (
 )
 from plane.app.permissions import (
     ROLE,
-    ProjectArchiveUnarchivePermission,
-    ProjectBasePermission,
+    ProjectLeadPermission,
+    ProjectSettingsPermission,
     WorkSpaceAdminPermission,
+    can_name_leads,
 )
 from plane.utils.openapi import (
     project_docs,
@@ -93,7 +95,7 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
     serializer_class = ProjectSerializer
     model = Project
     webhook_event = "project"
-    permission_classes = [ProjectBasePermission]
+    permission_classes = [ProjectSettingsPermission]
     use_read_replica = True
 
     def get_queryset(self):
@@ -244,99 +246,73 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
         Automatically adds the creator as admin and sets up default workflow states.
         """
         try:
-            workspace = Workspace.objects.get(slug=slug)
+            with transaction.atomic():
+                workspace = lock_memberships(slug=slug)
+                serializer = ProjectCreateSerializer(data={**request.data}, context={"workspace_id": workspace.id})
+                if not serializer.is_valid():
+                    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+                serializer.save()
 
-            serializer = ProjectCreateSerializer(data={**request.data}, context={"workspace_id": workspace.id})
+                # Whoever creates it leads it, and so does the lead
+                ProjectMember.objects.create(project=serializer.instance, member=request.user, role=20)
+                make_lead(serializer.instance, is_new=True)
 
-            if serializer.is_valid():
-                with transaction.atomic():
-                    serializer.save()
-
-                    # Add the creator as Administrator of the project.
-                    _ = ProjectMember.objects.create(project_id=serializer.instance.id, member=request.user, role=20)
-
-                    # If a different project_lead was provided, add them as
-                    # Administrator too. Use project_lead_id (the FK column)
-                    # rather than project_lead (the related descriptor, which
-                    # would resolve to a User instance and break UUID coercion
-                    # downstream in ProjectMember.objects.create).
-                    if (
-                        serializer.instance.project_lead_id is not None
-                        and serializer.instance.project_lead_id != request.user.id
-                    ):
-                        ProjectMember.objects.create(
-                            project_id=serializer.instance.id,
-                            member_id=serializer.instance.project_lead_id,
-                            # A workspace guest can only be a project guest, as when added as a member.
-                            role=(
-                                ROLE.GUEST.value
-                                if WorkspaceMember.objects.filter(
-                                    workspace=workspace,
-                                    member_id=serializer.instance.project_lead_id,
-                                    role=ROLE.GUEST.value,
-                                    is_active=True,
-                                ).exists()
-                                else ROLE.ADMIN.value
-                            ),
+                State.objects.bulk_create(
+                    [
+                        State(
+                            name=state["name"],
+                            color=state["color"],
+                            project=serializer.instance,
+                            sequence=state["sequence"],
+                            workspace=serializer.instance.workspace,
+                            group=state["group"],
+                            default=state.get("default", False),
+                            created_by=request.user,
                         )
+                        for state in DEFAULT_STATES
+                    ]
+                )
 
-                    State.objects.bulk_create(
-                        [
-                            State(
-                                name=state["name"],
-                                color=state["color"],
-                                project=serializer.instance,
-                                sequence=state["sequence"],
-                                workspace=serializer.instance.workspace,
-                                group=state["group"],
-                                default=state.get("default", False),
-                                created_by=request.user,
-                            )
-                            for state in DEFAULT_STATES
-                        ]
+                # Same as PATCH: intake work items need the project's default intake to exist.
+                if serializer.instance.intake_view:
+                    Intake.objects.create(
+                        name=f"{serializer.instance.name} Intake",
+                        project=serializer.instance,
+                        is_default=True,
                     )
 
-                    # Same as PATCH: intake work items need the project's default intake to exist.
-                    if serializer.instance.intake_view:
-                        Intake.objects.create(
-                            name=f"{serializer.instance.name} Intake",
-                            project=serializer.instance,
-                            is_default=True,
-                        )
+                project = self.get_queryset().filter(pk=serializer.instance.id).first()
 
-                    project = self.get_queryset().filter(pk=serializer.instance.id).first()
+                # Defer the activity-log task until the surrounding
+                # transaction commits, so it never fires on a rolled-back
+                # creation.
+                # robust=True so broker / dispatch failures are logged
+                # internally by Django and don't surface as 500 after a
+                # successful commit (the inverse of the rollback path
+                # covered by test_model_activity_not_called_on_rollback).
+                # A nested function (rather than functools.partial) is
+                # used here because Django's robust on_commit logging
+                # path reads ``func.__qualname__`` to format the error
+                # message; ``partial`` objects don't have that dunder
+                # by default and the workaround is brittle when the
+                # wrapped callable is a mock. The closure captures
+                # the locals at construction time and they are never
+                # rebound, so late-binding is not a hazard here.
+                def _dispatch_model_activity():
+                    model_activity.delay(
+                        model_name="project",
+                        model_id=str(project.id),
+                        requested_data=request.data,
+                        current_instance=None,
+                        actor_id=request.user.id,
+                        slug=slug,
+                        origin=base_host(request=request, is_app=True),
+                    )
 
-                    # Defer the activity-log task until the surrounding
-                    # transaction commits, so it never fires on a rolled-back
-                    # creation.
-                    # robust=True so broker / dispatch failures are logged
-                    # internally by Django and don't surface as 500 after a
-                    # successful commit (the inverse of the rollback path
-                    # covered by test_model_activity_not_called_on_rollback).
-                    # A nested function (rather than functools.partial) is
-                    # used here because Django's robust on_commit logging
-                    # path reads ``func.__qualname__`` to format the error
-                    # message; ``partial`` objects don't have that dunder
-                    # by default and the workaround is brittle when the
-                    # wrapped callable is a mock. The closure captures
-                    # the locals at construction time and they are never
-                    # rebound, so late-binding is not a hazard here.
-                    def _dispatch_model_activity():
-                        model_activity.delay(
-                            model_name="project",
-                            model_id=str(project.id),
-                            requested_data=request.data,
-                            current_instance=None,
-                            actor_id=request.user.id,
-                            slug=slug,
-                            origin=base_host(request=request, is_app=True),
-                        )
+                transaction.on_commit(_dispatch_model_activity, robust=True)
 
-                    transaction.on_commit(_dispatch_model_activity, robust=True)
-
-                serializer = ProjectSerializer(project)
-                return Response(serializer.data, status=status.HTTP_201_CREATED)
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            serializer = ProjectSerializer(project)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
         except IntegrityError as e:
             if "already exists" in str(e):
                 return Response(
@@ -378,7 +354,7 @@ class ProjectListLiteAPIEndpoint(BaseAPIView):
 
     serializer_class = ProjectLiteSerializer
     model = Project
-    permission_classes = [ProjectBasePermission]
+    permission_classes = [ProjectSettingsPermission]
     use_read_replica = True
 
     def get_queryset(self):
@@ -469,7 +445,7 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
     model = Project
     webhook_event = "project"
 
-    permission_classes = [ProjectBasePermission]
+    permission_classes = [ProjectSettingsPermission]
     use_read_replica = True
 
     def get_queryset(self):
@@ -588,51 +564,57 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
         Tracks changes in model activity logs for audit purposes.
         """
         try:
-            workspace = Workspace.objects.get(slug=slug)
-            project = Project.objects.get(pk=pk)
-            current_instance = json.dumps(ProjectSerializer(project).data, cls=DjangoJSONEncoder)
+            # project_lead and the roles of the members change together
+            with transaction.atomic():
+                workspace = lock_memberships(slug=slug)
+                project = Project.objects.get(pk=pk)
+                current_instance = json.dumps(ProjectSerializer(project).data, cls=DjangoJSONEncoder)
 
-            intake_view = request.data.get("intake_view", project.intake_view)
+                intake_view = request.data.get("intake_view", project.intake_view)
 
-            if project.archived_at:
-                return Response(
-                    {"error": "Archived project cannot be updated"},
-                    status=status.HTTP_400_BAD_REQUEST,
+                if project.archived_at:
+                    return Response(
+                        {"error": "Archived project cannot be updated"},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                serializer = ProjectUpdateSerializer(
+                    project,
+                    data={**request.data, "intake_view": intake_view},
+                    context={"workspace_id": workspace.id},
+                    partial=True,
                 )
 
-            serializer = ProjectUpdateSerializer(
-                project,
-                data={**request.data, "intake_view": intake_view},
-                context={"workspace_id": workspace.id},
-                partial=True,
+                if not serializer.is_valid():
+                    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+                check_project_values(request.user, slug, serializer.validated_data, project)
+                serializer.save()
+                if "project_lead" in serializer.validated_data and can_name_leads(request.user, slug, pk):
+                    make_lead(project)
+
+            if serializer.data["intake_view"]:
+                intake = Intake.objects.filter(project=project, is_default=True).first()
+                if not intake:
+                    Intake.objects.create(
+                        name=f"{project.name} Intake",
+                        project=project,
+                        is_default=True,
+                    )
+
+            project = self.get_queryset().filter(pk=serializer.instance.id).first()
+
+            model_activity.delay(
+                model_name="project",
+                model_id=str(project.id),
+                requested_data=request.data,
+                current_instance=current_instance,
+                actor_id=request.user.id,
+                slug=slug,
+                origin=base_host(request=request, is_app=True),
             )
 
-            if serializer.is_valid():
-                serializer.save()
-                if serializer.data["intake_view"]:
-                    intake = Intake.objects.filter(project=project, is_default=True).first()
-                    if not intake:
-                        Intake.objects.create(
-                            name=f"{project.name} Intake",
-                            project=project,
-                            is_default=True,
-                        )
-
-                project = self.get_queryset().filter(pk=serializer.instance.id).first()
-
-                model_activity.delay(
-                    model_name="project",
-                    model_id=str(project.id),
-                    requested_data=request.data,
-                    current_instance=current_instance,
-                    actor_id=request.user.id,
-                    slug=slug,
-                    origin=base_host(request=request, is_app=True),
-                )
-
-                serializer = ProjectSerializer(project)
-                return Response(serializer.data, status=status.HTTP_200_OK)
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            serializer = ProjectSerializer(project)
+            return Response(serializer.data, status=status.HTTP_200_OK)
         except IntegrityError as e:
             if "already exists" in str(e):
                 return Response(
@@ -662,7 +644,7 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
         """Delete project
 
         Permanently remove a project and all its associated data from the workspace.
-        Only admins can delete projects and the action cannot be undone.
+        Only platform admins can delete projects and the action cannot be undone.
         """
         project = Project.objects.get(pk=pk, workspace__slug=slug)
         # Delete the user favorite cycle
@@ -687,9 +669,7 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
 class ProjectArchiveUnarchiveAPIEndpoint(BaseAPIView):
     """Project Archive and Unarchive Endpoint"""
 
-    # Archive/unarchive act on the URL project; ProjectBasePermission's POST
-    # branch is for project creation.
-    permission_classes = [ProjectArchiveUnarchivePermission]
+    permission_classes = [ProjectLeadPermission]
 
     @project_docs(
         operation_id="archive_project",
@@ -711,7 +691,8 @@ class ProjectArchiveUnarchiveAPIEndpoint(BaseAPIView):
         """
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
         project.archived_at = timezone.now()
-        project.save()
+        # Only this, or a lead named meanwhile would be reverted
+        project.save(update_fields=["archived_at", "updated_at", "updated_by"])
         UserFavorite.objects.filter(workspace__slug=slug, project=project_id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -735,7 +716,8 @@ class ProjectArchiveUnarchiveAPIEndpoint(BaseAPIView):
         """
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
         project.archived_at = None
-        project.save()
+        # Only this, or a lead named meanwhile would be reverted
+        project.save(update_fields=["archived_at", "updated_at", "updated_by"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

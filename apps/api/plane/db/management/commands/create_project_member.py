@@ -14,6 +14,7 @@ from plane.db.models import (
     Project,
     ProjectUserProperty,
 )
+from plane.utils.workspace_roles import clear_project_lead
 
 
 class Command(BaseCommand):
@@ -55,11 +56,14 @@ class Command(BaseCommand):
             if ProjectMember.objects.filter(project=project, member=user).exists():
                 # Update the project member
                 ProjectMember.objects.filter(project=project, member=user).update(
-                    is_active=True, role=role
+                    is_active=True, role=role, is_system_engineer=False
                 )
             else:
                 # Create the project member
                 ProjectMember.objects.create(project=project, member=user, role=role)
+
+            if role != 20:
+                clear_project_lead(user.id, id=project.id)
 
             # Issue Property
             ProjectUserProperty.objects.get_or_create(user=user, project=project)

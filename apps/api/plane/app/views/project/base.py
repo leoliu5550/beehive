@@ -8,6 +8,7 @@ import json
 
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.db.models import Exists, F, OuterRef, Prefetch, Q, Subquery, Count
 from django.utils import timezone
 
@@ -16,7 +17,18 @@ from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, ProjectMemberPermission, allow_permission
+from plane.app.permissions import (
+    ROLE,
+    ProjectMemberPermission,
+    Right,
+    allow_in_project,
+    allow_permission,
+    can_change_lead_only,
+    can_name_leads,
+    can_run_project,
+    engineer_memberships,
+    is_platform_admin,
+)
 from plane.app.serializers import (
     DeployBoardSerializer,
     ProjectListSerializer,
@@ -37,12 +49,12 @@ from plane.db.models import (
     ProjectUserProperty,
     State,
     DEFAULT_STATES,
-    Workspace,
     WorkspaceMember,
 )
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.workspace_roles import check_project_values, lock_memberships, make_lead
 
 
 class ProjectViewSet(BaseViewSet):
@@ -73,6 +85,11 @@ class ProjectViewSet(BaseViewSet):
                 )
             )
             .annotate(
+                is_system_engineer=Exists(
+                    engineer_memberships(self.request.user, self.kwargs.get("slug")).filter(project_id=OuterRef("pk"))
+                )
+            )
+            .annotate(
                 member_role=ProjectMember.objects.filter(
                     project_id=OuterRef("pk"),
                     member_id=self.request.user.id,
@@ -90,9 +107,18 @@ class ProjectViewSet(BaseViewSet):
             .prefetch_related(
                 Prefetch(
                     "project_projectmember",
-                    queryset=ProjectMember.objects.filter(
-                        workspace__slug=self.kwargs.get("slug"), is_active=True
-                    ).select_related("member"),
+                    queryset=ProjectMember.objects.filter(workspace__slug=self.kwargs.get("slug"), is_active=True)
+                    .annotate(
+                        is_platform_admin=Exists(
+                            WorkspaceMember.objects.filter(
+                                workspace_id=OuterRef("workspace_id"),
+                                member_id=OuterRef("member_id"),
+                                role=ROLE.ADMIN.value,
+                                is_active=True,
+                            )
+                        )
+                    )
+                    .select_related("member"),
                     to_attr="members_list",
                 )
             )
@@ -155,6 +181,11 @@ class ProjectViewSet(BaseViewSet):
             Project.objects.filter(workspace__slug=self.kwargs.get("slug"))
             .select_related("workspace", "workspace__owner", "default_assignee", "project_lead")
             .annotate(
+                is_system_engineer=Exists(
+                    engineer_memberships(self.request.user, self.kwargs.get("slug")).filter(project_id=OuterRef("pk"))
+                )
+            )
+            .annotate(
                 member_role=ProjectMember.objects.filter(
                     project_id=OuterRef("pk"),
                     member_id=self.request.user.id,
@@ -180,6 +211,7 @@ class ProjectViewSet(BaseViewSet):
             "sort_order",
             "logo_props",
             "member_role",
+            "is_system_engineer",
             "intake_count",
             "archived_at",
             "workspace",
@@ -255,82 +287,54 @@ class ProjectViewSet(BaseViewSet):
         serializer = ProjectListSerializer(project)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    @allow_permission([], level="WORKSPACE", right=Right.PROJECTS_CREATE)
     def create(self, request, slug):
-        workspace = Workspace.objects.get(slug=slug)
+        # The members it starts with must not be removed from the workspace meanwhile
+        with transaction.atomic():
+            workspace = lock_memberships(slug=slug)
+            serializer = ProjectSerializer(data={**request.data}, context={"workspace_id": workspace.id})
+            if not serializer.is_valid():
+                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            check_project_values(request.user, slug, serializer.validated_data)
+            project = serializer.save()
+            # Whoever creates it leads it, and so does the lead
+            ProjectMember.objects.create(project=project, member=request.user, role=ROLE.ADMIN.value)
+            make_lead(project, is_new=True)
 
-        serializer = ProjectSerializer(data={**request.data}, context={"workspace_id": workspace.id})
-        if serializer.is_valid():
-            serializer.save()
-
-            # Add the user as Administrator to the project
-            _ = ProjectMember.objects.create(
-                project_id=serializer.data["id"],
-                member=request.user,
-                role=ROLE.ADMIN.value,
-            )
-
-            if serializer.data["project_lead"] is not None and str(serializer.data["project_lead"]) != str(
-                request.user.id
-            ):
-                ProjectMember.objects.create(
-                    project_id=serializer.data["id"],
-                    member_id=serializer.data["project_lead"],
-                    # A workspace guest can only be a project guest, as when added as a member.
-                    role=(
-                        ROLE.GUEST.value
-                        if WorkspaceMember.objects.filter(
-                            workspace=workspace,
-                            member_id=serializer.data["project_lead"],
-                            role=ROLE.GUEST.value,
-                            is_active=True,
-                        ).exists()
-                        else ROLE.ADMIN.value
-                    ),
+        State.objects.bulk_create(
+            [
+                State(
+                    name=state["name"],
+                    color=state["color"],
+                    project=serializer.instance,
+                    sequence=state["sequence"],
+                    workspace=serializer.instance.workspace,
+                    group=state["group"],
+                    default=state.get("default", False),
+                    created_by=request.user,
                 )
+                for state in DEFAULT_STATES
+            ]
+        )
 
-            State.objects.bulk_create(
-                [
-                    State(
-                        name=state["name"],
-                        color=state["color"],
-                        project=serializer.instance,
-                        sequence=state["sequence"],
-                        workspace=serializer.instance.workspace,
-                        group=state["group"],
-                        default=state.get("default", False),
-                        created_by=request.user,
-                    )
-                    for state in DEFAULT_STATES
-                ]
-            )
+        project = self.get_queryset().filter(pk=serializer.data["id"]).first()
 
-            project = self.get_queryset().filter(pk=serializer.data["id"]).first()
+        # Create the model activity
+        model_activity.delay(
+            model_name="project",
+            model_id=str(project.id),
+            requested_data=request.data,
+            current_instance=None,
+            actor_id=request.user.id,
+            slug=slug,
+            origin=base_host(request=request, is_app=True),
+        )
 
-            # Create the model activity
-            model_activity.delay(
-                model_name="project",
-                model_id=str(project.id),
-                requested_data=request.data,
-                current_instance=None,
-                actor_id=request.user.id,
-                slug=slug,
-                origin=base_host(request=request, is_app=True),
-            )
-
-            serializer = ProjectListSerializer(project)
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer = ProjectListSerializer(project)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def partial_update(self, request, slug, pk=None):
         # try:
-        is_workspace_admin = WorkspaceMember.objects.filter(
-            member=request.user,
-            workspace__slug=slug,
-            is_active=True,
-            role=ROLE.ADMIN.value,
-        ).exists()
-
         is_project_admin = ProjectMember.objects.filter(
             member=request.user,
             workspace__slug=slug,
@@ -339,116 +343,107 @@ class ProjectViewSet(BaseViewSet):
             is_active=True,
         ).exists()
 
-        # Return error for if the user is neither workspace admin nor project admin
-        if not is_project_admin and not is_workspace_admin:
-            return Response(
-                {"error": "You don't have the required permissions."},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-
-        workspace = Workspace.objects.get(slug=slug)
-
-        project = Project.objects.get(pk=pk, workspace__slug=slug)
-        intake_view = request.data.get("inbox_view", project.intake_view)
-        current_instance = json.dumps(ProjectSerializer(project).data, cls=DjangoJSONEncoder)
-        if project.archived_at:
-            return Response(
-                {"error": "Archived projects cannot be updated"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        serializer = ProjectSerializer(
-            project,
-            data={**request.data, "intake_view": intake_view},
-            context={"workspace_id": workspace.id},
-            partial=True,
-        )
-
-        if serializer.is_valid():
-            serializer.save()
-            if intake_view:
-                intake = Intake.objects.filter(project=project, is_default=True).first()
-                if not intake:
-                    Intake.objects.create(
-                        name=f"{project.name} Intake",
-                        project=project,
-                        is_default=True,
-                    )
-
-            project = self.get_queryset().filter(pk=serializer.data["id"]).first()
-
-            model_activity.delay(
-                model_name="project",
-                model_id=str(project.id),
-                requested_data=request.data,
-                current_instance=current_instance,
-                actor_id=request.user.id,
-                slug=slug,
-                origin=base_host(request=request, is_app=True),
-            )
-            serializer = ProjectListSerializer(project)
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-    def destroy(self, request, slug, pk):
         if (
-            WorkspaceMember.objects.filter(
-                member=request.user,
-                workspace__slug=slug,
-                is_active=True,
-                role=ROLE.ADMIN.value,
-            ).exists()
-            or ProjectMember.objects.filter(
-                member=request.user,
-                workspace__slug=slug,
-                project_id=pk,
-                role=ROLE.ADMIN.value,
-                is_active=True,
-            ).exists()
+            not is_project_admin
+            and not is_platform_admin(request.user, slug)
+            and not can_change_lead_only(request.user, slug, pk, request.data)
         ):
-            project = Project.objects.get(pk=pk, workspace__slug=slug)
-            project.delete()
-            webhook_activity.delay(
-                event="project",
-                verb="deleted",
-                field=None,
-                old_value=None,
-                new_value=None,
-                actor_id=request.user.id,
-                slug=slug,
-                current_site=base_host(request=request, is_app=True),
-                event_id=project.id,
-                old_identifier=None,
-                new_identifier=None,
-            )
-            # Delete the project members
-            DeployBoard.objects.filter(project_id=pk, workspace__slug=slug).delete()
-
-            # Delete the user favorite
-            UserFavorite.objects.filter(project_id=pk, workspace__slug=slug).delete()
-
-            return Response(status=status.HTTP_204_NO_CONTENT)
-        else:
             return Response(
                 {"error": "You don't have the required permissions."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+
+        # project_lead and the roles of the members change together
+        with transaction.atomic():
+            workspace = lock_memberships(slug=slug)
+            project = Project.objects.get(pk=pk, workspace__slug=slug)
+            intake_view = request.data.get("inbox_view", project.intake_view)
+            current_instance = json.dumps(ProjectSerializer(project).data, cls=DjangoJSONEncoder)
+            if project.archived_at:
+                return Response(
+                    {"error": "Archived projects cannot be updated"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            serializer = ProjectSerializer(
+                project,
+                data={**request.data, "intake_view": intake_view},
+                context={"workspace_id": workspace.id},
+                partial=True,
+            )
+
+            if not serializer.is_valid():
+                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            check_project_values(request.user, slug, serializer.validated_data, project)
+            serializer.save()
+            if "project_lead" in serializer.validated_data and can_name_leads(request.user, slug, pk):
+                make_lead(project)
+
+        if intake_view:
+            intake = Intake.objects.filter(project=project, is_default=True).first()
+            if not intake:
+                Intake.objects.create(
+                    name=f"{project.name} Intake",
+                    project=project,
+                    is_default=True,
+                )
+
+        project = self.get_queryset().filter(pk=serializer.data["id"]).first()
+
+        model_activity.delay(
+            model_name="project",
+            model_id=str(project.id),
+            requested_data=request.data,
+            current_instance=current_instance,
+            actor_id=request.user.id,
+            slug=slug,
+            origin=base_host(request=request, is_app=True),
+        )
+        serializer = ProjectListSerializer(project)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def destroy(self, request, slug, pk):
+        project = Project.objects.get(pk=pk, workspace__slug=slug)
+        project.delete()
+        webhook_activity.delay(
+            event="project",
+            verb="deleted",
+            field=None,
+            old_value=None,
+            new_value=None,
+            actor_id=request.user.id,
+            slug=slug,
+            current_site=base_host(request=request, is_app=True),
+            event_id=project.id,
+            old_identifier=None,
+            new_identifier=None,
+        )
+        # Delete the project members
+        DeployBoard.objects.filter(project_id=pk, workspace__slug=slug).delete()
+
+        # Delete the user favorite
+        UserFavorite.objects.filter(project_id=pk, workspace__slug=slug).delete()
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class ProjectArchiveUnarchiveEndpoint(BaseAPIView):
-    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    @allow_in_project(can_run_project)
     def post(self, request, slug, project_id):
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
         project.archived_at = timezone.now()
-        project.save()
+        # Only this, or a lead named meanwhile would be reverted
+        project.save(update_fields=["archived_at", "updated_at", "updated_by"])
         UserFavorite.objects.filter(workspace__slug=slug, project=project_id).delete()
         return Response({"archived_at": str(project.archived_at)}, status=status.HTTP_200_OK)
 
-    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    @allow_in_project(can_run_project)
     def delete(self, request, slug, project_id):
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
         project.archived_at = None
-        project.save()
+        # Only this, or a lead named meanwhile would be reverted
+        project.save(update_fields=["archived_at", "updated_at", "updated_by"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -501,7 +496,10 @@ class ProjectUserViewsEndpoint(BaseAPIView):
         project_member.preferences = request.data.get("preferences", preferences)
         project_member.sort_order = request.data.get("sort_order", sort_order)
 
-        project_member.save()
+        # Not the role, which may have changed meanwhile
+        project_member.save(
+            update_fields=["view_props", "default_props", "preferences", "sort_order", "updated_at", "updated_by"]
+        )
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -571,8 +569,8 @@ class DeployBoardViewSet(BaseViewSet):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     # Publishing makes the project's work items public, so publish, update and
-    # unpublish are project-admin actions; reads stay with ProjectMemberPermission.
-    @allow_permission([ROLE.ADMIN])
+    # unpublish are for platform admins in the project; reads stay with ProjectMemberPermission.
+    @allow_permission([])
     def create(self, request, slug, project_id):
         comments = request.data.get("is_comments_enabled", False)
         reactions = request.data.get("is_reactions_enabled", False)
@@ -613,10 +611,10 @@ class DeployBoardViewSet(BaseViewSet):
         serializer = DeployBoardSerializer(project_deploy_board)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    @allow_permission([ROLE.ADMIN])
+    @allow_permission([])
     def partial_update(self, request, *args, **kwargs):
         return super().partial_update(request, *args, **kwargs)
 
-    @allow_permission([ROLE.ADMIN])
+    @allow_permission([])
     def destroy(self, request, *args, **kwargs):
         return super().destroy(request, *args, **kwargs)

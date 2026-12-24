@@ -37,19 +37,13 @@ def invite(workspace):
 @pytest.mark.contract
 @pytest.mark.django_db
 class TestWorkspaceInvitationUpdate:
-    def test_member_invite_role_capped_at_own_role(self, member_client, workspace, invite):
-        response = member_client.patch(_url(workspace.slug, invite.id), {"role": 20}, format="json")
+    @pytest.mark.parametrize("role", [20, 5])
+    def test_member_cannot_set_the_role(self, member_client, workspace, invite, role):
+        response = member_client.patch(_url(workspace.slug, invite.id), {"role": role}, format="json")
 
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.status_code == status.HTTP_403_FORBIDDEN
         invite.refresh_from_db()
         assert invite.role == 15
-
-    def test_member_can_set_role_up_to_own(self, member_client, workspace, invite):
-        response = member_client.patch(_url(workspace.slug, invite.id), {"role": 5}, format="json")
-
-        assert response.status_code == status.HTTP_200_OK
-        invite.refresh_from_db()
-        assert invite.role == 5
 
     def test_admin_can_raise_invite_to_admin(self, session_client, workspace, invite):
         response = session_client.patch(_url(workspace.slug, invite.id), {"role": 20}, format="json")

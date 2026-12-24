@@ -6,8 +6,9 @@ import pytest
 from rest_framework.test import APIClient
 from pytest_django.fixtures import django_db_setup
 
-# conftest_external is not a conftest.py, so pytest only sees its fixtures when imported here
+# These are no conftest.py, so pytest only sees their fixtures when imported here
 from plane.tests.conftest_external import mock_celery, mock_redis  # noqa: F401
+from plane.tests.company import company  # noqa: F401
 
 from plane.db.models import User, Workspace, WorkspaceMember
 from plane.db.models.api import APIToken

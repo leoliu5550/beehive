@@ -8,14 +8,12 @@ from django.db.models import Q
 from django.utils import timezone
 
 # Module imports
-from plane.db.models.base import BaseModel
 from plane.db.models.project import ProjectBaseModel
 
 
-class GitlabConnection(BaseModel):
-    """A workspace's GitLab server and the token used to talk to it"""
+class GitlabConnection(ProjectBaseModel):
+    """A project's GitLab server and the token used to talk to it, which is for no other project"""
 
-    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="gitlab_connections")
     url = models.URLField(max_length=1024)
     # Encrypted with plane.license.utils.encryption. Empty once disconnected: the row stays, as the
     # links to GitLab issues hang on it.
@@ -32,9 +30,9 @@ class GitlabConnection(BaseModel):
         ordering = ("-created_at",)
         constraints = [
             models.UniqueConstraint(
-                fields=["workspace"],
+                fields=["project"],
                 condition=Q(deleted_at__isnull=True),
-                name="gitlab_connection_unique_workspace_when_deleted_at_null",
+                name="gitlab_connection_unique_project_when_deleted_at_null",
             )
         ]
 

@@ -14,6 +14,7 @@ from plane.license.api.permissions import InstanceAdminPermission
 from plane.db.models import Workspace, WorkspaceMember, Project
 from plane.license.api.serializers import WorkspaceSerializer
 from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
+from plane.utils.workspace_roles import add_prepared_roles, record_first_admin
 
 
 class InstanceWorkSpaceAvailabilityCheckEndpoint(BaseAPIView):
@@ -90,12 +91,14 @@ class InstanceWorkSpaceEndpoint(BaseAPIView):
             if serializer.is_valid(raise_exception=True):
                 serializer.save(owner=request.user)
                 # Create Workspace member
-                _ = WorkspaceMember.objects.create(
+                workspace_member = WorkspaceMember.objects.create(
                     workspace_id=serializer.data["id"],
                     member=request.user,
                     role=20,
                     company_role=request.data.get("company_role", ""),
                 )
+                add_prepared_roles(workspace_member.workspace_id)
+                record_first_admin(workspace_member)
                 return Response(serializer.data, status=status.HTTP_201_CREATED)
             return Response(
                 [serializer.errors[error][0] for error in serializer.errors],

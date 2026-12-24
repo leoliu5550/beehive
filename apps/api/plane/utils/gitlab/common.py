@@ -6,6 +6,7 @@
 import logging
 import re
 from contextlib import contextmanager
+from urllib.parse import urlsplit
 
 # Third party imports
 from redis.exceptions import RedisError
@@ -19,6 +20,16 @@ EXTERNAL_SOURCE = "gitlab"
 
 # Failures that are not about one issue. RedisError covers the loss of the lock.
 FATAL = (GitlabUnavailable, RedisError)
+
+
+DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def server_of(url):
+    """What tells one GitLab server from another. Moving from http to https is not a new server."""
+    parts = urlsplit(url)
+    port = parts.port if parts.port != DEFAULT_PORTS[parts.scheme] else None
+    return parts.hostname, port, parts.path.rstrip("/")
 
 
 class SwitchedOff(Exception):

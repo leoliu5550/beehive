@@ -41,7 +41,7 @@ from plane.db.models import (
 from plane.db.models.issue import IssueRelationChoices
 from plane.settings.storage import S3Storage
 from plane.utils.gitlab.client import GitlabError, GitlabTooLarge
-from plane.utils.gitlab.common import APP_NAME, APP_NAMES, EXTERNAL_SOURCE, FATAL, collect_errors, plain_text
+from plane.utils.gitlab.common import APP_NAME, APP_NAMES, EXTERNAL_SOURCE, FATAL, collect_errors, plain_text, server_of
 from plane.utils.gitlab.emoji import emoji_code, emoji_name
 from plane.utils.gitlab.markdown import linked_uploads, upload_markdown_path
 from plane.utils.path_validator import sanitize_filename
@@ -580,18 +580,21 @@ class ExtrasMixin:
 
     def _wanted_by_another_mapping(self, link, note_id, name):
         """Whether the same award also stands for someone of another Beehive project"""
-        return (
+        # Each project has a connection of its own, but they can be with the same user of the same server
+        urls = (
             GitlabReactionSync.objects.filter(
+                workspace_id=link.workspace_id,
                 issue_sync__gitlab_issue_id=link.gitlab_issue_id,
-                issue_sync__project_sync__connection=self.connection,
+                issue_sync__project_sync__connection__gitlab_user_id=self.connection.gitlab_user_id,
                 issue_sync__project_sync__is_active=True,
                 comment_sync__note_id=note_id,
                 name=name,
                 gitlab_user_id__isnull=True,
             )
             .exclude(issue_sync=link)
-            .exists()
+            .values_list("issue_sync__project_sync__connection__url", flat=True)
         )
+        return any(server_of(url) == server_of(self.connection.url) for url in urls)
 
     # ---- Parents of tasks
 

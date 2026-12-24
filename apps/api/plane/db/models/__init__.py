@@ -80,8 +80,10 @@ from .webhook import Webhook, WebhookLog
 from .workspace import (
     Workspace,
     WorkspaceBaseModel,
+    WorkspaceChange,
     WorkspaceMember,
     WorkspaceMemberInvite,
+    WorkspaceRole,
     WorkspaceTheme,
     WorkspaceUserProperties,
     WorkspaceUserLink,

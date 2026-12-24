@@ -124,8 +124,8 @@ class TestProjectAPIPost(TestProjectBase):
         assert ProjectUserProperty.objects.filter(project=project).count() == 2
 
     @pytest.mark.django_db
-    def test_create_project_with_guest_lead_keeps_guest_role(self, session_client, workspace):
-        """A workspace guest named as project lead joins as a project guest, not an admin."""
+    def test_create_project_with_guest_lead_is_refused(self, session_client, workspace):
+        """A workspace guest cannot lead a project."""
         guest_lead = User.objects.create_user(email="guest-lead@example.com", username="guestlead")
         WorkspaceMember.objects.create(workspace=workspace, member=guest_lead, role=5)
 
@@ -135,8 +135,10 @@ class TestProjectAPIPost(TestProjectBase):
             format="json",
         )
 
-        assert response.status_code == status.HTTP_201_CREATED
-        assert ProjectMember.objects.get(project_id=response.data["id"], member=guest_lead).role == 5
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "project_lead" in response.data
+        assert not Project.objects.filter(identifier="GLD").exists()
+        assert not ProjectMember.objects.filter(member=guest_lead).exists()
 
     @pytest.mark.django_db
     def test_create_project_guest_forbidden(self, session_client, workspace):

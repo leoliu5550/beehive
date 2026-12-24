@@ -32,11 +32,11 @@ def project(db, workspace):
     return Project.objects.create(name="Board Project", identifier="BP", workspace=workspace)
 
 
-def _client_with_project_role(workspace, project, role):
-    """Session client for a workspace MEMBER holding ``role`` on ``project``."""
+def _client_with_project_role(workspace, project, role, workspace_role=15):
+    """Session client for a member of the workspace holding ``role`` on ``project``."""
     unique_id = uuid4().hex[:8]
     user = User.objects.create(email=f"user-{unique_id}@plane.so", username=f"user_{unique_id}")
-    WorkspaceMember.objects.create(workspace=workspace, member=user, role=15)
+    WorkspaceMember.objects.create(workspace=workspace, member=user, role=workspace_role)
     ProjectMember.objects.create(project=project, member=user, workspace=workspace, role=role)
     client = APIClient()
     client.force_authenticate(user=user)
@@ -46,8 +46,9 @@ def _client_with_project_role(workspace, project, role):
 @pytest.mark.contract
 @pytest.mark.django_db
 class TestDeployBoardAdminOnly:
-    def test_project_member_cannot_change_publish_settings(self, workspace, project):
-        client = _client_with_project_role(workspace, project, role=15)
+    @pytest.mark.parametrize("role", [20, 15])
+    def test_people_in_the_project_cannot_change_publish_settings(self, workspace, project, role):
+        client = _client_with_project_role(workspace, project, role=role)
 
         response = client.post(_boards_url(workspace.slug, project.id), {}, format="json")
         assert response.status_code == status.HTTP_403_FORBIDDEN, response.data
@@ -72,8 +73,8 @@ class TestDeployBoardAdminOnly:
         response = client.get(_boards_url(workspace.slug, project.id))
         assert response.status_code == status.HTTP_200_OK, response.data
 
-    def test_project_admin_can_change_publish_settings(self, workspace, project):
-        client = _client_with_project_role(workspace, project, role=20)
+    def test_workspace_admin_in_the_project_can_change_publish_settings(self, workspace, project):
+        client = _client_with_project_role(workspace, project, role=15, workspace_role=20)
 
         response = client.post(_boards_url(workspace.slug, project.id), {}, format="json")
         assert response.status_code == status.HTTP_200_OK, response.data

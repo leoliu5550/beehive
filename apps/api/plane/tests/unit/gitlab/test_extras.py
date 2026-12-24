@@ -16,6 +16,7 @@ from plane.db.models import (
     CommentReaction,
     FileAsset,
     GitlabAttachmentSync,
+    GitlabConnection,
     GitlabIssueSync,
     GitlabProjectSync,
     GitlabReactionSync,
@@ -130,12 +131,19 @@ def pair(gitlab, run, linked, project):
 
 @pytest.fixture
 def second_mapping(mapping, workspace):
-    """Another Beehive project with the same GitLab group"""
+    """Another Beehive project with the same GitLab group, by a connection of its own"""
     project = Project.objects.create(name="Second", identifier="SEC", workspace=workspace)
     State.objects.create(project=project, name="Todo", group="unstarted", default=True)
     second = GitlabProjectSync.objects.create(
         project=project,
-        connection=mapping.connection,
+        connection=GitlabConnection.objects.create(
+            project=project,
+            url="http://GitLab.example.com:80",
+            token=mapping.connection.token,
+            gitlab_user_id=mapping.connection.gitlab_user_id,
+            gitlab_username=mapping.connection.gitlab_username,
+            actor=mapping.connection.actor,
+        ),
         source_type="group",
         source_id=7,
         source_path="group",
@@ -601,6 +609,19 @@ class TestReactions:
         assert len(gitlab.awards_of(gitlab_issue)) == 1
         second.delete()
         second_mapping.run()
+        assert gitlab.awards_of(gitlab_issue) == set()
+
+    @pytest.mark.parametrize("other", [{"gitlab_user_id": 999}, {"url": "https://other.example.com"}])
+    def test_another_user_or_server_has_its_own_award(self, gitlab, run, linked, alice, second_mapping, other):
+        issue, gitlab_issue = linked
+        second_mapping.run()
+        twin = Issue.objects.get(project=second_mapping.project)
+        first, _ = react(issue, alice), react(twin, alice)
+        run()
+        second_mapping.run()
+        GitlabConnection.objects.filter(pk=second_mapping.connection_id).update(**other)
+        first.delete()
+        run()
         assert gitlab.awards_of(gitlab_issue) == set()
 
     def test_an_old_gitlab(self, gitlab, run, linked, alice, mocker):

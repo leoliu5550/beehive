@@ -6,10 +6,10 @@
 from plane.db.models import (
     ProjectMember,
     ProjectMemberInvite,
-    WorkspaceMember,
     WorkspaceMemberInvite,
 )
 from plane.utils.cache import invalidate_cache_directly
+from plane.utils.workspace_roles import admit_to_workspace
 
 
 def can_claim_invites_by_email(user):
@@ -31,17 +31,9 @@ def process_workspace_project_invitations(user):
     # Check if user has any accepted invites for workspace and add them to workspace
     workspace_member_invites = WorkspaceMemberInvite.objects.filter(email=user.email, accepted=True)
 
-    WorkspaceMember.objects.bulk_create(
-        [
-            WorkspaceMember(
-                workspace_id=workspace_member_invite.workspace_id,
-                member=user,
-                role=workspace_member_invite.role,
-            )
-            for workspace_member_invite in workspace_member_invites
-        ],
-        ignore_conflicts=True,
-    )
+    # Who was removed since is not let back in
+    for invite in workspace_member_invites:
+        admit_to_workspace(invite.workspace_id, user, invite.role, invite.created_by_id, reactivate=False)
 
     for workspace_member_invite in workspace_member_invites:
         invalidate_cache_directly(
@@ -55,18 +47,9 @@ def process_workspace_project_invitations(user):
     project_member_invites = ProjectMemberInvite.objects.filter(email=user.email, accepted=True)
 
     # Add user to workspace
-    WorkspaceMember.objects.bulk_create(
-        [
-            WorkspaceMember(
-                workspace_id=project_member_invite.workspace_id,
-                role=(project_member_invite.role if project_member_invite.role in [5, 15] else 15),
-                member=user,
-                created_by_id=project_member_invite.created_by_id,
-            )
-            for project_member_invite in project_member_invites
-        ],
-        ignore_conflicts=True,
-    )
+    for invite in project_member_invites:
+        role = invite.role if invite.role in [5, 15] else 15
+        admit_to_workspace(invite.workspace_id, user, role, invite.created_by_id, reactivate=False)
 
     # Now add the users to project
     ProjectMember.objects.bulk_create(

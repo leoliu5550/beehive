@@ -272,8 +272,15 @@ class ProjectMember(ProjectBaseModel):
     preferences = models.JSONField(default=get_default_preferences)
     sort_order = models.FloatField(default=65535)
     is_active = models.BooleanField(default=True)
+    # Sets up GitLab for the project. Beside any role but guest, and never outlives the membership.
+    is_system_engineer = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
+        if self.is_system_engineer and not (self.is_active and self.role >= ROLE.MEMBER.value):
+            self.is_system_engineer = False
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = [*kwargs["update_fields"], "is_system_engineer"]
+
         if self._state.adding and self.member:
             # Get the minimum sort_order for this member in the workspace
             min_sort_order_result = ProjectUserProperty.objects.filter(
@@ -298,7 +305,12 @@ class ProjectMember(ProjectBaseModel):
                 fields=["project", "member"],
                 condition=Q(deleted_at__isnull=True),
                 name="project_member_unique_project_member_when_deleted_at_null",
-            )
+            ),
+            # Or it would be back with the person
+            models.CheckConstraint(
+                condition=Q(is_system_engineer=False) | Q(is_active=True, role__gte=15),
+                name="project_member_system_engineer_only_as_active_member",
+            ),
         ]
         verbose_name = "Project Member"
         verbose_name_plural = "Project Members"

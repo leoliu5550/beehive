@@ -88,24 +88,25 @@ class TestProjectArchiveScope:
 
         assert response.status_code == status.HTTP_403_FORBIDDEN, f"got {response.status_code}: {response.data!r}"
 
-    def test_project_member_can_archive_and_unarchive_their_own_project(self, workspace, private_project):
-        """An active project MEMBER (not only ADMIN) can archive and unarchive,
-        matching the app endpoint."""
+    @pytest.mark.parametrize("role, may", [(20, True), (15, False), (5, False)])
+    def test_the_lead_can_archive_and_unarchive_their_own_project(self, workspace, private_project, role, may):
+        """A project's lead can, its members cannot, matching the app endpoint."""
+        expected = status.HTTP_204_NO_CONTENT if may else status.HTTP_403_FORBIDDEN
         member_user = _make_user("member")
         WorkspaceMember.objects.create(workspace=workspace, member=member_user, role=15, is_active=True)
         ProjectMember.objects.create(
-            project=private_project, workspace=workspace, member=member_user, role=15, is_active=True
+            project=private_project, workspace=workspace, member=member_user, role=role, is_active=True
         )
         client = _client_for(member_user)
         url = _archive_url(workspace.slug, private_project.id)
 
         response = client.post(url)
-        assert response.status_code == status.HTTP_204_NO_CONTENT, f"got {response.status_code}: {response.data!r}"
+        assert response.status_code == expected, f"got {response.status_code}: {response.data!r}"
         private_project.refresh_from_db()
-        assert private_project.archived_at is not None
+        assert (private_project.archived_at is not None) == may
 
         response = client.delete(url)
-        assert response.status_code == status.HTTP_204_NO_CONTENT, f"got {response.status_code}: {response.data!r}"
+        assert response.status_code == expected, f"got {response.status_code}: {response.data!r}"
         private_project.refresh_from_db()
         assert private_project.archived_at is None
 

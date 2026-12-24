@@ -65,6 +65,7 @@ from plane.app.permissions import (
     ProjectEntityPermission,
     ProjectLitePermission,
     ProjectMemberPermission,
+    is_platform_admin,
     is_restricted_guest,
     visible_issue_q,
 )
@@ -1723,8 +1724,8 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
             raise Issue.DoesNotExist()
         issue_comment = IssueComment.objects.get(workspace__slug=slug, project_id=project_id, issue_id=issue_id, pk=pk)
         if not (
-            (issue_comment.created_by_id == request.user.id and is_active_project_member(request.user.id, project_id))
-            or is_admin
+            is_active_project_member(request.user.id, project_id)
+            and (issue_comment.created_by_id == request.user.id or is_platform_admin(request.user, slug))
         ):
             return Response(
                 {"error": "You are not allowed to edit this comment"},
@@ -1815,8 +1816,8 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
             raise Issue.DoesNotExist()
         issue_comment = IssueComment.objects.get(workspace__slug=slug, project_id=project_id, issue_id=issue_id, pk=pk)
         if not (
-            (issue_comment.created_by_id == request.user.id and is_active_project_member(request.user.id, project_id))
-            or is_admin
+            is_active_project_member(request.user.id, project_id)
+            and (issue_comment.created_by_id == request.user.id or is_platform_admin(request.user, slug))
         ):
             return Response(
                 {"error": "You are not allowed to delete this comment"},

@@ -30,6 +30,9 @@ from plane.app.permissions import allow_permission, ROLE
 # Module imports
 from ..base import BaseAPIView, BaseViewSet
 
+# Work items, and what is told by plane.utils.workspace_roles
+LISTED_ENTITIES = ("issue", "workspace_role", "project_member")
+
 
 def notifications_of(user, slug):
     """The user's notifications, without those of projects they have left: they tell what work items were called"""
@@ -69,7 +72,7 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
 
         notifications = (
             notifications_of(request.user, slug)
-            .filter(entity_name="issue")
+            .filter(entity_name__in=LISTED_ENTITIES)
             .annotate(is_inbox_issue=Exists(intake_issue))
             .annotate(is_intake_issue=Exists(intake_issue))
             .annotate(

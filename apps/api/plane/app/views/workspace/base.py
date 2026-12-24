@@ -49,6 +49,7 @@ from plane.license.utils.instance_value import get_configuration_value
 from plane.bgtasks.workspace_seed_task import workspace_seed
 from plane.utils.url import contains_url
 from plane.utils.csv_utils import sanitize_csv_row
+from plane.utils.workspace_roles import add_prepared_roles, record_first_admin
 
 
 class WorkSpaceViewSet(BaseViewSet):
@@ -122,12 +123,14 @@ class WorkSpaceViewSet(BaseViewSet):
             if serializer.is_valid(raise_exception=True):
                 serializer.save(owner=request.user)
                 # Create Workspace member
-                _ = WorkspaceMember.objects.create(
+                workspace_member = WorkspaceMember.objects.create(
                     workspace_id=serializer.data["id"],
                     member=request.user,
                     role=20,
                     company_role=request.data.get("company_role", ""),
                 )
+                add_prepared_roles(workspace_member.workspace_id)
+                record_first_admin(workspace_member)
 
                 # Get total members and role
                 total_members = WorkspaceMember.objects.filter(workspace_id=serializer.data["id"]).count()

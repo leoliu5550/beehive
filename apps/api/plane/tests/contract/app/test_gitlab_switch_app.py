@@ -330,8 +330,10 @@ class TestProjectDefault:
 
     @pytest.fixture
     def admin(self, workspace, project):
-        """Of the project, and not of the workspace"""
-        return client_for(workspace, project, 20)
+        """The system engineer of the project, no admin of the workspace"""
+        client = client_for(workspace, project, 15)
+        ProjectMember.objects.filter(member=client.user).update(is_system_engineer=True)
+        return client
 
     @pytest.mark.parametrize("method", ["put", "patch"])
     def test_change(self, admin, mapping, mapping_url, client_class, method):
@@ -385,7 +387,7 @@ class TestProjectDefault:
         response = admin.patch(mapping_url, self.OFF, format="json")
         assert response.status_code == 400 and response.data["error"]
 
-    @pytest.mark.parametrize("role", [15, 5, None])
+    @pytest.mark.parametrize("role", [20, 15, 5, None])
     def test_who_may_not(self, workspace, project, mapping, mapping_url, client_class, role):
         client = client_for(workspace, project, role)
         assert client.put(mapping_url, {**self.SOURCE, **self.OFF}, format="json").status_code == 403

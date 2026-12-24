@@ -9,6 +9,8 @@ from functools import wraps
 from rest_framework.response import Response
 from rest_framework import status
 
+from .rights import has_right
+
 from enum import Enum
 
 
@@ -18,7 +20,12 @@ class ROLE(Enum):
     GUEST = 5
 
 
-def allow_permission(allowed_roles, level="PROJECT", creator=False, model=None):
+def allow_permission(allowed_roles, level="PROJECT", creator=False, model=None, right=None):
+    """right is one of rights.Right, whose holders are allowed whatever their role: give it with level WORKSPACE.
+
+    Without allowed_roles, the level PROJECT is for platform admins who are in the project.
+    """
+
     def decorator(view_func):
         @wraps(view_func)
         def _wrapped_view(instance, request, *args, **kwargs):
@@ -53,6 +60,9 @@ def allow_permission(allowed_roles, level="PROJECT", creator=False, model=None):
                 obj = model.objects.filter(id=kwargs["pk"], created_by=request.user).exists()
                 if obj:
                     return view_func(instance, request, *args, **kwargs)
+
+            if right and has_right(request.user, kwargs["slug"], right):
+                return view_func(instance, request, *args, **kwargs)
 
             # Convert allowed_roles to their values if they are enum members
             allowed_role_values = [role.value if isinstance(role, ROLE) else role for role in allowed_roles]

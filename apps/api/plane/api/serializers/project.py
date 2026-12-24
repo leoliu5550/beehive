@@ -16,6 +16,7 @@ from plane.db.models import Project, ProjectIdentifier, WorkspaceMember, State, 
 from plane.utils.content_validator import (
     validate_html_content,
 )
+from plane.utils.workspace_roles import can_lead
 from .base import BaseSerializer
 
 
@@ -115,6 +116,9 @@ class ProjectCreateSerializer(BaseSerializer):
             raise serializers.ValidationError("Project identifier cannot contain special characters.")
 
         project_lead = data.get("project_lead")
+        if self.instance and project_lead and project_lead.pk == self.instance.project_lead_id:
+            # Unchanged, and perhaps named before this was checked
+            project_lead = None
         if (
             project_lead
             and not WorkspaceMember.objects.filter(
@@ -128,6 +132,10 @@ class ProjectCreateSerializer(BaseSerializer):
             # to be active so that revoked / removed members can't slip
             # through and trigger the FK error downstream.
             raise serializers.ValidationError({"project_lead": "The provided user is not a member of this workspace."})
+        if project_lead and not can_lead(
+            project_lead, self.context["workspace_id"], self.instance and self.instance.pk
+        ):
+            raise serializers.ValidationError({"project_lead": "The provided user cannot lead this project."})
 
         if data.get("default_assignee", None) is not None:
             # Check if the default assignee is a member of the workspace
