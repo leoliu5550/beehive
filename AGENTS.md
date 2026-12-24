@@ -1,5 +1,7 @@
 # Agent Development Guide
 
+Beehive is a modified version of Plane Community Edition (see [NOTICE.md](./NOTICE.md)). In text for users and in documentation the product is called Beehive. Internal names stay as they are: the `plane` Python package, `@plane/*` packages, database names, environment variables, and Docker service and volume names. Never change copyright headers, `LICENSE.txt` or `COPYRIGHT.txt`. When a change is visible to users or to people who run Beehive, add a line to "Changes" in `NOTICE.md`.
+
 ## Commands
 
 - `pnpm dev` - Start all dev servers (web:3000, admin:3001, space:3002, live:3100); the API runs in Docker via `docker-compose-local.yml` on :8000

@@ -17,7 +17,7 @@ export const DEFAULT_CALLOUT_BLOCK_ATTRIBUTES: TCalloutBlockAttributes = {
   [ECalloutAttributeNames.ICON_COLOR]: undefined,
   [ECalloutAttributeNames.ICON_NAME]: undefined,
   [ECalloutAttributeNames.EMOJI_UNICODE]: "128161",
-  [ECalloutAttributeNames.EMOJI_URL]: "https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f4a1.png",
+  [ECalloutAttributeNames.EMOJI_URL]: undefined,
   [ECalloutAttributeNames.BACKGROUND]: undefined,
   [ECalloutAttributeNames.BLOCK_TYPE]: "callout-component",
 };
@@ -88,4 +88,12 @@ export const updateStoredBackgroundColor = (value: string | null): void => {
   } else {
     localStorage.setItem("editor-calloutComponent-background", value);
   }
+};
+
+/** Turns the stored value of an emoji, its code points in decimal such as "128161", into the emoji. */
+export const getCalloutEmoji = (value: string | undefined): string => {
+  const codePoints = (value ?? "").split("-").map(Number);
+  return codePoints.every((n) => Number.isInteger(n) && n > 0 && n <= 0x10ffff)
+    ? String.fromCodePoint(...codePoints)
+    : "";
 };

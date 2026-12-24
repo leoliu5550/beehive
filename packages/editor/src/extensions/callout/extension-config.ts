@@ -13,7 +13,7 @@ import { CORE_EXTENSIONS } from "@/constants/extension";
 import { ECalloutAttributeNames } from "./types";
 import type { CustomCalloutExtensionType, TCalloutBlockAttributes } from "./types";
 // utils
-import { DEFAULT_CALLOUT_BLOCK_ATTRIBUTES } from "./utils";
+import { DEFAULT_CALLOUT_BLOCK_ATTRIBUTES, getCalloutEmoji } from "./utils";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -50,9 +50,7 @@ export const CustomCalloutExtensionConfig: CustomCalloutExtensionType = Node.cre
           const logoInUse = attrs["data-logo-in-use"];
           // add callout logo
           if (logoInUse === "emoji") {
-            state.write(
-              `> <img src="${attrs["data-emoji-url"]}" alt="${attrs["data-emoji-unicode"]}" width="30px" />\n`
-            );
+            state.write(`> ${getCalloutEmoji(attrs["data-emoji-unicode"])}\n`);
           } else {
             state.write(`> <icon>${attrs["data-icon-name"]} icon</icon>\n`);
           }

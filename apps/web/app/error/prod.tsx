@@ -5,6 +5,7 @@
  */
 
 // plane imports
+import { REPORT_BUG_URL } from "@plane/constants";
 import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { Button } from "@makeplane/propel/components/button";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
@@ -15,7 +16,7 @@ const linkMap = [
   {
     key: "mail_to",
     label: "Contact Support",
-    value: "mailto:support@plane.so",
+    value: REPORT_BUG_URL,
   },
   {
     key: "status",

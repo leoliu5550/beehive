@@ -9,8 +9,10 @@
     "**/*.css"
   ],
   "exports": {
+    "./assets/*": "./assets/*",
     "./activity": "./dist/activity/index.js",
     "./auth": "./dist/auth/index.js",
+    "./brand": "./dist/brand/index.js",
     "./breadcrumb": "./dist/breadcrumb/index.js",
     "./card": "./dist/card/index.js",
     "./charts/area-chart": "./dist/charts/area-chart/index.js",

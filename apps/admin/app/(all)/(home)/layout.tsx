@@ -8,6 +8,8 @@ import { useEffect } from "react";
 import { observer } from "mobx-react";
 import { useRouter } from "next/navigation";
 import { Outlet } from "react-router";
+// plane imports
+import { SourceCodeTextLink } from "@plane/blocks/common";
 // hooks
 import { useUser } from "@/hooks/store/use-user";
 
@@ -24,6 +26,7 @@ function RootLayout() {
   return (
     <div className="relative z-10 flex h-screen w-screen flex-col items-center overflow-hidden overflow-y-auto bg-surface-1 px-8 pt-6 pb-10">
       <Outlet />
+      <SourceCodeTextLink />
     </div>
   );
 }

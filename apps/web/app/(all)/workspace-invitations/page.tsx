@@ -19,7 +19,7 @@ import { useTranslation } from "@plane/i18n";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 // constants
-import { WORKSPACE_INVITATION } from "@plane/constants";
+import { SOURCE_CODE_URL, WORKSPACE_INVITATION } from "@plane/constants";
 import { SLUG_REGEX } from "@plane/utils";
 // helpers
 import { EPageTypes } from "@/helpers/authentication.helper";
@@ -164,9 +164,9 @@ function WorkspaceInvitationPage() {
                     <AnchorButton
                       variant="secondary"
                       size="md"
-                      href="https://github.com/makeplane"
+                      href={SOURCE_CODE_URL}
                       external
-                      label="Star us on GitHub"
+                      label={t("source_code")}
                     />
                     <AnchorButton
                       variant="secondary"

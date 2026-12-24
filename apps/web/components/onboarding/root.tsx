@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
+import { SourceCodeTextLink } from "@plane/blocks/common";
 import { setToast } from "@plane/blocks/toast";
 import type { IWorkspaceMemberInvitation, TOnboardingStep, TOnboardingSteps, TUserProfile } from "@plane/types";
 import { EOnboardingSteps } from "@plane/types";
@@ -139,6 +140,7 @@ export const OnboardingRoot = observer(function OnboardingRoot({ invitations = [
 
       {/* Main content area */}
       <OnboardingStepRoot currentStep={currentStep} invitations={invitations} handleStepChange={handleStepChange} />
+      <SourceCodeTextLink className="self-center py-3" />
     </div>
   );
 });

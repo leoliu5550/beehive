@@ -13,5 +13,6 @@ export * from "./drag-handle";
 export * from "./drop-indicator";
 export * from "./favorite-star";
 export * from "./sortable/sortable";
+export { SourceCodeTextLink } from "./source-code-text-link";
 export { toSideAndAlign } from "./popover-menu/helpers";
 export type { TPopoverMenuPlacement } from "./popover-menu/helpers";

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { SourceCodeTextLink } from "@plane/blocks/common";
 import { observer } from "mobx-react";
 // components
 import { ForgotPasswordForm } from "@/components/account/auth-forms/forgot-password";
@@ -21,6 +22,7 @@ function ForgotPasswordPage() {
         <div className="relative z-10 flex h-screen w-screen flex-col items-center overflow-hidden overflow-y-auto px-8 pt-6 pb-10">
           <AuthHeader type={EAuthModes.SIGN_IN} />
           <ForgotPasswordForm />
+          <SourceCodeTextLink />
         </div>
       </AuthenticationWrapper>
     </DefaultLayout>
