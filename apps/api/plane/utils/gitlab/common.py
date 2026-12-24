@@ -20,6 +20,15 @@ EXTERNAL_SOURCE = "gitlab"
 # Failures that are not about one issue. RedisError covers the loss of the lock.
 FATAL = (GitlabUnavailable, RedisError)
 
+
+class SwitchedOff(Exception):
+    """The sync of a work item was turned off while it was running"""
+
+    def __init__(self, issue_id):
+        super().__init__(f"The sync of work item {issue_id} was turned off")
+        self.issue_id = issue_id
+
+
 # The notes posted for people name the app they come from. Those from before it was named Beehive say Plane, and
 # are to be recognised for as long as GitLab has them.
 APP_NAME = "Beehive"
@@ -34,7 +43,7 @@ def collect_errors(errors, subject):
     """Note the failure of one item and carry on with the next"""
     try:
         yield
-    except FATAL:
+    except (*FATAL, SwitchedOff):
         raise
     except Exception as e:
         logger.exception(f"GitLab sync: {subject} failed")

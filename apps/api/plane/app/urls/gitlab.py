@@ -13,6 +13,7 @@ from plane.app.views import (
     GitlabProjectSyncRunEndpoint,
     GitlabSourcesEndpoint,
     GitlabWorkItemEndpoint,
+    GitlabWorkItemSyncEndpoint,
 )
 
 
@@ -56,5 +57,10 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/gitlab/",
         GitlabWorkItemEndpoint.as_view(),
         name="gitlab-work-item",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/gitlab/sync/",
+        GitlabWorkItemSyncEndpoint.as_view(),
+        name="gitlab-work-item-sync",
     ),
 ]

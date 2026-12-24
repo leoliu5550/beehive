@@ -49,6 +49,7 @@ class GitlabProjectSyncSerializer(BaseSerializer):
             "source_path",
             "default_gitlab_project_id",
             "include_confidential",
+            "sync_new_items_by_default",
             "is_active",
             "last_synced_at",
             "last_error",
@@ -61,11 +62,25 @@ class GitlabProjectSyncWriteSerializer(serializers.Serializer):
     source_id = serializers.IntegerField(min_value=1, max_value=2**63 - 1)
     default_gitlab_project_id = serializers.IntegerField(required=False, allow_null=True)
     include_confidential = serializers.BooleanField(default=False)
+    # Left out, or null, it stays as it is
+    sync_new_items_by_default = serializers.BooleanField(required=False, allow_null=True)
     is_active = serializers.BooleanField(default=True)
 
     def validate(self, attrs):
         if attrs["source_type"] == GitlabProjectSync.SourceType.GROUP and not attrs.get("default_gitlab_project_id"):
             raise serializers.ValidationError("Choose the default GitLab project of the group")
+        return attrs
+
+
+class GitlabProjectSyncDefaultWriteSerializer(serializers.Serializer):
+    """The one option that can be changed by itself"""
+
+    sync_new_items_by_default = serializers.BooleanField()
+
+    def validate(self, attrs):
+        # Or whoever sends the rest of the mapping along would take it for saved
+        if others := sorted(set(self.initial_data) - set(self.fields)):
+            raise serializers.ValidationError(f"{others[0]} cannot be changed here")
         return attrs
 
 
@@ -91,6 +106,10 @@ class GitlabWorkItemSerializer(BaseSerializer):
         model = GitlabIssueSync
         fields = ["web_url", "time_estimate", "time_spent"]
         read_only_fields = fields
+
+
+class GitlabWorkItemSyncWriteSerializer(serializers.Serializer):
+    enabled = serializers.BooleanField()
 
 
 def validate_minutes(value):

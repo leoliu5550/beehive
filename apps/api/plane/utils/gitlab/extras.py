@@ -29,6 +29,7 @@ from plane.db.models import (
     FileAsset,
     GitlabAttachmentSync,
     GitlabCommentSync,
+    GitlabIssueSwitch,
     GitlabIssueSync,
     GitlabReactionSync,
     GitlabRelationSync,
@@ -59,7 +60,7 @@ ATTACHMENT_NOTE = re.compile(
 class ExtrasMixin:
     # ---- What is linked, and what has yet to be sent
 
-    def _linked(self):
+    def _reachable(self):
         """Links with an issue on both sides that is within reach"""
         return GitlabIssueSync.objects.filter(
             project_sync=self.sync,
@@ -68,6 +69,19 @@ class ExtrasMixin:
             issue__isnull=False,
             issue__deleted_at__isnull=True,
         )
+
+    def _linked(self):
+        """Those that are synced: both sides of one that is switched off stay as they are"""
+        return self._reachable().filter(~Exists(self._switched_off().filter(issue=OuterRef("issue"))))
+
+    @staticmethod
+    def _switched_off():
+        return GitlabIssueSwitch.objects.filter(is_enabled=False)
+
+    def _is_switched_off(self, gitlab_issue_id):
+        """Whether a GitLab issue is linked to a work item whose sync is off"""
+        links = GitlabIssueSync.objects.filter(project_sync=self.sync, gitlab_issue_id=gitlab_issue_id)
+        return self._switched_off().filter(issue__in=links.values("issue")).exists()
 
     def _visible(self):
         """Without those that turned confidential, which are left as they are"""
@@ -296,6 +310,7 @@ class ExtrasMixin:
 
     def _store_asset(self, issue, entity_type, filename, content_type, content, external_id):
         """Save a file of GitLab as an asset"""
+        self._check_switches()
         name = f"{self.project.workspace_id}/{uuid.uuid4().hex}"
         if not S3Storage().upload_file(BytesIO(content), name, content_type, extra_args={}):
             raise GitlabError("A file could not be stored")
@@ -342,7 +357,7 @@ class ExtrasMixin:
         )
         errors = []
         for partner in partners.exclude(pk=link.pk):
-            with collect_errors(errors, f"relation with {partner.url}"):
+            with collect_errors(errors, f"relation with {partner.url}"), self._while_on(partner.issue_id):
                 self._sync_relation(
                     link,
                     partner,
@@ -354,6 +369,7 @@ class ExtrasMixin:
             raise errors[0][1]
 
     def _sync_relation(self, link, partner, row, remote, relations):
+        self._check_switches()
         # GitLab's other kind of link, which is not in Free, is left alone
         there = remote if remote and remote.get("link_type", "relates_to") == "relates_to" else None
         here = next((relation for relation in relations if relation.relation_type == RELATES_TO), None)
@@ -366,6 +382,7 @@ class ExtrasMixin:
                     return
                 raise
             # Removed in GitLab
+            self._check_switches()
             for relation in relations:
                 if relation.relation_type == RELATES_TO:
                     relation.delete()
@@ -484,6 +501,7 @@ class ExtrasMixin:
         """
         One issue or comment. live are its reactions in Beehive, awards those in GitLab. Returns the awards it has now.
         """
+        self._check_switches()
         token_user = self.connection.gitlab_user_id
         note_id = comment_link.note_id if comment_link else None
         target = (link.gitlab_project_id, link.gitlab_iid, note_id)
@@ -581,14 +599,18 @@ class ExtrasMixin:
         """Details as they are stored, where a parent that is not in Beehive is none"""
         parent = details.get("parent")
         known = {key: value for key, value in details.items() if key != "parent"}
+        stored = link.gitlab_details.get("parent")
         if parent:
-            parent_link = self._linked().filter(gitlab_issue_id=parent).first()
+            parent_link = self._reachable().filter(gitlab_issue_id=parent).first()
             if parent_link is None:
                 # It may still come later in this run
                 self._orphans.append((link, details))
                 parent = None
             elif parent_link.is_confidential and not self.sync.include_confidential:
-                parent = link.gitlab_details.get("parent")
+                parent = stored
+        # One whose sync is off is neither set nor taken away. That is caught up on once it is on again.
+        if (parent or stored) and self._is_switched_off(parent or stored):
+            parent = stored
         if parent:
             known["parent"] = parent
         return known
@@ -598,6 +620,7 @@ class ExtrasMixin:
         old = link.gitlab_details.get("parent")
         if parent == old:
             return
+        self._check_switches()
         parents = self._linked().filter(gitlab_issue_id__in=[parent, old])
         issue_ids = dict(parents.values_list("gitlab_issue_id", "issue_id"))
         issue = Issue.objects.select_related("state").get(pk=link.issue_id)

@@ -242,6 +242,7 @@ from .gitlab.base import (
     GitlabProjectSyncRunEndpoint,
     GitlabSourcesEndpoint,
     GitlabWorkItemEndpoint,
+    GitlabWorkItemSyncEndpoint,
 )
 
 from .resource_booking.base import (

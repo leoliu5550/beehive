@@ -23,6 +23,7 @@ from .integration import (
     GitlabAttachmentSync,
     GitlabCommentSync,
     GitlabConnection,
+    GitlabIssueSwitch,
     GitlabIssueSync,
     GitlabLabelSync,
     GitlabProjectSync,

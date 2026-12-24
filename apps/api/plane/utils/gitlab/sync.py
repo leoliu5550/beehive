@@ -17,6 +17,7 @@ import logging
 import mimetypes
 import re
 import uuid
+from contextlib import contextmanager
 from datetime import timedelta
 from urllib.parse import unquote
 
@@ -38,6 +39,7 @@ from plane.db.models import (
     FileAsset,
     GitlabAttachmentSync,
     GitlabCommentSync,
+    GitlabIssueSwitch,
     GitlabIssueSync,
     GitlabProjectSync,
     Issue,
@@ -54,7 +56,15 @@ from plane.db.models import (
 from plane.db.models.project import ROLE
 from plane.license.utils.encryption import decrypt_data
 from plane.utils.gitlab.client import GitlabClient, GitlabError, GitlabUnsupported
-from plane.utils.gitlab.common import APP_NAME, APP_NAMES, EXTERNAL_SOURCE, FATAL, FORMER_APP_NAME, collect_errors
+from plane.utils.gitlab.common import (
+    APP_NAME,
+    APP_NAMES,
+    EXTERNAL_SOURCE,
+    FATAL,
+    FORMER_APP_NAME,
+    SwitchedOff,
+    collect_errors,
+)
 from plane.utils.gitlab.extras import ExtrasMixin
 from plane.utils.gitlab.labels import ROUTING_PREFIX, LabelsMixin
 from plane.utils.gitlab.markdown import (
@@ -109,7 +119,10 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
         self.sync = project_sync
         self.project = project_sync.project
         self.connection = project_sync.connection
-        self.client = GitlabClient(self.connection.url, decrypt_data(self.connection.token), before_request)
+        self._renew_lock = before_request
+        # Work items that are being synced, which ends when one is switched off
+        self._syncing = []
+        self.client = GitlabClient(self.connection.url, decrypt_data(self.connection.token), self._before_request)
         self.bot_id = self.connection.actor_id
         self._projects = None
         self._users = {}
@@ -131,6 +144,44 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
         self._unsupported = None
         # Nothing GitLab said in this sync is older than this
         self._reading_since = timezone.now()
+
+    # ---- Work items that are switched off meanwhile
+
+    def _before_request(self):
+        if self._renew_lock:
+            self._renew_lock()
+        self._check_switches()
+
+    def _check_switches(self):
+        """
+        Raises SwitchedOff if what is being synced was switched off since. Checked before every request, and before
+        anything is written in Beehive after one: a sync can take minutes, and must not write to it after that.
+        """
+        if self._syncing:
+            off = self._switched_off().filter(issue__in=self._syncing).values_list("issue_id", flat=True).first()
+            if off:
+                raise SwitchedOff(off)
+
+    @contextmanager
+    def _while_on(self, issue_id):
+        """
+        Sync a work item for as long as it is switched on. Where that ends does not matter: like after a failure, the
+        next sync carries on from what is linked by then.
+        """
+        self._syncing.append(issue_id)
+        try:
+            yield
+        except SwitchedOff as e:
+            if e.issue_id != issue_id or issue_id in self._syncing[:-1]:
+                raise
+        finally:
+            self._syncing.pop()
+
+    def _is_resumed(self, link):
+        """Whether it was switched on again after its last sync"""
+        return GitlabIssueSwitch.objects.filter(
+            issue=link.issue_id, is_enabled=True, changed_at__gt=link.synced_at
+        ).exists()
 
     # ---- Lookups
 
@@ -490,7 +541,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
                 external_id=str(gitlab_issue["id"]),
             )
             self._set_fields(issue, values, html, state)
-            issue.save(created_by_id=author or self.bot_id)
+            issue.save(created_by_id=author or self.bot_id, gitlab_sync=True)
             self._bind_images(issue)
             self._set_labels(issue, values["labels"])
             self._set_assignees(issue, values["assignees"], [], project_id)
@@ -509,6 +560,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
             # Fetched now, rather than inside the transaction
             self.users(project_id)
         before = {**self._activity_values(issue), "edited_by": issue.updated_by_id}
+        self._check_switches()
         with transaction.atomic():
             # Only what changed: someone may have edited the rest since the work item was read
             fields = self._set_fields(issue, values, html, state)
@@ -627,6 +679,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
 
     def _mark_synced(self, link, gitlab_issue, read_at, details=None):
         """details are None when they were not read"""
+        self._check_switches()
         self._store_time(link, gitlab_issue)
         self._save_link(
             link,
@@ -812,6 +865,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
                 continue
             note, comment = notes.get(comment_link.note_id), comments.get(comment_link.comment_id)
             with collect_errors(errors, f"comment {comment_link.note_id}"):
+                self._check_switches()
                 if note and comment:
                     self._reconcile_comment(link, comment_link, comment, note)
                     continue
@@ -855,6 +909,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
         html = self._comment_html(note["body"], link)
         if author is None:
             html = f"<p><strong>{escape(note['author']['name'])}</strong> (GitLab)</p>{html}"
+        self._check_switches()
         with transaction.atomic():
             comment = IssueComment(
                 issue_id=link.issue_id,
@@ -947,6 +1002,8 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
 
     def sync_gitlab_issue(self, gitlab_issue, details=None):
         """Bring in one issue as GitLab lists it. details are what read_all_details had for it."""
+        if self._is_switched_off(gitlab_issue["id"]):
+            return
         is_hidden = gitlab_issue.get("confidential") and not self.sync.include_confidential
         if not is_hidden:
             # First, as this may change the links
@@ -964,10 +1021,16 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
             if link:
                 self._mark_synced(link, gitlab_issue, read_at)
             return
-        if link is None:
+        is_new = link is None
+        if is_new:
             if gitlab_issue.get("issue_type", "issue") not in ISSUE_TYPES:
                 return
             link = self._create_plane_issue(gitlab_issue)
+        with self._while_on(link.issue_id):
+            self._sync_pair(link, gitlab_issue, details, read_at, is_new)
+
+    def _sync_pair(self, link, gitlab_issue, details, read_at, is_new):
+        if is_new:
             if not self._shows_state(link, gitlab_issue):
                 self._reconcile(link, gitlab_issue)
             read_at = timezone.now()
@@ -978,6 +1041,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
             is_settled = (
                 self._is_settled(link, gitlab_issue, details)
                 and link.issue.updated_at <= link.synced_at
+                and not self._is_resumed(link)
                 and not self._has_unsent_extras(link)
             )
             if is_settled and not link.is_upgraded and self._shows_state(link, gitlab_issue):
@@ -1000,31 +1064,45 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
                 self.sync_labels()
         link = GitlabIssueSync.objects.filter(project_sync=self.sync, issue=issue).first()
         if link is None:
-            link, gitlab_issue = self._create_gitlab_issue(issue)
-            # Nobody has reacted to it yet
-            details = self._sync_beyond_fields(link, gitlab_issue, {})
-            self._mark_synced(link, gitlab_issue, read_at, details)
+            with self._while_on(issue.id):
+                link, gitlab_issue = self._create_gitlab_issue(issue)
+                # Nobody has reacted to it yet
+                details = self._sync_beyond_fields(link, gitlab_issue, {})
+                self._mark_synced(link, gitlab_issue, read_at, details)
             return
-        try:
-            gitlab_issue = self.client.issue_with_labels(link.gitlab_project_id, link.gitlab_iid)
-        except GitlabError as e:
-            # The project is still in the mapping, so the issue itself is gone
-            if e.status_code != 404:
-                raise
-            self._save_link(link, is_deleted_in_gitlab=True)
-            return
-        self.sync_gitlab_issue(gitlab_issue)
+        gitlab_issue = None
+        with self._while_on(issue.id):
+            try:
+                gitlab_issue = self.client.issue_with_labels(link.gitlab_project_id, link.gitlab_iid)
+            except GitlabError as e:
+                # The project is still in the mapping, so the issue itself is gone
+                if e.status_code != 404:
+                    raise
+                self._save_link(link, is_deleted_in_gitlab=True)
+                return
+        if gitlab_issue:
+            self.sync_gitlab_issue(gitlab_issue)
 
     def changed_work_items(self):
-        """Work items not yet in GitLab, or edited since they were last synced, or with something yet to be sent"""
+        """
+        Work items not yet in GitLab, or edited or switched on since they were last synced, or with something yet to be
+        sent. GitlabIssueSwitch.is_on tells which ones are synced at all.
+        """
         links = GitlabIssueSync.objects.filter(project_sync=self.sync, issue=OuterRef("pk"))
         # Links of a project that is archived, or belonged to an earlier choice of source, are at rest
         active = links.filter(gitlab_project_id__in=list(self.projects), is_deleted_in_gitlab=False)
-        edited = active.filter(Q(synced_at__isnull=True) | Q(synced_at__lt=OuterRef("updated_at")))
+        switched_on = GitlabIssueSwitch.objects.filter(is_enabled=True)
+        resumed = switched_on.filter(issue=OuterRef("issue"), changed_at__gt=OuterRef("synced_at"))
+        edited = active.filter(
+            Q(synced_at__isnull=True) | Q(synced_at__lt=OuterRef("updated_at")) | Exists(resumed),
+        )
+        # What was there before the mapping stays in Beehive, unless someone wanted it in this one
+        chosen = switched_on.filter(issue=OuterRef("pk"), changed_at__gte=self.sync.created_at)
+        belongs = Q(created_at__gte=self.sync.created_at) | Exists(chosen)
         return (
             Issue.issue_objects.filter(project=self.project)
-            # What was there before the mapping stays in Beehive
-            .filter((Q(created_at__gte=self.sync.created_at) & ~Exists(links)) | Exists(edited) | self.unsent_extras())
+            .filter(~Exists(self._switched_off().filter(issue=OuterRef("pk"))))
+            .filter((belongs & ~Exists(links)) | Exists(edited) | self.unsent_extras())
             .order_by("created_at")
         )
 
@@ -1089,7 +1167,7 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
             self._settings_unchanged().update(cursor=reached)
         for link, known in list(self._orphans):
             # A task can come before its parent
-            with collect_errors(errors, link.url):
+            with collect_errors(errors, link.url), self._while_on(link.issue_id):
                 self._sync_parent(link, self._known_details(link, known).get("parent"))
         messages = [f"{subject}: {describe_error(error)}" for subject, error in [*self._label_errors, *errors]]
         if self._unsupported:

@@ -8,6 +8,7 @@ import random
 from datetime import datetime, timedelta
 
 # Django imports
+from django.db import transaction
 from django.db.models import Max
 
 # Third party imports
@@ -23,6 +24,7 @@ from plane.db.models import (
     State,
     StateGroup,
     Label,
+    GitlabIssueSwitch,
     Cycle,
     Module,
     Issue,
@@ -321,7 +323,10 @@ def create_issues(workspace, project, user_id, issue_count):
         largest_sort_order = largest_sort_order + random.randint(0, 1000)
         last_id = last_id + 1
 
-    issues = Issue.objects.bulk_create(issues, ignore_conflicts=True, batch_size=1000)
+    with transaction.atomic():
+        issues = Issue.objects.bulk_create(issues, ignore_conflicts=True, batch_size=1000)
+        # Issue.save does this for all others
+        GitlabIssueSwitch.set_for_new(project.id, issues)
     # Sequences
     _ = IssueSequence.objects.bulk_create(
         [

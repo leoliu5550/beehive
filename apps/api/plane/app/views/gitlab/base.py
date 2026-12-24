@@ -22,20 +22,24 @@ from plane.app.permissions import ROLE, allow_permission, issue_hidden_from_gues
 from plane.app.serializers import (
     GitlabConnectionSerializer,
     GitlabConnectionWriteSerializer,
+    GitlabProjectSyncDefaultWriteSerializer,
     GitlabProjectSyncSerializer,
     GitlabProjectSyncWriteSerializer,
     GitlabStateLabelsWriteSerializer,
     GitlabTimeWriteSerializer,
     GitlabWorkItemSerializer,
+    GitlabWorkItemSyncWriteSerializer,
 )
-from plane.bgtasks.gitlab_sync_task import active_mappings, sync_gitlab_mapping
+from plane.bgtasks.gitlab_sync_task import active_mappings, queue_gitlab_push, sync_gitlab_mapping
 from plane.db.models import (
     BotTypeEnum,
     GitlabConnection,
+    GitlabIssueSwitch,
     GitlabIssueSync,
     GitlabProjectSync,
     GitlabStateLabel,
     Issue,
+    IssueActivity,
     Project,
     ProjectMember,
     User,
@@ -303,6 +307,8 @@ class GitlabProjectSyncEndpoint(BaseAPIView):
             "gitlab_project_ids": [gitlab_project["id"] for gitlab_project in gitlab_projects],
             "last_error": "",
         }
+        if values.get("sync_new_items_by_default") is not None:
+            defaults["sync_new_items_by_default"] = values["sync_new_items_by_default"]
         with transaction.atomic():
             mapping = GitlabProjectSync.objects.select_for_update().filter(project=project).first()
             if not may_choose_source:
@@ -320,6 +326,20 @@ class GitlabProjectSyncEndpoint(BaseAPIView):
             create_routing_labels(mapping, gitlab_projects)
         if mapping.is_active:
             sync_gitlab_mapping.delay(str(mapping.id))
+        return Response(GitlabProjectSyncSerializer(mapping).data, status=status.HTTP_200_OK)
+
+    @allow_permission([ROLE.ADMIN])
+    def patch(self, request, slug, project_id):
+        """Only the default for new work items, which GitLab need not be asked about"""
+        serializer = GitlabProjectSyncDefaultWriteSerializer(data=request.data)
+        if not serializer.is_valid():
+            return error_response(first_error(serializer.errors))
+        mapping = GitlabProjectSync.objects.filter(workspace__slug=slug, project_id=project_id).first()
+        if mapping is None:
+            return error_response("The project is not synced with GitLab")
+        mapping.sync_new_items_by_default = serializer.validated_data["sync_new_items_by_default"]
+        # Not all of it: a sync may be running, or the source be changed
+        mapping.save(update_fields=["sync_new_items_by_default", "updated_by", "updated_at"])
         return Response(GitlabProjectSyncSerializer(mapping).data, status=status.HTTP_200_OK)
 
     @allow_permission([ROLE.ADMIN])
@@ -448,6 +468,30 @@ class GitlabProjectStatesEndpoint(BaseAPIView):
         return self._answer(mapping)
 
 
+def visible_link(mapping, issue_id):
+    """The work item's link in a mapping, if there is one that is in use and may be shown"""
+    if mapping is None:
+        return None
+    link = GitlabIssueSync.objects.filter(
+        issue_id=issue_id,
+        project_sync=mapping,
+        is_deleted_in_gitlab=False,
+        # Nothing is known of it before
+        synced_at__isnull=False,
+    ).first()
+    if link is None or link.gitlab_project_id not in mapping.gitlab_project_ids:
+        return None
+    if link.is_confidential and not mapping.include_confidential:
+        return None
+    return link
+
+
+def mapping_in_use(project_id):
+    """The project's mapping, unless it is paused or disconnected"""
+    mappings = active_mappings().filter(project_id=project_id).exclude(connection__token="")
+    return mappings.select_related("connection").first()
+
+
 class GitlabWorkItemEndpoint(BaseAPIView):
     """The GitLab issue of a work item, and the time tracked there"""
 
@@ -455,22 +499,10 @@ class GitlabWorkItemEndpoint(BaseAPIView):
         """The work item's link, if there is one that is in use"""
         # Not found if there is no such work item
         Issue.objects.get(pk=issue_id, workspace__slug=slug, project_id=project_id)
-        link = (
-            GitlabIssueSync.objects.filter(
-                issue_id=issue_id,
-                project_sync__in=active_mappings().filter(project_id=project_id).exclude(connection__token=""),
-                is_deleted_in_gitlab=False,
-                # Nothing is known of it before
-                synced_at__isnull=False,
-            )
-            .select_related("project_sync__connection")
-            .first()
-        )
-        if link is None or link.gitlab_project_id not in link.project_sync.gitlab_project_ids:
+        if GitlabIssueSwitch.objects.filter(issue_id=issue_id, is_enabled=False).exists():
+            # Neither read nor written
             return None
-        if link.is_confidential and not link.project_sync.include_confidential:
-            return None
-        return link
+        return visible_link(mapping_in_use(project_id), issue_id)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def get(self, request, slug, project_id, issue_id):
@@ -529,4 +561,89 @@ class GitlabWorkItemEndpoint(BaseAPIView):
         link.time_estimate, link.time_spent = stats["time_estimate"] or 0, stats["total_time_spent"] or 0
         GitlabIssueSync.objects.filter(pk=link.pk).update(
             time_estimate=link.time_estimate, time_spent=link.time_spent, time_written_at=timezone.now()
+        )
+
+
+class GitlabWorkItemSyncEndpoint(BaseAPIView):
+    """Whether a work item is synced with GitLab"""
+
+    @staticmethod
+    def _state(issue, mapping):
+        """(whether it is synced, its link or None). One whose GitLab issue is gone is not synced any more."""
+        link = GitlabIssueSync.objects.filter(issue=issue, project_sync=mapping).first()
+        is_deleted = link is not None and link.is_deleted_in_gitlab
+        return not is_deleted and GitlabIssueSwitch.is_on(issue, mapping, link), link
+
+    def _answer(self, request, slug, issue, mapping):
+        enabled, link = self._state(issue, mapping)
+        shown = visible_link(mapping, issue.id)
+        role = (
+            ProjectMember.objects.filter(project_id=issue.project_id, member=request.user, is_active=True)
+            .values_list("role", flat=True)
+            .first()
+        )
+        # As allow_permission has it for put
+        may_write = role is not None and (role >= ROLE.MEMBER.value or is_workspace_admin(request.user, slug))
+        return Response(
+            {
+                "enabled": enabled,
+                "is_linked": link is not None,
+                "url": shown.url if shown else None,
+                "can_change": may_write and not (link and link.is_deleted_in_gitlab),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
+    def get(self, request, slug, project_id, issue_id):
+        # Not found if there is no such work item
+        issue = Issue.objects.get(pk=issue_id, workspace__slug=slug, project_id=project_id)
+        if issue_hidden_from_guest(request, slug, project_id, issue_id):
+            return Response({"error": "You are not allowed to view this issue"}, status=status.HTTP_403_FORBIDDEN)
+        mapping = mapping_in_use(project_id)
+        return self._answer(request, slug, issue, mapping) if mapping else json_or_null(None)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    def put(self, request, slug, project_id, issue_id):
+        serializer = GitlabWorkItemSyncWriteSerializer(data=request.data)
+        if not serializer.is_valid():
+            return error_response(first_error(serializer.errors))
+        enabled = serializer.validated_data["enabled"]
+        with transaction.atomic():
+            # One change at a time, or two of them could be recorded as one
+            issue = Issue.objects.select_for_update(of=("self",)).get(
+                pk=issue_id, workspace__slug=slug, project_id=project_id
+            )
+            mapping = mapping_in_use(project_id)
+            if mapping is None:
+                return error_response("The project is not synced with GitLab")
+            was_enabled, link = self._state(issue, mapping)
+            if link and link.is_deleted_in_gitlab:
+                return error_response("The GitLab issue of this work item was deleted")
+            if enabled != was_enabled:
+                now = timezone.now()
+                GitlabIssueSwitch.objects.update_or_create(
+                    issue=issue,
+                    defaults={"is_enabled": enabled, "changed_at": now},
+                    create_defaults={"is_enabled": enabled, "changed_at": now, "project_id": project_id},
+                )
+                self._record(request, issue, enabled, now)
+                if enabled:
+                    transaction.on_commit(lambda: queue_gitlab_push(project_id, issue_id, request.user.id))
+        return self._answer(request, slug, issue, mapping)
+
+    @staticmethod
+    def _record(request, issue, enabled, now):
+        # Not by the task issue_activity, which marks the work item as edited: that would tell other clients of a
+        # change that is none, and have Beehive win over what was edited in GitLab while the sync was off
+        IssueActivity.objects.create(
+            issue=issue,
+            project_id=issue.project_id,
+            actor=request.user,
+            verb="updated",
+            field="gitlab_sync",
+            old_value="off" if enabled else "on",
+            new_value="on" if enabled else "off",
+            comment=f"turned GitLab sync {'on' if enabled else 'off'}",
+            epoch=int(now.timestamp()),
         )
