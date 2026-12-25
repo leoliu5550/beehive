@@ -40,6 +40,34 @@ class DirectorySync(BaseModel):
         ordering = ("-created_at",)
 
 
+class DirectoryRun(BaseModel):
+    """What a sync or a sign-in changed. Never holds a mail address."""
+
+    class Trigger(models.TextChoices):
+        SCHEDULE = "schedule", "Schedule"
+        MANUAL = "manual", "By hand"
+        SETTINGS = "settings", "Changed settings"
+        SIGN_IN = "sign_in", "Sign-in"
+
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="directory_runs")
+    trigger = models.CharField(max_length=20, choices=Trigger.choices)
+    # It ended when it was created
+    started_at = models.DateTimeField()
+    # As that of DirectorySync
+    error = models.JSONField(null=True)
+    # {kind of a change: how many people, projects: how many have a change, changes: how many in all}
+    counts = models.JSONField(default=dict)
+    # The first of them
+    changes = models.JSONField(default=list)
+
+    class Meta:
+        indexes = [models.Index(fields=["workspace", "-created_at"], name="directory_run_created_idx")]
+        verbose_name = "Directory Run"
+        verbose_name_plural = "Directory Runs"
+        db_table = "directory_runs"
+        ordering = ("-created_at",)
+
+
 class DirectoryGroup(BaseModel):
     """A group in Active Directory that gives a role. Its objectGUID outlives a new name or place."""
 

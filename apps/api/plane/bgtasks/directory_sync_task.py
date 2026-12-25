@@ -15,7 +15,7 @@ from redis.exceptions import LockError
 
 # Module imports
 from plane.authentication.provider.credentials.ldap import is_ldap_enabled
-from plane.db.models import DirectorySync
+from plane.db.models import DirectoryRun, DirectorySync
 from plane.settings.redis import redis_instance
 
 logger = logging.getLogger("plane.worker")
@@ -26,10 +26,10 @@ RETRY_SECONDS = 10
 RETRIES = 60
 
 
-def queue_directory_sync(workspace_id):
+def queue_directory_sync(workspace_id, trigger):
     """Queue a sync once the transaction is committed, and say that it is running"""
     DirectorySync.objects.filter(workspace_id=workspace_id, enabled=True).update(running_since=timezone.now())
-    transaction.on_commit(lambda: sync_directory.delay(str(workspace_id)))
+    transaction.on_commit(lambda: sync_directory.delay(str(workspace_id), str(trigger)))
 
 
 @shared_task
@@ -45,15 +45,15 @@ def queue_directory_syncs():
 
 
 @shared_task(bind=True)
-def sync_directory(self, workspace_id):
+def sync_directory(self, workspace_id, trigger=DirectoryRun.Trigger.SCHEDULE.value):
     from plane.utils.directory_sync import sync_workspace
 
     lock = redis_instance().lock(f"directory-sync:{workspace_id}", timeout=LOCK_SECONDS)
     if not lock.acquire(blocking=False):
-        # The one that is running may have read the groups before they were changed
+        # The one that is running may have read the groups before they were changed. This one keeps its trigger.
         raise self.retry(countdown=RETRY_SECONDS, max_retries=RETRIES)
     try:
-        sync_workspace(workspace_id)
+        sync_workspace(workspace_id, trigger)
     finally:
         try:
             lock.release()

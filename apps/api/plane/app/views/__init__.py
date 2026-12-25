@@ -60,6 +60,7 @@ from .workspace.user_preference import WorkspaceUserPreferenceViewSet
 
 from .workspace.member import (
     WorkSpaceMemberViewSet,
+    WorkspaceMemberAccessEndpoint,
     WorkspaceMemberUserEndpoint,
     WorkspaceProjectMemberEndpoint,
     WorkspaceMemberUserViewsEndpoint,
@@ -252,8 +253,10 @@ from .gitlab.base import (
 from .workspace.directory import (
     ProjectDirectoryEndpoint,
     WorkspaceDirectoryEndpoint,
+    WorkspaceDirectoryGroupPeopleEndpoint,
     WorkspaceDirectoryGroupsEndpoint,
     WorkspaceDirectoryPreviewEndpoint,
+    WorkspaceDirectoryRunsEndpoint,
     WorkspaceDirectorySyncEndpoint,
 )
 from .workspace.role import WorkspaceChangesEndpoint, WorkspaceRoleEndpoint, WorkspaceRolesEndpoint

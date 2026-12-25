@@ -13,7 +13,7 @@ Active Directory end all the same.
 # Python imports
 import logging
 import uuid
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
 # Django imports
@@ -30,6 +30,7 @@ from plane.authentication.utils.account_claim import claim_account
 from plane.db.models import (
     DirectoryGroup,
     DirectoryGroupRole,
+    DirectoryRun,
     DirectorySync,
     Profile,
     Project,
@@ -61,6 +62,7 @@ from plane.utils.workspace_roles import (
 logger = logging.getLogger("plane.worker")
 
 Kind = DirectoryGroupRole.Kind
+Trigger = DirectoryRun.Trigger
 ADMIN, MEMBER, GUEST = ROLE.ADMIN.value, ROLE.MEMBER.value, ROLE.GUEST.value
 PROJECT_ROLES = {Kind.LEAD: ADMIN, Kind.ENGINEER: MEMBER, Kind.MEMBER: MEMBER, Kind.GUEST: GUEST}
 
@@ -109,7 +111,8 @@ class Snapshot:
     people: dict
     # {guid: User, or None for who has no account yet}
     users: dict = field(default_factory=dict)
-    skipped: list = field(default_factory=list)
+    # {guid: {name, reason}} of who cannot be matched to an account
+    skipped: dict = field(default_factory=dict)
     # guids of the mapped groups that do not exist any more
     missing: set = field(default_factory=set)
     # guids of members in no group who can sign in, and of those who cannot. Read only if it matters.
@@ -192,7 +195,7 @@ def match_accounts(directory, snapshot):
             validate_email(person.email)
             new[person.guid] = person
         except ValidationError:
-            snapshot.skipped.append({"name": person.name, "reason": "NO_MAIL"})
+            snapshot.skipped[person.guid] = {"name": person.name, "reason": "NO_MAIL"}
     holders = directory.holders({person.email for person in new.values()}) if new else {}
     accounts = {user.email: user for user in User.objects.filter(email__in=holders)}
     deactivated = set(User.objects.filter(directory_guid__in=new).values_list("directory_guid", flat=True))
@@ -202,7 +205,7 @@ def match_accounts(directory, snapshot):
         if is_free and holders[person.email] <= {person.guid} and person.guid not in deactivated:
             snapshot.users[person.guid] = user
         else:
-            snapshot.skipped.append({"name": person.name, "reason": "ACCOUNT_TAKEN"})
+            snapshot.skipped[person.guid] = {"name": person.name, "reason": "ACCOUNT_TAKEN"}
 
 
 # ---- Who is what
@@ -355,6 +358,51 @@ def _record_members(workspace_id, project, added, removed):
     )
 
 
+def _company_role(role, custom_roles):
+    """In a change: as role_of, and all custom roles by name, as they may be gone when it is read"""
+    if not custom_roles:
+        return role_of({ADMIN: Kind.ADMIN, MEMBER: Kind.MEMBER, GUEST: Kind.GUEST}[role], None)
+    custom_roles = sorted(custom_roles, key=lambda custom_role: (custom_role.created_at, custom_role.id))
+    return {
+        **role_of(Kind.CUSTOM, custom_roles[0].id),
+        "custom_roles": [{"id": str(r.id), "key": r.key, "name": r.name} for r in custom_roles],
+    }
+
+
+def _project_role(role, is_system_engineer):
+    if role == MEMBER and is_system_engineer:
+        return Kind.ENGINEER.value
+    return {ADMIN: Kind.LEAD, MEMBER: Kind.MEMBER, GUEST: Kind.GUEST}[role].value
+
+
+def _change(kind, user, project=None, before=None, after=None, groups=()):
+    """For a DirectoryRun. groups are those that give the role, or gave it to who left."""
+    return {
+        "kind": kind,
+        "person": {"id": str(user.id), "name": user.display_name},
+        "project": {"id": str(project.id), "name": project.name} if project else None,
+        "from": before,
+        "to": after,
+        "groups": list(groups),
+    }
+
+
+def _changes_in_projects(members, is_leaving):
+    """What it means for these ProjectMembers that somebody leaves the workspace, or becomes a guest there"""
+    changes = []
+    for member in members:
+        before = _project_role(member.role, member.is_system_engineer)
+        if is_leaving:
+            changes.append(_change("left", member.member, member.project, before, None, member.directory_groups))
+        elif before != Kind.GUEST:
+            changes.append(
+                _change(
+                    "role_changed", member.member, member.project, before, Kind.GUEST.value, member.directory_groups
+                )
+            )
+    return changes
+
+
 def _lock(workspace_id, plan):
     """Take turns, and make sure that this is still wanted"""
     workspace = lock_memberships(id=workspace_id)
@@ -395,16 +443,19 @@ def tie_account(user, guid):
 
 
 def _apply_to_workspace(workspace_id, plan, only=None):
-    """only is a user, or everybody"""
+    """Returns the changes. only is a user, or everybody."""
     with transaction.atomic(), changes_by_directory():
         workspace = _lock(workspace_id, plan)
-        targets, renamed = {}, []
+        targets, renamed, changes = {}, [], []
         for guid, standing in plan.company.items():
             person = plan.person(guid)
             user = plan.snapshot.users[guid] = _give_account(person, plan.snapshot.users[guid])
+            old_name = user.display_name
             if take_names(user, person.names):
                 user.updated_at = timezone.now()
                 renamed.append(user)
+                if user.display_name != old_name:
+                    changes.append(_change("renamed", user, None, old_name, user.display_name, standing.groups))
             targets[user.id] = (user, standing)
         User.objects.bulk_update(renamed, [*NAME_FIELDS, "updated_at"], batch_size=100)
 
@@ -422,6 +473,29 @@ def _apply_to_workspace(workspace_id, plan, only=None):
             {user_id: standing for user_id, (_, standing) in targets.items()},
             [member for member in members.values() if member.is_active],
         )
+        # As they are before, of those who leave or become guests, which ends or lowers what they are there
+        in_projects = defaultdict(list)
+        ending = [
+            user_id
+            for user_id, member in members.items()
+            if member.is_active
+            and (user_id not in standings or (standings[user_id] and standings[user_id].role == GUEST != member.role))
+        ]
+        if ending:
+            for project_member in ProjectMember.objects.filter(
+                workspace=workspace, member_id__in=ending, is_active=True, project__deleted_at__isnull=True
+            ).select_related("project", "member"):
+                in_projects[project_member.member_id].append(project_member)
+
+        def change_role(member, standing):
+            before = _company_role(member.role, custom_roles_of(member))
+            after = _company_role(standing.role, standing.custom_roles)
+            if before != after:
+                changes.append(_change("role_changed", member.member, None, before, after, standing.groups))
+            if standing.role == GUEST != member.role:
+                lower_in_projects(member, None)
+                changes.extend(_changes_in_projects(in_projects[member.member_id], is_leaving=False))
+            change_member(member, None, (standing.groups, standing.custom_roles), role=standing.role)
 
         added = []
         # Those who come or rise first, so that there may be another platform admin when one goes
@@ -429,16 +503,18 @@ def _apply_to_workspace(workspace_id, plan, only=None):
             if standing is None:
                 continue
             member = members.get(user_id)
-            directory = (standing.groups, standing.custom_roles)
             if member is None:
                 member = WorkspaceMember(workspace=workspace, member=targets[user_id][0], role=GUEST, is_active=False)
                 member.save()
             elif _is_at(member, standing) or (member.is_active and member.role == ADMIN != standing.role):
                 continue
-            if not member.is_active:
-                added.append(member.member)
-            elif standing.role == GUEST != member.role:
-                lower_in_projects(member, None)
+            if member.is_active:
+                change_role(member, standing)
+                continue
+            added.append(member.member)
+            after = _company_role(standing.role, standing.custom_roles)
+            changes.append(_change("joined", member.member, None, None, after, standing.groups))
+            directory = (standing.groups, standing.custom_roles)
             change_member(member, None, directory, role=standing.role, is_active=True)
 
         leaving = [
@@ -463,14 +539,16 @@ def _apply_to_workspace(workspace_id, plan, only=None):
             if is_last_admin(member):
                 _keep_last_admin(member)
             elif standing := standings.get(member.member_id):
-                if standing.role == GUEST:
-                    lower_in_projects(member, None)
-                change_member(member, None, (standing.groups, standing.custom_roles), role=standing.role)
+                change_role(member, standing)
             else:
+                before = _company_role(member.role, custom_roles_of(member))
+                changes.append(_change("left", member.member, None, before, None, member.directory_groups))
+                changes += _changes_in_projects(in_projects[member.member_id], is_leaving=True)
                 end_membership(member, None)
                 gone.append(member.member)
         _record_members(workspace_id, None, added, gone)
         end_sessions([user.id for user in gone])
+    return changes
 
 
 def _keep_last_admin(member):
@@ -501,6 +579,7 @@ def end_sessions(user_ids):
 
 
 def _apply_to_project(workspace_id, project_id, plan, only=None):
+    """Returns the changes"""
     with transaction.atomic(), changes_by_directory():
         workspace = _lock(workspace_id, plan)
         targets = {plan.snapshot.users[guid].id: standing for guid, standing in plan.projects[project_id].items()}
@@ -520,7 +599,8 @@ def _apply_to_project(workspace_id, project_id, plan, only=None):
         members = {member.member_id: member for member in members}
 
         users = {user.id: user for user in plan.snapshot.users.values() if user}
-        new, added, removed = [], [], []
+        # changes are the arguments of _change without the project
+        new, added, removed, changes = [], [], [], []
         for user_id, standing in targets.items():
             if user_id not in roles:
                 continue
@@ -532,8 +612,14 @@ def _apply_to_project(workspace_id, project_id, plan, only=None):
                 "is_from_directory": True,
                 "directory_groups": standing.groups,
             }
+            before, after = None, _project_role(values["role"], values["is_system_engineer"])
             if user_id not in members or not members[user_id].is_active:
                 added.append(users[user_id])
+            else:
+                before = _project_role(members[user_id].role, members[user_id].is_system_engineer)
+            if before != after:
+                kind = "role_changed" if before else "joined"
+                changes.append((kind, users[user_id], before, after, standing.groups))
             if user_id in members:
                 _change_project_member(members[user_id], values)
             else:
@@ -541,10 +627,16 @@ def _apply_to_project(workspace_id, project_id, plan, only=None):
         _add_project_members(workspace, project_id, new)
         for user_id, member in members.items():
             if member.is_active and user_id not in targets:
+                # Before it is saved, which clears the groups
+                before = _project_role(member.role, member.is_system_engineer)
+                changes.append(("left", member.member, before, None, member.directory_groups))
                 _change_project_member(member, {"is_active": False})
                 removed.append(member.member)
-        if added or removed:
-            _record_members(workspace_id, Project.objects.get(id=project_id), added, removed)
+        if not changes:
+            return []
+        project = Project.objects.get(id=project_id)
+        _record_members(workspace_id, project, added, removed)
+    return [_change(kind, user, project, *rest) for kind, user, *rest in changes]
 
 
 def _change_project_member(member, values):
@@ -601,11 +693,12 @@ def without_lead(workspace_id):
     }
 
 
-def apply(workspace_id, plan, only=None):
+def apply(workspace_id, plan, changes, only=None):
+    """Adds what it changed to the list changes: also if it fails later, but never what was rolled back"""
     before = without_lead(workspace_id)
-    _apply_to_workspace(workspace_id, plan, only)
+    changes += _apply_to_workspace(workspace_id, plan, only)
     for project_id in plan.projects:
-        _apply_to_project(workspace_id, project_id, plan, only)
+        changes += _apply_to_project(workspace_id, project_id, plan, only)
     with changes_by_directory():
         for project_id, project in without_lead(workspace_id).items():
             if project_id not in before:
@@ -660,31 +753,83 @@ def _save_result(workspace_id, **values):
     )
 
 
-def sync_workspace(workspace_id):
+def is_failure(error):
+    """With a missing group the rest was done"""
+    return bool(error) and error["code"] != "GROUP_NOT_FOUND"
+
+
+# Per workspace
+RUNS_KEPT = 200
+CHANGES_KEPT = 200
+
+
+def _save_run(workspace_id, trigger, started_at, changes, error=None):
+    """Never raises: the roles matter more than what is told about them"""
+    try:
+        # Somebody who leaves the workspace and two projects is one who left
+        counts = Counter(kind for kind, _ in {(change["kind"], change["person"]["id"]) for change in changes})
+        projects = {change["project"]["id"] for change in changes if change["project"]}
+        # The workspace first
+        changes = sorted(
+            changes,
+            key=lambda change: (
+                *((change["project"]["name"].lower(), change["project"]["id"]) if change["project"] else ("", "")),
+                change["person"]["name"].lower(),
+            ),
+        )
+        with transaction.atomic():
+            DirectoryRun.objects.create(
+                workspace_id=workspace_id,
+                trigger=trigger,
+                started_at=started_at,
+                error=error,
+                counts={
+                    **{kind: counts[kind] for kind in ("joined", "left", "role_changed", "renamed")},
+                    "projects": len(projects),
+                    "changes": len(changes),
+                },
+                changes=changes[:CHANGES_KEPT],
+            )
+            old = DirectoryRun.objects.filter(workspace_id=workspace_id).order_by("-created_at")[RUNS_KEPT:]
+            DirectoryRun.objects.filter(id__in=old.values("id")).delete(soft=False)
+    except Exception:
+        logger.exception(f"Directory sync: what changed in workspace {workspace_id} was not saved")
+
+
+def sync_workspace(workspace_id, trigger=Trigger.SCHEDULE):
     """One after the other per workspace, which the task sees to"""
-    if not is_enabled(workspace_id):
+    sync = DirectorySync.objects.filter(workspace_id=workspace_id, enabled=True).first()
+    if sync is None:
         return
-    DirectorySync.objects.filter(workspace_id=workspace_id).update(running_since=timezone.now())
+    started_at, changes, result = timezone.now(), [], {}
+    DirectorySync.objects.filter(workspace_id=workspace_id).update(running_since=started_at)
     try:
         for attempt in range(ATTEMPTS):
             try:
                 plan = _read_plan(workspace_id)
-                apply(workspace_id, plan)
+                # What an attempt changed before it was outdated stays, and the next one finds it done
+                apply(workspace_id, plan, changes)
                 break
             except Outdated:
                 if attempt == ATTEMPTS - 1:
                     raise
         error = _save_groups(workspace_id, plan)
-        _save_result(workspace_id, last_success_at=timezone.now(), error=error, skipped=plan.snapshot.skipped)
+        result = {"last_success_at": timezone.now(), "skipped": list(plan.snapshot.skipped.values())}
     except DirectoryError as e:
-        logger.warning(f"Directory sync: workspace {workspace_id} was not changed: {e}")
-        _save_result(workspace_id, error={"code": e.code})
+        logger.warning(f"Directory sync: workspace {workspace_id} was not read: {e}")
+        error = {"code": e.code}
     except Exception:
         if not is_enabled(workspace_id):
             # Turned off meanwhile
+            if changes:
+                _save_run(workspace_id, trigger, started_at, changes, {"code": "DIRECTORY_OFF"})
             return
         logger.exception(f"Directory sync: workspace {workspace_id} failed")
-        _save_result(workspace_id, error={"code": "FAILED"})
+        error = {"code": "FAILED"}
+    if changes or trigger != Trigger.SCHEDULE or (error and error != sync.error):
+        # First, so that it is there for who waits until nothing is running
+        _save_run(workspace_id, trigger, started_at, changes, error)
+    _save_result(workspace_id, error=error, **result)
 
 
 def is_mail_of_another(email, guid, deadline=None):
@@ -731,10 +876,51 @@ def _apply_to_person(user, guid, rows, deadline):
             missing=guids - present,
             enabled={guid},
         )
+        started_at, changes, error = timezone.now(), [], {"code": "FAILED"}
         try:
-            apply(workspace_id, make_plan(snapshot, some), only=user)
+            apply(workspace_id, make_plan(snapshot, some), changes, only=user)
+            error = None
         except Outdated:
             logger.info(f"Directory sync: the groups of workspace {workspace_id} were changed meanwhile")
+        finally:
+            if changes:
+                _save_run(workspace_id, Trigger.SIGN_IN, started_at, changes, error)
+
+
+# ---- Who is in a group
+
+PEOPLE_SHOWN = 500
+
+
+def people_of(workspace_id, guid):
+    """The answer of who is in a group, as a sync finds them, and those who are disabled"""
+    with Directory() as directory:
+        group = find_groups(directory, workspace_id, {guid})[guid]
+        everybody = sorted(directory.people_in(group).values(), key=lambda person: (person.name.lower(), person.email))
+        shown = everybody[:PEOPLE_SHOWN]
+        snapshot = Snapshot({guid: group}, {guid: {person.guid: person for person in shown if person.is_enabled}})
+        match_accounts(directory, snapshot)
+    ids = {guid: user.id for guid, user in snapshot.users.items() if user}
+    disabled = [person.guid for person in shown if not person.is_enabled]
+    users = User.objects.filter(Q(id__in=ids.values()) | Q(directory_guid__in=disabled)).select_related("avatar_asset")
+    by_key = {key: user for user in users for key in (user.id, user.directory_guid) if key}
+
+    def described(person):
+        user = by_key.get(ids.get(person.guid, person.guid))
+        return {
+            **_brief(person),
+            "user_id": str(user.id) if user else None,
+            "avatar_url": user.avatar_url if user else None,
+            "is_disabled": not person.is_enabled,
+            "reason": snapshot.skipped.get(person.guid, {}).get("reason"),
+        }
+
+    return {
+        "id": str(group.guid),
+        "name": group.name,
+        "people": [described(person) for person in shown],
+        "count": len(everybody),
+    }
 
 
 # ---- What would happen
@@ -865,7 +1051,7 @@ def preview(workspace_id, company_rows):
         "staying": _staying(plan, targets, members),
         "removed": [{**_user_brief(user), "projects_led": sorted(led[user.id])} for user in gone],
         "projects": leaving,
-        "skipped": plan.snapshot.skipped,
+        "skipped": list(plan.snapshot.skipped.values()),
         "has_admin": has_admin(plan)
         or any(member.role == ADMIN and targets.get(user_id, 0) is None for user_id, member in members.items()),
     }

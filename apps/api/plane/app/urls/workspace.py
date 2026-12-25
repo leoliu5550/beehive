@@ -10,6 +10,7 @@ from plane.app.views import (
     WorkSpaceViewSet,
     WorkspaceJoinEndpoint,
     WorkSpaceMemberViewSet,
+    WorkspaceMemberAccessEndpoint,
     WorkspaceInvitationsViewset,
     WorkspaceMemberUserEndpoint,
     WorkspaceMemberUserViewsEndpoint,
@@ -41,8 +42,10 @@ from plane.app.views import (
     WorkspaceRoleEndpoint,
     ProjectDirectoryEndpoint,
     WorkspaceDirectoryEndpoint,
+    WorkspaceDirectoryGroupPeopleEndpoint,
     WorkspaceDirectoryGroupsEndpoint,
     WorkspaceDirectoryPreviewEndpoint,
+    WorkspaceDirectoryRunsEndpoint,
     WorkspaceDirectorySyncEndpoint,
     WorkspaceRolesEndpoint,
 )
@@ -109,6 +112,11 @@ urlpatterns = [
         name="workspace-member",
     ),
     path(
+        "workspaces/<str:slug>/members/<uuid:user_id>/access/",
+        WorkspaceMemberAccessEndpoint.as_view(),
+        name="workspace-member-access",
+    ),
+    path(
         "workspaces/<str:slug>/members/leave/",
         WorkSpaceMemberViewSet.as_view({"post": "leave"}),
         name="leave-workspace-members",
@@ -122,6 +130,16 @@ urlpatterns = [
         "workspaces/<str:slug>/directory/groups/",
         WorkspaceDirectoryGroupsEndpoint.as_view(),
         name="workspace-directory-groups",
+    ),
+    path(
+        "workspaces/<str:slug>/directory/groups/<uuid:group_id>/people/",
+        WorkspaceDirectoryGroupPeopleEndpoint.as_view(),
+        name="workspace-directory-group-people",
+    ),
+    path(
+        "workspaces/<str:slug>/directory/runs/",
+        WorkspaceDirectoryRunsEndpoint.as_view(),
+        name="workspace-directory-runs",
     ),
     path(
         "workspaces/<str:slug>/directory/preview/",
