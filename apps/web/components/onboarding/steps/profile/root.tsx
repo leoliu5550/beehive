@@ -22,6 +22,7 @@ import { getFileURL, getPasswordStrength, validatePersonName } from "@plane/util
 // components
 import { UserImageUploadModal } from "@/components/core/modals/user-image-upload-modal";
 // hooks
+import { useInstance } from "@/hooks/store/use-instance";
 import { useUser, useUserProfile } from "@/hooks/store/user";
 // services
 import { AuthService } from "@/services/auth.service";
@@ -61,6 +62,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
   // store hooks
   const { data: user, updateCurrentUser } = useUser();
   const { updateUserProfile } = useUserProfile();
+  const { config } = useInstance();
   // form info
   const {
     getValues,
@@ -120,7 +122,8 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
   };
 
   // derived values
-  const isPasswordAlreadySetup = !user?.is_password_autoset;
+  // with LDAP the directory holds the password, so there is none to set up here
+  const isPasswordAlreadySetup = !user?.is_password_autoset || !!config?.is_ldap_enabled;
   const currentPassword = watch("password") || undefined;
   const currentConfirmPassword = watch("confirm_password") || undefined;
 

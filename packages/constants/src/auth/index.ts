@@ -169,6 +169,9 @@ export enum EAuthErrorCodes {
   RATE_LIMIT_EXCEEDED = "5900",
 }
 
+/** Refused because people sign in through the company directory, which holds the passwords. */
+export const DIRECTORY_SIGN_IN_ONLY_ERROR_CODE = "5195";
+
 export const LOGIN_MEDIUM_LABELS: Record<TLoginMediums, string> = {
   ...CORE_LOGIN_MEDIUM_LABELS,
   ...EXTENDED_LOGIN_MEDIUM_LABELS,

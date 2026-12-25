@@ -14,17 +14,20 @@ import { EAuthModes, EPageTypes } from "@/helpers/authentication.helper";
 // layouts
 import DefaultLayout from "@/layouts/default-layout";
 import { AuthenticationWrapper } from "@/lib/wrappers/authentication-wrapper";
+import { LocalPasswordWrapper } from "@/lib/wrappers/local-password-wrapper";
 
 function ForgotPasswordPage() {
   return (
     <DefaultLayout>
-      <AuthenticationWrapper pageType={EPageTypes.NON_AUTHENTICATED}>
-        <div className="relative z-10 flex h-screen w-screen flex-col items-center overflow-hidden overflow-y-auto px-8 pt-6 pb-10">
-          <AuthHeader type={EAuthModes.SIGN_IN} />
-          <ForgotPasswordForm />
-          <SourceCodeTextLink />
-        </div>
-      </AuthenticationWrapper>
+      <LocalPasswordWrapper>
+        <AuthenticationWrapper pageType={EPageTypes.NON_AUTHENTICATED}>
+          <div className="relative z-10 flex h-screen w-screen flex-col items-center overflow-hidden overflow-y-auto px-8 pt-6 pb-10">
+            <AuthHeader type={EAuthModes.SIGN_IN} />
+            <ForgotPasswordForm />
+            <SourceCodeTextLink />
+          </div>
+        </AuthenticationWrapper>
+      </LocalPasswordWrapper>
     </DefaultLayout>
   );
 }

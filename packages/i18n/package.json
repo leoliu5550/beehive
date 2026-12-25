@@ -21,6 +21,7 @@
     "hardcoded:check": "tsx scripts/hardcoded-check.ts",
     "check:hardcoded": "tsx scripts/hardcoded-check.ts --ci",
     "test:brand": "tsx --test scripts/lib/brand.test.ts",
+    "test:language": "tsx --test scripts/lib/browser-language.test.ts",
     "test:hardcoded": "tsx --test scripts/lib/hardcoded.test.ts",
     "check:lint": "oxlint --max-warnings=9 .",
     "check:types": "pnpm run generate:types && tsc --noEmit",

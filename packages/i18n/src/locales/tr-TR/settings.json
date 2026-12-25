@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "E-posta adresiniz şirket hesabınızdan gelir ve buradan değiştirilemez.",
       "change_email_modal": {
         "title": "E-postayı değiştir",
         "description": "Doğrulama bağlantısı almak için yeni bir e-posta adresi girin.",

@@ -5,9 +5,11 @@
  */
 
 import { observer } from "mobx-react";
+import { Navigate } from "react-router";
 // plane imports
 import { PROFILE_SETTINGS_TABS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import { isProfileSettingAvailable } from "@plane/services";
 import type { TProfileSettingsTabs } from "@plane/types";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
@@ -15,6 +17,7 @@ import { PageHead } from "@/components/core/page-title";
 import { ProfileSettingsContent } from "@/components/settings/profile/content";
 import { ProfileSettingsSidebarRoot } from "@/components/settings/profile/sidebar";
 // hooks
+import { useInstance } from "@/hooks/store/use-instance";
 import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 // local imports
@@ -26,6 +29,7 @@ function ProfileSettingsPage(props: Route.ComponentProps) {
   const router = useAppRouter();
   // store hooks
   const { data: currentUser } = useUser();
+  const { config } = useInstance();
   // translation
   const { t } = useTranslation();
   // derived values
@@ -37,6 +41,9 @@ function ProfileSettingsPage(props: Route.ComponentProps) {
         <LogoSpinner />
       </div>
     );
+
+  if (!isProfileSettingAvailable(profileTabId as TProfileSettingsTabs, config))
+    return <Navigate to="/settings/profile/general/" replace />;
 
   return (
     <>

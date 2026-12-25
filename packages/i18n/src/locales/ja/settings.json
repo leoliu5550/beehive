@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "メールアドレスは会社のアカウントから取得されるため、ここでは変更できません。",
       "change_email_modal": {
         "title": "メールアドレスを変更",
         "description": "確認リンクを受け取るには、新しいメールアドレスを入力してください。",

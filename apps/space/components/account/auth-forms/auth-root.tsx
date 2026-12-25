@@ -8,9 +8,10 @@ import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
 // plane imports
-import { SitesAuthService } from "@plane/services";
+import { AuthService, SitesAuthService } from "@plane/services";
 import type { IEmailCheckData } from "@plane/types";
-import { OAuthOptions } from "@plane/blocks/auth";
+import { CompanySignIn, OAuthOptions } from "@plane/blocks/auth";
+import { API_BASE_URL } from "@plane/constants";
 // helpers
 import type { TAuthErrorInfo } from "@/helpers/authentication.helper";
 import { EErrorAlertType, authErrorHandler, EAuthenticationErrorCodes } from "@/helpers/authentication.helper";
@@ -27,6 +28,7 @@ import { AuthPasswordForm } from "./password";
 import { AuthUniqueCodeForm } from "./unique-code";
 
 const authService = new SitesAuthService();
+const csrfService = new AuthService();
 
 export const AuthRoot = observer(function AuthRoot() {
   // router params
@@ -133,8 +135,8 @@ export const AuthRoot = observer(function AuthRoot() {
   };
 
   // generating the unique code
-  const generateEmailUniqueCode = async (email: string): Promise<{ code: string } | undefined> => {
-    const payload = { email: email };
+  const generateEmailUniqueCode = async (recipient: string): Promise<{ code: string } | undefined> => {
+    const payload = { email: recipient };
     return await authService
       .generateUniqueCode(payload)
       .then(() => ({ code: "" }))
@@ -144,6 +146,24 @@ export const AuthRoot = observer(function AuthRoot() {
         throw error;
       });
   };
+
+  if (config?.is_ldap_enabled) {
+    return (
+      <div className="mt-10 flex w-full flex-grow flex-col items-center justify-center py-6">
+        <div className="relative flex w-full max-w-[22.5rem] flex-col gap-6">
+          <CompanySignIn
+            action={`${API_BASE_URL}/auth/spaces/sign-in/`}
+            defaultEmail={emailParam}
+            errorCode={error_code}
+            nextPath={nextPath}
+            requestCSRFToken={() => csrfService.requestCSRFToken()}
+          >
+            {isOAuthEnabled && <OAuthOptions options={oAuthOptions} />}
+          </CompanySignIn>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-10 flex w-full flex-grow flex-col items-center justify-center py-6">

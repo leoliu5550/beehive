@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "電子郵件由公司帳號提供，無法在這裡更改。",
       "change_email_modal": {
         "title": "變更電子郵件",
         "description": "請輸入新的電子郵件地址以接收驗證連結。",

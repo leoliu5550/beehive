@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "Имейлът идва от служебния акаунт и не може да се промени тук.",
       "change_email_modal": {
         "title": "Промяна на имейла",
         "description": "Въведете нов имейл адрес, за да получите връзка за потвърждение.",
