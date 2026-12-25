@@ -8,7 +8,7 @@ body:
       value: |
         **Everyone can read this issue.** Remove passwords, access tokens, host names, names and mail addresses, also from links to GitLab and from screenshots. Leave out the content of confidential issues.
 
-        [The guide](https://github.com/leoliu5550/beehive/blob/main/docs/ldap-and-gitlab.md#gitlab-issue-sync) covers GitLab servers on a private network and with an internal CA.
+        [The guide](https://github.com/leoliu5550/beehive/blob/main/docs/gitlab-sync.md) covers GitLab servers on a private network and with an internal CA.
   - type: dropdown
     id: direction
     attributes:

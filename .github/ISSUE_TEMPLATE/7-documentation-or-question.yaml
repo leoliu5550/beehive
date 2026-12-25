@@ -12,8 +12,9 @@ body:
     attributes:
       label: Which document?
       options:
-        - README.md (installing, settings, updating, backup)
-        - docs/ldap-and-gitlab.md
+        - README.md
+        - docs/, for whoever runs the server (install, backup, upgrade, operations)
+        - docs/, how to use and set up Beehive (work items, projects, roles, Active Directory, GitLab and so on)
         - CONTRIBUTING.md
         - AGENTS.md or another document for developers
         - SECURITY.md

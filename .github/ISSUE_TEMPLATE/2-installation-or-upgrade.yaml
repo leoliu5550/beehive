@@ -8,7 +8,7 @@ body:
       value: |
         **Everyone can read this issue.** Remove passwords, tokens, host names, names and mail addresses from output and settings. Do not post your `.env` files or the output of `docker compose config`: both contain secrets.
 
-        The [README](https://github.com/leoliu5550/beehive/blob/main/README.md#install) describes how to install, update, and go back to a backup.
+        The guides describe how to [install](https://github.com/leoliu5550/beehive/blob/main/docs/install.md), [upgrade](https://github.com/leoliu5550/beehive/blob/main/docs/upgrade.md), and [back up and restore](https://github.com/leoliu5550/beehive/blob/main/docs/backup-and-restore.md).
   - type: dropdown
     id: situation
     attributes:
