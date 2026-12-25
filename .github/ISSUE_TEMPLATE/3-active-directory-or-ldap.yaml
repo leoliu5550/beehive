@@ -10,7 +10,7 @@ body:
 
         If somebody can sign in or keeps access who should not, this may be a security problem: [report it privately](https://github.com/leoliu5550/beehive/security/advisories/new).
 
-        [The guide](https://github.com/leoliu5550/beehive/blob/main/docs/ldap-and-gitlab.md) covers the settings, what the groups need, and CA files.
+        [The guide](https://github.com/leoliu5550/beehive/blob/main/docs/active-directory.md) covers the settings, what the groups need, and CA files.
   - type: dropdown
     id: area
     attributes:
