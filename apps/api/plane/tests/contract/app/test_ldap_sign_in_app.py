@@ -124,7 +124,7 @@ class TestLDAPSignIn:
         assert _error(response) is None
         user = User.objects.get(email=ALICE)
         assert client.session["_auth_user_id"] == str(user.id)
-        assert (user.first_name, user.last_name) == ("愛麗絲", "Chen")
+        assert (user.first_name, user.last_name, user.display_name) == ("愛麗絲", "Chen", "Chen愛麗絲")
         assert user.last_login_medium == "ldap"
         assert user.is_password_autoset
         assert not user.check_password(PASSWORD)
@@ -174,6 +174,24 @@ class TestLDAPLookup:
 
         assert _error(_post(client, "sign-in", email="alice@corp.example.test")) is None
         assert User.objects.filter(email="alice@corp.example.test").exists()
+
+    def test_the_name_to_show(self, client, directory):
+        named = dict(ALICE_ENTRY["raw_attributes"], displayName=["陳愛麗絲".encode()])
+        directory.entries = [_entry(**named)]
+        assert _error(_post(client, "sign-in")) is None
+        user = User.objects.get(email=ALICE)
+        assert user.display_name == "陳愛麗絲"
+        # Not tied to the directory, so what they call themselves is theirs
+        assert user.directory_guid is None
+        User.objects.filter(id=user.id).update(display_name="Ali", first_name="A")
+        assert _error(_post(client, "sign-in")) is None
+        user.refresh_from_db()
+        assert (user.display_name, user.first_name) == ("Ali", "A")
+
+    def test_without_any_name_it_is_the_mail(self, client, directory):
+        directory.entries = [_entry(mail=[b"alice@example.test"])]
+        assert _error(_post(client, "sign-in")) is None
+        assert User.objects.get(email=ALICE).display_name == "alice"
 
     def test_filter_characters_are_escaped(self, client, directory):
         _post(client, "sign-in", email="a*@example.test")

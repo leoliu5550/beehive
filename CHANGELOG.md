@@ -4,6 +4,14 @@ What people who use or run Beehive notice, newest first. Add a line for each suc
 
 The Git history has every change, with its author and date.
 
+- 2026-12-25: The preview of the Active Directory groups also lists the people who are in none of the chosen groups but stay, and because of which projects.
+- 2026-12-25: Groups with nobody in them can no longer be chosen to lead a project. Beehive says so at once, also when a project is created, instead of leaving the project without a lead.
+- 2026-12-25: In Chinese, the relations of work items say the right direction: which items have to be done first, and which ones wait for this one. Notification emails also tell which items block this one, and when such a relation is removed.
+- 2026-12-25: Names come from the company account and are the same from the first sign-in on. Whoever has their role from Active Directory groups can no longer change their name in Beehive, and is not asked for it after the first sign-in. Chinese, Japanese and Korean names are written with the family name first and without a space.
+- 2026-12-25: Pages say when you see nothing because you are not in a project, instead of showing zeros or asking you to create your first project. With Active Directory groups on, they say who decides about projects. Only people who may create projects are asked to.
+- 2026-12-25: Opening a work item no longer shows the current time as the time of its last change.
+- 2026-12-25: An export with no project in it is refused, instead of being reported as done with an empty file. It holds only projects you are in, and the page says so, and that it is no backup of Beehive.
+- 2026-12-25: With Active Directory groups on, the page for roles says that groups decide who is in a project, and the button to join is gone where they do.
 - 2026-12-25: Beehive opens in the language of the browser instead of English, as long as nobody has chosen one. New people keep that language, and the time zone of their browser, when they finish the first steps after signing in. Both can be changed in the preferences; for everybody else nothing changes.
 - 2026-12-25: With LDAP / Active Directory on, the sign-in page asks for the company account and its password in one form. Signing up, codes by email, and resetting or changing a password in Beehive are off, also on the server, so nobody who is disabled in the directory can sign in with a mailed code. People can no longer change the email address of their account themselves, as it belongs to the directory. The instance admin still signs in at `/god-mode/` with the local password. API tokens, and sign-in with Google, GitHub, GitLab or Gitea if turned on, work as before.
 - 2026-12-25: The greeting on the home page no longer says the time of day twice in Chinese, and "Projects" in the sidebar is translated.

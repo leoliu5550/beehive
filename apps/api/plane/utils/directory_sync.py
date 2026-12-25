@@ -25,6 +25,7 @@ from django.utils import timezone
 
 # Module imports
 from plane.authentication.provider.credentials.directory import Directory, DirectoryError
+from plane.authentication.provider.credentials.ldap import NAME_FIELDS, take_names
 from plane.authentication.utils.account_claim import claim_account
 from plane.db.models import (
     DirectoryGroup,
@@ -367,13 +368,12 @@ def _give_account(person, user):
         user = User(
             email=person.email,
             username=uuid.uuid4().hex,
-            first_name=person.first_name[:255],
-            last_name=person.last_name[:255],
-            display_name=person.name[:255] or User.get_display_name(person.email),
+            display_name=person.name[:255],
             is_password_autoset=True,
             is_email_verified=True,
             directory_guid=person.guid,
         )
+        take_names(user, person.names)
         user.set_password(uuid.uuid4().hex)
         user.save()
         Profile.objects.create(user=user)
@@ -398,10 +398,15 @@ def _apply_to_workspace(workspace_id, plan, only=None):
     """only is a user, or everybody"""
     with transaction.atomic(), changes_by_directory():
         workspace = _lock(workspace_id, plan)
-        targets = {}
+        targets, renamed = {}, []
         for guid, standing in plan.company.items():
-            user = plan.snapshot.users[guid] = _give_account(plan.person(guid), plan.snapshot.users[guid])
+            person = plan.person(guid)
+            user = plan.snapshot.users[guid] = _give_account(person, plan.snapshot.users[guid])
+            if take_names(user, person.names):
+                user.updated_at = timezone.now()
+                renamed.append(user)
             targets[user.id] = (user, standing)
+        User.objects.bulk_update(renamed, [*NAME_FIELDS, "updated_at"], batch_size=100)
 
         members = (
             WorkspaceMember.objects.filter(Q(is_active=True) | Q(member_id__in=targets), workspace=workspace)
@@ -747,6 +752,45 @@ def _role_brief(role, custom_roles):
     return {"role": role, "custom_roles": [{"key": r.key, "name": r.name} for r in custom_roles]}
 
 
+def _staying(plan, targets, members):
+    """Who is a member afterwards without being found in a group of the company, and the projects that keep them.
+
+    targets are those of with_who_stays, members the active ones of the workspace by user id.
+    """
+    names = dict(Project.objects.filter(id__in={*plan.projects, *plan.frozen}).values_list("id", "name"))
+    # By guid for whoever has no account yet, else by user id
+    keepers = defaultdict(set)
+    for project_id, people in plan.projects.items():
+        for guid in people:
+            user = plan.snapshot.users[guid]
+            keepers[user.id if user else guid].add(project_id)
+    in_frozen = ProjectMember.objects.filter(project_id__in=plan.frozen, member_id__in=members, is_active=True)
+    for user_id, project_id in in_frozen.values_list("member_id", "project_id"):
+        keepers[user_id].add(project_id)
+
+    def described(key, brief, role, custom_roles):
+        projects = [{"id": str(project_id), "name": names[project_id]} for project_id in keepers[key]]
+        projects.sort(key=lambda project: (project["name"].lower(), project["id"]))
+        return {**brief, "role": _role_brief(role, custom_roles), "projects": projects}
+
+    found, in_company = [], set()
+    for guid, standing in plan.company.items():
+        user = plan.snapshot.users[guid]
+        if not standing.is_by_project:
+            in_company.add(user.id if user else guid)
+        elif user is None or user.id not in members:
+            person = _brief(plan.person(guid))
+            found.append(described(user.id if user else guid, person, standing.role, standing.custom_roles))
+    for user_id, member in members.items():
+        if user_id not in targets or user_id in in_company:
+            continue
+        # None stays what they are
+        standing = targets[user_id]
+        role = (standing.role, standing.custom_roles) if standing else (member.role, custom_roles_of(member))
+        found.append(described(user_id, _user_brief(member.member), *role))
+    return sorted(found, key=_by_name)
+
+
 def preview(workspace_id, company_rows):
     """The answer of the preview: what a sync with these groups of the company would change"""
     saved = rows_to_sync(workspace_id)
@@ -818,6 +862,7 @@ def preview(workspace_id, company_rows):
         ],
         "added": sorted(added, key=_by_name),
         "changed": changed,
+        "staying": _staying(plan, targets, members),
         "removed": [{**_user_brief(user), "projects_led": sorted(led[user.id])} for user in gone],
         "projects": leaving,
         "skipped": plan.snapshot.skipped,

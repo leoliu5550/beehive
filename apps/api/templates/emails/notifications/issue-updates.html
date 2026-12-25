@@ -155,7 +155,7 @@
                   </td>
                 </tr>
               </table>
-              {% endif %} {% if update.changes.blocking.new_value %} <!-- Blocking changed --> 
+              {% endif %} {% if update.changes.blocking %} <!-- Blocking changed --> 
               <table role="presentation" style="padding-bottom: 15px; max-width: 100%" >
                 <tr style="overflow-wrap: break-word;">
                   <td> <span style=" font-size: 0.8rem; font-weight: 500; color: #525252; margin-right: 5px; " > Blocking: </span> </td>
@@ -167,6 +167,21 @@
                   <td style="padding-left: 8px;"> {% for blocking in update.changes.blocking.old_value|slice:":2" %} <span style=" font-size: 0.8rem; font-weight: 500; color: #641723; margin-right: 3px; padding-top: 0px; text-decoration: line-through; " > {{ blocking }} </span> {% endfor %} </td>
                   {% endif %} {% if update.changes.blocking.old_value.2 %} 
                   <td> <span style=" font-size: 0.8rem; font-weight: 500; color: #641723; margin-right: 3px; padding-top: 0px; " > +{{ update.changes.blocking.old_value|length|add:"-2" }} more </span> </td>
+                  {% endif %} 
+                </tr>
+              </table>
+              {% endif %} {% if update.changes.blocked_by %} <!-- Blocked by changed --> 
+              <table role="presentation" style="padding-bottom: 15px; max-width: 100%" >
+                <tr style="overflow-wrap: break-word;">
+                  <td> <span style=" font-size: 0.8rem; font-weight: 500; color: #525252; margin-right: 5px; " > Blocked by: </span> </td>
+                  {% if update.changes.blocked_by.new_value.0 %} 
+                  <td style="padding-left: 5px;overflow-wrap: break-word;"> {% for blocked_by in update.changes.blocked_by.new_value|slice:":2" %} <span style=" font-size: 0.8rem; font-weight: 500; color: #845a02; margin-right: 3px; padding-top: 0px; " > {{ blocked_by }} </span> {% endfor %} </td>
+                  {% endif %} {% if update.changes.blocked_by.new_value.2 %} 
+                  <td> <span style=" font-size: 0.8rem; font-weight: 500; color: #845a02; margin-right: 3px; padding-top: 0px; " > +{{ update.changes.blocked_by.new_value|length|add:"-2" }} more </span> </td>
+                  {% endif %} {% if update.changes.blocked_by.old_value.0 %} 
+                  <td style="padding-left: 8px;"> {% for blocked_by in update.changes.blocked_by.old_value|slice:":2" %} <span style=" font-size: 0.8rem; font-weight: 500; color: #641723; margin-right: 3px; padding-top: 0px; text-decoration: line-through; " > {{ blocked_by }} </span> {% endfor %} </td>
+                  {% endif %} {% if update.changes.blocked_by.old_value.2 %} 
+                  <td> <span style=" font-size: 0.8rem; font-weight: 500; color: #641723; margin-right: 3px; padding-top: 0px; " > +{{ update.changes.blocked_by.old_value|length|add:"-2" }} more </span> </td>
                   {% endif %} 
                 </tr>
               </table>

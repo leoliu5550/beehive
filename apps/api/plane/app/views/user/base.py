@@ -32,6 +32,7 @@ from plane.app.serializers import (
     UserMeSettingsSerializer,
     UserSerializer,
 )
+from plane.app.serializers.user import is_from_directory
 from plane.app.views.base import BaseAPIView, BaseViewSet
 from plane.app.views.workspace.user import _visible_issues_q
 from plane.db.models import (
@@ -52,6 +53,7 @@ from plane.utils.host import base_host
 from plane.utils.workspace_roles import lock_memberships, remove_from_workspace
 from plane.bgtasks.user_email_update_task import send_email_update_magic_code, send_email_update_confirmation
 from plane.authentication.rate_limit import AuthenticationThrottle, EmailVerificationThrottle
+from plane.authentication.provider.credentials.ldap import NAME_FIELDS
 from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
 from plane.authentication.utils.local_sign_in_guard import closed_by_directory
 
@@ -102,6 +104,14 @@ class UserEndpoint(BaseViewSet):
         return Response({"is_instance_admin": is_admin}, status=status.HTTP_200_OK)
 
     def partial_update(self, request, *args, **kwargs):
+        if is_from_directory(request.user) and any(
+            field in request.data and str(request.data[field]).strip() != getattr(request.user, field).strip()
+            for field in NAME_FIELDS
+        ):
+            return Response(
+                {"code": "FROM_DIRECTORY", "error": "The name comes from the directory and can only be changed there"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         return super().partial_update(request, *args, **kwargs)
 
     def _validate_new_email(self, user, new_email):

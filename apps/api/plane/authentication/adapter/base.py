@@ -385,6 +385,8 @@ class Adapter:
             last_name = self.user_data.get("user", {}).get("last_name", "")
             user.first_name = first_name if first_name else ""
             user.last_name = last_name if last_name else ""
+            # Without one, the part of the email before the @
+            user.display_name = self.user_data.get("user", {}).get("display_name") or ""
 
             user.save()
 

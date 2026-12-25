@@ -4,9 +4,11 @@
 
 # Python imports
 import os
+import re
 import ssl
 import time
 import uuid
+from dataclasses import dataclass
 
 # Third party imports
 from ldap3 import NONE, Connection, Server, Tls
@@ -25,6 +27,14 @@ from plane.db.models import User
 LDAP_TIMEOUT_SECONDS = 5
 # In which the groups of somebody who signs in must be read, or they keep the roles they have
 SIGN_IN_SECONDS = 15
+NAME_ATTRIBUTES = ["displayName", "givenName", "sn"]
+# The fields of an account that hold them
+NAME_FIELDS = ["display_name", "first_name", "last_name"]
+# Chinese characters, Kana and Hangul. getFullName of the web app has the same rule.
+CJK = re.compile(
+    "[\u1100-\u11ff\u2e80-\u2fdf\u3005\u3007\u3040-\u30ff\u3130-\u318f\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff"
+    "\uac00-\ud7af\uf900-\ufaff\uff66-\uff9f\U00020000-\U0003ffff]"
+)
 
 
 class LDAPConfigurationError(Exception):
@@ -81,6 +91,32 @@ def guid_of(entry):
     return uuid.UUID(bytes_le=values[0]) if values else None
 
 
+@dataclass(frozen=True)
+class Names:
+    """Of a person in the directory, each empty if there is none"""
+
+    full: str
+    first: str
+    last: str
+
+
+def names_of(entry):
+    full, first, last = (attribute_of(entry, name).strip()[:255] for name in NAME_ATTRIBUTES)
+    if not full:
+        full = f"{last}{first}" if CJK.search(last + first) else f"{first} {last}".strip()
+    return Names(full[:255], first, last)
+
+
+def take_names(user, names):
+    """Give the account the names of the directory, without saving it. Returns whether something changed."""
+    changed = False
+    for field, name in zip(NAME_FIELDS, (names.full, names.first, names.last)):
+        if name and getattr(user, field) != name:
+            setattr(user, field, name)
+            changed = True
+    return changed
+
+
 class LDAPProvider(CredentialAdapter):
     """Signs a user in with their Active Directory email (or UPN) and password"""
 
@@ -92,6 +128,7 @@ class LDAPProvider(CredentialAdapter):
         self.code = code
         # Of the person in the directory, once the password is accepted
         self.guid = None
+        self.names = None
 
     def __sign_in_failed(self):
         return AuthenticationException(
@@ -109,7 +146,7 @@ class LDAPProvider(CredentialAdapter):
                 search_filter=(
                     f"(&(objectCategory=person)(objectClass=user)(|(mail={login})(userPrincipalName={login})))"
                 ),
-                attributes=["mail", "userPrincipalName", "givenName", "sn", "objectGUID"],
+                attributes=["mail", "userPrincipalName", "objectGUID", *NAME_ATTRIBUTES],
                 size_limit=2,
             )
             if connection.result["result"] not in (RESULT_SUCCESS, RESULT_SIZE_LIMIT_EXCEEDED):
@@ -144,14 +181,16 @@ class LDAPProvider(CredentialAdapter):
             raise self.__sign_in_failed()
 
         self.guid = guid_of(entry)
+        self.names = names_of(entry)
         self.deadline = time.monotonic() + SIGN_IN_SECONDS
         super().set_user_data(
             {
                 "email": self.__account_email(attribute_of(entry, "mail") or attribute_of(entry, "userPrincipalName")),
                 "user": {
                     "avatar": "",
-                    "first_name": attribute_of(entry, "givenName"),
-                    "last_name": attribute_of(entry, "sn"),
+                    "first_name": self.names.first,
+                    "last_name": self.names.last,
+                    "display_name": self.names.full,
                     "provider_id": "",
                     # The directory password is never stored
                     "is_password_autoset": True,
@@ -175,10 +214,19 @@ class LDAPProvider(CredentialAdapter):
             raise self.__sign_in_failed()
         return email
 
+    def __save_names(self, user):
+        # Read again: it may be tied to the directory only now, or what was done with it undone
+        account = User.objects.filter(pk=user.pk, directory_guid=self.guid).first()
+        if account:
+            take_names(user, self.names)
+            if take_names(account, self.names):
+                account.save(update_fields=[*NAME_FIELDS, "updated_at"])
+
     def authenticate(self):
         user = super().authenticate()
         if self.guid:
             from plane.utils.directory_sync import apply_at_sign_in
 
             apply_at_sign_in(user, self.guid, self.deadline)
+            self.__save_names(user)
         return user

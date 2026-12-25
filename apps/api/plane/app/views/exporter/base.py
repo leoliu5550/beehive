@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Python imports
+import uuid
+
 # Third Party imports
 from rest_framework import status
 from rest_framework.response import Response
@@ -16,6 +19,27 @@ from plane.utils.order_queryset import EXPORTER_HISTORY_ORDER_BY_ALLOWLIST, sani
 from .. import BaseAPIView
 
 
+def projects_to_export(user, slug, wanted):
+    """Ids of the projects the user is in, of those wanted or, if it is empty, of all"""
+    projects = Project.objects.filter(
+        workspace__slug=slug,
+        project_projectmember__member=user,
+        project_projectmember__is_active=True,
+        project_projectmember__deleted_at__isnull=True,
+        archived_at__isnull=True,
+    )
+    if wanted:
+        ids = set()
+        for value in wanted if isinstance(wanted, list) else [wanted]:
+            try:
+                ids.add(uuid.UUID(str(value)))
+            except ValueError:
+                # Of no project
+                continue
+        projects = projects.filter(id__in=ids)
+    return [str(project_id) for project_id in projects.order_by("name", "id").values_list("id", flat=True).distinct()]
+
+
 class ExportIssuesEndpoint(BaseAPIView):
     model = ExporterHistory
     serializer_class = ExporterHistorySerializer
@@ -27,17 +51,14 @@ class ExportIssuesEndpoint(BaseAPIView):
 
         provider = request.data.get("provider", False)
         multiple = request.data.get("multiple", False)
-        project_ids = request.data.get("project", [])
 
         if provider in ["csv", "xlsx", "json"]:
+            project_ids = projects_to_export(request.user, slug, request.data.get("project"))
             if not project_ids:
-                project_ids = Project.objects.filter(
-                    workspace__slug=slug,
-                    project_projectmember__member=request.user,
-                    project_projectmember__is_active=True,
-                    archived_at__isnull=True,
-                ).values_list("id", flat=True)
-                project_ids = [str(project_id) for project_id in project_ids]
+                return Response(
+                    {"code": "NO_PROJECTS", "error": "There is no project of yours to export"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             exporter = ExporterHistory.objects.create(
                 workspace=workspace,

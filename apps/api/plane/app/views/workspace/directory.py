@@ -125,13 +125,25 @@ def parse_project(value, project_id=None):
 
 
 def look_up(workspace, rows, saved=frozenset()):
-    """The Group of each row that is not saved yet, from Active Directory. A saved one may be gone."""
-    rows = rows - saved
-    if not rows:
+    """The Group of each row that is not saved yet, from Active Directory. A saved one may be gone.
+
+    Refuses to change who leads a project to groups with nobody in them.
+    """
+    added = rows - saved
+    leads, saved_leads = ({row for row in some if row.kind == Kind.LEAD} for some in (rows, saved))
+    # Groups that became empty later must not keep the others from being changed
+    new_leads = leads if leads != saved_leads else set()
+    if not added and not new_leads:
         return {}
     try:
         with Directory() as directory:
-            return find_groups(directory, workspace.id, {row.guid for row in rows})
+            groups = find_groups(directory, workspace.id, {row.guid for row in added})
+            if new_leads:
+                snapshot = read(directory, workspace.id, new_leads, may_miss={row.guid for row in saved_leads})
+                # While one of the groups is missing, the project keeps its leads
+                if not snapshot.users and not snapshot.missing:
+                    raise refused("NO_LEAD_PERSON", "Nobody in the groups of leads can be a member")
+            return groups
     except DirectoryError as e:
         raise refused_by(e)
 
