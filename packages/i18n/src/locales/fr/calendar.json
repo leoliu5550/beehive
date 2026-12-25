@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Jours ouvrés et jours fériés",
+    "description": "Ils déterminent les jours comptés dans la planification et le nombre d’heures de chaque personne.",
+    "load_error": "Les jours ouvrés n’ont pas pu être chargés.",
+    "working_time": {
+      "title": "Horaires de travail",
+      "description": "Ce qui s’applique une semaine ordinaire.",
+      "weekdays": "Jours ouvrés",
+      "start": "Début",
+      "end": "Fin",
+      "lunch": "Pause déjeuner",
+      "lunch_start": "Déjeuner de",
+      "lunch_end": "Déjeuner à",
+      "daily_hours": "{hours} heures de travail par jour",
+      "saved": "Horaires de travail enregistrés",
+      "save_error": "Les horaires de travail n’ont pas pu être enregistrés"
+    },
+    "problems": {
+      "weekdays_missing": "Choisissez au moins un jour ouvré.",
+      "end_before_start": "La fin doit être après le début.",
+      "lunch_invalid": "La pause déjeuner doit se situer dans les horaires de travail et finir après son début.",
+      "no_hours": "Il ne reste aucune heure de travail en dehors du déjeuner."
+    },
+    "kinds": {
+      "off": "Jour férié",
+      "working": "Jour travaillé"
+    },
+    "days": {
+      "title": "Jours fériés et jours travaillés supplémentaires",
+      "description": "Ils priment sur les jours ouvrés de la semaine.",
+      "add": "Ajouter un jour",
+      "previous_year": "Année précédente",
+      "next_year": "Année suivante",
+      "empty": "Aucun jour n’est saisi pour cette année.",
+      "kind": "Type",
+      "off_description": "Personne ne travaille ce jour-là. Les heures planifiées l’ignorent.",
+      "working_description": "Ce jour est travaillé alors qu’il serait libre, par exemple un samedi.",
+      "replaces": "Ceci remplace « {name} », déjà saisi pour cette date.",
+      "saved": "Jour enregistré",
+      "save_error": "Le jour n’a pas pu être enregistré",
+      "deleted": "Jour supprimé",
+      "delete_error": "Le jour n’a pas pu être supprimé",
+      "delete_title": "Supprimer {day} ?",
+      "delete_description": "Les jours ouvrés de la semaine s’appliqueront de nouveau à cette date."
+    },
+    "import": {
+      "title": "Importer un fichier",
+      "description": "Vous voyez ce qui changerait avant tout enregistrement.",
+      "choose": "Choisir un fichier",
+      "choose_other": "Choisir un autre fichier",
+      "error": "Le fichier n’a pas pu être importé",
+      "problems": {
+        "type": "Choisissez un fichier .ics ou .csv.",
+        "size": "Le fichier dépasse 1 Mo.",
+        "unreadable": "Le fichier n’a pas pu être lu. Comparez-le aux fichiers acceptés ci-dessous."
+      },
+      "nothing_new": "Rien à enregistrer : le fichier ne contient aucun jour nouveau ou modifié.",
+      "ready": "Jours nouveaux ou modifiés : {count}",
+      "confirm": "Enregistrer les jours",
+      "saved": "Jours importés",
+      "new": "Nouveaux",
+      "changed": "Modifiés",
+      "same": "Déjà saisis",
+      "skipped": "Ignorés",
+      "line": "Ligne {line}",
+      "reasons": {
+        "repeating": "Les événements récurrents ne sont pas pris en charge.",
+        "not_all_day": "Seuls les événements d’une journée entière sont importés.",
+        "bad_date": "La date n’a pas pu être lue.",
+        "bad_kind": "Le type de jour n’a pas pu être lu."
+      },
+      "help": {
+        "title": "Fichiers acceptés",
+        "ics": "Fichiers de calendrier (.ics) avec des événements d’une journée entière, comme les calendriers de jours fériés en ligne. Un événement dont le nom contient 補班 ou 補行上班 compte comme jour travaillé, tous les autres comme jours fériés.",
+        "csv": "Tableaux (.csv) avec les colonnes date, name et kind. La colonne kind contient off (jour férié) ou working (jour travaillé), et vaut off si elle manque.",
+        "taiwan": "Le calendrier administratif publié par le gouvernement de Taïwan au format .csv, sans modification.",
+        "limits": "Au plus 1 Mo et 2 000 jours par fichier."
+      }
+    }
+  }
+}

@@ -44,6 +44,7 @@ from .rights import (
     engineer_memberships,
     has_right,
     is_platform_admin,
+    people_whose_absences,
     project_role,
     rights_of,
     rights_of_member,

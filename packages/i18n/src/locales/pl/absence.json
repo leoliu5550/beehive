@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Nieobecność",
+    "add": "Dodaj nieobecność",
+    "edit": "Zmień nieobecność",
+    "first_day": "Pierwszy dzień",
+    "last_day": "Ostatni dzień",
+    "time": "Czas",
+    "kinds": {
+      "whole_day": "Cały dzień",
+      "morning": "Rano",
+      "afternoon": "Po południu",
+      "custom": "Własne godziny"
+    },
+    "start_time": "Od",
+    "end_time": "Do",
+    "each_day": "Godziny dotyczą każdego z tych dni.",
+    "hours": "Godziny pracy: {hours}",
+    "no_hours": "W tym czasie nie ma godzin pracy.",
+    "privacy": "Inni widzą tylko „Nieobecność”.",
+    "problems": {
+      "range_missing": "Proszę wybrać pierwszy i ostatni dzień.",
+      "range_too_long": "Jednorazowo można wpisać najwyżej {days} dni.",
+      "time_invalid": "Koniec musi być później niż początek."
+    },
+    "saved": "Zapisano nieobecność",
+    "save_error": "Nie udało się zapisać nieobecności",
+    "deleted": "Usunięto nieobecność",
+    "delete_error": "Nie udało się usunąć nieobecności",
+    "delete_title": "Usunąć tę nieobecność?",
+    "delete_description": "Osoba będzie znów liczona jako dostępna.",
+    "collisions": {
+      "title": "Zapisano, ale na ten czas zaplanowano pracę",
+      "description": "Zaplanowane godziny pozostają bez zmian. Jeśli trzeba je przenieść, proszę porozmawiać z kierownikiem projektu."
+    },
+    "load_error": "Nie udało się wczytać nieobecności.",
+    "empty": "Nie wpisano żadnej nieobecności."
+  }
+}

@@ -5,9 +5,11 @@
  */
 
 export const NAMESPACES = [
+  "absence",
   "accessibility",
   "auth",
   "automation",
+  "calendar",
   "common",
   "cycle",
   "editor",

@@ -5,7 +5,14 @@
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { TBookingSchedule, TPlanningDay, TResourceBooking } from "@plane/types";
+import type {
+  TBookingConflictDay,
+  TBookingSchedule,
+  TPlanningCalendar,
+  TPlanningDay,
+  TPlanningTime,
+  TResourceBooking,
+} from "@plane/types";
 import {
   addDays,
   addMonths,
@@ -27,14 +34,23 @@ import {
   getPosition,
   getProjectShares,
   getScheduleProblems,
+  getSkippedDays,
+  getSpecialDays,
   getStartOfWeek,
   getTimelineColumns,
+  getUndoValues,
   getWeekdayRuns,
   hasMonthLabel,
   isBookedOn,
+  isOnlyAbsence,
   isScheduleChanged,
+  isWithoutWorkingDay,
+  isWorkingDay,
+  mergeConflictDays,
+  mergeNamedDays,
   shiftOverview,
   shiftTimeline,
+  sortByFreeHours,
   sumDays,
   toLocalDate,
   toPlainDate,
@@ -48,10 +64,21 @@ const schedule = (data: Partial<TBookingSchedule> = {}): TBookingSchedule => ({
   ...data,
 });
 
-const day = (byProject: Record<string, number>): TPlanningDay => ({
+const day = (byProject: Record<string, number>, overtime: Record<string, number> = {}): TPlanningDay => ({
   hours: Object.values(byProject).reduce((sum, hours) => sum + hours, 0),
   by_project: byProject,
+  overtime_by_project: overtime,
 });
+
+// 1 January 2027 is a Friday
+const CALENDAR: TPlanningCalendar = {
+  daily_hours: 8,
+  weekdays: [1, 2, 3, 4, 5],
+  days: [
+    { date: "2027-01-16", kind: "working", name: "Make-up day" },
+    { date: "2027-01-01", kind: "off", name: "New Year" },
+  ],
+};
 
 describe("dates", () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -84,11 +111,10 @@ describe("dates", () => {
     expect(getIsoWeekday("2027-01-10")).toBe(7);
   });
 
-  it("find the start of the week for each first day", () => {
-    expect(getStartOfWeek("2027-01-01", 1)).toBe("2026-12-28");
-    expect(getStartOfWeek("2027-01-01", 0)).toBe("2026-12-27");
-    expect(getStartOfWeek("2027-01-03", 0)).toBe("2027-01-03");
-    expect(getStartOfWeek("2027-01-03", 1)).toBe("2026-12-28");
+  it("have weeks that start on Monday", () => {
+    expect(getStartOfWeek("2027-01-01")).toBe("2026-12-28");
+    expect(getStartOfWeek("2027-01-03")).toBe("2026-12-28");
+    expect(getStartOfWeek("2027-01-04")).toBe("2027-01-04");
   });
 
   it("add months without skipping short ones", () => {
@@ -99,31 +125,48 @@ describe("dates", () => {
 
 describe("columns", () => {
   it("of the timeline", () => {
-    const days = getTimelineColumns("day", "2027-01-01", 1);
+    const days = getTimelineColumns("day", "2027-01-01");
     expect(days).toHaveLength(14);
     expect(days[0]).toEqual({ from: "2026-12-28", to: "2026-12-28" });
 
-    const weeks = getTimelineColumns("week", "2027-01-01", 1);
+    const weeks = getTimelineColumns("week", "2027-01-01");
     expect(weeks).toHaveLength(12);
     expect(weeks[0]).toEqual({ from: "2026-12-28", to: "2027-01-03" });
 
-    const months = getTimelineColumns("month", "2026-12-24", 1);
+    const months = getTimelineColumns("month", "2026-12-24");
     expect(months).toHaveLength(6);
     expect(months[0]).toEqual({ from: "2026-12-01", to: "2026-12-31" });
     expect(months[2]).toEqual({ from: "2027-02-01", to: "2027-02-28" });
   });
 
-  it("of a week and of a month cut into weeks", () => {
-    expect(getOverviewColumns("week", "2027-01-06", 1).map((column) => column.from)).toEqual(
+  it("of a week", () => {
+    expect(getOverviewColumns("week", "2027-01-06").map((column) => column.from)).toEqual(
       getDatesInRange("2027-01-04", "2027-01-10")
     );
-    expect(getOverviewColumns("month", "2027-01-31", 1)).toEqual([
-      { from: "2027-01-01", to: "2027-01-03" },
-      { from: "2027-01-04", to: "2027-01-10" },
-      { from: "2027-01-11", to: "2027-01-17" },
-      { from: "2027-01-18", to: "2027-01-24" },
-      { from: "2027-01-25", to: "2027-01-31" },
+  });
+
+  it("of a month are whole weeks, also at both ends", () => {
+    const january = getOverviewColumns("month", "2027-01-31");
+    expect(january).toHaveLength(5);
+    expect(january[0]).toEqual({ from: "2026-12-28", to: "2027-01-03" });
+    expect(january[4]).toEqual({ from: "2027-01-25", to: "2027-01-31" });
+    // begins on a Monday and has 28 days
+    expect(getOverviewColumns("month", "2027-02-10")).toEqual([
+      { from: "2027-02-01", to: "2027-02-07" },
+      { from: "2027-02-08", to: "2027-02-14" },
+      { from: "2027-02-15", to: "2027-02-21" },
+      { from: "2027-02-22", to: "2027-02-28" },
     ]);
+    // begins on a Saturday and has 31 days
+    expect(getOverviewColumns("month", "2027-05-01")).toHaveLength(6);
+  });
+
+  it("of four and eight weeks", () => {
+    expect(getOverviewColumns("four_weeks", "2027-01-06")).toHaveLength(4);
+    const columns = getOverviewColumns("eight_weeks", "2027-01-06");
+    expect(columns).toHaveLength(8);
+    expect(columns[0]).toEqual({ from: "2027-01-04", to: "2027-01-10" });
+    expect(columns[7]).toEqual({ from: "2027-02-22", to: "2027-02-28" });
   });
 
   it("move back and forward", () => {
@@ -132,6 +175,8 @@ describe("columns", () => {
     expect(shiftTimeline("month", "2026-12-24", 1)).toBe("2027-03-01");
     expect(shiftOverview("week", "2027-01-01", 1)).toBe("2027-01-08");
     expect(shiftOverview("month", "2027-01-31", 1)).toBe("2027-02-01");
+    expect(shiftOverview("eight_weeks", "2027-01-04", 1)).toBe("2027-02-01");
+    expect(shiftOverview("four_weeks", "2027-01-04", -1)).toBe("2026-12-07");
   });
 });
 
@@ -154,8 +199,30 @@ describe("bookings", () => {
   });
 
   it("sum up their hours in a range", () => {
-    const bookings = [schedule({ end_date: "2027-01-31", weekdays: [1, 2, 3] }), schedule({ hours_per_day: 0.25 })];
-    expect(getBookedHours(bookings, "2027-01-04", "2027-01-10")).toBe(3 * 8 + 5 * 0.25);
+    const bookings = [
+      { ...schedule({ end_date: "2027-01-31", weekdays: [1, 2, 3] }), is_overtime: false },
+      { ...schedule({ hours_per_day: 0.25 }), is_overtime: false },
+      { ...schedule({ end_date: "2027-01-10", weekdays: [6], hours_per_day: 4 }), is_overtime: true },
+    ];
+    expect(getBookedHours(bookings, "2027-01-04", "2027-01-10", CALENDAR)).toEqual({
+      hours: 3 * 8 + 5 * 0.25,
+      overtime: 4,
+    });
+  });
+
+  it("skip days off and take place on special working days, unless they are overtime", () => {
+    const booking = schedule({ start_date: "2026-12-28", end_date: "2027-01-31", weekdays: [5, 6] });
+    const dates = getDatesInRange(booking.start_date, booking.end_date);
+    const ordinary = dates.filter((date) => isBookedOn(booking, date, CALENDAR));
+    expect(ordinary).toEqual(["2027-01-08", "2027-01-15", "2027-01-16", "2027-01-22", "2027-01-29"]);
+    expect(countBookedDays(booking, "2027-01-01", "2027-01-16", CALENDAR)).toBe(3);
+    expect(getBookedRuns(booking, "2027-01-01", "2027-01-16", CALENDAR)).toEqual([
+      { from: "2027-01-08", to: "2027-01-08" },
+      { from: "2027-01-15", to: "2027-01-16" },
+    ]);
+    const overtime = { ...booking, is_overtime: true };
+    expect(dates.filter((date) => isBookedOn(overtime, date, CALENDAR))).toHaveLength(10);
+    expect(countBookedDays(overtime, undefined, undefined, CALENDAR)).toBe(10);
   });
 
   it("are cut into runs without the days off", () => {
@@ -209,9 +276,9 @@ describe("bookings", () => {
 
 describe("column headings", () => {
   it("name the month first and where it changes", () => {
-    const columns = getTimelineColumns("day", "2026-12-24", 0);
+    const columns = getTimelineColumns("day", "2026-12-24");
     const named = columns.filter((column, index) => hasMonthLabel(column.from, index)).map((column) => column.from);
-    expect(named).toEqual(["2026-12-20", "2027-01-01"]);
+    expect(named).toEqual(["2026-12-21", "2027-01-01"]);
   });
 });
 
@@ -221,28 +288,93 @@ describe("load", () => {
   const week = (hours: number) =>
     Object.fromEntries(getDatesInRange(FROM, "2027-01-08").map((date) => [date, day({ a: hours })]));
 
-  it("sums days per project within the range", () => {
-    const days = { "2027-01-03": day({ a: 8 }), "2027-01-04": day({ a: 4, b: 4 }), "2027-01-05": day({ b: 2.5 }) };
-    expect(sumDays(days, FROM, TO)).toEqual({ hours: 10.5, by_project: { a: 4, b: 6.5 } });
-  });
+  const load = (days: Record<string, TPlanningDay>, time: Record<string, TPlanningTime> = {}) =>
+    getLoad({ days, time }, CALENDAR, FROM, TO);
 
-  it("tells who is free, partly free and full", () => {
-    expect(getLoad({}, FROM, TO, 8)).toEqual({ status: "free", freeHours: 40, overbookedDates: [] });
-    expect(getLoad(week(6), FROM, TO, 8)).toEqual({ status: "partial", freeHours: 10, overbookedDates: [] });
-    expect(getLoad(week(8), FROM, TO, 8)).toEqual({ status: "full", freeHours: 0, overbookedDates: [] });
-  });
-
-  it("reports one overbooked day even when the week has time left", () => {
-    expect(getLoad({ "2027-01-05": day({ a: 8, b: 1 }) }, FROM, TO, 8)).toEqual({
-      status: "over",
-      freeHours: 32,
-      overbookedDates: ["2027-01-05"],
+  it("sums days per project within the range, overtime apart", () => {
+    const days = {
+      "2027-01-03": day({ a: 8 }),
+      "2027-01-04": day({ a: 4, b: 4 }, { b: 2 }),
+      "2027-01-05": day({ b: 2.5 }, { b: 1 }),
+    };
+    expect(sumDays(days, FROM, TO)).toEqual({
+      hours: 10.5,
+      by_project: { a: 4, b: 6.5 },
+      overtime_by_project: { b: 3 },
     });
   });
 
-  it("does not make up for a weekday with hours on a weekend", () => {
-    const days = { ...week(8), "2027-01-08": day({}), "2027-01-09": day({ a: 8 }) };
-    expect(getLoad(days, FROM, TO, 8)).toMatchObject({ status: "partial", freeHours: 8 });
+  it("tells who is free, partly free and full", () => {
+    expect(load({})).toEqual({
+      status: "free",
+      hours: 0,
+      availableHours: 40,
+      freeHours: 40,
+      absentHours: 0,
+      overtimeHours: 0,
+      overbookedDates: [],
+      excessHours: 0,
+    });
+    expect(load(week(6))).toMatchObject({ status: "partial", hours: 30, freeHours: 10 });
+    expect(load(week(8))).toMatchObject({ status: "full", hours: 40, freeHours: 0 });
+  });
+
+  it("reports one overbooked day even when the week has time left", () => {
+    expect(load({ "2027-01-05": day({ a: 8, b: 1 }) })).toMatchObject({
+      status: "over",
+      freeHours: 32,
+      overbookedDates: ["2027-01-05"],
+      excessHours: 1,
+    });
+  });
+
+  it("takes the hours of a day off from the calendar", () => {
+    const newYear = getLoad({ days: {}, time: {} }, CALENDAR, "2026-12-28", "2027-01-03");
+    expect(newYear).toMatchObject({ status: "free", freeHours: 32 });
+    const makeUp = getLoad({ days: {}, time: {} }, CALENDAR, "2027-01-11", "2027-01-17");
+    expect(makeUp.freeHours).toBe(48);
+    expect(getLoad({ days: {}, time: {} }, CALENDAR, "2027-01-01", "2027-01-03").status).toBe("none");
+  });
+
+  it("takes the hours of an absence from the answer", () => {
+    const halfDay = { "2027-01-04": { available_hours: 4, absent_hours: 4, overtime_hours: 0 } };
+    expect(load({}, halfDay)).toMatchObject({ status: "free", freeHours: 36, absentHours: 4 });
+    expect(load({ ...week(8), "2027-01-04": day({ a: 4 }) }, halfDay)).toMatchObject({ status: "full", freeHours: 0 });
+    // planned before the person was away
+    expect(load(week(8), halfDay)).toMatchObject({
+      status: "over",
+      overbookedDates: ["2027-01-04"],
+      excessHours: 4,
+    });
+
+    const away = Object.fromEntries(
+      getDatesInRange(FROM, "2027-01-08").map((date) => [
+        date,
+        { available_hours: 0, absent_hours: 8, overtime_hours: 0 },
+      ])
+    );
+    expect(load({}, away)).toMatchObject({ status: "none", freeHours: 0, absentHours: 40 });
+  });
+
+  it("keeps overtime out of the hours that are left", () => {
+    const time = { "2027-01-09": { available_hours: 0, absent_hours: 0, overtime_hours: 4 } };
+    expect(load({ ...week(8), "2027-01-09": day({}, { a: 4 }) }, time)).toMatchObject({
+      status: "full",
+      hours: 40,
+      overtimeHours: 4,
+      overbookedDates: [],
+    });
+  });
+
+  it("can put those with the most time first", () => {
+    const people = [
+      { name: "away", load: { ...load({}), status: "none" as const, freeHours: 0 } },
+      { name: "full", load: load(week(8)) },
+      { name: "partial", load: load(week(6)) },
+      { name: "free", load: load({}) },
+      { name: "also free", load: load({}) },
+    ];
+    expect(sortByFreeHours(people).map(({ name }) => name)).toEqual(["free", "also free", "partial", "full", "away"]);
   });
 
   it("splits into shares that add up to 100 percent", () => {
@@ -257,18 +389,27 @@ describe("load", () => {
 
 describe("drafts", () => {
   it("start with the rest of the working week", () => {
-    expect(getDefaultRange("2027-01-06")).toEqual({ from: "2027-01-06", to: "2027-01-08" });
-    expect(getDefaultRange("2027-01-02")).toEqual({ from: "2027-01-04", to: "2027-01-08" });
-    expect(getDefaultRange("2027-01-03")).toEqual({ from: "2027-01-04", to: "2027-01-08" });
+    expect(getDefaultRange("2027-01-06", CALENDAR)).toEqual({ from: "2027-01-06", to: "2027-01-08" });
+    expect(getDefaultRange("2027-01-02", CALENDAR)).toEqual({ from: "2027-01-04", to: "2027-01-08" });
+    // not on a holiday, and up to a Saturday that is worked
+    expect(getDefaultRange("2027-01-01", CALENDAR)).toEqual({ from: "2027-01-04", to: "2027-01-08" });
+    expect(getDefaultRange("2026-12-30", CALENDAR)).toEqual({ from: "2026-12-30", to: "2026-12-31" });
+    expect(getDefaultRange("2027-01-13", CALENDAR)).toEqual({ from: "2027-01-13", to: "2027-01-16" });
+    expect(getDefaultRange("2027-01-13", { ...CALENDAR, weekdays: [], days: [] })).toEqual({
+      from: "2027-01-13",
+      to: "2027-01-13",
+    });
   });
 
   it("start on weekdays that the range has", () => {
-    expect(getDefaultWeekdays({ from: "2027-01-04", to: "2027-01-10" })).toEqual([1, 2, 3, 4, 5]);
-    expect(getDefaultWeekdays({ from: "2027-01-09", to: "2027-01-09" })).toEqual([6]);
-    expect(getDefaultWeekdays({ from: "2027-01-09", to: "2027-01-10" })).toEqual([6, 7]);
+    expect(getDefaultWeekdays({ from: "2027-01-04", to: "2027-01-10" }, CALENDAR)).toEqual([1, 2, 3, 4, 5]);
+    expect(getDefaultWeekdays({ from: "2027-01-09", to: "2027-01-09" }, CALENDAR)).toEqual([6]);
+    expect(getDefaultWeekdays({ from: "2027-01-09", to: "2027-01-10" }, CALENDAR)).toEqual([6, 7]);
+    const tuesdays = { ...CALENDAR, weekdays: [2, 3, 4, 5, 6] as TPlanningCalendar["weekdays"] };
+    expect(getDefaultWeekdays({ from: "2027-01-04", to: "2027-01-10" }, tuesdays)).toEqual([2, 3, 4, 5, 6]);
   });
 
-  const draft = { ...schedule(), member_id: "wang", title: "", note: "", count: 1 };
+  const draft = { ...schedule(), is_overtime: false, member_id: "wang", title: "", note: "", count: 1 };
 
   it("need dates, matching weekdays and hours in quarters", () => {
     expect(getScheduleProblems(schedule())).toEqual([]);
@@ -290,12 +431,141 @@ describe("drafts", () => {
   });
 
   it("send only what changed", () => {
-    const booking = { ...schedule(), id: "1", member_id: "wang", title: "Backend", note: "" } as TResourceBooking;
-    const unchanged = { ...schedule(), member_id: "wang", title: "Backend ", note: "" };
+    const booking = {
+      ...schedule(),
+      id: "1",
+      is_overtime: false,
+      member_id: "wang",
+      title: "Backend",
+      note: "",
+    } as TResourceBooking;
+    const unchanged = { ...schedule(), is_overtime: false, member_id: "wang", title: "Backend ", note: "" };
     expect(getBookingChanges(booking, unchanged)).toEqual({});
     expect(isScheduleChanged(getBookingChanges(booking, { ...unchanged, note: "Remote" }))).toBe(false);
     const moved = getBookingChanges(booking, { ...unchanged, member_id: null, weekdays: [1] });
     expect(moved).toEqual({ member_id: null, weekdays: [1] });
     expect(isScheduleChanged(moved)).toBe(true);
+    expect(isScheduleChanged(getBookingChanges(booking, { ...unchanged, is_overtime: true }))).toBe(true);
+  });
+
+  it("are taken back with the old values of what changed, and nothing else", () => {
+    const booking = {
+      ...schedule(),
+      id: "1",
+      project_id: "a",
+      is_overtime: false,
+      is_forced: false,
+      member_id: null,
+      title: "Backend",
+      note: "",
+    } as TResourceBooking;
+    expect(getUndoValues(booking, { hours_per_day: 4, member_id: "wang", force: true })).toEqual({
+      hours_per_day: 8,
+      member_id: null,
+    });
+    expect(getUndoValues(booking, { note: "x", is_overtime: true })).toEqual({ note: "", is_overtime: false });
+  });
+});
+
+describe("days off", () => {
+  it("are those of the calendar", () => {
+    expect(isWorkingDay(CALENDAR, "2027-01-01")).toBe(false);
+    expect(isWorkingDay(CALENDAR, "2027-01-04")).toBe(true);
+    expect(isWorkingDay(CALENDAR, "2027-01-09")).toBe(false);
+    expect(isWorkingDay(CALENDAR, "2027-01-16")).toBe(true);
+    expect(getSpecialDays(CALENDAR, { from: "2027-01-01", to: "2027-01-31" }).map(({ name }) => name)).toEqual([
+      "New Year",
+      "Make-up day",
+    ]);
+    expect(getSpecialDays(CALENDAR, { from: "2027-01-02", to: "2027-01-15" })).toEqual([]);
+  });
+
+  it("with one name are one stretch", () => {
+    const days = ["2027-02-07", "2027-02-05", "2027-02-06", "2027-02-10"].map((date) => ({ date, name: "Spring" }));
+    expect(mergeNamedDays([...days, { date: "2027-02-08", name: "Other" }])).toEqual([
+      { from: "2027-02-05", to: "2027-02-07", name: "Spring" },
+      { from: "2027-02-08", to: "2027-02-08", name: "Other" },
+      { from: "2027-02-10", to: "2027-02-10", name: "Spring" },
+    ]);
+  });
+
+  it("are named when a schedule leaves them out", () => {
+    const booking = { ...schedule({ start_date: "2026-12-28", weekdays: [4, 5, 6] }), is_overtime: false };
+    const skipped = getSkippedDays(booking, CALENDAR);
+    expect(skipped.daysOff.map(({ date }) => date)).toEqual(["2027-01-01"]);
+    expect(skipped.weekdays).toEqual([6]);
+    expect(getSkippedDays({ ...booking, is_overtime: true }, CALENDAR)).toEqual({ daysOff: [], weekdays: [] });
+  });
+
+  it("alone cannot carry an ordinary booking", () => {
+    const newYear = { ...schedule({ start_date: "2027-01-01", end_date: "2027-01-03" }), is_overtime: false };
+    expect(isWithoutWorkingDay(newYear, CALENDAR)).toBe(true);
+    expect(isWithoutWorkingDay({ ...newYear, is_overtime: true }, CALENDAR)).toBe(false);
+    expect(isWithoutWorkingDay({ ...newYear, end_date: "2027-01-04" }, CALENDAR)).toBe(false);
+    // another problem, which is named elsewhere
+    expect(isWithoutWorkingDay({ ...newYear, weekdays: [3] }, CALENDAR)).toBe(false);
+  });
+});
+
+const conflict = (date: string, data: Partial<TBookingConflictDay> = {}): TBookingConflictDay => ({
+  date,
+  taken_hours: 8,
+  free_hours: 0,
+  requested_hours: 4,
+  available_hours: 8,
+  absent_hours: 0,
+  taken_by: [
+    { project_name: "A", managers: ["Chen"], hours: 5, is_this_project: false },
+    { project_name: "B", managers: [], hours: 3, is_this_project: true },
+  ],
+  ...data,
+});
+
+describe("conflicts", () => {
+  const booking = schedule({ end_date: "2027-01-22" });
+
+  it("that are equal become one stretch, over weekends", () => {
+    const dates = getDatesInRange("2027-01-04", "2027-01-15").filter((date) => getIsoWeekday(date) < 6);
+    // the server may name the projects in any order
+    const { taken_by } = conflict("2027-01-11");
+    const [first, ...others] = mergeConflictDays(
+      dates.map((date) => conflict(date, date > "2027-01-08" ? { taken_by: taken_by.toReversed() } : {})),
+      booking
+    );
+    expect(others).toEqual([]);
+    expect(first).toMatchObject({ from: "2027-01-04", to: "2027-01-15" });
+    expect(first.day.taken_by).toHaveLength(2);
+  });
+
+  it("are not joined over a day with enough time, or with other numbers", () => {
+    const ranges = mergeConflictDays(
+      [
+        conflict("2027-01-07"),
+        conflict("2027-01-04"),
+        conflict("2027-01-05"),
+        conflict("2027-01-08", { absent_hours: 4, available_hours: 4 }),
+      ],
+      booking
+    );
+    expect(ranges.map(({ from, to }) => [from, to])).toEqual([
+      ["2027-01-04", "2027-01-05"],
+      ["2027-01-07", "2027-01-07"],
+      ["2027-01-08", "2027-01-08"],
+    ]);
+  });
+
+  it("run over holidays when the calendar is known", () => {
+    const days = [conflict("2026-12-31"), conflict("2027-01-04")];
+    const overNewYear = schedule({ start_date: "2026-12-28" });
+    expect(mergeConflictDays(days, overNewYear)).toHaveLength(2);
+    expect(mergeConflictDays(days, overNewYear, CALENDAR)).toHaveLength(1);
+  });
+
+  it("can be there only because the person is away", () => {
+    const away = conflict("2027-01-04", { taken_hours: 0, available_hours: 0, absent_hours: 8, requested_hours: 8 });
+    expect(isOnlyAbsence([away])).toBe(true);
+    expect(isOnlyAbsence([away, conflict("2027-01-05")])).toBe(false);
+    expect(isOnlyAbsence([{ ...away, taken_hours: 1 }])).toBe(false);
+    expect(isOnlyAbsence([])).toBe(false);
   });
 });

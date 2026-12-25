@@ -8,7 +8,13 @@ import { useCallback } from "react";
 import useSWR, { useSWRConfig } from "swr";
 // plane imports
 import { ISO_WEEKDAYS } from "@plane/services";
-import type { TBookingConflictError, TBookingSchedule, TPlanningColumn, TProjectItemsKind } from "@plane/types";
+import type {
+  TBookingConflictError,
+  TBookingSchedule,
+  TNoWorkingDayError,
+  TPlanningColumn,
+  TProjectItemsKind,
+} from "@plane/types";
 // services
 import { PlanningService } from "@/services/planning.service";
 
@@ -100,8 +106,31 @@ export const useRefreshPlanning = (workspaceSlug: string) => {
   );
 };
 
-export const getBookingConflict = (error: unknown): TBookingConflictError | undefined =>
-  (error as { code?: unknown } | undefined)?.code === "BOOKING_CONFLICT" ? (error as TBookingConflictError) : undefined;
+const getErrorCode = (error: unknown) => (error as { code?: unknown } | undefined)?.code;
+
+/** Too little time, or too little only because the person is away. */
+export const getBookingConflict = (error: unknown): TBookingConflictError | undefined => {
+  const code = getErrorCode(error);
+  return code === "BOOKING_CONFLICT" || code === "BOOKING_ABSENCE" ? (error as TBookingConflictError) : undefined;
+};
+
+/** The days of an ordinary booking when none of them is worked. */
+export const getDaysOff = (error: unknown): TNoWorkingDayError["days_off"] | undefined =>
+  getErrorCode(error) === "NO_WORKING_DAY" ? (error as TNoWorkingDayError).days_off : undefined;
+
+export const isTooManyHours = (error: unknown): boolean => getErrorCode(error) === "TOO_MANY_HOURS";
+
+/** Why something could not be taken back. `null` when the server says it in its own words, or not at all. */
+export const getUndoProblem = (
+  error: unknown
+): "no_time" | "days_off" | "not_member" | "not_allowed" | "gone" | null => {
+  if (getBookingConflict(error)) return "no_time";
+  if (getDaysOff(error)) return "days_off";
+  if (getErrorCode(error) === "NOT_PROJECT_MEMBER") return "not_member";
+  const status = (error as { status?: unknown } | undefined)?.status;
+  if (status === 403) return "not_allowed";
+  return status === 404 ? "gone" : null;
+};
 
 /** The backend's `error` message when it sent one. */
 export const getPlanningErrorMessage = (error: unknown): string | undefined => {

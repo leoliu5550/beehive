@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours} 時間",
     "hours_per_day": "1 日 {hours} 時間",
+    "overtime": "残業",
+    "ordinary": "通常の時間",
+    "day_off": "休日",
     "this_project": "このプロジェクト",
     "managed_by": "{project}（PM：{managers}）",
     "scale": {
       "label": "時間の単位",
       "day": "日",
       "week": "週",
-      "month": "月"
+      "month": "月",
+      "four_weeks": "4 週間",
+      "eight_weeks": "8 週間"
     },
     "previous": "前へ",
     "next": "次へ",
@@ -39,7 +44,13 @@
       "more": "他 {count} 件",
       "shares": "プロジェクト別の割合",
       "work_items": "作業項目を表示",
-      "scope_joined": "リーダーまたはシステムエンジニアを務めるプロジェクトのメンバーが表示されています。ほかのプロジェクトは名前と工数だけが表示されます。"
+      "scope_joined": "リーダーまたはシステムエンジニアを務めるプロジェクトのメンバーが表示されています。ほかのプロジェクトは名前と工数だけが表示されます。",
+      "none": "不在または休日",
+      "order_name": "名前順",
+      "order_most_free": "空きが多い順",
+      "hours_left": "残り {hours} 時間",
+      "hours_over": "{hours} 時間超過",
+      "week_from": "{date}～"
     },
     "projects": {
       "load_error": "プロジェクト概要を読み込めませんでした。",
@@ -64,6 +75,15 @@
       "items_load_error": "作業項目を読み込めませんでした。",
       "no_items": "現在、該当する作業項目はありません。",
       "no_due_date": "期限なし"
+    },
+    "export": {
+      "csv": "CSV をエクスポート",
+      "print": "印刷",
+      "planned": "計画工数",
+      "available": "稼働可能時間",
+      "left": "残り時間",
+      "total": "作業項目の合計",
+      "week_open_hours": "今週の未割り当て時間"
     },
     "form": {
       "edit_title": "計画工数を編集",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} の時間が足りません",
       "conflict_description": "{count, plural, other {# 日分の時間が足りません}}。別の日、少ない時間数、または別の人を選択してください。",
       "conflict_admin": "1 日の上限を超えて予定することもできます。",
-      "conflict_day": "{day}：{projects} が {taken} 時間を使用中、残り {free} 時間",
       "conflict_limit": "{day}：必要 {requested} 時間、残り {free} 時間",
-      "more_days": "{count, plural, other {他 # 日}}"
+      "more_days": "{count, plural, other {他 # 日}}",
+      "absence_title": "{name} は不在です",
+      "absence_description": "不在でなければ時間は足ります。このまま計画することもできます。",
+      "days_off_title": "これらの日は休日です。残業として数えますか？",
+      "count_as_overtime": "残業として数える",
+      "overtime_description": "勤務時間外の時間で、休日も対象です。稼働可能時間は減りません。",
+      "skipped_days": "休日のため対象外：{days}",
+      "skipped_weekdays": "勤務日ではないため対象外：{weekdays}。対象にするには残業を選択してください。",
+      "too_many_hours": "1 日の合計が 24 時間を超えます。",
+      "changes": "変更内容",
+      "empty_value": "なし",
+      "note_changed": "メモを変更"
     },
     "problems": {
       "project_missing": "プロジェクトを選択してください。",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "計画工数を削除しますか？",
-      "description": "時間は再び空きになります。この操作は取り消せません。",
+      "description": "時間は再び空きになります。",
       "loading": "削除中"
+    },
+    "undo": {
+      "action": "元に戻す",
+      "done": "元に戻しました",
+      "partly": "{total} 件中 {count} 件を元に戻せませんでした",
+      "failed": "元に戻せませんでした",
+      "no_time": "この時間にはすでに別の予定が入っています。",
+      "days_off": "現在、これらの日はすべて休日です。",
+      "not_member": "この人はすでにこのプロジェクトのメンバーではありません。",
+      "not_allowed": "このプロジェクトの計画を変更する権限がなくなりました。",
+      "gone": "この計画はすでに存在しないか、元に戻せる時間を過ぎています。"
     },
     "toast": {
       "saved": "計画工数を保存しました",
@@ -117,6 +158,7 @@
       "deleted": "計画工数を削除しました",
       "delete_error": "計画工数を削除できませんでした"
     },
-    "other_project": "このプロジェクトに参加していないため、工数のみが表示されています。"
+    "other_project": "このプロジェクトに参加していないため、工数のみが表示されています。",
+    "labelled": "{label}：{text}"
   }
 }

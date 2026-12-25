@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "不在",
+    "add": "登记不在",
+    "edit": "修改不在时间",
+    "first_day": "开始日期",
+    "last_day": "结束日期",
+    "time": "时间",
+    "kinds": {
+      "whole_day": "全天",
+      "morning": "上午",
+      "afternoon": "下午",
+      "custom": "自定义时间"
+    },
+    "start_time": "从",
+    "end_time": "到",
+    "each_day": "每一天都应用此时间。",
+    "hours": "共 {hours} 个工作小时",
+    "no_hours": "这段时间内没有工作时间。",
+    "privacy": "其他人只会看到“不在”。",
+    "problems": {
+      "range_missing": "请选择开始日期和结束日期。",
+      "range_too_long": "一次最多登记 {days} 天。",
+      "time_invalid": "结束时间必须晚于开始时间。"
+    },
+    "saved": "已保存不在时间",
+    "save_error": "无法保存不在时间",
+    "deleted": "已删除不在时间",
+    "delete_error": "无法删除不在时间",
+    "delete_title": "要删除这段不在时间吗？",
+    "delete_description": "删除后，这段时间将重新视为可安排工作。",
+    "collisions": {
+      "title": "已保存，但这段时间已安排工作",
+      "description": "已安排的工时保持不变。如需调整，请与项目负责人沟通。"
+    },
+    "load_error": "无法加载不在时间。",
+    "empty": "目前没有登记不在。"
+  }
+}

@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours} u",
     "hours_per_day": "{hours} u per dag",
+    "overtime": "Overwerk",
+    "ordinary": "Gewone uren",
+    "day_off": "Vrije dag",
     "this_project": "dit project",
     "managed_by": "{project} (PM: {managers})",
     "scale": {
       "label": "Tijdschaal",
       "day": "Dag",
       "week": "Week",
-      "month": "Maand"
+      "month": "Maand",
+      "four_weeks": "4 weken",
+      "eight_weeks": "8 weken"
     },
     "previous": "Eerder",
     "next": "Later",
@@ -39,7 +44,13 @@
       "more": "Nog {count}",
       "shares": "Aandeel per project",
       "work_items": "Werkitems tonen",
-      "scope_joined": "U ziet de mensen van de projecten die u leidt of waarvan u systeembeheerder bent. Van hun andere projecten zijn alleen de naam en de uren te zien."
+      "scope_joined": "U ziet de mensen van de projecten die u leidt of waarvan u systeembeheerder bent. Van hun andere projecten zijn alleen de naam en de uren te zien.",
+      "none": "Afwezig of vrij",
+      "order_name": "Op naam",
+      "order_most_free": "Meeste vrije tijd eerst",
+      "hours_left": "Nog {hours} u vrij",
+      "hours_over": "{hours} u te veel",
+      "week_from": "{date}"
     },
     "projects": {
       "load_error": "Het projectoverzicht kon niet worden geladen.",
@@ -64,6 +75,15 @@
       "items_load_error": "De werkitems konden niet worden geladen.",
       "no_items": "Er zijn op dit moment geen werkitems van deze soort.",
       "no_due_date": "Geen einddatum"
+    },
+    "export": {
+      "csv": "CSV exporteren",
+      "print": "Afdrukken",
+      "planned": "Geplande uren",
+      "available": "Beschikbare uren",
+      "left": "Resterende uren",
+      "total": "Totaal aantal werkitems",
+      "week_open_hours": "Niet toegewezen uren deze week"
     },
     "form": {
       "edit_title": "Geplande uren bewerken",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} heeft niet genoeg tijd",
       "conflict_description": "Er is niet genoeg tijd op {count, plural, one {# dag} other {# dagen}}. Kies andere dagen, minder uren of een andere persoon.",
       "conflict_admin": "U kunt toch boven de daglimiet plannen.",
-      "conflict_day": "{day}: {taken} u bezet door {projects}, nog {free} u vrij",
       "conflict_limit": "{day}: {requested} u gevraagd, nog {free} u vrij",
-      "more_days": "{count, plural, one {nog # dag} other {nog # dagen}}"
+      "more_days": "{count, plural, one {nog # dag} other {nog # dagen}}",
+      "absence_title": "{name} is afwezig",
+      "absence_description": "Zonder de afwezigheid zou er genoeg tijd zijn. U kunt de uren toch plannen.",
+      "days_off_title": "Dit zijn vrije dagen. Als overwerk tellen?",
+      "count_as_overtime": "Als overwerk tellen",
+      "overtime_description": "Boven op de werktijd, ook op vrije dagen. Dit kost geen beschikbare uren.",
+      "skipped_days": "Telt niet mee, want vrij: {days}",
+      "skipped_weekdays": "Telt niet mee, want geen werkdag: {weekdays}. Kies overwerk om ze mee te tellen.",
+      "too_many_hours": "De persoon zou op één dag meer dan 24 uur hebben.",
+      "changes": "Wijzigingen",
+      "empty_value": "geen",
+      "note_changed": "Notitie gewijzigd"
     },
     "problems": {
       "project_missing": "Kies een project.",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "Geplande uren verwijderen?",
-      "description": "De tijd komt weer vrij. Dit kan niet ongedaan worden gemaakt.",
+      "description": "De tijd komt weer vrij.",
       "loading": "Verwijderen"
+    },
+    "undo": {
+      "action": "Ongedaan maken",
+      "done": "Ongedaan gemaakt",
+      "partly": "{count} van {total} konden niet ongedaan worden gemaakt",
+      "failed": "Dit kon niet ongedaan worden gemaakt",
+      "no_time": "Deze tijd is inmiddels anders ingepland.",
+      "days_off": "Deze dagen zijn inmiddels allemaal vrij.",
+      "not_member": "De persoon is geen lid meer van dit project.",
+      "not_allowed": "U mag de planning van dit project niet meer wijzigen.",
+      "gone": "De geplande uren bestaan niet meer, of er is te veel tijd verstreken."
     },
     "toast": {
       "saved": "Geplande uren opgeslagen",
@@ -117,6 +158,7 @@
       "deleted": "Geplande uren verwijderd",
       "delete_error": "De geplande uren konden niet worden verwijderd"
     },
-    "other_project": "U neemt niet deel aan dit project, dus alleen de uren zijn te zien."
+    "other_project": "U neemt niet deel aan dit project, dus alleen de uren zijn te zien.",
+    "labelled": "{label}: {text}"
   }
 }

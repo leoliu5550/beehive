@@ -16,6 +16,7 @@ import type { TProjectOverviewSort } from "@plane/services";
 import {
   DEFAULT_PROJECT_OVERVIEW_SORT,
   filterProjectOverviews,
+  getCsvFileName,
   getNextProjectOverviewSort,
   sortProjectOverviews,
 } from "@plane/services";
@@ -25,11 +26,14 @@ import { JoinProjectModal } from "@/components/project/join-project-modal";
 // hooks
 import { useProjectsOverview } from "@/hooks/use-planning";
 // local imports
+import { ExportActions } from "../export-actions";
 import { PlanningLoadError } from "../load-error";
+import { PrintArea } from "../print-area";
 import { usePlanningFormat } from "../use-planning-format";
 import { ProjectItemsDialog } from "./items-dialog";
 import { ProjectsOverviewSums } from "./sums";
 import { getProjectLinkId, ProjectsOverviewTable } from "./table";
+import { useProjectsExport } from "./use-projects-export";
 import type { TOpenedProjectItems } from "./values";
 
 /** Up to this many projects are found at a glance, without a filter. */
@@ -52,6 +56,7 @@ export function ProjectsOverviewRoot(props: Props) {
   const { t } = useTranslation();
   // hooks
   const format = usePlanningFormat();
+  const getRows = useProjectsExport();
   // data
   const { data, error, mutate } = useProjectsOverview(workspaceSlug);
 
@@ -102,10 +107,14 @@ export function ProjectsOverviewRoot(props: Props) {
     setJoinedProjectId(projectId);
   };
 
+  const title = t("sidebar.project_overview");
+  const period = format.range({ from: week.start, to: week.end });
+  const filter = hasFilter ? query.trim() : "";
+
   return (
-    <div className="flex size-full flex-col overflow-hidden bg-surface-1">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-subtle px-page-x py-2.5">
-        <h2 className="text-body-md-semibold text-primary">{format.range({ from: week.start, to: week.end })}</h2>
+    <PrintArea title={title} period={period} filters={filter ? [`“${filter}”`] : []}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-subtle px-page-x py-2.5 print:hidden">
+        <h2 className="mr-auto text-body-md-semibold text-primary">{period}</h2>
         {hasFilter && (
           <div className="w-64 max-w-full">
             <InputField
@@ -120,6 +129,13 @@ export function ProjectsOverviewRoot(props: Props) {
             />
           </div>
         )}
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportActions
+            fileName={getCsvFileName(title, week.start, week.end)}
+            getRows={() => getRows(shownProjects)}
+            isDisabled={false}
+          />
+        </div>
       </div>
       <ProjectsOverviewSums projects={projects} />
       <div className="min-h-0 flex-1">
@@ -159,6 +175,6 @@ export function ProjectsOverviewRoot(props: Props) {
           onJoined={() => handleJoined(projectToJoin.id)}
         />
       )}
-    </div>
+    </PrintArea>
   );
 }

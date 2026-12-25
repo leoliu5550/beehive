@@ -4,11 +4,13 @@
 
 # Python imports
 from collections import defaultdict
+from datetime import timedelta
 from decimal import Decimal
 
 # Django imports
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
+from django.utils import timezone
 
 # Third party imports
 from rest_framework import serializers, status
@@ -18,27 +20,38 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, Right, allow_permission, has_right, project_role
 from plane.app.serializers import (
+    BookingConfirmationSerializer,
     BookingPatternSerializer,
     ResourceBookingSerializer,
     ResourceBookingWriteSerializer,
 )
 from plane.db.models import Project, ProjectMember, ResourceBooking, WorkspaceMember
 from plane.utils.resource_planning import (
-    DAILY_LIMIT,
+    MAX_CONFLICT_DAYS,
     availability,
     bookings,
     days_in_range,
     in_range,
-    matching_days,
+    is_more_than_a_day,
     open_bookings,
     taken_bookings,
+)
+from plane.utils.work_calendar import (
+    HOURS_OF_A_DAY,
+    ZERO,
+    Calendar,
+    absences_by_member,
+    load_calendar,
+    matching_days,
+    week_of_workspace,
 )
 from ..base import BaseAPIView
 
 MAX_OVERVIEW_DAYS = 93
-MONDAY_TO_FRIDAY = [1, 2, 3, 4, 5]
+# How long a deleted booking can be taken back
+RESTORE_FOR = timedelta(hours=1)
 # Changing any of these can take time that is not free
-TIME_FIELDS = ("member_id", "start_date", "end_date", "weekdays", "hours_per_day")
+TIME_FIELDS = ("member_id", "start_date", "end_date", "weekdays", "hours_per_day", "is_overtime")
 
 
 def invalid(error, code="INVALID"):
@@ -88,13 +101,31 @@ class ProjectBookingBaseEndpoint(BaseAPIView):
     def answer(self, slug, ids):
         return ResourceBookingSerializer(bookings(slug).filter(id__in=ids), many=True).data
 
-    def check_time(self, project, slug, may_manage, pattern, force, exclude=None):
-        """Whether the booking is over the limit, and the answer that refuses it if so.
+    def check_time(self, project, slug, may_manage, pattern, force=False, accept_absence=False, exclude=None):
+        """Whether the booking is saved over the limit, and the answer that refuses it if so.
 
-        Call it in the transaction that saves the booking: it locks the person,
-        so that nobody else can book them until then.
+        pattern has the TIME_FIELDS. Call it in the transaction that saves the
+        booking: it locks the person, so that nobody else can book them or
+        change when they are away until then.
         """
+        start, end, is_overtime = pattern["start_date"], pattern["end_date"], pattern["is_overtime"]
+        calendar = load_calendar(slug, start, end)
+        if not calendar.counted_days(start, end, pattern["weekdays"], is_overtime):
+            days_off = matching_days(start, end, pattern["weekdays"])[:MAX_CONFLICT_DAYS]
+            return False, Response(
+                {
+                    "code": "NO_WORKING_DAY",
+                    "error": "None of these days is a working day",
+                    "days_off": [
+                        {"date": day.isoformat(), "name": calendar.days[day].name if day in calendar.days else ""}
+                        for day in days_off
+                    ],
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
         member_id = pattern["member_id"]
+        if member_id is None:
+            return False, None
         person = (
             WorkspaceMember.objects.select_for_update()
             .filter(workspace_id=project.workspace_id, member_id=member_id, is_active=True)
@@ -113,23 +144,31 @@ class ProjectBookingBaseEndpoint(BaseAPIView):
         ):
             raise invalid("The person is not a member of the project", code="NOT_PROJECT_MEMBER")
 
-        found = availability(slug, project.id, [member_id], pattern, exclude=exclude)[member_id]
-        if found["is_available"]:
-            return False, None
-        if force and not may_manage:
-            raise PermissionDenied({"code": "FORCE_NOT_ALLOWED", "error": "You cannot book over the daily limit"})
-        if force:
-            return True, None
-        return True, Response(
-            {
-                "code": "BOOKING_CONFLICT",
-                "error": "The person does not have enough free hours on these days",
-                "daily_limit": DAILY_LIMIT,
-                "conflicts": found["conflicts"],
-                "conflict_count": found["conflict_count"],
-            },
-            status=status.HTTP_409_CONFLICT,
-        )
+        is_forced = False
+        if not is_overtime:
+            found = availability(slug, project.id, [member_id], pattern, calendar, exclude=exclude)[member_id]
+            is_forced = found["is_over_limit"]
+            if is_forced and force and not may_manage:
+                raise PermissionDenied({"code": "FORCE_NOT_ALLOWED", "error": "You cannot book over the daily limit"})
+            refusal = None
+            if is_forced and not force:
+                refusal = ("BOOKING_CONFLICT", "The person does not have enough free hours on these days")
+            elif not is_forced and not found["is_available"] and not accept_absence:
+                refusal = ("BOOKING_ABSENCE", "The person is away on these days")
+            if refusal:
+                return False, Response(
+                    {
+                        "code": refusal[0],
+                        "error": refusal[1],
+                        "daily_limit": float(calendar.daily_hours),
+                        "conflicts": found["conflicts"],
+                        "conflict_count": found["conflict_count"],
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+        if is_more_than_a_day(slug, pattern, calendar, exclude=exclude):
+            raise invalid(f"The person would have more than {HOURS_OF_A_DAY} hours on a day", code="TOO_MANY_HOURS")
+        return is_forced, None
 
     def check_not_archived(self, project):
         if project.archived_at:
@@ -146,14 +185,16 @@ class ProjectBookingsEndpoint(ProjectBookingBaseEndpoint):
     def post(self, request, slug, project_id):
         project, may_manage = self.check_access(request, slug, project_id, write=True)
         self.check_not_archived(project)
-        values = {"member_id": None, **validated(ResourceBookingWriteSerializer(data=request.data))}
-        force, count = values.pop("force"), values.pop("count")
+        values = {
+            "member_id": None,
+            "is_overtime": False,
+            **validated(ResourceBookingWriteSerializer(data=request.data)),
+        }
+        force, accept_absence, count = values.pop("force"), values.pop("accept_absence"), values.pop("count")
         with transaction.atomic():
-            is_forced = False
-            if values["member_id"]:
-                is_forced, refusal = self.check_time(project, slug, may_manage, values, force)
-                if refusal:
-                    return refusal
+            is_forced, refusal = self.check_time(project, slug, may_manage, values, force, accept_absence)
+            if refusal:
+                return refusal
             created = ResourceBooking.objects.bulk_create(
                 ResourceBooking(
                     **values,
@@ -175,17 +216,15 @@ class ProjectBookingEndpoint(ProjectBookingBaseEndpoint):
             # Always the booking before the person, so that two changes cannot wait for each other
             booking = ResourceBooking.objects.select_for_update().get(pk=pk, project=project)
             values = {**validated(ResourceBookingWriteSerializer(booking, data=request.data, partial=True))}
-            force = values.pop("force", False)
+            force, accept_absence = values.pop("force", False), values.pop("accept_absence", False)
             values.pop("count", None)
             changes_time = any(field in values and values[field] != getattr(booking, field) for field in TIME_FIELDS)
             for field, value in values.items():
                 setattr(booking, field, value)
-            if booking.member_id is None:
-                booking.is_forced = False
-            elif changes_time:
+            if changes_time:
                 pattern = {field: getattr(booking, field) for field in TIME_FIELDS}
                 booking.is_forced, refusal = self.check_time(
-                    project, slug, may_manage, pattern, force, exclude=booking.id
+                    project, slug, may_manage, pattern, force, accept_absence, exclude=booking.id
                 )
                 if refusal:
                     return refusal
@@ -194,8 +233,31 @@ class ProjectBookingEndpoint(ProjectBookingBaseEndpoint):
 
     def delete(self, request, slug, project_id, pk):
         project, _ = self.check_access(request, slug, project_id, write=True)
-        ResourceBooking.objects.get(pk=pk, project=project).delete()
+        booking = ResourceBooking.objects.get(pk=pk, project=project)
+        # Not delete(): nothing belongs to a booking, and its task would delete it again if it ran after a restore
+        booking.deleted_at = timezone.now()
+        booking.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ProjectBookingRestoreEndpoint(ProjectBookingBaseEndpoint):
+    """Takes back that a booking was deleted, if it could be created again"""
+
+    def post(self, request, slug, project_id, pk):
+        project, may_manage = self.check_access(request, slug, project_id, write=True)
+        self.check_not_archived(project)
+        confirmed = validated(BookingConfirmationSerializer(data=request.data))
+        with transaction.atomic():
+            booking = ResourceBooking.all_objects.select_for_update().get(
+                pk=pk, project=project, deleted_at__gt=timezone.now() - RESTORE_FOR
+            )
+            pattern = {field: getattr(booking, field) for field in TIME_FIELDS}
+            booking.is_forced, refusal = self.check_time(project, slug, may_manage, pattern, **confirmed)
+            if refusal:
+                return refusal
+            booking.deleted_at = None
+            booking.save()
+        return Response(self.answer(slug, [booking.id])[0], status=status.HTTP_200_OK)
 
 
 class ProjectBookingAvailabilityEndpoint(ProjectBookingBaseEndpoint):
@@ -207,7 +269,7 @@ class ProjectBookingAvailabilityEndpoint(ProjectBookingBaseEndpoint):
         data = {
             "start_date": params.get("from"),
             "end_date": params.get("to"),
-            "hours_per_day": params.get("hours_per_day") or DAILY_LIMIT,
+            "hours_per_day": params.get("hours_per_day") or Calendar(week_of_workspace(slug)).daily_hours,
         }
         if params.get("weekdays"):
             data["weekdays"] = params["weekdays"].split(",")
@@ -226,7 +288,10 @@ class ProjectBookingAvailabilityEndpoint(ProjectBookingBaseEndpoint):
             .order_by("member__display_name", "member_id")
             .values_list("member_id", flat=True)
         )
-        found = availability(slug, project.id, member_ids, pattern, exclude=exclude)
+        calendar = load_calendar(slug, pattern["start_date"], pattern["end_date"])
+        found = availability(slug, project.id, member_ids, pattern, calendar, exclude=exclude)
+        for row in found.values():
+            del row["is_over_limit"]
         return Response(
             [{"member_id": str(member_id), **found[member_id]} for member_id in member_ids],
             status=status.HTTP_200_OK,
@@ -261,6 +326,10 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
         return own, False
 
     @staticmethod
+    def _floats(by_project):
+        return {project: float(hours) for project, hours in by_project.items()}
+
+    @staticmethod
     def _booking(booking, is_other):
         data = {**ResourceBookingSerializer(booking).data, "is_other": is_other}
         if is_other:
@@ -284,8 +353,11 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
         if project_id and project_id not in shown_ids:
             return Response({"error": "The project does not exist"}, status=status.HTTP_404_NOT_FOUND)
 
+        calendar = load_calendar(slug, start, end)
         bookings_of = defaultdict(list)
+        # By person, day and project
         hours_of = defaultdict(lambda: defaultdict(lambda: defaultdict(Decimal)))
+        overtime_of = defaultdict(lambda: defaultdict(lambda: defaultdict(Decimal)))
         people = WorkspaceMember.objects.filter(
             workspace__slug=slug, is_active=True, role__gte=ROLE.MEMBER.value, member__is_bot=False
         )
@@ -299,8 +371,9 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
             taken = taken.filter(member_id__in=people.values("member_id"))
         for booking in taken:
             bookings_of[booking.member_id].append(booking)
-            for day in days_in_range(booking, start, end):
-                hours_of[booking.member_id][day.isoformat()][str(booking.project_id)] += booking.hours_per_day
+            hours = (overtime_of if booking.is_overtime else hours_of)[booking.member_id]
+            for day in days_in_range(booking, start, end, calendar):
+                hours[day][str(booking.project_id)] += booking.hours_per_day
 
         if not sees_all:
             others = {booking.project_id for found in bookings_of.values() for booking in found} - shown_ids
@@ -315,12 +388,18 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
         if project_id:
             open_positions = open_positions.filter(project_id=project_id)
 
-        capacity = DAILY_LIMIT * len(matching_days(start, end, MONDAY_TO_FRIDAY))
+        daily_hours = calendar.daily_hours
+        capacity = daily_hours * len(calendar.working_days(start, end))
+        absences_of = absences_by_member(slug, start, end, people.values("member_id"))
         members = []
         for member_id in people.order_by("member__display_name", "member_id").values_list("member_id", flat=True):
-            days = hours_of[member_id]
-            if project_id and not any(str(project_id) in by_project for by_project in days.values()):
+            days, overtime = hours_of[member_id], overtime_of[member_id]
+            if project_id and not any(
+                str(project_id) in by_project for by_project in (*days.values(), *overtime.values())
+            ):
                 continue
+            absent = calendar.absent_hours(absences_of[member_id], start, end)
+            overtime_hours = {day: sum(by_project.values()) for day, by_project in overtime.items()}
             members.append(
                 {
                     "member_id": str(member_id),
@@ -329,20 +408,40 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
                         for booking in bookings_of[member_id]
                     ],
                     "days": {
-                        day: {
-                            "hours": float(sum(days[day].values())),
-                            "by_project": {project: float(hours) for project, hours in days[day].items()},
+                        day.isoformat(): {
+                            "hours": float(sum(days.get(day, {}).values())),
+                            "by_project": self._floats(days.get(day, {})),
+                            "overtime_by_project": self._floats(overtime.get(day, {})),
                         }
-                        for day in sorted(days)
+                        for day in sorted({*days, *overtime})
+                    },
+                    "time": {
+                        day.isoformat(): {
+                            "available_hours": float(
+                                daily_hours - absent.get(day, ZERO) if calendar.is_working(day) else ZERO
+                            ),
+                            "absent_hours": float(absent.get(day, ZERO)),
+                            "overtime_hours": float(overtime_hours.get(day, ZERO)),
+                        }
+                        for day in sorted({*absent, *overtime_hours})
                     },
                     "total_hours": float(sum(sum(by_project.values()) for by_project in days.values())),
-                    "capacity_hours": capacity,
+                    "overtime_hours": float(sum(overtime_hours.values())),
+                    "capacity_hours": float(capacity - sum(absent.values())),
                 }
             )
         return Response(
             {
                 "scope": "all" if sees_all else "joined",
-                "daily_limit": DAILY_LIMIT,
+                "daily_limit": float(daily_hours),
+                "calendar": {
+                    "daily_hours": float(daily_hours),
+                    "weekdays": calendar.weekdays,
+                    "days": [
+                        {"date": day.date.isoformat(), "kind": day.kind, "name": day.name}
+                        for day in calendar.days.values()
+                    ],
+                },
                 "projects": projects,
                 "members": members,
                 "open_positions": [self._booking(booking, False) for booking in open_positions],
@@ -366,6 +465,7 @@ class WorkspaceMyBookingsEndpoint(BaseAPIView):
                     "end_date": booking.end_date.isoformat(),
                     "weekdays": booking.weekdays,
                     "hours_per_day": float(booking.hours_per_day),
+                    "is_overtime": booking.is_overtime,
                 }
                 for booking in own
             ],

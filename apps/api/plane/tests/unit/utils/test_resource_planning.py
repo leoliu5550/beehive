@@ -9,8 +9,9 @@ import pytest
 from django.db import IntegrityError, transaction
 
 from plane.app.serializers import BookingPatternSerializer
-from plane.db.models import Project, ResourceBooking
-from plane.utils.resource_planning import days_in_range, matching_days
+from plane.db.models import Project, ResourceBooking, WorkCalendar
+from plane.utils.resource_planning import days_in_range
+from plane.utils.work_calendar import Calendar, matching_days
 
 pytestmark = pytest.mark.unit
 
@@ -28,9 +29,13 @@ def test_matching_days_at_the_end_of_the_calendar():
 
 
 def test_days_in_range_of_a_booking():
-    booking = SimpleNamespace(start_date=date(2027, 1, 4), end_date=date(2027, 1, 20), weekdays=[1, 3])
-    assert days_in_range(booking, date(2027, 1, 5), date(2027, 1, 11)) == [date(2027, 1, 6), date(2027, 1, 11)]
-    assert days_in_range(booking, date(2027, 2, 1), date(2027, 2, 28)) == []
+    calendar = Calendar(WorkCalendar())
+    booking = SimpleNamespace(
+        start_date=date(2027, 1, 4), end_date=date(2027, 1, 20), weekdays=[1, 3], is_overtime=False
+    )
+    wednesday, monday = date(2027, 1, 6), date(2027, 1, 11)
+    assert days_in_range(booking, date(2027, 1, 5), monday, calendar) == [wednesday, monday]
+    assert days_in_range(booking, date(2027, 2, 1), date(2027, 2, 28), calendar) == []
 
 
 @pytest.mark.parametrize("end, valid", [("2027-01-04", True), ("2029-01-03", True), ("2029-01-04", False)])

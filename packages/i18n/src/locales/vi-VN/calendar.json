@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Ngày làm việc và ngày nghỉ lễ",
+    "description": "Quyết định những ngày nào được tính khi lập kế hoạch và mỗi người có bao nhiêu giờ.",
+    "load_error": "Không thể tải ngày làm việc.",
+    "working_time": {
+      "title": "Giờ làm việc",
+      "description": "Áp dụng trong một tuần bình thường.",
+      "weekdays": "Ngày làm việc",
+      "start": "Bắt đầu",
+      "end": "Kết thúc",
+      "lunch": "Nghỉ trưa",
+      "lunch_start": "Nghỉ trưa từ",
+      "lunch_end": "Nghỉ trưa đến",
+      "daily_hours": "{hours} giờ làm việc mỗi ngày",
+      "saved": "Đã lưu giờ làm việc",
+      "save_error": "Không thể lưu giờ làm việc"
+    },
+    "problems": {
+      "weekdays_missing": "Chọn ít nhất một ngày làm việc.",
+      "end_before_start": "Thời gian kết thúc phải sau thời gian bắt đầu.",
+      "lunch_invalid": "Giờ nghỉ trưa phải nằm trong giờ làm việc và kết thúc sau khi bắt đầu.",
+      "no_hours": "Không còn giờ làm việc nào ngoài giờ nghỉ trưa."
+    },
+    "kinds": {
+      "off": "Ngày nghỉ lễ",
+      "working": "Ngày làm việc"
+    },
+    "days": {
+      "title": "Ngày nghỉ lễ và ngày làm bù",
+      "description": "Được ưu tiên hơn ngày làm việc hằng tuần.",
+      "add": "Thêm ngày",
+      "previous_year": "Năm trước",
+      "next_year": "Năm sau",
+      "empty": "Chưa nhập ngày nào cho năm này.",
+      "kind": "Loại",
+      "off_description": "Không ai làm việc vào ngày này. Số giờ đã lên kế hoạch sẽ bỏ qua ngày này.",
+      "working_description": "Ngày vẫn làm việc dù lẽ ra được nghỉ, ví dụ thứ Bảy.",
+      "replaces": "Thao tác này thay thế \"{name}\" đã được nhập cho ngày này.",
+      "saved": "Đã lưu ngày",
+      "save_error": "Không thể lưu ngày",
+      "deleted": "Đã xóa ngày",
+      "delete_error": "Không thể xóa ngày",
+      "delete_title": "Xóa {day}?",
+      "delete_description": "Ngày làm việc hằng tuần sẽ lại áp dụng cho ngày này."
+    },
+    "import": {
+      "title": "Nhập tệp",
+      "description": "Bạn sẽ thấy những thay đổi trước khi lưu.",
+      "choose": "Chọn tệp",
+      "choose_other": "Chọn tệp khác",
+      "error": "Không thể nhập tệp",
+      "problems": {
+        "type": "Chọn tệp .ics hoặc .csv.",
+        "size": "Tệp lớn hơn 1 MB.",
+        "unreadable": "Không thể đọc tệp. Hãy so sánh với các tệp dùng được bên dưới."
+      },
+      "nothing_new": "Không có gì để lưu: tệp không có ngày mới hoặc ngày thay đổi.",
+      "ready": "Ngày mới hoặc thay đổi: {count}",
+      "confirm": "Lưu các ngày",
+      "saved": "Đã nhập các ngày",
+      "new": "Mới",
+      "changed": "Thay đổi",
+      "same": "Đã có sẵn",
+      "skipped": "Bỏ qua",
+      "line": "Dòng {line}",
+      "reasons": {
+        "repeating": "Không hỗ trợ sự kiện lặp lại.",
+        "not_all_day": "Chỉ nhập các sự kiện cả ngày.",
+        "bad_date": "Không thể đọc ngày.",
+        "bad_kind": "Không thể đọc loại ngày."
+      },
+      "help": {
+        "title": "Các tệp dùng được",
+        "ics": "Tệp lịch (.ics) có sự kiện cả ngày, chẳng hạn lịch nghỉ lễ trên mạng. Sự kiện có tên chứa 補班 hoặc 補行上班 được tính là ngày làm việc, các sự kiện khác là ngày nghỉ lễ.",
+        "csv": "Bảng (.csv) có các cột date, name và kind. Cột kind chứa off (ngày nghỉ lễ) hoặc working (ngày làm việc); nếu thiếu thì tính là off.",
+        "taiwan": "Lịch làm việc hành chính do chính phủ Đài Loan công bố dưới dạng tệp .csv, không cần chỉnh sửa.",
+        "limits": "Tối đa 1 MB và 2.000 ngày mỗi tệp."
+      }
+    }
+  }
+}

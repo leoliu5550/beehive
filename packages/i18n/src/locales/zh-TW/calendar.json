@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "工作日與假日",
+    "description": "決定人力排程計算哪些日子，以及每個人有多少工時。",
+    "load_error": "無法載入工作日與假日。",
+    "working_time": {
+      "title": "工作時間",
+      "description": "一般每週適用的時間。",
+      "weekdays": "每週工作日",
+      "start": "上班時間",
+      "end": "下班時間",
+      "lunch": "午休",
+      "lunch_start": "午休開始",
+      "lunch_end": "午休結束",
+      "daily_hours": "每天 {hours} 個工作小時",
+      "saved": "已儲存工作時間",
+      "save_error": "無法儲存工作時間"
+    },
+    "problems": {
+      "weekdays_missing": "請至少選擇一個工作日。",
+      "end_before_start": "下班時間必須晚於上班時間。",
+      "lunch_invalid": "午休必須在工作時間內，且結束時間晚於開始時間。",
+      "no_hours": "扣除午休後沒有剩餘的工作時間。"
+    },
+    "kinds": {
+      "off": "假日",
+      "working": "補班日"
+    },
+    "days": {
+      "title": "國定假日與補班日",
+      "description": "優先於每週工作日。",
+      "add": "新增日期",
+      "previous_year": "前一年",
+      "next_year": "後一年",
+      "empty": "這一年還沒有登記任何日期。",
+      "kind": "類型",
+      "off_description": "當天不上班，安排的工時會跳過這一天。",
+      "working_description": "原本放假但需要上班的日子，例如補班的星期六。",
+      "replaces": "這一天已登記「{name}」，儲存後會取代原有內容。",
+      "saved": "已儲存日期",
+      "save_error": "無法儲存日期",
+      "deleted": "已刪除日期",
+      "delete_error": "無法刪除日期",
+      "delete_title": "要刪除 {day} 嗎？",
+      "delete_description": "刪除後，這一天會恢復依每週工作日計算。"
+    },
+    "import": {
+      "title": "匯入檔案",
+      "description": "儲存前會先顯示將變更的內容。",
+      "choose": "選擇檔案",
+      "choose_other": "選擇其他檔案",
+      "error": "無法匯入檔案",
+      "problems": {
+        "type": "請選擇 .ics 或 .csv 檔案。",
+        "size": "檔案超過 1 MB。",
+        "unreadable": "無法讀取檔案，請參考下方可使用的檔案。"
+      },
+      "nothing_new": "沒有需要儲存的內容：檔案中沒有新增或變更的日期。",
+      "ready": "新增或變更的日期：{count}",
+      "confirm": "儲存日期",
+      "saved": "已匯入日期",
+      "new": "新增",
+      "changed": "變更",
+      "same": "已登記",
+      "skipped": "略過",
+      "line": "第 {line} 行",
+      "reasons": {
+        "repeating": "不支援重複的活動。",
+        "not_all_day": "只會匯入全天活動。",
+        "bad_date": "無法辨識日期。",
+        "bad_kind": "無法辨識類型。"
+      },
+      "help": {
+        "title": "可使用的檔案",
+        "ics": "行事曆檔案（.ics）中的全天活動，例如網路上的假日行事曆。名稱含「補班」或「補行上班」的活動視為補班日，其餘視為假日。",
+        "csv": "表格（.csv），欄位為 date、name、kind。kind 填 off（假日）或 working（補班日），未填視為假日。",
+        "taiwan": "政府公開的「中華民國政府行政機關辦公日曆表」.csv 檔案，不需修改即可匯入。",
+        "limits": "每個檔案最多 1 MB、2,000 天。"
+      }
+    }
+  }
+}

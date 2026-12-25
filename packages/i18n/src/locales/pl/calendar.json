@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Dni robocze i święta",
+    "description": "Określają, które dni liczą się w planowaniu i ile godzin mają poszczególne osoby.",
+    "load_error": "Nie udało się wczytać dni roboczych.",
+    "working_time": {
+      "title": "Godziny pracy",
+      "description": "Obowiązują w zwykłym tygodniu.",
+      "weekdays": "Dni robocze",
+      "start": "Początek",
+      "end": "Koniec",
+      "lunch": "Przerwa obiadowa",
+      "lunch_start": "Przerwa od",
+      "lunch_end": "Przerwa do",
+      "daily_hours": "Godziny pracy dziennie: {hours}",
+      "saved": "Zapisano godziny pracy",
+      "save_error": "Nie udało się zapisać godzin pracy"
+    },
+    "problems": {
+      "weekdays_missing": "Proszę wybrać co najmniej jeden dzień roboczy.",
+      "end_before_start": "Koniec musi być później niż początek.",
+      "lunch_invalid": "Przerwa musi mieścić się w godzinach pracy i kończyć się po swoim początku.",
+      "no_hours": "Poza przerwą nie zostają żadne godziny pracy."
+    },
+    "kinds": {
+      "off": "Święto",
+      "working": "Dzień roboczy"
+    },
+    "days": {
+      "title": "Święta i dodatkowe dni robocze",
+      "description": "Mają pierwszeństwo przed tygodniowymi dniami roboczymi.",
+      "add": "Dodaj dzień",
+      "previous_year": "Poprzedni rok",
+      "next_year": "Następny rok",
+      "empty": "Nie wpisano żadnych dni dla tego roku.",
+      "kind": "Rodzaj",
+      "off_description": "Tego dnia nikt nie pracuje. Zaplanowane godziny go pomijają.",
+      "working_description": "Tego dnia się pracuje, choć byłby wolny, na przykład w sobotę.",
+      "replaces": "To zastąpi wpis „{name}”, który już istnieje dla tej daty.",
+      "saved": "Zapisano dzień",
+      "save_error": "Nie udało się zapisać dnia",
+      "deleted": "Usunięto dzień",
+      "delete_error": "Nie udało się usunąć dnia",
+      "delete_title": "Usunąć {day}?",
+      "delete_description": "Dla tej daty znów będą obowiązywać tygodniowe dni robocze."
+    },
+    "import": {
+      "title": "Importuj plik",
+      "description": "Zmiany są widoczne, zanim cokolwiek zostanie zapisane.",
+      "choose": "Wybierz plik",
+      "choose_other": "Wybierz inny plik",
+      "error": "Nie udało się zaimportować pliku",
+      "problems": {
+        "type": "Proszę wybrać plik .ics lub .csv.",
+        "size": "Plik jest większy niż 1 MB.",
+        "unreadable": "Nie udało się odczytać pliku. Proszę porównać go z obsługiwanymi plikami poniżej."
+      },
+      "nothing_new": "Nie ma czego zapisać: plik nie zawiera nowych ani zmienionych dni.",
+      "ready": "Nowe lub zmienione dni: {count}",
+      "confirm": "Zapisz dni",
+      "saved": "Zaimportowano dni",
+      "new": "Nowe",
+      "changed": "Zmienione",
+      "same": "Już wpisane",
+      "skipped": "Pominięte",
+      "line": "Wiersz {line}",
+      "reasons": {
+        "repeating": "Wydarzenia cykliczne nie są obsługiwane.",
+        "not_all_day": "Importowane są tylko wydarzenia całodniowe.",
+        "bad_date": "Nie udało się odczytać daty.",
+        "bad_kind": "Nie udało się odczytać rodzaju dnia."
+      },
+      "help": {
+        "title": "Obsługiwane pliki",
+        "ics": "Pliki kalendarza (.ics) z wydarzeniami całodniowymi, na przykład kalendarze świąt z internetu. Wydarzenie, którego nazwa zawiera 補班 lub 補行上班, liczy się jako dzień roboczy, a każde inne jako święto.",
+        "csv": "Tabele (.csv) z kolumnami date, name i kind. Kolumna kind zawiera off (święto) lub working (dzień roboczy); jeśli jej brak, przyjmuje się off.",
+        "taiwan": "Kalendarz urzędowy publikowany przez rząd Tajwanu jako plik .csv, bez żadnych zmian.",
+        "limits": "Najwyżej 1 MB i 2000 dni na plik."
+      }
+    }
+  }
+}

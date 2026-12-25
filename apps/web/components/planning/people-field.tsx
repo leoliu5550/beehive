@@ -20,64 +20,80 @@ import { cn } from "@plane/utils";
 // hooks
 import { getPlanningErrorMessage } from "@/hooks/use-planning";
 // local imports
+import { ConflictDays } from "./conflict-days";
 import { usePersonName } from "./person-name";
 import type { TBookingForm } from "./use-booking-form";
 import { usePlanningFormat } from "./use-planning-format";
 
 const LATER = "later";
 const SEARCH_FROM = 8;
+/** Of people who are not chosen, so that the list stays short. */
 const SHOWN_CONFLICTS = 2;
-const SHOWN_CONFLICTS_OF_CHOSEN = 5;
 
 type AvailabilityProps = {
   person: TBookingAvailability;
   isChosen: boolean;
+  form: TBookingForm;
 };
 
 /** Whether a person has time for the booking, and what takes it. */
 function Availability(props: AvailabilityProps) {
-  const { person, isChosen } = props;
+  const { person, isChosen, form } = props;
   // plane hooks
   const { t } = useTranslation();
   // hooks
   const format = usePlanningFormat();
   // derived values
-  const conflicts = person.conflicts.slice(0, isChosen ? SHOWN_CONFLICTS_OF_CHOSEN : SHOWN_CONFLICTS);
-  const hiddenCount = person.conflict_count - conflicts.length;
+  // available without any hours: all of the days are days off, which says nothing about the person
+  const isTimeCompared = form.isTimeCompared && !(person.is_available && person.free_hours_min === 0);
+  const hasConflicts = isTimeCompared && !person.is_available;
 
   return (
     <span className="flex flex-col items-start gap-1 pt-0.5">
-      <span className="flex flex-wrap items-center gap-2">
-        {person.is_available ? (
-          <Badge
-            variant="success"
-            size="sm"
-            startIcon={<Icon icon={TickOutline} />}
-            label={t("planning.form.available")}
-          />
-        ) : (
-          <Badge
-            variant="danger"
-            size="sm"
-            startIcon={<Icon icon={WarningTriangleOutline} />}
-            label={t("planning.form.unavailable")}
-          />
-        )}
-        {person.is_available && (
-          <span>{t("planning.form.hours_left", { hours: format.number(person.free_hours_min) })}</span>
-        )}
-      </span>
-      {conflicts.map((conflict) => (
-        <span key={conflict.date}>{format.conflict(conflict)}</span>
-      ))}
-      {hiddenCount > 0 && <span>{t("planning.form.more_days", { count: hiddenCount })}</span>}
-      {person.is_available && person.taken.length > 0 && (
+      {isTimeCompared && (
+        <span className="flex flex-wrap items-center gap-2">
+          {person.is_available ? (
+            <Badge
+              variant="success"
+              size="sm"
+              startIcon={<Icon icon={TickOutline} />}
+              label={t("planning.form.available")}
+            />
+          ) : (
+            <Badge
+              variant="danger"
+              size="sm"
+              startIcon={<Icon icon={WarningTriangleOutline} />}
+              label={t("planning.form.unavailable")}
+            />
+          )}
+          {person.is_available && (
+            <span>{t("planning.form.hours_left", { hours: format.number(person.free_hours_min) })}</span>
+          )}
+        </span>
+      )}
+      {hasConflicts && (
+        <ConflictDays
+          conflicts={person.conflicts}
+          count={person.conflict_count}
+          schedule={form.payload}
+          calendar={form.calendar}
+          max={isChosen ? undefined : SHOWN_CONFLICTS}
+        />
+      )}
+      {!hasConflicts && person.absent.length > 0 && (
+        <span>{format.labelled(t("absence.title"), format.list(person.absent.map(format.absence)))}</span>
+      )}
+      {!hasConflicts && person.taken.length > 0 && (
         <span>
           {t("planning.form.also_planned", {
             items: format.list(
-              person.taken.map(
-                (taken) =>
-                  `${format.project(taken)} ${format.weekdays(taken.weekdays)} ${format.hours(taken.hours_per_day)}`
+              person.taken.map((taken) =>
+                [
+                  format.project(taken),
+                  format.weekdays(taken.weekdays),
+                  taken.is_overtime ? format.overtime(taken.hours_per_day) : format.hours(taken.hours_per_day),
+                ].join(" ")
               )
             ),
           })}
@@ -107,8 +123,9 @@ export const BookingPeopleField = observer(function BookingPeopleField(props: Pr
     // oxlint-disable-next-line unicorn/no-array-sort
     .sort(
       (a, b) =>
-        Number(b.person.is_available) - Number(a.person.is_available) ||
-        b.person.free_hours_min - a.person.free_hours_min ||
+        (form.isTimeCompared &&
+          (Number(b.person.is_available) - Number(a.person.is_available) ||
+            b.person.free_hours_min - a.person.free_hours_min)) ||
         a.name.localeCompare(b.name)
     );
   const search = query.trim().toLowerCase();
@@ -182,7 +199,7 @@ export const BookingPeopleField = observer(function BookingPeopleField(props: Pr
               key={person.member_id}
               value={person.member_id}
               label={name}
-              description={<Availability person={person} isChosen={isChosen(person.member_id)} />}
+              description={<Availability person={person} isChosen={isChosen(person.member_id)} form={form} />}
             />
           ))}
         </RadioGroupField>

@@ -1,0 +1,87 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+/*
+ * Printing takes only what is marked, however deep it lies in the layout of the app: its neighbours are hidden, and the
+ * boxes around it, which are as high as the screen and cut off the rest, become as long as they need to be.
+ */
+@page planning {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  body:has([data-planning-print]) {
+    page: planning;
+  }
+
+  body:has([data-planning-print]) :not(:has([data-planning-print]), [data-planning-print], [data-planning-print] *) {
+    display: none !important;
+  }
+
+  :is(html, body, body *):has([data-planning-print]),
+  [data-planning-print] {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+    transform: none !important;
+  }
+
+  [data-planning-print] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* the frames that scroll on screen */
+  [data-planning-print] :is(div, section):has(table) {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  [data-planning-print] [data-id$="-scrollbar"] {
+    display: none !important;
+  }
+
+  [data-planning-print] table {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* the heading is repeated on every page, and nothing sticks to a screen that is not there */
+  [data-planning-print] thead {
+    display: table-header-group;
+  }
+
+  [data-planning-print] :is(th, td) {
+    position: static !important;
+  }
+
+  /* arrows for sorting, which paper cannot do */
+  [data-planning-print] thead button svg {
+    display: none !important;
+  }
+
+  [data-planning-print] tr {
+    break-inside: avoid;
+  }
+
+  [data-planning-print] .truncate {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+}

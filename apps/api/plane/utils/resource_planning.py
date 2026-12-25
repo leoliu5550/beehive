@@ -7,11 +7,13 @@
 Conflicts and availability are shown to project members, who may learn which
 project takes a person's time and who manages it, and nothing else of that
 project: what is built for them here has no ids, titles or notes.
+
+Which days and hours count is decided in ``plane.utils.work_calendar``. Ordinary
+bookings share the available hours of a day, overtime comes on top of them.
 """
 
 # Python imports
 from collections import defaultdict
-from datetime import timedelta
 from decimal import Decimal
 
 # Django imports
@@ -20,16 +22,18 @@ from django.db.models import BooleanField, Case, Exists, OuterRef, Value, When
 # Module imports
 from plane.app.permissions.base import ROLE
 from plane.db.models import Project, ProjectMember, ResourceBooking, WorkspaceMember
+from plane.utils.work_calendar import (
+    HOURS_OF_A_DAY,
+    ZERO,
+    absences,
+    absences_by_member,
+    format_time,
+    load_calendar,
+    matching_days,
+)
 
-DAILY_LIMIT = 8
 MAX_BOOKING_DAYS = 731
 MAX_CONFLICT_DAYS = 31
-
-
-def matching_days(start, end, weekdays):
-    """The dates from start to end, both included, that are one of the ISO weekdays"""
-    days = (start + timedelta(days=offset) for offset in range((end - start).days + 1))
-    return [day for day in days if day.isoweekday() in weekdays]
 
 
 def bookings(slug):
@@ -67,9 +71,11 @@ def in_range(queryset, start=None, end=None):
     return queryset
 
 
-def days_in_range(booking, start, end):
-    """The days of a booking that are in the range"""
-    return matching_days(max(booking.start_date, start), min(booking.end_date, end), booking.weekdays)
+def days_in_range(booking, start, end, calendar):
+    """The days in the range on which a booking takes place"""
+    return calendar.counted_days(
+        max(booking.start_date, start), min(booking.end_date, end), booking.weekdays, booking.is_overtime
+    )
 
 
 def project_leads(projects):
@@ -119,47 +125,61 @@ def project_descriptions(project_ids, own_project_id):
     }
 
 
-def availability(slug, project_id, member_ids, pattern, exclude=None):
-    """For each member, what already takes their time on the days of the pattern.
+def availability(slug, project_id, member_ids, pattern, calendar, exclude=None):
+    """For each member, what already takes their time on the days of an ordinary booking.
 
     pattern has start_date, end_date, weekdays and hours_per_day. exclude is a
     booking of the project that is not counted, because it is being changed.
+    is_over_limit is for the server: too much, even if nobody was away.
     """
     start, end = pattern["start_date"], pattern["end_date"]
     requested = pattern["hours_per_day"]
-    days = matching_days(start, end, pattern["weekdays"])
-    wanted = set(days)
+    daily_hours = calendar.daily_hours
+    days = calendar.counted_days(start, end, pattern["weekdays"], False)
+    # Overtime of others may also be on the days off among them
+    wanted = set(matching_days(start, end, pattern["weekdays"]))
 
     taken = in_range(taken_bookings(slug), start, end).filter(member_id__in=member_ids)
     if exclude:
         taken = taken.exclude(id=exclude, project_id=project_id)
-    # A person's bookings, and their hours by day and project
+    # A person's bookings, and their ordinary hours by day and project
     bookings_of = defaultdict(list)
     hours_of = defaultdict(lambda: defaultdict(lambda: defaultdict(Decimal)))
     for booking in taken:
-        shared = [day for day in days_in_range(booking, start, end) if day in wanted]
+        shared = [day for day in days_in_range(booking, start, end, calendar) if day in wanted]
         if not shared:
             continue
         bookings_of[booking.member_id].append(booking)
+        if booking.is_overtime:
+            continue
         for day in shared:
             hours_of[booking.member_id][day][booking.project_id] += booking.hours_per_day
     projects = project_descriptions({b.project_id for found in bookings_of.values() for b in found}, project_id)
+    absences_of = absences_by_member(slug, start, end, member_ids)
 
     result = {}
     for member_id in member_ids:
         conflicts = []
-        least_free = DAILY_LIMIT
+        is_over_limit = False
+        # Nobody has working hours on days off
+        least_free = daily_hours if days else ZERO
+        absent = calendar.absent_hours(absences_of[member_id], start, end)
         for day in days:
             by_project = hours_of[member_id].get(day, {})
-            taken_hours = sum(by_project.values())
-            free_hours = max(DAILY_LIMIT - taken_hours, 0)
+            taken_hours = sum(by_project.values(), ZERO)
+            absent_hours = absent.get(day, ZERO)
+            available_hours = daily_hours - absent_hours
+            free_hours = max(available_hours - taken_hours, ZERO)
             least_free = min(least_free, free_hours)
             if requested <= free_hours:
                 continue
+            is_over_limit = is_over_limit or requested > daily_hours - taken_hours
             conflicts.append(
                 {
                     "date": day.isoformat(),
                     "taken_hours": float(taken_hours),
+                    "available_hours": float(available_hours),
+                    "absent_hours": float(absent_hours),
                     "free_hours": float(free_hours),
                     "requested_hours": float(requested),
                     "taken_by": [
@@ -169,6 +189,7 @@ def availability(slug, project_id, member_ids, pattern, exclude=None):
             )
         result[member_id] = {
             "is_available": not conflicts,
+            "is_over_limit": is_over_limit,
             "free_hours_min": float(least_free),
             "conflict_count": len(conflicts),
             "conflicts": conflicts[:MAX_CONFLICT_DAYS],
@@ -179,8 +200,58 @@ def availability(slug, project_id, member_ids, pattern, exclude=None):
                     "end_date": booking.end_date.isoformat(),
                     "weekdays": booking.weekdays,
                     "hours_per_day": float(booking.hours_per_day),
+                    "is_overtime": booking.is_overtime,
                 }
                 for booking in bookings_of[member_id]
             ],
+            "absent": [
+                {
+                    "start_date": absence.start_date.isoformat(),
+                    "end_date": absence.end_date.isoformat(),
+                    "start_time": format_time(absence.start_time),
+                    "end_time": format_time(absence.end_time),
+                }
+                for absence in absences_of[member_id]
+            ],
         }
     return result
+
+
+def is_more_than_a_day(slug, pattern, calendar, exclude=None):
+    """Whether a person would have more than 24 hours on a day with a booking, ordinary hours and overtime together"""
+    start, end = pattern["start_date"], pattern["end_date"]
+    others = in_range(taken_bookings(slug), start, end).filter(member_id=pattern["member_id"]).exclude(id=exclude)
+    hours = defaultdict(Decimal)
+    for booking in others:
+        for day in days_in_range(booking, start, end, calendar):
+            hours[day] += booking.hours_per_day
+    days = calendar.counted_days(start, end, pattern["weekdays"], pattern["is_overtime"])
+    return any(hours[day] + pattern["hours_per_day"] > HOURS_OF_A_DAY for day in days)
+
+
+def absence_collisions(slug, absence):
+    """What is planned for the person on the days of a saved absence for which too few hours are left"""
+    start, end, member_id = absence.start_date, absence.end_date, absence.member_id
+    calendar = load_calendar(slug, start, end)
+    affected = calendar.absent_hours([absence], start, end)
+    # Together with the other absences on these days
+    absent = calendar.absent_hours(absences(slug, start, end).filter(member_id=member_id), start, end)
+    planned = in_range(taken_bookings(slug), start, end).filter(member_id=member_id, is_overtime=False)
+    hours_of, names = defaultdict(lambda: defaultdict(Decimal)), {}
+    for booking in planned.select_related("project"):
+        names[booking.project_id] = booking.project.name
+        for day in days_in_range(booking, start, end, calendar):
+            if day in affected:
+                hours_of[day][booking.project_id] += booking.hours_per_day
+    collisions = [
+        {
+            "date": day.isoformat(),
+            "absent_hours": float(absent[day]),
+            "project_name": names[project_id],
+            "hours": float(hours),
+        }
+        for day in sorted(hours_of)
+        if sum(hours_of[day].values()) > calendar.daily_hours - absent[day]
+        for project_id, hours in sorted(hours_of[day].items(), key=lambda item: (names[item[0]], str(item[0])))
+    ]
+    return collisions[:MAX_CONFLICT_DAYS]

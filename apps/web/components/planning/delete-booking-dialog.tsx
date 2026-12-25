@@ -12,6 +12,8 @@ import { useTranslation } from "@plane/i18n";
 import type { TResourceBooking } from "@plane/types";
 // hooks
 import { getPlanningErrorMessage, planningService, useRefreshPlanning } from "@/hooks/use-planning";
+// local imports
+import { useBookingUndo } from "./use-booking-undo";
 
 type Props = {
   workspaceSlug: string;
@@ -29,12 +31,13 @@ export function DeleteBookingDialog(props: Props) {
   const { t } = useTranslation();
   // hooks
   const refreshPlanning = useRefreshPlanning(workspaceSlug);
+  const announce = useBookingUndo(workspaceSlug);
 
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
       await planningService.deleteBooking(workspaceSlug, booking.project_id, booking.id);
-      setToast({ type: "success", title: t("planning.toast.deleted") });
+      announce({ type: "deleted", booking });
       void refreshPlanning();
       onClose();
       onDeleted?.();

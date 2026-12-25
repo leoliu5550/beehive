@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Giorni lavorativi e festività",
+    "description": "Determinano quali giorni contano nella pianificazione e quante ore hanno le persone.",
+    "load_error": "Impossibile caricare i giorni lavorativi.",
+    "working_time": {
+      "title": "Orario di lavoro",
+      "description": "Ciò che vale in una settimana normale.",
+      "weekdays": "Giorni lavorativi",
+      "start": "Inizio",
+      "end": "Fine",
+      "lunch": "Pausa pranzo",
+      "lunch_start": "Pranzo dalle",
+      "lunch_end": "Pranzo alle",
+      "daily_hours": "{hours} ore lavorative al giorno",
+      "saved": "Orario di lavoro salvato",
+      "save_error": "Impossibile salvare l’orario di lavoro"
+    },
+    "problems": {
+      "weekdays_missing": "Scelga almeno un giorno lavorativo.",
+      "end_before_start": "La fine deve essere successiva all’inizio.",
+      "lunch_invalid": "La pausa pranzo deve rientrare nell’orario di lavoro e finire dopo il suo inizio.",
+      "no_hours": "Oltre al pranzo non restano ore lavorative."
+    },
+    "kinds": {
+      "off": "Festività",
+      "working": "Giorno lavorativo"
+    },
+    "days": {
+      "title": "Festività e giorni lavorativi aggiuntivi",
+      "description": "Hanno la precedenza sui giorni lavorativi settimanali.",
+      "add": "Aggiungi giorno",
+      "previous_year": "Anno precedente",
+      "next_year": "Anno successivo",
+      "empty": "Nessun giorno inserito per quest’anno.",
+      "kind": "Tipo",
+      "off_description": "Nessuno lavora in questo giorno. Le ore pianificate lo saltano.",
+      "working_description": "In questo giorno si lavora anche se sarebbe libero, ad esempio un sabato.",
+      "replaces": "Sostituisce «{name}», già inserito per questa data.",
+      "saved": "Giorno salvato",
+      "save_error": "Impossibile salvare il giorno",
+      "deleted": "Giorno eliminato",
+      "delete_error": "Impossibile eliminare il giorno",
+      "delete_title": "Eliminare {day}?",
+      "delete_description": "A questa data si applicheranno di nuovo i giorni lavorativi settimanali."
+    },
+    "import": {
+      "title": "Importa file",
+      "description": "Le modifiche vengono mostrate prima di salvare.",
+      "choose": "Scegli file",
+      "choose_other": "Scegli un altro file",
+      "error": "Impossibile importare il file",
+      "problems": {
+        "type": "Scelga un file .ics o .csv.",
+        "size": "Il file supera 1 MB.",
+        "unreadable": "Impossibile leggere il file. Lo confronti con i file utilizzabili elencati sotto."
+      },
+      "nothing_new": "Niente da salvare: il file non contiene giorni nuovi o modificati.",
+      "ready": "Giorni nuovi o modificati: {count}",
+      "confirm": "Salva giorni",
+      "saved": "Giorni importati",
+      "new": "Nuovi",
+      "changed": "Modificati",
+      "same": "Già inseriti",
+      "skipped": "Saltati",
+      "line": "Riga {line}",
+      "reasons": {
+        "repeating": "Gli eventi ricorrenti non sono supportati.",
+        "not_all_day": "Vengono importati solo gli eventi di un giorno intero.",
+        "bad_date": "Impossibile leggere la data.",
+        "bad_kind": "Impossibile leggere il tipo di giorno."
+      },
+      "help": {
+        "title": "File utilizzabili",
+        "ics": "File di calendario (.ics) con eventi di un giorno intero, come i calendari delle festività disponibili online. Un evento il cui nome contiene 補班 o 補行上班 conta come giorno lavorativo, tutti gli altri come festività.",
+        "csv": "Tabelle (.csv) con le colonne date, name e kind. La colonna kind contiene off (festività) o working (giorno lavorativo); se manca, vale off.",
+        "taiwan": "Il calendario degli uffici pubblicato dal governo di Taiwan come file .csv, senza modifiche.",
+        "limits": "Al massimo 1 MB e 2.000 giorni per file."
+      }
+    }
+  }
+}

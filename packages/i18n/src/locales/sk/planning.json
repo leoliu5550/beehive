@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours} h",
     "hours_per_day": "{hours} h denne",
+    "overtime": "Nadčas",
+    "ordinary": "Bežné hodiny",
+    "day_off": "Voľno",
     "this_project": "tento projekt",
     "managed_by": "{project} (PM: {managers})",
     "scale": {
       "label": "Časová mierka",
       "day": "Deň",
       "week": "Týždeň",
-      "month": "Mesiac"
+      "month": "Mesiac",
+      "four_weeks": "4 týždne",
+      "eight_weeks": "8 týždňov"
     },
     "previous": "Skôr",
     "next": "Neskôr",
@@ -39,7 +44,13 @@
       "more": "Ďalšie: {count}",
       "shares": "Podiel jednotlivých projektov",
       "work_items": "Zobraziť pracovné položky",
-      "scope_joined": "Vidíte ľudí z projektov, ktoré vediete alebo v ktorých ste systémovým inžinierom. Pri ich ostatných projektoch vidno len názov a hodiny."
+      "scope_joined": "Vidíte ľudí z projektov, ktoré vediete alebo v ktorých ste systémovým inžinierom. Pri ich ostatných projektoch vidno len názov a hodiny.",
+      "none": "Neprítomnosť alebo voľno",
+      "order_name": "Podľa mena",
+      "order_most_free": "Najviac voľní prví",
+      "hours_left": "Zostáva {hours} h",
+      "hours_over": "{hours} h navyše",
+      "week_from": "{date}"
     },
     "projects": {
       "load_error": "Prehľad projektov sa nepodarilo načítať.",
@@ -64,6 +75,15 @@
       "items_load_error": "Pracovné položky sa nepodarilo načítať.",
       "no_items": "Momentálne tu nie sú žiadne takéto pracovné položky.",
       "no_due_date": "Bez termínu"
+    },
+    "export": {
+      "csv": "Exportovať CSV",
+      "print": "Tlačiť",
+      "planned": "Naplánované hodiny",
+      "available": "Dostupné hodiny",
+      "left": "Zostávajúce hodiny",
+      "total": "Pracovné položky spolu",
+      "week_open_hours": "Nepriradené hodiny tento týždeň"
     },
     "form": {
       "edit_title": "Upraviť naplánované hodiny",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} nemá dosť času",
       "conflict_description": "Čas nestačí v {count, plural, one {# dni} few {# dňoch} many {# dňa} other {# dňoch}}. Vyberte iné dni, menej hodín alebo inú osobu.",
       "conflict_admin": "Napriek tomu môžete denný limit prekročiť.",
-      "conflict_day": "{day}: {taken} h zaberá {projects}, zostáva {free} h",
       "conflict_limit": "{day}: požadované {requested} h, zostáva {free} h",
-      "more_days": "{count, plural, one {ešte # deň} few {ešte # dni} many {ešte # dňa} other {ešte # dní}}"
+      "more_days": "{count, plural, one {ešte # deň} few {ešte # dni} many {ešte # dňa} other {ešte # dní}}",
+      "absence_title": "{name}: neprítomnosť",
+      "absence_description": "Nebyť neprítomnosti, času by bolo dosť. Hodiny môžete napriek tomu naplánovať.",
+      "days_off_title": "Tieto dni sú voľné. Započítať ako nadčas?",
+      "count_as_overtime": "Započítať ako nadčas",
+      "overtime_description": "Nad rámec pracovného času, aj v dňoch voľna. Neuberá dostupné hodiny.",
+      "skipped_days": "Nepočíta sa, je voľno: {days}",
+      "skipped_weekdays": "Nepočíta sa, nie je pracovný deň: {weekdays}. Na započítanie zvoľte nadčas.",
+      "too_many_hours": "Osoba by mala v jednom dni viac ako 24 hodín.",
+      "changes": "Zmeny",
+      "empty_value": "žiadne",
+      "note_changed": "Poznámka zmenená"
     },
     "problems": {
       "project_missing": "Vyberte projekt.",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "Odstrániť naplánované hodiny?",
-      "description": "Čas sa opäť uvoľní. Túto akciu nemožno vrátiť späť.",
+      "description": "Čas sa opäť uvoľní.",
       "loading": "Odstraňovanie"
+    },
+    "undo": {
+      "action": "Vrátiť späť",
+      "done": "Vrátené späť",
+      "partly": "{count} z {total} sa nepodarilo vrátiť späť",
+      "failed": "Akciu sa nepodarilo vrátiť späť",
+      "no_time": "Tento čas už zaberá iný plán.",
+      "days_off": "Všetky tieto dni sú teraz voľné.",
+      "not_member": "Osoba už nie je členom tohto projektu.",
+      "not_allowed": "Plán tohto projektu už nemôžete meniť.",
+      "gone": "Naplánované hodiny už neexistujú alebo uplynulo príliš veľa času."
     },
     "toast": {
       "saved": "Naplánované hodiny uložené",
@@ -117,6 +158,7 @@
       "deleted": "Naplánované hodiny odstránené",
       "delete_error": "Naplánované hodiny sa nepodarilo odstrániť"
     },
-    "other_project": "Tohto projektu sa nezúčastňujete, preto sú zobrazené len hodiny."
+    "other_project": "Tohto projektu sa nezúčastňujete, preto sú zobrazené len hodiny.",
+    "labelled": "{label}: {text}"
   }
 }

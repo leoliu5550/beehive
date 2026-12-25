@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Zile lucrătoare și sărbători",
+    "description": "Ele stabilesc ce zile contează în planificare și câte ore au persoanele.",
+    "load_error": "Zilele lucrătoare nu au putut fi încărcate.",
+    "working_time": {
+      "title": "Program de lucru",
+      "description": "Ce se aplică într-o săptămână obișnuită.",
+      "weekdays": "Zile lucrătoare",
+      "start": "Început",
+      "end": "Sfârșit",
+      "lunch": "Pauză de prânz",
+      "lunch_start": "Prânz de la",
+      "lunch_end": "Prânz până la",
+      "daily_hours": "Ore de lucru pe zi: {hours}",
+      "saved": "Programul de lucru a fost salvat",
+      "save_error": "Programul de lucru nu a putut fi salvat"
+    },
+    "problems": {
+      "weekdays_missing": "Alegeți cel puțin o zi lucrătoare.",
+      "end_before_start": "Sfârșitul trebuie să fie după început.",
+      "lunch_invalid": "Pauza de prânz trebuie să fie în programul de lucru și să se termine după ce începe.",
+      "no_hours": "În afara prânzului nu rămân ore de lucru."
+    },
+    "kinds": {
+      "off": "Sărbătoare",
+      "working": "Zi lucrătoare"
+    },
+    "days": {
+      "title": "Sărbători și zile lucrătoare suplimentare",
+      "description": "Au prioritate față de zilele lucrătoare săptămânale.",
+      "add": "Adăugați o zi",
+      "previous_year": "Anul anterior",
+      "next_year": "Anul următor",
+      "empty": "Nu este introdusă nicio zi pentru acest an.",
+      "kind": "Tip",
+      "off_description": "Nu se lucrează în această zi. Orele planificate o omit.",
+      "working_description": "Se lucrează în această zi, deși ar fi liberă, de exemplu într-o sâmbătă.",
+      "replaces": "Înlocuiește „{name}”, introdus deja pentru această dată.",
+      "saved": "Ziua a fost salvată",
+      "save_error": "Ziua nu a putut fi salvată",
+      "deleted": "Ziua a fost ștearsă",
+      "delete_error": "Ziua nu a putut fi ștearsă",
+      "delete_title": "Ștergeți {day}?",
+      "delete_description": "Pentru această dată se vor aplica din nou zilele lucrătoare săptămânale."
+    },
+    "import": {
+      "title": "Importați un fișier",
+      "description": "Vedeți ce s-ar schimba înainte de salvare.",
+      "choose": "Alegeți fișierul",
+      "choose_other": "Alegeți alt fișier",
+      "error": "Fișierul nu a putut fi importat",
+      "problems": {
+        "type": "Alegeți un fișier .ics sau .csv.",
+        "size": "Fișierul depășește 1 MB.",
+        "unreadable": "Fișierul nu a putut fi citit. Comparați-l cu fișierele acceptate de mai jos."
+      },
+      "nothing_new": "Nimic de salvat: fișierul nu conține zile noi sau modificate.",
+      "ready": "Zile noi sau modificate: {count}",
+      "confirm": "Salvați zilele",
+      "saved": "Zilele au fost importate",
+      "new": "Noi",
+      "changed": "Modificate",
+      "same": "Deja introduse",
+      "skipped": "Omise",
+      "line": "Rândul {line}",
+      "reasons": {
+        "repeating": "Evenimentele recurente nu sunt acceptate.",
+        "not_all_day": "Se importă doar evenimentele de o zi întreagă.",
+        "bad_date": "Data nu a putut fi citită.",
+        "bad_kind": "Tipul zilei nu a putut fi citit."
+      },
+      "help": {
+        "title": "Fișiere acceptate",
+        "ics": "Fișiere de calendar (.ics) cu evenimente de o zi întreagă, precum calendarele de sărbători de pe internet. Un eveniment al cărui nume conține 補班 sau 補行上班 contează ca zi lucrătoare, oricare altul ca sărbătoare.",
+        "csv": "Tabele (.csv) cu coloanele date, name și kind. Coloana kind conține off (sărbătoare) sau working (zi lucrătoare); dacă lipsește, se aplică off.",
+        "taiwan": "Calendarul administrativ publicat de guvernul Taiwanului ca fișier .csv, fără modificări.",
+        "limits": "Cel mult 1 MB și 2.000 de zile per fișier."
+      }
+    }
+  }
+}

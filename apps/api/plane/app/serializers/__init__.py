@@ -154,7 +154,10 @@ from .gitlab import (
 from .workspace_role import WorkspaceChangeSerializer, WorkspaceRoleSerializer
 
 from .resource_booking import (
+    BookingConfirmationSerializer,
     BookingPatternSerializer,
     ResourceBookingSerializer,
     ResourceBookingWriteSerializer,
 )
+
+from .work_calendar import AbsenceWriteSerializer, CalendarDayWriteSerializer, WorkCalendarSerializer

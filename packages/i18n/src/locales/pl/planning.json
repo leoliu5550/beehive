@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours} godz.",
     "hours_per_day": "{hours} godz. dziennie",
+    "overtime": "Nadgodziny",
+    "ordinary": "Zwykłe godziny",
+    "day_off": "Dzień wolny",
     "this_project": "ten projekt",
     "managed_by": "{project} (PM: {managers})",
     "scale": {
       "label": "Skala czasu",
       "day": "Dzień",
       "week": "Tydzień",
-      "month": "Miesiąc"
+      "month": "Miesiąc",
+      "four_weeks": "4 tygodnie",
+      "eight_weeks": "8 tygodni"
     },
     "previous": "Wcześniej",
     "next": "Później",
@@ -39,7 +44,13 @@
       "more": "Jeszcze {count}",
       "shares": "Udział projektów",
       "work_items": "Pokaż elementy pracy",
-      "scope_joined": "Widoczne są osoby z projektów, którymi kierujesz lub w których pełnisz rolę inżyniera systemów. Z ich innych projektów widać tylko nazwę i godziny."
+      "scope_joined": "Widoczne są osoby z projektów, którymi kierujesz lub w których pełnisz rolę inżyniera systemów. Z ich innych projektów widać tylko nazwę i godziny.",
+      "none": "Nieobecność lub dzień wolny",
+      "order_name": "Według nazwy",
+      "order_most_free": "Najpierw najbardziej dostępni",
+      "hours_left": "Pozostało {hours} godz.",
+      "hours_over": "{hours} godz. za dużo",
+      "week_from": "{date}"
     },
     "projects": {
       "load_error": "Nie udało się wczytać przeglądu projektów.",
@@ -64,6 +75,15 @@
       "items_load_error": "Nie udało się wczytać elementów pracy.",
       "no_items": "Obecnie nie ma takich elementów pracy.",
       "no_due_date": "Brak terminu"
+    },
+    "export": {
+      "csv": "Eksportuj CSV",
+      "print": "Drukuj",
+      "planned": "Zaplanowane godziny",
+      "available": "Dostępne godziny",
+      "left": "Pozostałe godziny",
+      "total": "Elementy pracy łącznie",
+      "week_open_hours": "Godziny nieprzydzielone w tym tygodniu"
     },
     "form": {
       "edit_title": "Edytuj zaplanowane godziny",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} nie ma wystarczająco dużo czasu",
       "conflict_description": "Brakuje czasu w ciągu {count, plural, one {# dnia} few {# dni} many {# dni} other {# dnia}}. Wybierz inne dni, mniej godzin lub inną osobę.",
       "conflict_admin": "Mimo to można zaplanować więcej niż dzienny limit.",
-      "conflict_day": "{day}: {taken} godz. zajęte przez {projects}, pozostało {free} godz.",
       "conflict_limit": "{day}: potrzeba {requested} godz., pozostało {free} godz.",
-      "more_days": "{count, plural, one {jeszcze # dzień} few {jeszcze # dni} many {jeszcze # dni} other {jeszcze # dnia}}"
+      "more_days": "{count, plural, one {jeszcze # dzień} few {jeszcze # dni} many {jeszcze # dni} other {jeszcze # dnia}}",
+      "absence_title": "{name}: nieobecność",
+      "absence_description": "Gdyby nie nieobecność, czasu by wystarczyło. Nadal można zaplanować te godziny.",
+      "days_off_title": "To dni wolne. Policzyć jako nadgodziny?",
+      "count_as_overtime": "Policz jako nadgodziny",
+      "overtime_description": "Poza czasem pracy, także w dni wolne. Nie zajmuje dostępnych godzin.",
+      "skipped_days": "Nieliczone, bo to dni wolne: {days}",
+      "skipped_weekdays": "Nieliczone, bo to dni niepracujące: {weekdays}. Aby je policzyć, wybierz nadgodziny.",
+      "too_many_hours": "Ta osoba miałaby ponad 24 godziny w jednym dniu.",
+      "changes": "Zmiany",
+      "empty_value": "brak",
+      "note_changed": "Zmieniono notatkę"
     },
     "problems": {
       "project_missing": "Wybierz projekt.",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "Usunąć zaplanowane godziny?",
-      "description": "Ten czas znów będzie wolny. Tej operacji nie można cofnąć.",
+      "description": "Ten czas znów będzie wolny.",
       "loading": "Usuwanie"
+    },
+    "undo": {
+      "action": "Cofnij",
+      "done": "Cofnięto",
+      "partly": "Nie udało się cofnąć {count} z {total}",
+      "failed": "Nie udało się cofnąć",
+      "no_time": "Ten czas zajmuje już inny plan.",
+      "days_off": "Wszystkie te dni są teraz wolne.",
+      "not_member": "Ta osoba nie jest już członkiem tego projektu.",
+      "not_allowed": "Brak uprawnień do zmiany planu tego projektu.",
+      "gone": "Te zaplanowane godziny już nie istnieją lub minęło zbyt dużo czasu."
     },
     "toast": {
       "saved": "Zapisano zaplanowane godziny",
@@ -117,6 +158,7 @@
       "deleted": "Usunięto zaplanowane godziny",
       "delete_error": "Nie udało się usunąć zaplanowanych godzin"
     },
-    "other_project": "Nie bierzesz udziału w tym projekcie, dlatego widać tylko godziny."
+    "other_project": "Nie bierzesz udziału w tym projekcie, dlatego widać tylko godziny.",
+    "labelled": "{label}: {text}"
   }
 }

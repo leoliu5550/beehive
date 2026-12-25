@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours} sa.",
     "hours_per_day": "Günde {hours} sa.",
+    "overtime": "Fazla mesai",
+    "ordinary": "Normal saatler",
+    "day_off": "Tatil",
     "this_project": "bu proje",
     "managed_by": "{project} (PM: {managers})",
     "scale": {
       "label": "Zaman ölçeği",
       "day": "Gün",
       "week": "Hafta",
-      "month": "Ay"
+      "month": "Ay",
+      "four_weeks": "4 hafta",
+      "eight_weeks": "8 hafta"
     },
     "previous": "Daha önce",
     "next": "Daha sonra",
@@ -39,7 +44,13 @@
       "more": "{count} tane daha",
       "shares": "Projelerin payı",
       "work_items": "İş öğelerini göster",
-      "scope_joined": "Yönettiğiniz veya sistem mühendisi olduğunuz projelerdeki kişileri görüyorsunuz. Diğer projelerinin yalnızca adı ve saatleri görünür."
+      "scope_joined": "Yönettiğiniz veya sistem mühendisi olduğunuz projelerdeki kişileri görüyorsunuz. Diğer projelerinin yalnızca adı ve saatleri görünür.",
+      "none": "Yok veya tatil",
+      "order_name": "Ada göre",
+      "order_most_free": "Önce en müsait olanlar",
+      "hours_left": "{hours} sa. kaldı",
+      "hours_over": "{hours} sa. fazla",
+      "week_from": "{date}"
     },
     "projects": {
       "load_error": "Projelere genel bakış yüklenemedi.",
@@ -64,6 +75,15 @@
       "items_load_error": "İş öğeleri yüklenemedi.",
       "no_items": "Şu anda böyle bir iş öğesi yok.",
       "no_due_date": "Bitiş tarihi yok"
+    },
+    "export": {
+      "csv": "CSV dışa aktar",
+      "print": "Yazdır",
+      "planned": "Planlanan saatler",
+      "available": "Kullanılabilir saatler",
+      "left": "Kalan saatler",
+      "total": "Toplam iş öğesi",
+      "week_open_hours": "Bu hafta atanmamış saatler"
     },
     "form": {
       "edit_title": "Planlanan saatleri düzenle",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} için yeterli zaman yok",
       "conflict_description": "{count, plural, one {# gün} other {# gün}} için yeterli zaman yok. Başka günler, daha az saat veya başka bir kişi seçin.",
       "conflict_admin": "Yine de günlük sınırın üzerinde planlayabilirsiniz.",
-      "conflict_day": "{day}: {taken} sa. dolu ({projects}), {free} sa. kaldı",
       "conflict_limit": "{day}: {requested} sa. istendi, {free} sa. kaldı",
-      "more_days": "{count, plural, one {# gün daha} other {# gün daha}}"
+      "more_days": "{count, plural, one {# gün daha} other {# gün daha}}",
+      "absence_title": "{name} yok",
+      "absence_description": "Kişi orada olsaydı zaman yeterdi. Saatleri yine de planlayabilirsiniz.",
+      "days_off_title": "Bu günler tatil. Fazla mesai sayılsın mı?",
+      "count_as_overtime": "Fazla mesai say",
+      "overtime_description": "Çalışma süresine ek olarak, tatil günlerinde de geçerlidir. Kullanılabilir saatleri azaltmaz.",
+      "skipped_days": "Tatil olduğu için sayılmaz: {days}",
+      "skipped_weekdays": "İş günü olmadığı için sayılmaz: {weekdays}. Saymak için fazla mesaiyi seçin.",
+      "too_many_hours": "Kişinin bir günde 24 saatten fazla işi olur.",
+      "changes": "Değişiklikler",
+      "empty_value": "yok",
+      "note_changed": "Not değişti"
     },
     "problems": {
       "project_missing": "Bir proje seçin.",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "Planlanan saatler silinsin mi?",
-      "description": "Zaman yeniden boşalır. Bu işlem geri alınamaz.",
+      "description": "Zaman yeniden boşalır.",
       "loading": "Siliniyor"
+    },
+    "undo": {
+      "action": "Geri al",
+      "done": "Geri alındı",
+      "partly": "{total} kayıttan {count} tanesi geri alınamadı",
+      "failed": "Geri alınamadı",
+      "no_time": "Bu zaman artık başka bir planla dolu.",
+      "days_off": "Bu günlerin hepsi artık tatil.",
+      "not_member": "Kişi artık bu projenin üyesi değil.",
+      "not_allowed": "Bu projenin planını artık değiştiremezsiniz.",
+      "gone": "Planlanan saatler artık yok veya çok fazla zaman geçti."
     },
     "toast": {
       "saved": "Planlanan saatler kaydedildi",
@@ -117,6 +158,7 @@
       "deleted": "Planlanan saatler silindi",
       "delete_error": "Planlanan saatler silinemedi"
     },
-    "other_project": "Bu projeye katılmadığınız için yalnızca saatler gösterilir."
+    "other_project": "Bu projeye katılmadığınız için yalnızca saatler gösterilir.",
+    "labelled": "{label}: {text}"
   }
 }

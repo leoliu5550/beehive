@@ -7,11 +7,11 @@
 import { observer } from "mobx-react";
 // plane imports
 import { Icon } from "@makeplane/propel/components/icon";
-import { LockOutline, WarningTriangleOutline } from "@makeplane/propel/icons";
+import { LockOutline, MoonOutline, UserMinusOutline, WarningTriangleOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TTimelineScale } from "@plane/services";
 import { clipToRange, getBookedRuns, getDayDifference, getLongestRun, getPosition } from "@plane/services";
-import type { TBookingTaken, TPlanningColumn, TResourceBooking } from "@plane/types";
+import type { TAbsenceTime, TBookingTaken, TPlanningCalendar, TPlanningColumn, TResourceBooking } from "@plane/types";
 import { cn } from "@plane/utils";
 // local imports
 import { usePersonName } from "../person-name";
@@ -27,11 +27,56 @@ type Props = {
   lane: number;
   range: TPlanningColumn;
   scale: TTimelineScale;
+  calendar: TPlanningCalendar;
   onOpen: (booking: TResourceBooking) => void;
 };
 
+const getStyle = (visible: TPlanningColumn, range: TPlanningColumn, lane: number) => {
+  const { left, width } = getPosition(visible, range);
+  return { left: `${left}%`, width: `${width}%`, top: lane * LANE_HEIGHT + 4, height: LANE_HEIGHT - 4 };
+};
+
+type AbsenceBarProps = {
+  absence: TAbsenceTime;
+  lane: number;
+  range: TPlanningColumn;
+};
+
+/** When a person is not there. */
+export function AbsenceBar(props: AbsenceBarProps) {
+  const { absence, lane, range } = props;
+  // plane hooks
+  const { t } = useTranslation();
+  // hooks
+  const format = usePlanningFormat();
+  // derived values
+  const visible = clipToRange(absence, range.from, range.to);
+  if (!visible) return null;
+  const times = absence.start_time && absence.end_time ? `${absence.start_time}–${absence.end_time}` : "";
+  const details = `${t("absence.title")}, ${format.absence(absence)}`;
+  // one or two days only have room for the word
+  const isNarrow = getDayDifference(visible.from, visible.to) < NARROW_DAYS;
+
+  return (
+    <div role="img" aria-label={details} title={details} className="absolute" style={getStyle(visible, range, lane)}>
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-x-px inset-y-0 flex items-center gap-1 overflow-hidden rounded-md border border-dashed border-strong bg-layer-2",
+          isNarrow ? "justify-center px-0.5" : "px-1.5"
+        )}
+      >
+        {!isNarrow && <Icon icon={UserMinusOutline} tint="secondary" />}
+        <span className="min-w-0 truncate text-body-xs-medium text-secondary">
+          {[t("absence.title"), !isNarrow && times].filter(Boolean).join(" ")}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 export const TimelineBar = observer(function TimelineBar(props: Props) {
-  const { item, lane, range, scale, onOpen } = props;
+  const { item, lane, range, scale, calendar, onOpen } = props;
   // plane hooks
   const { t } = useTranslation();
   // hooks
@@ -42,17 +87,16 @@ export const TimelineBar = observer(function TimelineBar(props: Props) {
   const booking = "id" in item ? item : null;
   // only days are wide enough to show which of them are left out
   const wholeWeeks = clipped ? [clipped] : [];
-  const runs = scale === "day" ? getBookedRuns(item, range.from, range.to) : wholeWeeks;
+  const runs = scale === "day" ? getBookedRuns(item, range.from, range.to, calendar) : wholeWeeks;
   if (runs.length === 0) return null;
   // from the first booked day to the last one
   const visible = { from: runs[0].from, to: runs[runs.length - 1].to };
-  const { left, width } = getPosition(visible, range);
-  const style = { left: `${left}%`, width: `${width}%`, top: lane * LANE_HEIGHT + 4, height: LANE_HEIGHT - 4 };
+  const style = getStyle(visible, range, lane);
   const labelRun = getLongestRun(runs);
   const isNarrow =
     scale === "day" && labelRun !== undefined && getDayDifference(labelRun.from, labelRun.to) < NARROW_DAYS;
   const getText = () => {
-    const hours = format.hours(item.hours_per_day);
+    const hours = item.is_overtime ? format.overtime(item.hours_per_day) : format.hours(item.hours_per_day);
     if (!("id" in item)) return `${isNarrow ? item.project_name : format.takenBy(item)} · ${hours}`;
     // the days themselves show the weekdays, unless whole weeks are drawn as one
     return [item.title, hours, scale !== "day" && format.weekdays(item.weekdays)].filter(Boolean).join(" · ");
@@ -79,6 +123,7 @@ export const TimelineBar = observer(function TimelineBar(props: Props) {
             {run === labelRun && (
               <>
                 {!booking && <Icon icon={LockOutline} tint="tertiary" />}
+                {item.is_overtime && <Icon icon={MoonOutline} tint={booking ? "secondary" : "tertiary"} />}
                 {booking?.is_forced && <Icon icon={WarningTriangleOutline} tint="danger" />}
                 <span
                   className={cn("min-w-0 truncate text-body-xs-medium", booking ? "text-primary" : "text-tertiary")}

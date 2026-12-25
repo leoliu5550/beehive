@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours} h",
     "hours_per_day": "{hours} h per day",
+    "overtime": "Overtime",
+    "ordinary": "Regular hours",
+    "day_off": "Day off",
     "this_project": "this project",
     "managed_by": "{project} (PM: {managers})",
     "scale": {
       "label": "Time scale",
       "day": "Day",
       "week": "Week",
-      "month": "Month"
+      "month": "Month",
+      "four_weeks": "4 weeks",
+      "eight_weeks": "8 weeks"
     },
     "previous": "Earlier",
     "next": "Later",
@@ -39,7 +44,13 @@
       "more": "{count} more",
       "shares": "Share of each project",
       "work_items": "Show work items",
-      "scope_joined": "You see the people of the projects that you lead or are system engineer in. Of their other projects, only the name and the hours are shown."
+      "scope_joined": "You see the people of the projects that you lead or are system engineer in. Of their other projects, only the name and the hours are shown.",
+      "none": "Away or day off",
+      "order_name": "By name",
+      "order_most_free": "Most free first",
+      "hours_left": "{hours} h left",
+      "hours_over": "{hours} h too much",
+      "week_from": "{date}"
     },
     "projects": {
       "load_error": "The project overview could not be loaded.",
@@ -64,6 +75,15 @@
       "items_load_error": "The work items could not be loaded.",
       "no_items": "There are no such work items at the moment.",
       "no_due_date": "No due date"
+    },
+    "export": {
+      "csv": "Export CSV",
+      "print": "Print",
+      "planned": "Planned hours",
+      "available": "Available hours",
+      "left": "Hours left",
+      "total": "Work items in total",
+      "week_open_hours": "Hours not assigned this week"
     },
     "form": {
       "edit_title": "Edit planned hours",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} does not have enough time",
       "conflict_description": "There is not enough time on {count, plural, one {# day} other {# days}}. Choose other days, fewer hours or another person.",
       "conflict_admin": "You may still book over the daily limit.",
-      "conflict_day": "{day}: {taken} h taken by {projects}, {free} h left",
       "conflict_limit": "{day}: {requested} h requested, {free} h left",
-      "more_days": "{count, plural, one {# more day} other {# more days}}"
+      "more_days": "{count, plural, one {# more day} other {# more days}}",
+      "absence_title": "{name} is away",
+      "absence_description": "There would be enough time if the person were not away. You can still plan the hours.",
+      "days_off_title": "These are days off. Count the hours as overtime?",
+      "count_as_overtime": "Count as overtime",
+      "overtime_description": "On top of the working time, also on days off. It takes nothing from the available hours.",
+      "skipped_days": "Not counted, since they are days off: {days}",
+      "skipped_weekdays": "Not counted, since they are no working days: {weekdays}. Choose overtime to count them.",
+      "too_many_hours": "The person would have more than 24 hours on a day.",
+      "changes": "Changes",
+      "empty_value": "none",
+      "note_changed": "Note changed"
     },
     "problems": {
       "project_missing": "Choose a project.",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "Delete planned hours?",
-      "description": "The time becomes free again. This cannot be undone.",
+      "description": "The time becomes free again.",
       "loading": "Deleting"
+    },
+    "undo": {
+      "action": "Undo",
+      "done": "Undone",
+      "partly": "{count} of {total} could not be undone",
+      "failed": "This could not be undone",
+      "no_time": "Other plans have taken this time by now.",
+      "days_off": "All of the days are days off by now.",
+      "not_member": "The person is no longer a member of this project.",
+      "not_allowed": "You may no longer change the plans of this project.",
+      "gone": "The planned hours no longer exist, or too much time has passed."
     },
     "toast": {
       "saved": "Planned hours saved",
@@ -117,6 +158,7 @@
       "deleted": "Planned hours deleted",
       "delete_error": "The planned hours could not be deleted"
     },
-    "other_project": "You are not in this project, so only the hours are shown."
+    "other_project": "You are not in this project, so only the hours are shown.",
+    "labelled": "{label}: {text}"
   }
 }

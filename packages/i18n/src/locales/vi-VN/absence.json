@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Vắng mặt",
+    "add": "Thêm thời gian vắng mặt",
+    "edit": "Sửa thời gian vắng mặt",
+    "first_day": "Ngày đầu tiên",
+    "last_day": "Ngày cuối cùng",
+    "time": "Thời gian",
+    "kinds": {
+      "whole_day": "Cả ngày",
+      "morning": "Buổi sáng",
+      "afternoon": "Buổi chiều",
+      "custom": "Giờ tùy chỉnh"
+    },
+    "start_time": "Từ",
+    "end_time": "Đến",
+    "each_day": "Giờ này áp dụng cho từng ngày.",
+    "hours": "{hours} giờ làm việc",
+    "no_hours": "Không có giờ làm việc trong khoảng thời gian này.",
+    "privacy": "Người khác chỉ thấy \"Vắng mặt\".",
+    "problems": {
+      "range_missing": "Chọn ngày đầu tiên và ngày cuối cùng.",
+      "range_too_long": "Nhập tối đa {days} ngày mỗi lần.",
+      "time_invalid": "Thời gian kết thúc phải sau thời gian bắt đầu."
+    },
+    "saved": "Đã lưu thời gian vắng mặt",
+    "save_error": "Không thể lưu thời gian vắng mặt",
+    "deleted": "Đã xóa thời gian vắng mặt",
+    "delete_error": "Không thể xóa thời gian vắng mặt",
+    "delete_title": "Xóa thời gian vắng mặt này?",
+    "delete_description": "Người này sẽ lại được tính là có thời gian.",
+    "collisions": {
+      "title": "Đã lưu, nhưng có công việc được lên kế hoạch trong thời gian này",
+      "description": "Số giờ đã lên kế hoạch giữ nguyên. Hãy trao đổi với trưởng dự án nếu cần dời lịch."
+    },
+    "load_error": "Không thể tải thời gian vắng mặt.",
+    "empty": "Chưa nhập thời gian vắng mặt nào."
+  }
+}

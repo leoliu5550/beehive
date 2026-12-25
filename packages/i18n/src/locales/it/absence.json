@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Assente",
+    "add": "Aggiungi assenza",
+    "edit": "Modifica assenza",
+    "first_day": "Primo giorno",
+    "last_day": "Ultimo giorno",
+    "time": "Orario",
+    "kinds": {
+      "whole_day": "Tutto il giorno",
+      "morning": "Mattina",
+      "afternoon": "Pomeriggio",
+      "custom": "Orario personalizzato"
+    },
+    "start_time": "Dalle",
+    "end_time": "Alle",
+    "each_day": "L’orario vale per ciascuno di questi giorni.",
+    "hours": "{hours} ore lavorative",
+    "no_hours": "In questo periodo non ci sono ore lavorative.",
+    "privacy": "Gli altri vedono solo «Assente».",
+    "problems": {
+      "range_missing": "Scelga un primo e un ultimo giorno.",
+      "range_too_long": "Inserisca al massimo {days} giorni alla volta.",
+      "time_invalid": "La fine deve essere successiva all’inizio."
+    },
+    "saved": "Assenza salvata",
+    "save_error": "Impossibile salvare l’assenza",
+    "deleted": "Assenza eliminata",
+    "delete_error": "Impossibile eliminare l’assenza",
+    "delete_title": "Eliminare questa assenza?",
+    "delete_description": "La persona risulterà di nuovo disponibile.",
+    "collisions": {
+      "title": "Salvato, ma in questo periodo è pianificato del lavoro",
+      "description": "Le ore pianificate restano invariate. Se vanno spostate, ne parli con il responsabile del progetto."
+    },
+    "load_error": "Impossibile caricare le assenze.",
+    "empty": "Nessuna assenza inserita."
+  }
+}

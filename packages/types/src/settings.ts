@@ -11,7 +11,7 @@ import type { TWorkspaceRight } from "./workspace-role";
 
 export type TProfileSettingsTabs = "general" | "preferences" | "notifications" | "security" | "api-tokens";
 
-export type TWorkspaceSettingsTabs = "general" | "members" | "roles" | "directory" | "export" | "webhooks";
+export type TWorkspaceSettingsTabs = "general" | "members" | "roles" | "directory" | "calendar" | "export" | "webhooks";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;

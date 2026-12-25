@@ -13,6 +13,7 @@ import type { IUserStateDistribution, TStateGroups } from "@plane/types";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { ContentWrapper } from "@plane/blocks/layout";
 // components
+import { OwnAbsences } from "@/components/absence/own-absences";
 import { PageHead } from "@/components/core/page-title";
 import { useOtherPerson } from "@/components/profile/other-person";
 import { ProfileActivity } from "@/components/profile/overview/activity";
@@ -66,6 +67,7 @@ function ProfileOverviewPage({ params }: Route.ComponentProps) {
       <PageHead title={t("profile.page_label")} />
       <ContentWrapper className="space-y-7">
         <ProfileStats userProfile={userProfile} />
+        {!isOtherPerson && <OwnAbsences workspaceSlug={workspaceSlug} />}
         <ProfileWorkload stateDistribution={stateDistribution} />
         <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-2">
           <ProfilePriorityDistribution userProfile={userProfile} />

@@ -13,7 +13,7 @@ from enum import StrEnum
 from functools import wraps
 
 # Django imports
-from django.db.models import Exists
+from django.db.models import Exists, Q
 
 # Third party imports
 from rest_framework import status
@@ -107,6 +107,23 @@ def can_run_project(user, slug, project_id):
     """Its leads, and who names them: they manage its members, archive and restore it"""
     role = project_role(user, slug, project_id)
     return role is not None and (role == ROLE.ADMIN.value or has_right(user, slug, Right.PROJECTS_CREATE))
+
+
+def people_whose_absences(user, slug):
+    """The WorkspaceMembers whose absences the user may see and change: everybody's for who manages bookings, otherwise
+    their own and those of the people in the projects they lead. Nothing for guests, and nobody else's by any answer."""
+    people = WorkspaceMember.objects.filter(
+        workspace__slug=slug, is_active=True, role__gte=ROLE.MEMBER.value, member__is_bot=False
+    )
+    if has_right(user, slug, Right.BOOKINGS_MANAGE):
+        return people
+    led = _memberships(user, slug).filter(
+        role=ROLE.ADMIN.value, project__archived_at__isnull=True, project__deleted_at__isnull=True
+    )
+    in_led_projects = ProjectMember.objects.filter(
+        project_id__in=led.values("project_id"), is_active=True, role__gte=ROLE.MEMBER.value
+    )
+    return people.filter(Q(member=user) | Q(member_id__in=in_led_projects.values("member_id")))
 
 
 def _administers_workspace_of(user, slug, project_id):

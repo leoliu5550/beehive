@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours} h",
     "hours_per_day": "{hours} h al día",
+    "overtime": "Horas extra",
+    "ordinary": "Horas ordinarias",
+    "day_off": "Día libre",
     "this_project": "este proyecto",
     "managed_by": "{project} (PM: {managers})",
     "scale": {
       "label": "Escala de tiempo",
       "day": "Día",
       "week": "Semana",
-      "month": "Mes"
+      "month": "Mes",
+      "four_weeks": "4 semanas",
+      "eight_weeks": "8 semanas"
     },
     "previous": "Antes",
     "next": "Después",
@@ -39,7 +44,13 @@
       "more": "{count} más",
       "shares": "Porcentaje de cada proyecto",
       "work_items": "Mostrar elementos de trabajo",
-      "scope_joined": "Ve a las personas de los proyectos que dirige o en los que es ingeniero de sistemas. De sus otros proyectos solo se muestran el nombre y las horas."
+      "scope_joined": "Ve a las personas de los proyectos que dirige o en los que es ingeniero de sistemas. De sus otros proyectos solo se muestran el nombre y las horas.",
+      "none": "Ausente o día libre",
+      "order_name": "Por nombre",
+      "order_most_free": "Más disponibles primero",
+      "hours_left": "Quedan {hours} h",
+      "hours_over": "{hours} h de más",
+      "week_from": "{date}"
     },
     "projects": {
       "load_error": "No se pudo cargar el resumen de proyectos.",
@@ -64,6 +75,15 @@
       "items_load_error": "No se pudieron cargar los elementos de trabajo.",
       "no_items": "No hay elementos de trabajo de este tipo en este momento.",
       "no_due_date": "Sin fecha de vencimiento"
+    },
+    "export": {
+      "csv": "Exportar CSV",
+      "print": "Imprimir",
+      "planned": "Horas planificadas",
+      "available": "Horas disponibles",
+      "left": "Horas restantes",
+      "total": "Total de elementos de trabajo",
+      "week_open_hours": "Horas sin asignar esta semana"
     },
     "form": {
       "edit_title": "Editar horas planificadas",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} no tiene tiempo suficiente",
       "conflict_description": "Falta tiempo en {count, plural, one {# día} many {# días} other {# días}}. Elija otros días, menos horas u otra persona.",
       "conflict_admin": "Aun así, puede superar el límite diario.",
-      "conflict_day": "{day}: {taken} h ocupadas por {projects}, quedan {free} h",
       "conflict_limit": "{day}: {requested} h solicitadas, quedan {free} h",
-      "more_days": "{count, plural, one {# día más} many {# días más} other {# días más}}"
+      "more_days": "{count, plural, one {# día más} many {# días más} other {# días más}}",
+      "absence_title": "{name} está ausente",
+      "absence_description": "Habría tiempo suficiente si la persona no estuviera ausente. Aun así, puede planificar las horas.",
+      "days_off_title": "Estos días son libres. ¿Contar como horas extra?",
+      "count_as_overtime": "Contar como horas extra",
+      "overtime_description": "Además de la jornada, también en días libres. No ocupa horas disponibles.",
+      "skipped_days": "No cuentan por ser días libres: {days}",
+      "skipped_weekdays": "No cuentan por no ser laborables: {weekdays}. Elija horas extra para contarlos.",
+      "too_many_hours": "La persona tendría más de 24 horas en un día.",
+      "changes": "Cambios",
+      "empty_value": "ninguno",
+      "note_changed": "Nota modificada"
     },
     "problems": {
       "project_missing": "Elija un proyecto.",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "¿Eliminar las horas planificadas?",
-      "description": "El tiempo vuelve a quedar libre. Esta acción no se puede deshacer.",
+      "description": "El tiempo vuelve a quedar libre.",
       "loading": "Eliminando"
+    },
+    "undo": {
+      "action": "Deshacer",
+      "done": "Se ha deshecho",
+      "partly": "No se pudieron deshacer {count} de {total}",
+      "failed": "No se pudo deshacer",
+      "no_time": "Este tiempo ya está ocupado por otra planificación.",
+      "days_off": "Todos estos días son ahora libres.",
+      "not_member": "La persona ya no es miembro de este proyecto.",
+      "not_allowed": "Ya no puede cambiar la planificación de este proyecto.",
+      "gone": "Las horas planificadas ya no existen o ha pasado demasiado tiempo."
     },
     "toast": {
       "saved": "Horas planificadas guardadas",
@@ -117,6 +158,7 @@
       "deleted": "Horas planificadas eliminadas",
       "delete_error": "No se pudieron eliminar las horas planificadas"
     },
-    "other_project": "No participa en este proyecto, por lo que solo se muestran las horas."
+    "other_project": "No participa en este proyecto, por lo que solo se muestran las horas.",
+    "labelled": "{label}: {text}"
   }
 }

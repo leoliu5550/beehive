@@ -139,6 +139,8 @@ WORKSPACE_PATHS = [
     "advance-analytics-charts/?type=custom-work-items&x_axis=CYCLES&y_axis=WORK_ITEM_COUNT",
     "users/notifications/",
     "bookings/me/",
+    "absences/",
+    "calendar/",
 ]
 
 
@@ -158,6 +160,8 @@ def test_the_lists_do_show_it_to_the_insider(workspace, secret, insider):
         except AssertionError:
             shown.add(path)
     empty = {"views/", "estimates/", "user-favorites/", "users/notifications/", "bookings/me/"}
+    # The last two say nothing of projects at all
+    empty |= {"absences/", "calendar/"}
     assert set(WORKSPACE_PATHS) - shown == empty
 
 

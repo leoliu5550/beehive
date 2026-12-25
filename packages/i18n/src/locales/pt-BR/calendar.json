@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Dias úteis e feriados",
+    "description": "Eles definem quais dias contam no planejamento e quantas horas cada pessoa tem.",
+    "load_error": "Não foi possível carregar os dias úteis.",
+    "working_time": {
+      "title": "Horário de trabalho",
+      "description": "O que vale em uma semana comum.",
+      "weekdays": "Dias úteis",
+      "start": "Início",
+      "end": "Fim",
+      "lunch": "Intervalo de almoço",
+      "lunch_start": "Almoço das",
+      "lunch_end": "Almoço até",
+      "daily_hours": "{hours} horas de trabalho por dia",
+      "saved": "Horário de trabalho salvo",
+      "save_error": "Não foi possível salvar o horário de trabalho"
+    },
+    "problems": {
+      "weekdays_missing": "Escolha pelo menos um dia útil.",
+      "end_before_start": "O fim deve ser depois do início.",
+      "lunch_invalid": "O almoço deve ficar dentro do horário de trabalho e terminar depois de começar.",
+      "no_hours": "Não sobram horas de trabalho além do almoço."
+    },
+    "kinds": {
+      "off": "Feriado",
+      "working": "Dia de trabalho"
+    },
+    "days": {
+      "title": "Feriados e dias de trabalho extras",
+      "description": "Eles têm prioridade sobre os dias úteis da semana.",
+      "add": "Adicionar dia",
+      "previous_year": "Ano anterior",
+      "next_year": "Próximo ano",
+      "empty": "Nenhum dia registrado para este ano.",
+      "kind": "Tipo",
+      "off_description": "Ninguém trabalha neste dia. As horas planejadas o ignoram.",
+      "working_description": "Trabalha-se neste dia embora ele fosse livre, por exemplo, um sábado.",
+      "replaces": "Isto substitui \"{name}\", já registrado para esta data.",
+      "saved": "Dia salvo",
+      "save_error": "Não foi possível salvar o dia",
+      "deleted": "Dia excluído",
+      "delete_error": "Não foi possível excluir o dia",
+      "delete_title": "Excluir {day}?",
+      "delete_description": "Os dias úteis da semana voltarão a valer para esta data."
+    },
+    "import": {
+      "title": "Importar arquivo",
+      "description": "Você vê o que mudaria antes de salvar.",
+      "choose": "Escolher arquivo",
+      "choose_other": "Escolher outro arquivo",
+      "error": "Não foi possível importar o arquivo",
+      "problems": {
+        "type": "Escolha um arquivo .ics ou .csv.",
+        "size": "O arquivo tem mais de 1 MB.",
+        "unreadable": "Não foi possível ler o arquivo. Compare-o com os arquivos aceitos abaixo."
+      },
+      "nothing_new": "Nada a salvar: o arquivo não tem dias novos ou alterados.",
+      "ready": "Dias novos ou alterados: {count}",
+      "confirm": "Salvar dias",
+      "saved": "Dias importados",
+      "new": "Novos",
+      "changed": "Alterados",
+      "same": "Já registrados",
+      "skipped": "Ignorados",
+      "line": "Linha {line}",
+      "reasons": {
+        "repeating": "Eventos recorrentes não são aceitos.",
+        "not_all_day": "Somente eventos de dia inteiro são importados.",
+        "bad_date": "Não foi possível ler a data.",
+        "bad_kind": "Não foi possível ler o tipo de dia."
+      },
+      "help": {
+        "title": "Arquivos aceitos",
+        "ics": "Arquivos de calendário (.ics) com eventos de dia inteiro, como calendários de feriados da internet. Um evento cujo nome contém 補班 ou 補行上班 conta como dia de trabalho; os demais, como feriados.",
+        "csv": "Tabelas (.csv) com as colunas date, name e kind. A coluna kind contém off (feriado) ou working (dia de trabalho); se faltar, vale off.",
+        "taiwan": "O calendário de expediente que o governo de Taiwan publica como arquivo .csv, sem alterações.",
+        "limits": "No máximo 1 MB e 2.000 dias por arquivo."
+      }
+    }
+  }
+}

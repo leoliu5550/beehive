@@ -15,6 +15,8 @@ import { countMyWorkItems } from "@plane/services";
 import type { TMyWorkItem, TMyWorkItems, TMyWorkItemsGroup, TPlainDate } from "@plane/types";
 import { generateWorkItemLink } from "@plane/utils";
 // components
+import { AddAbsenceButton } from "@/components/absence/add-absence-button";
+import { UpcomingAbsences } from "@/components/absence/upcoming-absences";
 import { usePlanningFormat } from "@/components/planning/use-planning-format";
 import { WorkItemLine } from "@/components/planning/work-item-line";
 // hooks
@@ -80,13 +82,25 @@ export const HomeMyWork = observer(function HomeMyWork(props: Props) {
       actions={
         canOpenOwnWork &&
         currentUser && (
-          <Link href={`/${workspaceSlug}/profile/${currentUser.id}/assigned`} className={TEXT_LINK_CLASS_NAME}>
-            {t("home.my_work.show_all")}
-          </Link>
+          <>
+            <AddAbsenceButton
+              workspaceSlug={workspaceSlug}
+              memberId={currentUser.id}
+              linkClassName={TEXT_LINK_CLASS_NAME}
+            />
+            <Link href={`/${workspaceSlug}/profile/${currentUser.id}/assigned`} className={TEXT_LINK_CLASS_NAME}>
+              {t("home.my_work.show_all")}
+            </Link>
+          </>
         )
       }
     >
-      {renderContent()}
+      <div className="flex flex-col gap-3">
+        {renderContent()}
+        {canOpenOwnWork && currentUser && (
+          <UpcomingAbsences workspaceSlug={workspaceSlug} memberId={currentUser.id} title={t("absence.title")} />
+        )}
+      </div>
     </HomeSection>
   );
 });

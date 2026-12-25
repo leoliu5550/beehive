@@ -7,9 +7,10 @@
 import { useMemo } from "react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import { addDays, getWeekdayRuns, toUtcDate } from "@plane/services";
+import type { TPlannedHours } from "@plane/services";
+import { addDays, getWeekdayRuns, mergeNamedDays, toUtcDate } from "@plane/services";
 import type {
-  TBookingConflictDay,
+  TAbsenceTime,
   TBookingSchedule,
   TBookingTaken,
   TIsoWeekday,
@@ -32,6 +33,8 @@ const createFormatters = (currentLocale: string) => {
   return {
     day: dates({ day: "numeric" }),
     shortDate: dates({ month: "short", day: "numeric" }),
+    // "12月21日" is wider than a narrow column, "12/21" is not
+    compactDate: dates({ month: /^(zh|ja|ko)/.test(locale) ? "numeric" : "short", day: "numeric" }),
     weekdayDate: dates({ weekday: "short", month: "short", day: "numeric" }),
     fullDate: dates({ month: "short", day: "numeric", year: "numeric" }),
     month: dates({ month: "long", year: "numeric" }),
@@ -70,11 +73,18 @@ export const usePlanningFormat = () => {
     return t("planning.managed_by", { project: item.project_name, managers: list(item.managers) });
   };
   const takenBy = (item: TBookingTaken) => trimBrackets(t("planning.taken_by", { project: project(item) }));
-  const schedule = (booking: TBookingSchedule) =>
+  const overtime = (value: number) => `${t("planning.overtime")} ${hours(value)}`;
+  /** A day, or the first and the last one, without the year. */
+  const shortRange = ({ from, to }: TPlanningColumn) =>
+    from === to
+      ? formatters.weekdayDate.format(toUtcDate(from))
+      : formatters.shortDate.formatRange(toUtcDate(from), toUtcDate(to));
+  const schedule = (booking: TBookingSchedule & { is_overtime: boolean }) =>
     [
       range({ from: booking.start_date, to: booking.end_date }),
       weekdays(booking.weekdays),
       t("planning.hours_per_day", { hours: number(booking.hours_per_day) }),
+      ...(booking.is_overtime ? [t("planning.overtime")] : []),
     ].join(" · ");
 
   return {
@@ -87,10 +97,30 @@ export const usePlanningFormat = () => {
     project,
     takenBy,
     schedule,
+    /** A label and what it says, with the colon of the language. */
+    labelled: (label: string, text: string) => t("planning.labelled", { label, text }),
+    overtime,
+    shortRange,
+    /** Ordinary hours, with the overtime named apart: "40 + Overtime 4 h". */
+    planned: (planned: TPlannedHours) => {
+      if (planned.overtime === 0) return hours(planned.hours);
+      if (planned.hours === 0) return overtime(planned.overtime);
+      return `${number(planned.hours)} + ${overtime(planned.overtime)}`;
+    },
+    /** That somebody is not there, with the hours unless it is for the whole time. */
+    away: (value: number, isWholeTime: boolean) =>
+      isWholeTime ? t("absence.title") : `${t("absence.title")} ${hours(value)}`,
+    /** When somebody is not there: the days, and the times when it is not for whole days. */
+    absence: ({ start_date: from, end_date: to, start_time: start, end_time: end }: TAbsenceTime) =>
+      [shortRange({ from, to }), start && end && `${start}–${end}`].filter(Boolean).join(" "),
+    /** Days off with their names, such as "Jan 1 New Year". */
+    namedDays: (days: { date: TPlainDate; name: string }[]) =>
+      mergeNamedDays(days).map((item) => [shortRange(item), item.name].filter(Boolean).join(" ")),
     /** The order of two names. */
     compareNames: formatters.collator.compare,
     percent: (value: number) => formatters.percent.format(value / 100),
     day: (date: TPlainDate) => formatters.day.format(toUtcDate(date)),
+    compactDate: (date: TPlainDate) => formatters.compactDate.format(toUtcDate(date)),
     shortDate: (date: TPlainDate) => formatters.shortDate.format(toUtcDate(date)),
     weekdayOf: (date: TPlainDate) => formatters.shortWeekday.format(toUtcDate(date)),
     month: (date: TPlainDate) => formatters.month.format(toUtcDate(date)),
@@ -98,29 +128,6 @@ export const usePlanningFormat = () => {
     /** A day with its weekday, or with the year when it is not in the year of `today`. */
     dueDate: (date: TPlainDate, today: TPlainDate) =>
       formatters[date.slice(0, 4) === today.slice(0, 4) ? "weekdayDate" : "fullDate"].format(toUtcDate(date)),
-    /** A day, or the first and the last one, without the year. */
-    shortRange: ({ from, to }: TPlanningColumn) =>
-      from === to
-        ? formatters.weekdayDate.format(toUtcDate(from))
-        : formatters.shortDate.formatRange(toUtcDate(from), toUtcDate(to)),
-    /** Why a day is not free, such as "Wed, Jan 6: 8 h taken by Case A (PM: Chen), 0 h left". */
-    conflict: (conflict: TBookingConflictDay) => {
-      const day = formatters.weekdayDate.format(toUtcDate(conflict.date));
-      const free = number(conflict.free_hours);
-      if (conflict.taken_by.length === 0)
-        return t("planning.form.conflict_limit", { day, free, requested: number(conflict.requested_hours) });
-      const projects = conflict.taken_by.map((item) =>
-        conflict.taken_by.length > 1 ? `${project(item)} ${hours(item.hours)}` : project(item)
-      );
-      return trimBrackets(
-        t("planning.form.conflict_day", {
-          day,
-          free,
-          taken: number(conflict.taken_hours),
-          projects: list(projects),
-        })
-      );
-    },
     /** What a booking is called where its person is already named. */
     title: (booking: TResourceBooking) => booking.title || hours(booking.hours_per_day),
   };

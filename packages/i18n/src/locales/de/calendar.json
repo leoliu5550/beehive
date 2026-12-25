@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Arbeitstage und Feiertage",
+    "description": "Sie bestimmen, welche Tage in der Planung zählen und wie viele Stunden Personen haben.",
+    "load_error": "Die Arbeitstage konnten nicht geladen werden.",
+    "working_time": {
+      "title": "Arbeitszeit",
+      "description": "Was in einer gewöhnlichen Woche gilt.",
+      "weekdays": "Arbeitstage",
+      "start": "Beginn",
+      "end": "Ende",
+      "lunch": "Mittagspause",
+      "lunch_start": "Mittag von",
+      "lunch_end": "Mittag bis",
+      "daily_hours": "{hours} Arbeitsstunden pro Tag",
+      "saved": "Arbeitszeit gespeichert",
+      "save_error": "Die Arbeitszeit konnte nicht gespeichert werden"
+    },
+    "problems": {
+      "weekdays_missing": "Wählen Sie mindestens einen Arbeitstag.",
+      "end_before_start": "Das Ende muss nach dem Beginn liegen.",
+      "lunch_invalid": "Die Mittagspause muss in der Arbeitszeit liegen und nach ihrem Beginn enden.",
+      "no_hours": "Neben der Mittagspause bleibt keine Arbeitszeit übrig."
+    },
+    "kinds": {
+      "off": "Feiertag",
+      "working": "Arbeitstag"
+    },
+    "days": {
+      "title": "Feiertage und zusätzliche Arbeitstage",
+      "description": "Sie haben Vorrang vor den wöchentlichen Arbeitstagen.",
+      "add": "Tag hinzufügen",
+      "previous_year": "Voriges Jahr",
+      "next_year": "Nächstes Jahr",
+      "empty": "Für dieses Jahr sind keine Tage eingetragen.",
+      "kind": "Art",
+      "off_description": "An diesem Tag wird nicht gearbeitet. Geplante Stunden überspringen ihn.",
+      "working_description": "An diesem Tag wird gearbeitet, obwohl er frei wäre, zum Beispiel an einem Samstag.",
+      "replaces": "Das ersetzt „{name}“, das für dieses Datum bereits eingetragen ist.",
+      "saved": "Tag gespeichert",
+      "save_error": "Der Tag konnte nicht gespeichert werden",
+      "deleted": "Tag gelöscht",
+      "delete_error": "Der Tag konnte nicht gelöscht werden",
+      "delete_title": "{day} löschen?",
+      "delete_description": "Für dieses Datum gelten dann wieder die wöchentlichen Arbeitstage."
+    },
+    "import": {
+      "title": "Datei importieren",
+      "description": "Sie sehen die Änderungen, bevor etwas gespeichert wird.",
+      "choose": "Datei auswählen",
+      "choose_other": "Andere Datei auswählen",
+      "error": "Die Datei konnte nicht importiert werden",
+      "problems": {
+        "type": "Wählen Sie eine Datei mit der Endung .ics oder .csv.",
+        "size": "Die Datei ist größer als 1 MB.",
+        "unreadable": "Die Datei konnte nicht gelesen werden. Vergleichen Sie sie mit den geeigneten Dateien unten."
+      },
+      "nothing_new": "Nichts zu speichern: Die Datei enthält keine neuen oder geänderten Tage.",
+      "ready": "Neue oder geänderte Tage: {count}",
+      "confirm": "Tage speichern",
+      "saved": "Tage importiert",
+      "new": "Neu",
+      "changed": "Geändert",
+      "same": "Bereits eingetragen",
+      "skipped": "Übersprungen",
+      "line": "Zeile {line}",
+      "reasons": {
+        "repeating": "Wiederkehrende Termine werden nicht unterstützt.",
+        "not_all_day": "Nur ganztägige Termine werden importiert.",
+        "bad_date": "Das Datum konnte nicht gelesen werden.",
+        "bad_kind": "Die Art des Tages konnte nicht gelesen werden."
+      },
+      "help": {
+        "title": "Geeignete Dateien",
+        "ics": "Kalenderdateien (.ics) mit ganztägigen Terminen, etwa Feiertagskalender aus dem Internet. Ein Termin, dessen Name 補班 oder 補行上班 enthält, zählt als Arbeitstag, jeder andere als Feiertag.",
+        "csv": "Tabellen (.csv) mit den Spalten date, name und kind. Die Spalte kind enthält off (Feiertag) oder working (Arbeitstag); fehlt sie, gilt off.",
+        "taiwan": "Der Behördenkalender, den die Regierung Taiwans als .csv-Datei veröffentlicht, ohne Änderungen.",
+        "limits": "Höchstens 1 MB und 2.000 Tage pro Datei."
+      }
+    }
+  }
+}

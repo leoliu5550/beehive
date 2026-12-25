@@ -37,6 +37,8 @@ class ResourceBooking(ProjectBaseModel):
     note = models.TextField(blank=True, default="")
     # Saved over the daily limit by a workspace admin
     is_forced = models.BooleanField(default=False)
+    # Also on days off, and on top of the working hours instead of within them
+    is_overtime = models.BooleanField(default=False)
 
     class Meta:
         constraints = [

@@ -7,6 +7,7 @@
 import { API_BASE_URL } from "@plane/constants";
 import type {
   TBookingAvailability,
+  TBookingConfirmation,
   TBookingSchedule,
   TMyWorkItems,
   TPlainDate,
@@ -19,6 +20,13 @@ import type {
   TResourceBookingUpdatePayload,
 } from "@plane/types";
 import { APIService } from "@/services/api.service";
+
+/** The answer of the server with its status, since a booking that is gone has no code of its own. */
+const throwWithStatus = (error: { response?: { data?: unknown; status?: number } } | undefined): never => {
+  const data = error?.response?.data;
+  if (typeof data === "object" && data !== null) throw { ...data, status: error?.response?.status };
+  throw error;
+};
 
 export class PlanningService extends APIService {
   constructor() {
@@ -58,17 +66,28 @@ export class PlanningService extends APIService {
   ): Promise<TResourceBooking> {
     return this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bookings/${bookingId}/`, data)
       .then((response) => response?.data)
-      .catch((error) => {
-        throw error?.response?.data || error;
-      });
+      .catch(throwWithStatus);
   }
 
   async deleteBooking(workspaceSlug: string, projectId: string, bookingId: string): Promise<void> {
     return this.delete(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bookings/${bookingId}/`)
       .then(() => undefined)
-      .catch((error) => {
-        throw error?.response?.data || error;
-      });
+      .catch(throwWithStatus);
+  }
+
+  /** Takes back that a booking was deleted, which is possible for an hour. */
+  async restoreBooking(
+    workspaceSlug: string,
+    projectId: string,
+    bookingId: string,
+    confirmation: TBookingConfirmation
+  ): Promise<TResourceBooking> {
+    return this.post(
+      `/api/workspaces/${workspaceSlug}/projects/${projectId}/bookings/${bookingId}/restore/`,
+      confirmation
+    )
+      .then((response) => response?.data)
+      .catch(throwWithStatus);
   }
 
   /** Who in the project has time for a schedule. `exclude` is a booking whose own hours do not count. */

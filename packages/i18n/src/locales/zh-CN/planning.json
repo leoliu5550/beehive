@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours} 小时",
     "hours_per_day": "每天 {hours} 小时",
+    "overtime": "加班",
+    "ordinary": "常规工时",
+    "day_off": "放假",
     "this_project": "本项目",
     "managed_by": "{project}（PM：{managers}）",
     "scale": {
       "label": "时间刻度",
       "day": "日",
       "week": "周",
-      "month": "月"
+      "month": "月",
+      "four_weeks": "4 周",
+      "eight_weeks": "8 周"
     },
     "previous": "往前",
     "next": "往后",
@@ -39,7 +44,13 @@
       "more": "还有 {count} 个",
       "shares": "各项目占比",
       "work_items": "显示工作项",
-      "scope_joined": "这里显示您负责或担任系统工程师的项目中的人员；这些人在其他项目的安排只显示项目名称和工时。"
+      "scope_joined": "这里显示您负责或担任系统工程师的项目中的人员；这些人在其他项目的安排只显示项目名称和工时。",
+      "none": "不在或放假",
+      "order_name": "按姓名",
+      "order_most_free": "最有空优先",
+      "hours_left": "剩 {hours} 小时",
+      "hours_over": "超出 {hours} 小时",
+      "week_from": "{date} 起"
     },
     "projects": {
       "load_error": "无法加载项目总览。",
@@ -64,6 +75,15 @@
       "items_load_error": "无法加载工作项。",
       "no_items": "目前没有此类工作项。",
       "no_due_date": "没有截止日期"
+    },
+    "export": {
+      "csv": "导出 CSV",
+      "print": "打印",
+      "planned": "预排工时",
+      "available": "可用工时",
+      "left": "剩余工时",
+      "total": "工作项总数",
+      "week_open_hours": "本周待指派工时"
     },
     "form": {
       "edit_title": "编辑预排工时",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} 的工时不足",
       "conflict_description": "{count, plural, other {有 # 天工时不足}}。请改选其他日期、减少工时或选择其他人。",
       "conflict_admin": "您仍可超过每日上限安排工时。",
-      "conflict_day": "{day}：{taken} 小时已被 {projects} 占用，剩余 {free} 小时",
       "conflict_limit": "{day}：需要 {requested} 小时，剩余 {free} 小时",
-      "more_days": "{count, plural, other {还有 # 天}}"
+      "more_days": "{count, plural, other {还有 # 天}}",
+      "absence_title": "{name} 这段时间不在",
+      "absence_description": "如果此人在，工时就足够。您仍可安排。",
+      "days_off_title": "这几天是假日，要算加班吗？",
+      "count_as_overtime": "算加班",
+      "overtime_description": "在上班时间以外，假日也算，不会占用可用工时。",
+      "skipped_days": "放假，不计入：{days}",
+      "skipped_weekdays": "不是工作日，不计入：{weekdays}。要计入请勾选加班。",
+      "too_many_hours": "此人单日工时会超过 24 小时。",
+      "changes": "变更内容",
+      "empty_value": "无",
+      "note_changed": "备注已修改"
     },
     "problems": {
       "project_missing": "请选择项目。",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "要删除预排工时吗？",
-      "description": "这段时间会重新释放。此操作无法撤销。",
+      "description": "这段时间会重新释放。",
       "loading": "正在删除"
+    },
+    "undo": {
+      "action": "撤销",
+      "done": "已撤销",
+      "partly": "{total} 条中有 {count} 条无法撤销",
+      "failed": "无法撤销",
+      "no_time": "这段时间已被其他安排占用。",
+      "days_off": "这几天现在都是假日。",
+      "not_member": "此人已不是这个项目的成员。",
+      "not_allowed": "您已无权更改这个项目的安排。",
+      "gone": "这条安排已不存在，或已超过可撤销的时间。"
     },
     "toast": {
       "saved": "已保存预排工时",
@@ -117,6 +158,7 @@
       "deleted": "已删除预排工时",
       "delete_error": "无法删除预排工时"
     },
-    "other_project": "您未参加此项目，因此只显示工时。"
+    "other_project": "您未参加此项目，因此只显示工时。",
+    "labelled": "{label}：{text}"
   }
 }

@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours} jam",
     "hours_per_day": "{hours} jam per hari",
+    "overtime": "Lembur",
+    "ordinary": "Jam biasa",
+    "day_off": "Libur",
     "this_project": "proyek ini",
     "managed_by": "{project} (PM: {managers})",
     "scale": {
       "label": "Skala waktu",
       "day": "Hari",
       "week": "Minggu",
-      "month": "Bulan"
+      "month": "Bulan",
+      "four_weeks": "4 minggu",
+      "eight_weeks": "8 minggu"
     },
     "previous": "Sebelumnya",
     "next": "Berikutnya",
@@ -39,7 +44,13 @@
       "more": "{count} lagi",
       "shares": "Porsi setiap proyek",
       "work_items": "Tampilkan item kerja",
-      "scope_joined": "Anda melihat orang dari proyek yang Anda pimpin atau tempat Anda menjadi teknisi sistem. Untuk proyek mereka yang lain, hanya nama dan jam yang ditampilkan."
+      "scope_joined": "Anda melihat orang dari proyek yang Anda pimpin atau tempat Anda menjadi teknisi sistem. Untuk proyek mereka yang lain, hanya nama dan jam yang ditampilkan.",
+      "none": "Tidak hadir atau libur",
+      "order_name": "Menurut nama",
+      "order_most_free": "Paling luang lebih dulu",
+      "hours_left": "Sisa {hours} jam",
+      "hours_over": "Kelebihan {hours} jam",
+      "week_from": "{date}"
     },
     "projects": {
       "load_error": "Ikhtisar proyek tidak dapat dimuat.",
@@ -64,6 +75,15 @@
       "items_load_error": "Item kerja tidak dapat dimuat.",
       "no_items": "Saat ini tidak ada item kerja seperti itu.",
       "no_due_date": "Tanpa tanggal jatuh tempo"
+    },
+    "export": {
+      "csv": "Ekspor CSV",
+      "print": "Cetak",
+      "planned": "Jam yang direncanakan",
+      "available": "Jam tersedia",
+      "left": "Jam tersisa",
+      "total": "Total item kerja",
+      "week_open_hours": "Jam belum ditugaskan minggu ini"
     },
     "form": {
       "edit_title": "Edit jam yang direncanakan",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} tidak punya cukup waktu",
       "conflict_description": "Waktu tidak cukup pada {count, plural, other {# hari}}. Pilih hari lain, jam yang lebih sedikit, atau orang lain.",
       "conflict_admin": "Anda tetap dapat merencanakan melebihi batas harian.",
-      "conflict_day": "{day}: {taken} jam terpakai oleh {projects}, sisa {free} jam",
       "conflict_limit": "{day}: {requested} jam diminta, sisa {free} jam",
-      "more_days": "{count, plural, other {# hari lagi}}"
+      "more_days": "{count, plural, other {# hari lagi}}",
+      "absence_title": "{name} tidak hadir",
+      "absence_description": "Waktunya cukup jika orang ini hadir. Anda tetap dapat merencanakan jamnya.",
+      "days_off_title": "Hari-hari ini libur. Hitung sebagai lembur?",
+      "count_as_overtime": "Hitung sebagai lembur",
+      "overtime_description": "Di luar jam kerja, termasuk hari libur. Tidak mengurangi jam tersedia.",
+      "skipped_days": "Tidak dihitung karena libur: {days}",
+      "skipped_weekdays": "Tidak dihitung karena bukan hari kerja: {weekdays}. Pilih lembur untuk menghitungnya.",
+      "too_many_hours": "Orang ini akan memiliki lebih dari 24 jam dalam sehari.",
+      "changes": "Perubahan",
+      "empty_value": "tidak ada",
+      "note_changed": "Catatan diubah"
     },
     "problems": {
       "project_missing": "Pilih proyek.",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "Hapus jam yang direncanakan?",
-      "description": "Waktu akan kosong kembali. Tindakan ini tidak dapat dibatalkan.",
+      "description": "Waktu akan kosong kembali.",
       "loading": "Menghapus"
+    },
+    "undo": {
+      "action": "Urungkan",
+      "done": "Telah diurungkan",
+      "partly": "{count} dari {total} tidak dapat diurungkan",
+      "failed": "Tidak dapat diurungkan",
+      "no_time": "Waktu ini sudah terpakai oleh rencana lain.",
+      "days_off": "Semua hari ini sekarang libur.",
+      "not_member": "Orang ini bukan lagi anggota proyek ini.",
+      "not_allowed": "Anda tidak lagi dapat mengubah rencana proyek ini.",
+      "gone": "Jam yang direncanakan sudah tidak ada, atau waktunya sudah terlalu lama."
     },
     "toast": {
       "saved": "Jam yang direncanakan disimpan",
@@ -117,6 +158,7 @@
       "deleted": "Jam yang direncanakan dihapus",
       "delete_error": "Jam yang direncanakan tidak dapat dihapus"
     },
-    "other_project": "Anda tidak mengikuti proyek ini, jadi hanya jam yang ditampilkan."
+    "other_project": "Anda tidak mengikuti proyek ini, jadi hanya jam yang ditampilkan.",
+    "labelled": "{label}: {text}"
   }
 }

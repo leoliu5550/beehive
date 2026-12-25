@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Absent",
+    "add": "Ajouter une absence",
+    "edit": "Modifier l’absence",
+    "first_day": "Premier jour",
+    "last_day": "Dernier jour",
+    "time": "Horaire",
+    "kinds": {
+      "whole_day": "Toute la journée",
+      "morning": "Matin",
+      "afternoon": "Après-midi",
+      "custom": "Horaires personnalisés"
+    },
+    "start_time": "De",
+    "end_time": "À",
+    "each_day": "Les horaires s’appliquent à chacun de ces jours.",
+    "hours": "{hours} heures de travail",
+    "no_hours": "Cette période ne contient aucune heure de travail.",
+    "privacy": "Les autres voient seulement « Absent ».",
+    "problems": {
+      "range_missing": "Choisissez un premier et un dernier jour.",
+      "range_too_long": "Saisissez au plus {days} jours à la fois.",
+      "time_invalid": "La fin doit être après le début."
+    },
+    "saved": "Absence enregistrée",
+    "save_error": "L’absence n’a pas pu être enregistrée",
+    "deleted": "Absence supprimée",
+    "delete_error": "L’absence n’a pas pu être supprimée",
+    "delete_title": "Supprimer cette absence ?",
+    "delete_description": "La personne sera de nouveau considérée comme disponible.",
+    "collisions": {
+      "title": "Enregistré, mais du travail est planifié pendant cette période",
+      "description": "Les heures planifiées restent inchangées. Parlez-en au responsable du projet s’il faut les déplacer."
+    },
+    "load_error": "Les absences n’ont pas pu être chargées.",
+    "empty": "Aucune absence n’est saisie."
+  }
+}
