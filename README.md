@@ -2,6 +2,8 @@
 
 Beehive is a project management tool that you run on your own server. Teams use it to track work items, plan them in cycles and modules, look at them in saved views, and write pages next to them.
 
+**[繁體中文說明](./docs/zh-TW/README.md)** · [Install](./docs/install.md) · [How Beehive is managed](./docs/management-model.md) · [Work items: a tutorial](./docs/work-items.md) · [All documentation](./docs/README.md)
+
 > **Beehive is a modified version of [Plane](https://github.com/makeplane/plane) Community Edition.** It is based on version 1.5.2 (upstream commit `eb31f147f`) and has been modified since 23 December 2026. [CHANGELOG.md](./CHANGELOG.md) lists the changes, and the Git history after that commit is the complete record.
 
 ![The project overview: progress, overdue work and planned hours of five projects](./docs/images/en/project-overview.png)
@@ -34,8 +36,6 @@ Then open <http://localhost/god-mode/> to create the platform admin, and <http:/
 For a server with an address, HTTPS and mail, follow [Install](./docs/install.md).
 
 ## Documentation
-
-Also in [繁體中文](./docs/zh-TW/README.md).
 
 > [!TIP]
 > Begin with **[How Beehive is managed](./docs/management-model.md)**: who decides what, who sees what, and why.
