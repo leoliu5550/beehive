@@ -4,6 +4,8 @@
 
 不知道從哪裡開始？先看 [Beehive 的管理邏輯](./management-model.md)，幾分鐘就能了解誰決定什麼，以及為什麼。
 
+Beehive 的功能簡介與快速安裝：[專案的 README](../../README.md)（英文）。
+
 ## 所有人
 
 | 頁面                                    | 內容                                 |

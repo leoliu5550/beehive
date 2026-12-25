@@ -4,6 +4,8 @@ English | [繁體中文](./zh-TW/README.md)
 
 Not sure where to begin? Read [how Beehive is managed](./management-model.md). It explains in a few minutes who decides what, and why.
 
+What Beehive can do, and the quick start: [README of the project](../README.md).
+
 ## Everybody
 
 | Page                                              | What you find there                                           |
