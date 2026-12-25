@@ -1,0 +1,48 @@
+name: Task
+description: "For maintainers: planned work with a clear end"
+title: "[task]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For work that is already decided. To suggest something, use the feature request. Everyone can read this issue, so leave out anything internal to a company.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What is different for whom when this is done, and why now. Link the issue or pull request it comes from.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What is to be changed.
+      placeholder: |
+        - ...
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What somebody might expect here but should not do.
+      placeholder: |
+        - ...
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Each one can be checked by somebody who did not do the work. Delete the lines that do not apply.
+      value: |
+        - [ ] 
+        - [ ] Tests cover the change
+        - [ ] New texts go through `t()` and exist in every language
+        - [ ] CHANGELOG.md has a line, if people who use or run Beehive notice the change
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Decisions, risks, migrations, files to start with, and what it depends on.

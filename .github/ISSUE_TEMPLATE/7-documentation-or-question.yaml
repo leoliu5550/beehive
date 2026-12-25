@@ -1,0 +1,36 @@
+name: Documentation or question
+description: Something in the documentation is missing, wrong or unclear, or it does not answer your question
+title: "[docs]: "
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everyone can read this issue. Remove passwords, tokens, host names, names and mail addresses from settings and output that you quote.
+  - type: dropdown
+    id: document
+    attributes:
+      label: Which document?
+      options:
+        - README.md (installing, settings, updating, backup)
+        - docs/ldap-and-gitlab.md
+        - CONTRIBUTING.md
+        - AGENTS.md or another document for developers
+        - SECURITY.md
+        - CHANGELOG.md
+        - Comments in .env.example or docker-compose.yml
+        - It is not documented, or I do not know where
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What did you want to know or do, and what is missing or wrong?
+      description: Quote the sentence or link to the section, if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should it say?
+      description: If you found the answer in the meantime, write it here.

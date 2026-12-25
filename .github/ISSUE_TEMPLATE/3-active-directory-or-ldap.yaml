@@ -1,0 +1,106 @@
+name: Active Directory / LDAP problem
+description: Signing in with the company account, or roles from Active Directory groups
+title: "[ldap]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everyone can read this issue.** Never post `LDAP_BIND_PASSWORD` or anybody's password. Remove tokens, host names, names and mail addresses, also inside distinguished names (`CN=...`, `DC=...`), and replace them with examples such as `DC=example,DC=local`.
+
+        If somebody can sign in or keeps access who should not, this may be a security problem: [report it privately](https://github.com/leoliu5550/beehive/security/advisories/new).
+
+        [The guide](https://github.com/leoliu5550/beehive/blob/main/docs/ldap-and-gitlab.md) covers the settings, what the groups need, and CA files.
+  - type: dropdown
+    id: area
+    attributes:
+      label: What does not work?
+      multiple: true
+      options:
+        - Nobody can sign in
+        - Some people cannot sign in
+        - Finding or choosing groups
+        - The preview of the groups is not what I expect
+        - The sync of the groups fails
+        - Somebody has the wrong role or access after a sync
+        - Names or mail addresses are wrong
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a person with the wrong access, say which groups they are in (directly, or through another group) and which role those groups give.
+      placeholder: |
+        Person A is in Group 1, which is chosen for ...
+        After the sync, A ...
+        I expected ...
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: What does Beehive say?
+      description: |
+        The exact text on the sign-in page. For groups: the status on the page **AD groups** in the workspace settings, and what the preview lists, for example under "Left out", "Lose access to the workspace" or "In none of these groups, but stay".
+      placeholder: "The last sync failed. Nobody's access was changed. ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: directory
+    attributes:
+      label: Kind of directory
+      description: Any LDAP server can be used to sign in, but roles from groups need Active Directory.
+      options:
+        - Active Directory on Windows Server
+        - Samba Active Directory
+        - OpenLDAP
+        - Another LDAP server
+        - I do not know
+    validations:
+      required: true
+  - type: dropdown
+    id: certificate
+    attributes:
+      label: Certificate of the directory server
+      description: Beehive only connects with `ldaps://`.
+      options:
+        - From an internal CA, with LDAP_CA_CERT_FILE set
+        - From an internal CA, without LDAP_CA_CERT_FILE
+        - From a public CA
+        - I do not know
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: From `apps/api/.env`, with host names and names replaced. Leave the password of the service account out. Mention quotes and special characters in the values, as they matter.
+      value: |
+        IS_LDAP_ENABLED=
+        LDAP_SERVER_URL=
+        LDAP_BIND_DN=
+        LDAP_BASE_DN=
+        LDAP_CA_CERT_FILE=
+      render: shell
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        For signing in, choosing groups and the preview: `docker compose logs --since 10m api`. For the sync of the groups: `docker compose logs --since 2h worker`. Remove passwords, tokens, host names, names and mail addresses.
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The commit you run. `git rev-parse --short HEAD` in the Beehive folder shows it.
+      placeholder: fdf65057d
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the [existing issues](https://github.com/leoliu5550/beehive/issues?q=is%3Aissue), and removed everything secret or personal.
+          required: true

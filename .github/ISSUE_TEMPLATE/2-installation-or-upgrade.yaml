@@ -1,0 +1,95 @@
+name: Installation or upgrade problem
+description: Beehive does not build, start or update with Docker Compose
+title: "[install]: "
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everyone can read this issue.** Remove passwords, tokens, host names, names and mail addresses from output and settings. Do not post your `.env` files or the output of `docker compose config`: both contain secrets.
+
+        The [README](https://github.com/leoliu5550/beehive/blob/main/README.md#install) describes how to install, update, and go back to a backup.
+  - type: dropdown
+    id: situation
+    attributes:
+      label: What are you doing?
+      options:
+        - Installing for the first time
+        - Updating to a newer version
+        - Changing the settings of a running installation
+        - Restoring a backup
+        - Setting up for development (docker-compose-local.yml)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The commit you are installing or updating to. `git rev-parse --short HEAD` shows it.
+      placeholder: fdf65057d
+    validations:
+      required: true
+  - type: input
+    id: previous-version
+    attributes:
+      label: Version before the update
+      description: Only for updates. `git reflog` lists the commits you had before.
+      placeholder: aa54a947f
+  - type: textarea
+    id: problem
+    attributes:
+      label: What did you run, and what went wrong?
+      description: The commands in order, the first one that failed, and what you see now. Mention changes you made to the Compose files.
+      placeholder: |
+        1. git pull
+        2. ./setup.sh
+        3. docker compose up --build -d
+        The build stops at ... / The page shows ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: |
+        The output of the failed command from the first error on. If the build worked but something does not start, also `docker compose ps -a` and `docker compose logs --tail 100 migrator api`. Remove passwords, tokens, host names, names and mail addresses.
+      render: shell
+    validations:
+      required: true
+  - type: dropdown
+    id: backup
+    attributes:
+      label: Is there a backup of the database from before?
+      description: This decides which steps are safe to suggest. Do not delete any Docker volumes while the problem is open.
+      options:
+        - A new installation without data
+        - There is a backup
+        - There is no backup
+        - I do not know
+    validations:
+      required: true
+  - type: textarea
+    id: machine
+    attributes:
+      label: The machine
+      description: Operating system, memory, and the versions that `docker version` and `docker compose version` show.
+      placeholder: |
+        Ubuntu 24.04, 16 GB of memory
+        Docker Engine ...
+        Docker Compose ...
+  - type: textarea
+    id: network
+    attributes:
+      label: Proxy, network and services of your own
+      description: |
+        Whatever applies: a proxy of your own in front of Beehive, HTTPS and who provides the certificate, a proxy needed for internet access during the build, or your own database, queue or storage. Name the settings you changed in `.env`, without secrets and with host names replaced.
+      placeholder: |
+        nginx with HTTPS in front
+        WEB_URL=https://beehive.example.com, SITE_ADDRESS=:80
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the [existing issues](https://github.com/leoliu5550/beehive/issues?q=is%3Aissue), and removed everything secret or personal.
+          required: true

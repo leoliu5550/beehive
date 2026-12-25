@@ -1,0 +1,65 @@
+name: Translation or wording
+description: A text in Beehive is wrong, unclear or not translated
+title: "[translation]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One issue can hold several texts of the same language. If you would rather change them yourself, see [how translations work](https://github.com/leoliu5550/beehive/blob/main/CONTRIBUTING.md#contributing-to-language-support).
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - English (en)
+        - Français (fr)
+        - Español (es)
+        - 日本語 (ja)
+        - 简体中文 (zh-CN)
+        - 繁體中文 (zh-TW)
+        - Русский (ru)
+        - Italian (it)
+        - Čeština (cs)
+        - Slovenčina (sk)
+        - Deutsch (de)
+        - Українська (ua)
+        - Polski (pl)
+        - 한국어 (ko)
+        - Português Brasil (pt-BR)
+        - Indonesian (id)
+        - Română (ro)
+        - Tiếng việt (vi-VN)
+        - Türkçe (tr-TR)
+        - ქართული (ka-ge)
+        - Nederlands (nl)
+        - Български (bg)
+    validations:
+      required: true
+  - type: textarea
+    id: place
+    attributes:
+      label: Where is the text?
+      description: The page, dialog or email, and what you did to see it. If you add a screenshot, remove names, mail addresses and anything internal from it.
+      placeholder: Project settings, Members, the dialog for adding somebody
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text
+      description: Exactly as Beehive shows it, so that it can be found.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: Better text
+      description: If you are not sure, say what is wrong or unclear about the current one.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why is it better?
+      description: For example a wrong meaning, a term that is called something else on another page, or a tone that does not fit.

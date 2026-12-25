@@ -1,0 +1,51 @@
+name: Feature request
+description: Something you need to do that Beehive does not help with yet
+title: "[feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start with the problem: it can often be solved in more than one way. Everyone can read this issue, so leave out names, mail addresses and anything internal to your company, also in screenshots.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is the problem?
+      description: What are you trying to do, what do you do today instead, and what does that cost you?
+      placeholder: |
+        Every Monday I have to ...
+        Beehive does not show ..., so I ...
+    validations:
+      required: true
+  - type: textarea
+    id: people
+    attributes:
+      label: Who has it, and how often?
+      description: For example project leads, platform admins, guests or whoever runs the server; every day or once a year.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What do you propose?
+      description: How it could work, and where in Beehive. A sketch or an example from another tool helps. Leave it empty if you have no idea yet.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What else did you consider?
+      description: Other ways to solve it, or what you tried, and why that is not enough.
+  - type: textarea
+    id: done
+    attributes:
+      label: How would you see that it is done?
+      description: What somebody can do then that they cannot do now.
+      placeholder: |
+        - A project lead can ...
+        - A guest still cannot ...
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the [existing issues](https://github.com/leoliu5550/beehive/issues?q=is%3Aissue) for this feature.
+          required: true
