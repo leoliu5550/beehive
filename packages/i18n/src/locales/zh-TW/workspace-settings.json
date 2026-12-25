@@ -162,7 +162,7 @@
       },
       "roles": {
         "title": "角色",
-        "description": "設定公司內各角色在專案工作之外可以做哪些事。專案主持和系統工程師在各專案中指定。",
+        "description": "設定公司內各角色在專案工作之外可以做哪些事。專案經理和系統工程師在各專案中指定。",
         "log_description": "誰變更了角色，或把角色指派給誰。",
         "name": "名稱",
         "rights_label": "此角色可以做的事",
@@ -173,11 +173,11 @@
           },
           "projects_join": {
             "title": "自行加入任何專案",
-            "description": "不需要邀請即可加入專案，系統會通知該專案的專案主持。"
+            "description": "不需要邀請即可加入專案，系統會通知該專案的專案經理。"
           },
           "projects_create": {
             "title": "建立專案",
-            "description": "建立新專案；在自己參加的專案中，可以指定專案主持、封存與還原專案。"
+            "description": "建立新專案；在自己參加的專案中，可以指定專案經理、封存與還原專案。"
           },
           "team_overview": {
             "title": "查看所有人的工時",
@@ -247,10 +247,10 @@
           "FAILED": "無法完成同步，請稍後再試。",
           "FROM_DIRECTORY": "此人員由 AD 群組管理，請在 AD 中變更。",
           "NO_ADMIN": "平台管理員的群組中沒有任何人，這樣就沒有人能管理平台。請選擇有成員的群組。",
-          "NO_LEAD_GROUP": "請至少為專案主持選擇一個群組。",
+          "NO_LEAD_GROUP": "請至少為專案經理選擇一個群組。",
           "GROUP_NOT_FOUND": "在 AD 中找不到這些群組：{groups}",
           "role_has_groups": "有 AD 群組使用此角色，請先從該角色移除群組。",
-          "NO_LEAD_PERSON": "這些群組裡沒有人，專案會沒有主持人。請先在 AD 把人加進群組。"
+          "NO_LEAD_PERSON": "這些群組裡沒有人，專案會沒有專案經理。請先在 AD 把人加進群組。"
         },
         "skipped": {
           "title": "未納入的人員",
@@ -263,7 +263,7 @@
           "you_removed": "您自己也會被移除，因為您的帳號不在任何已選的群組中。",
           "nobody_removed": "沒有人會被移除。",
           "removed": "將從工作區移除",
-          "leads": "此人主持的專案：{projects}",
+          "leads": "此人擔任專案經理的專案：{projects}",
           "project_removed": "將離開專案 {project}",
           "changed": "角色將變更",
           "from_to": "從「{from}」改為「{to}」",

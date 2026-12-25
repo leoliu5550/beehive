@@ -130,15 +130,15 @@
       "not_joined": {
         "title": "您還沒有加入任何專案",
         "directory": "加入哪些專案由公司的 AD 群組決定，請聯絡平台管理員。",
-        "ask": "請專案主持將您加入專案。",
-        "create_or_ask": "您可以建立專案，或請專案主持將您加入專案。",
+        "ask": "請專案經理將您加入專案。",
+        "create_or_ask": "您可以建立專案，或請專案經理將您加入專案。",
         "open_overview": "前往專案總覽"
       }
     },
     "card": {
       "joined": "已加入",
       "archived": "已封存",
-      "no_lead": "無專案主持"
+      "no_lead": "沒有專案經理"
     },
     "join": {
       "description": "您要加入專案「{name}」嗎？",
