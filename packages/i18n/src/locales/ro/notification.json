@@ -54,6 +54,7 @@
         "select_time": "Selectați ora",
         "no_available_time": "Nicio oră disponibilă pentru această dată"
       }
-    }
+    },
+    "joined_project": "{actor} s-a alăturat proiectului {project}"
   }
 }

@@ -155,19 +155,28 @@ class TestRights:
         booking = book(plan.a)
 
         assert client.get(bookings_url(plan.a)).status_code == read
-        availability(client, plan.a, expected=200 if write else 403)
+        availability(client, plan.a, expected=read)
         assert post(client, plan.a, title="Tester").status_code == (201 if write else 403)
         assert patch(client, booking, note="x").status_code == (200 if write else 403)
         assert client.delete(bookings_url(plan.a, booking.id)).status_code == (204 if write else 403)
         assert ResourceBooking.objects.count() == 1
 
     @pytest.mark.parametrize("path", ["overview/?from=2027-01-04&to=2027-01-10", "me/"])
-    @pytest.mark.parametrize("role, expected", [(20, (200, 200)), (15, (403, 200)), (5, (403, 403)), (0, (403, 403))])
-    def test_workspace_endpoints(self, plan, path, role, expected):
+    @pytest.mark.parametrize(
+        "role, project_role, expected",
+        [
+            (20, None, (200, 200)),
+            (15, 20, (200, 200)),
+            (15, 15, (403, 200)),
+            (15, None, (403, 200)),
+            (5, None, (403, 403)),
+            (0, None, (403, 403)),
+        ],
+    )
+    def test_workspace_endpoints(self, plan, path, role, project_role, expected):
         user = person(plan.workspace, role=role)
-        if role == 15:
-            # Being in charge of a project does not give the overview
-            join(plan.a, user, 20)
+        if project_role:
+            join(plan.a, user, project_role)
         response = client_for(user).get(f"/api/workspaces/{plan.slug}/bookings/{path}")
         assert response.status_code == expected[path == "me/"]
 
@@ -354,11 +363,19 @@ class TestConflicts:
         assert_nothing_of_b_but_its_name(filled, plan, theirs)
 
     def test_the_lead_is_the_manager(self, plan):
-        plan.b.project_lead = person(plan.workspace, "Huang")
+        huang = person(plan.workspace, "Huang")
+        plan.b.project_lead = huang
         plan.b.save()
         book(plan.b, plan.wang)
-        conflict = post(plan.as_pm_a, plan.a, plan.wang).data["conflicts"][0]
-        assert conflict["taken_by"][0]["managers"] == ["Huang"]
+
+        def managers():
+            conflict = post(plan.as_pm_a, plan.a, plan.wang).data["conflicts"][0]
+            return conflict["taken_by"][0]["managers"]
+
+        # Named, but does not lead
+        assert managers() == ["Lin"]
+        join(plan.b, huang, 20)
+        assert managers() == ["Huang"]
 
     def test_part_of_a_day(self, plan):
         assert post(plan.as_pm_b, plan.b, plan.wang, hours_per_day=4).status_code == 201
@@ -602,7 +619,8 @@ class TestOverview:
             ("Case A", "AAA"),
             ("Case B", "BBB"),
         ]
-        assert set(data["projects"][0]) == {"id", "name", "identifier", "logo_props"}
+        assert set(data["projects"][0]) == {"id", "name", "identifier", "logo_props", "is_other"}
+        assert data["scope"] == "all"
         members = {row["member_id"]: row for row in data["members"]}
         # Everybody, also those without a booking
         assert set(members) == {str(user.id) for user in (create_user, plan.pm_a, plan.pm_b, plan.wang)}

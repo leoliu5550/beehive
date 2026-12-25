@@ -505,7 +505,7 @@ def bot(db):
 @pytest.fixture
 def mapping(project, workspace, bot):
     connection = GitlabConnection.objects.create(
-        workspace=workspace,
+        project=project,
         url="https://gitlab.example.com",
         token=encrypt_data("glpat-secret"),
         gitlab_user_id=TOKEN_USER["id"],

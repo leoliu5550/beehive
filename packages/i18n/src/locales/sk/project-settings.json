@@ -6,7 +6,8 @@
       "delete_project": {
         "title": "Zmazať projekt",
         "confirm_description": "Naozaj chcete zmazať projekt {projectName}? Všetky údaje v tomto projekte budú natrvalo odstránené. Túto akciu nemožno vrátiť späť.",
-        "success_message": "Projekt bol úspešne zmazaný."
+        "success_message": "Projekt bol úspešne zmazaný.",
+        "description": "Projekt a celý jeho obsah budú natrvalo odstránené. Túto akciu nie je možné vrátiť späť."
       },
       "toast": {
         "success": "Projekt aktualizovaný"
@@ -14,13 +15,36 @@
       "confirm_project_name_label": "Ak chcete pokračovať, zadajte názov projektu.",
       "leave_project": {
         "confirm_description": "Naozaj chcete opustiť projekt {projectName}? Pracovné položky, ktoré sú s vami spojené, prestanú byť dostupné."
+      },
+      "archive_project": {
+        "description": "Projekt zmizne z bočného panela, ale zostane na stránke projektov medzi archivovanými. Dá sa kedykoľvek obnoviť.",
+        "title": "Archivovať {project}?",
+        "content": "Projekt sa archivuje aj s pracovnými položkami, cyklami, modulmi a stránkami a jeho pracovné položky sa prestanú zobrazovať vo vyhľadávaní. Vedúci projektu ho môže obnoviť.",
+        "success": "Projekt {project} bol archivovaný.",
+        "error": "Projekt sa nepodarilo archivovať"
+      },
+      "restore_project": {
+        "title": "Obnoviť {project}?",
+        "content": "Projekt bude opäť aktívny a viditeľný pre všetkých členov.",
+        "success": "Projekt {project} bol obnovený. Nájdete ho medzi svojimi projektmi.",
+        "error": "Projekt sa nepodarilo obnoviť"
       }
     },
     "members": {
       "invite_members": {
         "title": "Pozvať členov",
         "sub_heading": "Pozvite členov do projektu."
-      }
+      },
+      "last_lead": "Projekt musí mať vždy vedúceho. Najprv určte iného vedúceho projektu.",
+      "last_lead_of": "Bez tejto osoby by tieto projekty nemali vedúceho: {projects}. Najprv v nich určte iného vedúceho.",
+      "defaults": {
+        "lead_description": "Vybraná osoba sa stane vedúcim projektu a môže spravovať členov a nastavenia projektu.",
+        "assignee": "Predvolená priradená osoba",
+        "assignee_description": "Nové pracovné položky bez priradenej osoby dostane táto osoba.",
+        "guest_access": "Hostia vidia všetky pracovné položky",
+        "guest_access_description": "Hostia vidia všetky pracovné položky tohto projektu, nielen tie, ktoré vytvorili."
+      },
+      "choose_member": "Vyberte člena"
     },
     "states": {
       "heading": "Stavy",
@@ -195,13 +219,11 @@
       "description": "Udržiavajte pracovné položky tohto projektu a issues v GitLabe synchronizované oboma smermi.",
       "no_connection": {
         "title": "GitLab zatiaľ nie je pripojený",
-        "admin_description": "Najprv pripojte GitLab v nastaveniach pracovného priestoru a potom vyberte, s čím sa má tento projekt synchronizovať.",
-        "member_description": "Požiadajte správcu pracovného priestoru, aby pripojil GitLab v nastaveniach pracovného priestoru.",
-        "action": "Otvoriť nastavenia pracovného priestoru"
+        "description": "GitLab tu pripája systémový inžinier tohto projektu. Ak ho projekt ešte nemá, požiadajte správcu platformy alebo riaditeľa, aby ho určil na stránke členov."
       },
       "not_linked": {
         "title": "Tento projekt ešte nie je prepojený s GitLabom",
-        "description": "Požiadajte správcu pracovného priestoru, aby vybral projekt alebo skupinu v GitLabe."
+        "description": "Systémový inžinier tohto projektu musí ešte vybrať projekt alebo skupinu v GitLabe."
       },
       "load_error": "Nastavenia GitLabu sa nepodarilo načítať.",
       "source_type": {
@@ -218,8 +240,7 @@
         "group_placeholder": "Vyberte skupinu GitLabu",
         "search": "Hľadať v GitLabe",
         "searching": "Vyhľadáva sa…",
-        "error": "V GitLabe sa nepodarilo vyhľadávať.",
-        "admin_only": "S čím sa tento projekt synchronizuje, určuje správca pracovného priestoru."
+        "error": "V GitLabe sa nepodarilo vyhľadávať."
       },
       "default_project": {
         "label": "Predvolený projekt GitLabu",
@@ -229,8 +250,7 @@
       },
       "confidential": {
         "label": "Zahrnúť dôverné issues",
-        "description": "Všetci členovia tohto projektu Beehive uvidia dôverné issues a interné poznámky.",
-        "admin_only": "Zapnúť to môže iba správca pracovného priestoru."
+        "description": "Všetci členovia tohto projektu Beehive uvidia dôverné issues a interné poznámky."
       },
       "new_items": {
         "label": "Predvolene synchronizovať nové pracovné položky",
@@ -287,9 +307,45 @@
         "skip": "Preskočiť",
         "link": "Prepojiť s GitLabom",
         "connect_title": "Pripojiť GitLab?",
-        "connect_description": "Pripojte svoj server GitLab, aby sa pracovné položky projektu {project} a issues z GitLabu synchronizovali. Môžete to urobiť aj neskôr v nastaveniach pracovného priestoru.",
-        "ask_admin": "Ak chcete tento projekt prepojiť s GitLabom, obráťte sa na správcu pracovného priestoru."
-      }
-    }
+        "connect_description": "Pripojte svoj server GitLab, aby sa pracovné položky projektu {project} a issues z GitLabu synchronizovali. Môžete to urobiť aj neskôr v nastaveniach projektu.",
+        "name_engineer": "Ak chcete tento projekt synchronizovať s GitLabom, určte systémového inžiniera na stránke členov v nastaveniach projektu."
+      },
+      "who_can_change": "Tieto nastavenia môže zmeniť iba správca platformy alebo systémový inžinier tohto projektu.",
+      "on": "Zapnuté",
+      "off": "Vypnuté",
+      "connection": {
+        "url_label": "URL adresa GitLabu",
+        "url_invalid": "Zadajte URL adresu začínajúcu http:// alebo https://.",
+        "token_label": "Prístupový token",
+        "token_description": "Odporúčame prístupový token skupiny, vytvorený v skupine GitLabu tohto projektu s rozsahom api a rolou Maintainer. Beehive potom vidí iba túto skupinu.",
+        "token_keep": "Ponechajte prázdne, ak chcete zachovať súčasný token.",
+        "token_required": "Prístupový token je povinný.",
+        "token_required_for_url": "Ak chcete zmeniť URL adresu, zadajte prístupový token znova.",
+        "connect": "Pripojiť",
+        "connected_as": "Pripojené ako {username}",
+        "edit": "Upraviť pripojenie",
+        "load_error": "Pripojenie ku GitLabu sa nepodarilo načítať.",
+        "toast": {
+          "connected": "GitLab bol pripojený",
+          "updated": "Pripojenie ku GitLabu bolo aktualizované",
+          "save_error": "Pripojenie ku GitLabu sa nepodarilo uložiť",
+          "disconnected": "GitLab bol odpojený",
+          "disconnect_error": "GitLab sa nepodarilo odpojiť"
+        },
+        "disconnect": {
+          "button": "Odpojiť",
+          "title": "Odpojiť GitLab?",
+          "description": "Synchronizácia sa v tomto projekte zastaví. Pracovné položky aj issues v GitLabe zostanú zachované. Po opätovnom pripojení spustite synchronizáciu znova.",
+          "loading": "Odpája sa"
+        },
+        "connected_with": {
+          "group": "Pripojené prístupovým tokenom skupiny",
+          "project": "Pripojené prístupovým tokenom projektu"
+        }
+      },
+      "log_description": "Kto zmenil pripojenie ku GitLabu alebo mapovanie tohto projektu."
+    },
+    "title": "Nastavenia projektu",
+    "back": "Späť na projekt"
   }
 }

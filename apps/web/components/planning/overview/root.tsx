@@ -10,7 +10,6 @@ import { observer } from "mobx-react";
 import { Button } from "@makeplane/propel/components/button";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { ComboboxField } from "@makeplane/propel/components/combobox-field";
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Loader } from "@plane/blocks/skeleton";
 import { useTranslation } from "@plane/i18n";
@@ -32,7 +31,7 @@ import { BookingDialog } from "../booking-dialog";
 import { BookingsDialog } from "../bookings-dialog";
 import { PlanningLoadError } from "../load-error";
 import { usePersonName } from "../person-name";
-import { getProjectColor } from "../project-colors";
+import { getProjectColor, OTHER_PROJECT_COLOR } from "../project-colors";
 import { PlanningToolbar } from "../toolbar";
 import type { TBookingTarget } from "../use-booking-form";
 import { usePlanningFormat } from "../use-planning-format";
@@ -50,7 +49,7 @@ type Props = {
   workspaceSlug: string;
 };
 
-/** Who works on which project, who is full and who is free, over all projects. */
+/** Who works on which project, who is full and who is free, over all projects or those of the user. */
 export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props: Props) {
   const { workspaceSlug } = props;
   // states
@@ -63,32 +62,40 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
   // plane hooks
   const { t } = useTranslation();
   // store hooks
-  const { allowPermissions } = useUserPermissions();
+  const { canOpenTeamOverview, getProjectAbilities } = useUserPermissions();
   const { data: userProfile } = useUserProfile();
   // hooks
   const format = usePlanningFormat();
   const getPersonName = usePersonName();
   // derived values
   const today = toPlainDate(new Date());
-  const isWorkspaceAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   const columns = getOverviewColumns(scale, anchor, userProfile?.start_of_the_week ?? 1);
   const range: TPlanningColumn = { from: columns[0].from, to: columns[columns.length - 1].to };
   const chosenProjectId = projectId === ALL ? null : projectId;
   // data
-  const { data, error, mutate } = usePlanningOverview(workspaceSlug, range, chosenProjectId, isWorkspaceAdmin);
+  const { data, error, mutate } = usePlanningOverview(
+    workspaceSlug,
+    range,
+    chosenProjectId,
+    canOpenTeamOverview(workspaceSlug)
+  );
 
   const projects = data?.projects ?? [];
   const projectIndex = new Map(projects.map((project, index) => [project.id, index]));
   const getProject = (id: string) => {
     const index = projectIndex.get(id) ?? 0;
-    return { name: projects[index]?.name ?? "", color: getProjectColor(index) };
+    const project = projects[index];
+    return { name: project?.name ?? "", color: project?.is_other ? OTHER_PROJECT_COLOR : getProjectColor(index) };
   };
+  const ownProjects = projects.filter((project) => !project.is_other);
+  const canEdit = (id: string) => getProjectAbilities(workspaceSlug, id).canManageBookings;
+  const editableProjects = ownProjects.filter(({ id }) => canEdit(id));
   const people = (data?.members ?? []).map((member) => ({
     member,
     load: getLoad(member.days, range.from, range.to, data?.daily_limit ?? 0),
   }));
   const shownPeople = status === ALL ? people : people.filter(({ load }) => load.status === status);
-  const openPositions = projects
+  const openPositions = ownProjects
     .map((project) => ({
       project,
       bookings: (data?.open_positions ?? []).filter(
@@ -109,7 +116,7 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
     setOpened(null);
     setTarget({
       mode: "create",
-      projectId: forProjectId ?? chosenProjectId,
+      projectId: forProjectId ?? (chosenProjectId && canEdit(chosenProjectId) ? chosenProjectId : null),
       memberId,
       range: column ?? getDefaultRange(range.from <= today && today <= range.to ? today : range.from),
     });
@@ -131,6 +138,7 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
         return { name, dot: color.dot };
       },
       onChange: handleChange,
+      canChange: (booking: TResourceBooking) => !booking.is_other && canEdit(booking.project_id),
       onClose: () => setOpened(null),
     };
 
@@ -142,7 +150,7 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
           bookings={(data?.open_positions ?? []).filter(
             (booking) => booking.project_id === opened.projectId && isVisible(booking)
           )}
-          onAdd={() => openCreate(null, opened.projectId, opened.column)}
+          onAdd={canEdit(opened.projectId) ? () => openCreate(null, opened.projectId, opened.column) : undefined}
         />
       );
 
@@ -153,7 +161,7 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
         {...shared}
         title={getPersonName(member.member_id)}
         bookings={member.bookings.filter(isVisible)}
-        onAdd={() => openCreate(member.member_id, null, opened.column)}
+        onAdd={editableProjects.length > 0 ? () => openCreate(member.member_id, null, opened.column) : undefined}
       >
         {!opened.column && (
           <ProjectShares workspaceSlug={workspaceSlug} member={member} range={range} getProject={getProject} />
@@ -220,7 +228,7 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
             aria-label={t("planning.form.project")}
             size="md"
             width="fit"
-            items={[{ id: ALL, name: t("planning.overview.all_projects") }, ...projects]}
+            items={[{ id: ALL, name: t("planning.overview.all_projects") }, ...ownProjects]}
             getItemValue={(project) => project.id}
             getItemLabel={(project) => project.name}
             value={projectId}
@@ -229,22 +237,28 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
             empty={t("common.search.no_matching_results")}
           />
         </div>
-        <Button
-          variant="primary"
-          size="md"
-          stretch="auto"
-          label={t("planning.add")}
-          onClick={() => openCreate(null, null)}
-          disabled={!data}
-        />
+        {editableProjects.length > 0 && (
+          <Button
+            variant="primary"
+            size="md"
+            stretch="auto"
+            label={t("planning.add")}
+            onClick={() => openCreate(null, null)}
+          />
+        )}
       </PlanningToolbar>
+      {data?.scope === "joined" && (
+        <p className="border-b border-subtle px-page-x py-2 text-body-xs-regular text-secondary">
+          {t("planning.overview.scope_joined")}
+        </p>
+      )}
       {renderContent()}
       {renderOpened()}
       {target && (
         <BookingDialog
           workspaceSlug={workspaceSlug}
           target={target}
-          projects={projects}
+          projects={editableProjects}
           onClose={() => setTarget(null)}
         />
       )}

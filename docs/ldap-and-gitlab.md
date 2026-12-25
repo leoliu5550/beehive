@@ -23,7 +23,7 @@ If nobody can sign in, `docker compose logs api` shows the cause; the sign-in pa
 
 ## GitLab issue sync
 
-Connect a workspace to GitLab in its settings, then a project in the project's settings. A GitLab server with a public address needs nothing in `apps/api/.env`. For one on a private network:
+Each project has its own connection to GitLab, with its own token. A system engineer of the project or a platform admin sets it up in the project's settings. A GitLab server with a public address needs nothing in `apps/api/.env`. For one on a private network:
 
 ```bash
 GITLAB_ALLOWED_HOSTS='gitlab.example.local'

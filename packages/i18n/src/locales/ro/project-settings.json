@@ -6,7 +6,8 @@
       "delete_project": {
         "title": "Șterge proiectul",
         "confirm_description": "Ești sigur că vrei să ștergi proiectul {projectName}? Toate datele din acest proiect vor fi eliminate definitiv. Această acțiune nu poate fi anulată.",
-        "success_message": "Proiectul a fost șters cu succes."
+        "success_message": "Proiectul a fost șters cu succes.",
+        "description": "Proiectul și tot conținutul său sunt șterse definitiv. Această acțiune nu poate fi anulată."
       },
       "toast": {
         "success": "Proiect actualizat cu succes"
@@ -14,13 +15,36 @@
       "confirm_project_name_label": "Introdu numele proiectului pentru a continua.",
       "leave_project": {
         "confirm_description": "Ești sigur că vrei să părăsești proiectul {projectName}? Activitățile asociate cu tine nu vor mai fi accesibile."
+      },
+      "archive_project": {
+        "description": "Proiectul dispare din bara laterală, dar rămâne pe pagina proiectelor, printre cele arhivate. Poate fi restaurat oricând.",
+        "title": "Arhivați {project}?",
+        "content": "Proiectul este arhivat împreună cu activitățile, ciclurile, modulele și paginile sale, iar activitățile nu mai apar în căutare. Un responsabil de proiect îl poate restaura.",
+        "success": "{project} a fost arhivat.",
+        "error": "Proiectul nu a putut fi arhivat"
+      },
+      "restore_project": {
+        "title": "Restaurați {project}?",
+        "content": "Proiectul redevine activ și vizibil pentru toți membrii săi.",
+        "success": "{project} a fost restaurat. Îl găsiți în proiectele dvs.",
+        "error": "Proiectul nu a putut fi restaurat"
       }
     },
     "members": {
       "invite_members": {
         "title": "Invită membri",
         "sub_heading": "Invită membri să lucreze la proiectul tău."
-      }
+      },
+      "last_lead": "Un proiect are întotdeauna nevoie de un responsabil. Numiți mai întâi altă persoană responsabilă de proiect.",
+      "last_lead_of": "Fără această persoană, aceste proiecte ar rămâne fără responsabil: {projects}. Numiți mai întâi altă persoană responsabilă.",
+      "defaults": {
+        "lead_description": "Persoana aleasă devine responsabil de proiect și poate gestiona membrii și setările proiectului.",
+        "assignee": "Persoana atribuită implicit",
+        "assignee_description": "Activitățile noi fără persoană atribuită îi revin acestei persoane.",
+        "guest_access": "Invitații văd toate activitățile",
+        "guest_access_description": "Invitații văd toate activitățile acestui proiect, nu doar pe cele create de ei."
+      },
+      "choose_member": "Alegeți un membru"
     },
     "states": {
       "heading": "Stări",
@@ -195,13 +219,11 @@
       "description": "Păstrați activitățile acestui proiect și tichetele GitLab sincronizate, în ambele sensuri.",
       "no_connection": {
         "title": "GitLab nu este conectat încă",
-        "admin_description": "Conectați mai întâi GitLab în setările spațiului de lucru, apoi alegeți cu ce se sincronizează acest proiect.",
-        "member_description": "Cereți unui administrator al spațiului de lucru să conecteze GitLab în setările spațiului de lucru.",
-        "action": "Deschide setările spațiului de lucru"
+        "description": "Inginerul de sistem al acestui proiect conectează GitLab aici. Dacă proiectul nu are încă unul, cereți unui administrator al platformei sau unui director să îl aleagă în pagina membrilor."
       },
       "not_linked": {
         "title": "Acest proiect nu este încă asociat cu GitLab",
-        "description": "Cereți unui administrator al spațiului de lucru să aleagă proiectul sau grupul GitLab."
+        "description": "Inginerul de sistem al acestui proiect trebuie încă să aleagă proiectul sau grupul GitLab."
       },
       "load_error": "Setările GitLab nu au putut fi încărcate.",
       "source_type": {
@@ -218,8 +240,7 @@
         "group_placeholder": "Alegeți un grup GitLab",
         "search": "Căutare în GitLab",
         "searching": "Se caută…",
-        "error": "Căutarea în GitLab nu a reușit.",
-        "admin_only": "Un administrator al spațiului de lucru alege cu ce se sincronizează acest proiect."
+        "error": "Căutarea în GitLab nu a reușit."
       },
       "default_project": {
         "label": "Proiect GitLab implicit",
@@ -229,8 +250,7 @@
       },
       "confidential": {
         "label": "Include tichetele confidențiale",
-        "description": "Toți membrii acestui proiect Beehive vor vedea tichetele confidențiale și notele interne.",
-        "admin_only": "Doar un administrator al spațiului de lucru poate activa această opțiune."
+        "description": "Toți membrii acestui proiect Beehive vor vedea tichetele confidențiale și notele interne."
       },
       "new_items": {
         "label": "Sincronizează implicit activitățile noi",
@@ -287,9 +307,45 @@
         "skip": "Omite",
         "link": "Asociază cu GitLab",
         "connect_title": "Conectați GitLab?",
-        "connect_description": "Conectați serverul dumneavoastră GitLab pentru a sincroniza activitățile din {project} cu tichetele GitLab. Puteți face acest lucru și mai târziu, în setările spațiului de lucru.",
-        "ask_admin": "Pentru a asocia acest proiect cu GitLab, adresați-vă unui administrator al spațiului de lucru."
-      }
-    }
+        "connect_description": "Conectați serverul dumneavoastră GitLab pentru a sincroniza activitățile din {project} cu tichetele GitLab. Puteți face acest lucru și mai târziu, în setările proiectului.",
+        "name_engineer": "Pentru a sincroniza acest proiect cu GitLab, alegeți un inginer de sistem în pagina membrilor din setările proiectului."
+      },
+      "who_can_change": "Doar un administrator al platformei sau un inginer de sistem al acestui proiect poate modifica aceste setări.",
+      "on": "Activat",
+      "off": "Dezactivat",
+      "connection": {
+        "url_label": "URL GitLab",
+        "url_invalid": "Introduceți un URL care începe cu http:// sau https://.",
+        "token_label": "Token de acces",
+        "token_description": "Recomandăm un token de acces de grup, creat în grupul GitLab al acestui proiect cu domeniul api și rolul Maintainer. Astfel, Beehive vede doar acel grup.",
+        "token_keep": "Lăsați necompletat pentru a păstra tokenul actual.",
+        "token_required": "Tokenul de acces este obligatoriu.",
+        "token_required_for_url": "Introduceți din nou tokenul de acces pentru a schimba URL-ul.",
+        "connect": "Conectează",
+        "connected_as": "Conectat ca {username}",
+        "edit": "Editează conexiunea",
+        "load_error": "Conexiunea GitLab nu a putut fi încărcată.",
+        "toast": {
+          "connected": "GitLab a fost conectat",
+          "updated": "Conexiunea GitLab a fost actualizată",
+          "save_error": "Conexiunea GitLab nu a putut fi salvată",
+          "disconnected": "GitLab a fost deconectat",
+          "disconnect_error": "GitLab nu a putut fi deconectat"
+        },
+        "disconnect": {
+          "button": "Deconectează",
+          "title": "Deconectați GitLab?",
+          "description": "Sincronizarea se oprește în acest proiect. Activitățile și tichetele GitLab sunt păstrate. După reconectare, porniți din nou sincronizarea.",
+          "loading": "Se deconectează"
+        },
+        "connected_with": {
+          "group": "Conectat cu un token de acces de grup",
+          "project": "Conectat cu un token de acces de proiect"
+        }
+      },
+      "log_description": "Cine a modificat conexiunea GitLab sau corespondența acestui proiect."
+    },
+    "title": "Setările proiectului",
+    "back": "Înapoi la proiect"
   }
 }

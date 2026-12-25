@@ -5,7 +5,13 @@
  */
 
 import type { IconGlyph } from "@makeplane/propel/components/icon";
-import { BuildingOutline, ExportOutline, Gitlab, MembersOutline, WebhooksOutline } from "@makeplane/propel/icons";
+import {
+  BuildingOutline,
+  ExportOutline,
+  MembersOutline,
+  ShieldOutline,
+  WebhooksOutline,
+} from "@makeplane/propel/icons";
 // plane imports
 import type { ISvgIcons } from "@plane/blocks/icons";
 import type { TWorkspaceSettingsTabs } from "@plane/types";
@@ -13,7 +19,7 @@ import type { TWorkspaceSettingsTabs } from "@plane/types";
 export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph | React.FC<ISvgIcons>> = {
   general: BuildingOutline,
   members: MembersOutline,
+  roles: ShieldOutline,
   export: ExportOutline,
   webhooks: WebhooksOutline,
-  gitlab: Gitlab,
 };

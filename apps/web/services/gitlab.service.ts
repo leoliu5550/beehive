@@ -26,48 +26,63 @@ export class GitlabService extends APIService {
     super(API_BASE_URL);
   }
 
-  async getConnection(workspaceSlug: string): Promise<TGitlabConnection | null> {
-    return this.get(`/api/workspaces/${workspaceSlug}/gitlab/connection/`)
+  async getConnection(workspaceSlug: string, projectId: string): Promise<TGitlabConnection | null> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab/connection/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;
       });
   }
 
-  async createConnection(workspaceSlug: string, data: TGitlabConnectionPayload): Promise<TGitlabConnection> {
-    return this.post(`/api/workspaces/${workspaceSlug}/gitlab/connection/`, data)
+  async createConnection(
+    workspaceSlug: string,
+    projectId: string,
+    data: TGitlabConnectionPayload
+  ): Promise<TGitlabConnection> {
+    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab/connection/`, data)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;
       });
   }
 
-  async updateConnection(workspaceSlug: string, data: Partial<TGitlabConnectionPayload>): Promise<TGitlabConnection> {
-    return this.patch(`/api/workspaces/${workspaceSlug}/gitlab/connection/`, data)
+  async updateConnection(
+    workspaceSlug: string,
+    projectId: string,
+    data: Partial<TGitlabConnectionPayload>
+  ): Promise<TGitlabConnection> {
+    return this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab/connection/`, data)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;
       });
   }
 
-  async deleteConnection(workspaceSlug: string): Promise<void> {
-    return this.delete(`/api/workspaces/${workspaceSlug}/gitlab/connection/`)
+  async deleteConnection(workspaceSlug: string, projectId: string): Promise<void> {
+    return this.delete(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab/connection/`)
       .then(() => undefined)
       .catch((error) => {
         throw error?.response?.data || error;
       });
   }
 
-  async searchSources(workspaceSlug: string, type: TGitlabSourceType, search: string): Promise<TGitlabSource[]> {
-    return this.get(`/api/workspaces/${workspaceSlug}/gitlab/sources/`, { params: { type, search } })
+  async searchSources(
+    workspaceSlug: string,
+    projectId: string,
+    type: TGitlabSourceType,
+    search: string
+  ): Promise<TGitlabSource[]> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab/sources/`, {
+      params: { type, search },
+    })
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;
       });
   }
 
-  async getGroupProjects(workspaceSlug: string, groupId: number): Promise<TGitlabSource[]> {
-    return this.get(`/api/workspaces/${workspaceSlug}/gitlab/groups/${groupId}/projects/`)
+  async getGroupProjects(workspaceSlug: string, projectId: string, groupId: number): Promise<TGitlabSource[]> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/gitlab/groups/${groupId}/projects/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;

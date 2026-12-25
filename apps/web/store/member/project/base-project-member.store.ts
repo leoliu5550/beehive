@@ -81,6 +81,12 @@ export interface IBaseProjectMemberStore {
     userId: string,
     role: EUserProjectRoles
   ) => Promise<TProjectMembership>;
+  updateSystemEngineer: (
+    workspaceSlug: string,
+    projectId: string,
+    userId: string,
+    isSystemEngineer: boolean
+  ) => Promise<void>;
   removeMemberFromProject: (workspaceSlug: string, projectId: string, userId: string) => Promise<void>;
 }
 
@@ -120,6 +126,7 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
       updateProjectUserProperties: action,
       bulkAddMembersToProject: action,
       updateMemberRole: action,
+      updateSystemEngineer: action,
       removeMemberFromProject: action,
     });
     // root store
@@ -221,6 +228,7 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
       id: projectMember.id,
       role: projectMember.role,
       original_role: projectMember.original_role,
+      is_system_engineer: projectMember.is_system_engineer,
       member: {
         ...userDetails,
         joining_date: projectMember.created_at ?? undefined,
@@ -274,6 +282,7 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
       id: projectMember.id,
       role: projectMember.role,
       original_role: projectMember.original_role,
+      is_system_engineer: projectMember.is_system_engineer,
       member: {
         ...userDetails,
         joining_date: projectMember.created_at ?? undefined,
@@ -326,9 +335,14 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
       this.projectRoot.projectMap[projectId].members = this.projectRoot.projectMap?.[projectId]?.members?.concat(
         data.members.map((m) => m.member_id)
       );
+      this.refreshProject(workspaceSlug, projectId);
 
       return response;
     });
+
+  /** The project itself says who leads it and whether the user is its system engineer, which the members decide. */
+  private refreshProject = (workspaceSlug: string, projectId: string) =>
+    void this.projectRoot.fetchProjectDetails(workspaceSlug, projectId).catch(() => undefined);
 
   /**
    * @description Returns the role to use when updating a project member
@@ -377,6 +391,11 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
           role,
         }
       );
+      // a guest is no system engineer any more
+      runInAction(() => {
+        set(this.projectMemberMap, [projectId, userId, "is_system_engineer"], response.is_system_engineer);
+      });
+      this.refreshProject(workspaceSlug, projectId);
       return response;
     } catch (error) {
       // revert back to original members in case of error
@@ -398,6 +417,24 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
       });
       throw error;
     }
+  };
+
+  /** Makes a member system engineer of the project, or takes that away. The role stays as it is. */
+  updateSystemEngineer = async (
+    workspaceSlug: string,
+    projectId: string,
+    userId: string,
+    isSystemEngineer: boolean
+  ): Promise<void> => {
+    const membership = this.getProjectMembershipByUserId(userId, projectId);
+    if (!membership?.id) throw new Error("Member not found");
+    const response = await this.projectMemberService.updateProjectMember(workspaceSlug, projectId, membership.id, {
+      is_system_engineer: isSystemEngineer,
+    });
+    runInAction(() => {
+      set(this.projectMemberMap, [projectId, userId, "is_system_engineer"], response.is_system_engineer);
+    });
+    this.refreshProject(workspaceSlug, projectId);
   };
 
   /**
@@ -435,6 +472,7 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
       runInAction(() => {
         this.processMemberRemoval(projectId, userId);
       });
+      this.refreshProject(workspaceSlug, projectId);
     });
   };
 

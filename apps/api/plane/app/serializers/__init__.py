@@ -149,6 +149,8 @@ from .gitlab import (
     GitlabWorkItemSyncWriteSerializer,
 )
 
+from .workspace_role import WorkspaceChangeSerializer, WorkspaceRoleSerializer
+
 from .resource_booking import (
     BookingPatternSerializer,
     ResourceBookingSerializer,

@@ -38,7 +38,8 @@
       "no_match": "Nessuno corrisponde a questo filtro",
       "more": "Altri {count}",
       "shares": "Quota di ogni progetto",
-      "work_items": "Mostra elementi di lavoro"
+      "work_items": "Mostra elementi di lavoro",
+      "scope_joined": "Vede le persone dei progetti che dirige o di cui è ingegnere di sistema. Dei loro altri progetti si vedono solo il nome e le ore."
     },
     "projects": {
       "load_error": "Impossibile caricare la panoramica dei progetti.",
@@ -80,7 +81,7 @@
       "book_anyway": "Prenota comunque",
       "conflict_title": "{name} non ha abbastanza tempo",
       "conflict_description": "Il tempo non basta per {count, plural, one {# giorno} many {# giorni} other {# giorni}}. Scelga altri giorni, meno ore o un’altra persona.",
-      "conflict_admin": "In qualità di amministratore dello spazio di lavoro, può prenotare oltre il limite giornaliero.",
+      "conflict_admin": "Può comunque superare il limite giornaliero.",
       "conflict_day": "{day}: {taken} h occupate da {projects}, {free} h rimanenti",
       "conflict_limit": "{day}: {requested} h richieste, {free} h rimanenti",
       "more_days": "{count, plural, one {# altro giorno} many {# altri giorni} other {# altri giorni}}"
@@ -105,6 +106,7 @@
       "save_error": "Impossibile salvare le ore pianificate",
       "deleted": "Ore pianificate eliminate",
       "delete_error": "Impossibile eliminare le ore pianificate"
-    }
+    },
+    "other_project": "Non partecipa a questo progetto, quindi sono visibili solo le ore."
   }
 }

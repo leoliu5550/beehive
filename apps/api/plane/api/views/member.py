@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Django imports
+from django.db import transaction
+
 # Third Party imports
 from rest_framework.response import Response
 from rest_framework import status
@@ -21,7 +24,9 @@ from plane.api.serializers import (
 )
 from plane.api.serializers.user import is_workspace_guest
 from plane.db.models import User, Workspace, WorkspaceMember, Project, ProjectMember
-from plane.utils.permissions import ProjectMemberPermission, WorkSpaceAdminPermission, ProjectAdminPermission
+from plane.utils.permissions import ProjectMemberPermission, WorkSpaceAdminPermission
+from plane.app.permissions import ProjectLeadPermission
+from plane.utils.workspace_roles import check_lead_change, leave_project, lock_memberships
 from plane.utils.openapi import (
     WORKSPACE_SLUG_PARAMETER,
     PROJECT_ID_PARAMETER,
@@ -116,7 +121,7 @@ class ProjectMemberListCreateAPIEndpoint(BaseAPIView):
     def get_permissions(self):
         if self.request.method == "GET":
             return [ProjectMemberPermission()]
-        return [ProjectAdminPermission()]
+        return [ProjectLeadPermission()]
 
     @extend_schema(
         operation_id="get_project_members",
@@ -172,9 +177,13 @@ class ProjectMemberListCreateAPIEndpoint(BaseAPIView):
         responses={201: OpenApiResponse(description="Project member created", response=ProjectMemberSerializer)},
         request=OpenApiRequest(request=ProjectMemberSerializer),
     )
+    @transaction.atomic
     def post(self, request, slug, project_id):
+        workspace = lock_memberships(slug=slug)
         serializer = ProjectMemberSerializer(data=request.data, context={"slug": slug})
         serializer.is_valid(raise_exception=True)
+        values = serializer.validated_data
+        check_lead_change(request.user, workspace, project_id, values["member"].id, None, values.get("role"))
         serializer.save(project_id=project_id)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
@@ -225,7 +234,9 @@ class ProjectMemberDetailAPIEndpoint(ProjectMemberListCreateAPIEndpoint):
         responses={200: OpenApiResponse(description="Project member updated", response=ProjectMemberSerializer)},
         request=OpenApiRequest(request=ProjectMemberSerializer),
     )
+    @transaction.atomic
     def patch(self, request, slug, project_id, pk):
+        workspace = lock_memberships(slug=slug)
         project_member = ProjectMember.objects.get(project_id=project_id, workspace__slug=slug, pk=pk)
         # A partial update may omit `member`, so check the existing target's workspace membership here.
         if not WorkspaceMember.objects.filter(
@@ -234,6 +245,15 @@ class ProjectMemberDetailAPIEndpoint(ProjectMemberListCreateAPIEndpoint):
             return Response({"member": ["Member not found in workspace"]}, status=status.HTTP_400_BAD_REQUEST)
         serializer = ProjectMemberSerializer(project_member, data=request.data, partial=True, context={"slug": slug})
         serializer.is_valid(raise_exception=True)
+        member = serializer.validated_data.get("member", project_member.member)
+        role = serializer.validated_data.get("role", project_member.role)
+        if member != project_member.member:
+            # The row is given to somebody else, who is no system engineer by that
+            project_member.is_system_engineer = False
+            check_lead_change(request.user, workspace, project_id, project_member.member_id, project_member.role, None)
+            check_lead_change(request.user, workspace, project_id, member.id, None, role)
+        else:
+            check_lead_change(request.user, workspace, project_id, member.id, project_member.role, role)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -247,8 +267,17 @@ class ProjectMemberDetailAPIEndpoint(ProjectMemberListCreateAPIEndpoint):
     )
     def delete(self, request, slug, project_id, pk):
         project_member = ProjectMember.objects.get(project_id=project_id, workspace__slug=slug, pk=pk)
-        project_member.is_active = False
-        project_member.save()
+        if project_member.member_id == request.user.id:
+            leave_project(project_member, request.user)
+        else:
+            with transaction.atomic():
+                workspace = lock_memberships(slug=slug)
+                project_member.refresh_from_db()
+                check_lead_change(
+                    request.user, workspace, project_id, project_member.member_id, project_member.role, None
+                )
+                project_member.is_active = False
+                project_member.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

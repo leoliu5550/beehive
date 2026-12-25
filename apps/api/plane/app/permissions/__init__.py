@@ -13,7 +13,8 @@ from .workspace import (
 )
 from .project import (
     ProjectBasePermission,
-    ProjectArchiveUnarchivePermission,
+    ProjectSettingsPermission,
+    ProjectLeadPermission,
     ProjectEntityPermission,
     ProjectMemberPermission,
     ProjectLitePermission,
@@ -27,5 +28,21 @@ from .base import (
     visible_issue_q,
     visible_relation_prefetches,
     ROLE,
+)
+from .rights import (
+    Right,
+    allow_in_project,
+    can_change_lead_only,
+    can_name_leads,
+    can_read_gitlab,
+    can_run_gitlab,
+    can_run_project,
+    can_set_up_gitlab,
+    engineer_memberships,
+    has_right,
+    is_platform_admin,
+    project_role,
+    rights_of,
+    rights_of_member,
 )
 from .page import ProjectPagePermission

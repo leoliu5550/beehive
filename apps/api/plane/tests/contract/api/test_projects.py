@@ -105,8 +105,8 @@ class TestProjectListCreateAPIEndpoint:
         assert State.objects.filter(project=project).count() == 5
 
     @pytest.mark.django_db
-    def test_create_project_with_guest_lead_keeps_guest_role(self, api_key_client, workspace, other_workspace_member):
-        """A workspace guest named as project lead joins as a project guest, not an admin."""
+    def test_create_project_with_guest_lead_is_refused(self, api_key_client, workspace, other_workspace_member):
+        """A workspace guest cannot lead a project."""
         WorkspaceMember.objects.filter(workspace=workspace, member=other_workspace_member).update(role=5)
 
         response = api_key_client.post(
@@ -115,8 +115,9 @@ class TestProjectListCreateAPIEndpoint:
             format="json",
         )
 
-        assert response.status_code == status.HTTP_201_CREATED, f"Got {response.status_code}: {response.data!r}"
-        assert ProjectMember.objects.get(project_id=response.data["id"], member=other_workspace_member).role == 5
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "project_lead" in response.data
+        assert not Project.objects.filter(name="Guest Lead Project").exists()
 
     @pytest.mark.django_db
     def test_create_project_rejects_deactivated_lead(self, api_key_client, workspace, other_workspace_member):

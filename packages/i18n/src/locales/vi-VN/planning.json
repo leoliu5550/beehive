@@ -38,7 +38,8 @@
       "no_match": "Không có ai khớp với bộ lọc này",
       "more": "Thêm {count}",
       "shares": "Tỷ lệ của từng dự án",
-      "work_items": "Hiển thị mục công việc"
+      "work_items": "Hiển thị mục công việc",
+      "scope_joined": "Bạn đang xem những người trong các dự án mình phụ trách hoặc làm kỹ sư hệ thống. Với các dự án khác của họ, chỉ hiển thị tên và số giờ."
     },
     "projects": {
       "load_error": "Không thể tải tổng quan dự án.",
@@ -80,7 +81,7 @@
       "book_anyway": "Vẫn đặt",
       "conflict_title": "{name} không có đủ thời gian",
       "conflict_description": "Không đủ thời gian trong {count, plural, other {# ngày}}. Hãy chọn ngày khác, ít giờ hơn hoặc người khác.",
-      "conflict_admin": "Là quản trị viên không gian làm việc, bạn vẫn có thể đặt vượt giới hạn hằng ngày.",
+      "conflict_admin": "Bạn vẫn có thể lên kế hoạch vượt giới hạn mỗi ngày.",
       "conflict_day": "{day}: {projects} chiếm {taken} giờ, còn {free} giờ",
       "conflict_limit": "{day}: cần {requested} giờ, còn {free} giờ",
       "more_days": "{count, plural, other {thêm # ngày}}"
@@ -105,6 +106,7 @@
       "save_error": "Không thể lưu giờ theo kế hoạch",
       "deleted": "Đã xóa giờ theo kế hoạch",
       "delete_error": "Không thể xóa giờ theo kế hoạch"
-    }
+    },
+    "other_project": "Bạn không tham gia dự án này nên chỉ hiển thị số giờ."
   }
 }

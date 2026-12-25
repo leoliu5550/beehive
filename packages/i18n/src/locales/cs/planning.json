@@ -38,7 +38,8 @@
       "no_match": "Tomuto filtru nikdo neodpovídá",
       "more": "Další: {count}",
       "shares": "Podíl jednotlivých projektů",
-      "work_items": "Zobrazit pracovní položky"
+      "work_items": "Zobrazit pracovní položky",
+      "scope_joined": "Vidíte lidi z projektů, které vedete nebo ve kterých jste systémovým inženýrem. U jejich ostatních projektů je vidět jen název a hodiny."
     },
     "projects": {
       "load_error": "Přehled projektů se nepodařilo načíst.",
@@ -80,7 +81,7 @@
       "book_anyway": "Přesto rezervovat",
       "conflict_title": "{name} nemá dost času",
       "conflict_description": "Čas nestačí v {count, plural, one {# dni} few {# dnech} many {# dne} other {# dnech}}. Vyberte jiné dny, méně hodin nebo jinou osobu.",
-      "conflict_admin": "Jako správce pracovního prostoru můžete denní limit přesto překročit.",
+      "conflict_admin": "Přesto můžete denní limit překročit.",
       "conflict_day": "{day}: {taken} h zabírá {projects}, zbývá {free} h",
       "conflict_limit": "{day}: požadováno {requested} h, zbývá {free} h",
       "more_days": "{count, plural, one {ještě # den} few {ještě # dny} many {ještě # dne} other {ještě # dní}}"
@@ -105,6 +106,7 @@
       "save_error": "Naplánované hodiny se nepodařilo uložit",
       "deleted": "Naplánované hodiny smazány",
       "delete_error": "Naplánované hodiny se nepodařilo smazat"
-    }
+    },
+    "other_project": "Tohoto projektu se neúčastníte, proto jsou zobrazeny jen hodiny."
   }
 }

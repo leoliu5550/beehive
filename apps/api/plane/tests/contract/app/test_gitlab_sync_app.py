@@ -62,8 +62,8 @@ def project(workspace, create_user):
 
 
 @pytest.fixture
-def connection_url(workspace):
-    return f"/api/workspaces/{workspace.slug}/gitlab/connection/"
+def connection_url(workspace, project):
+    return f"/api/workspaces/{workspace.slug}/projects/{project.id}/gitlab/connection/"
 
 
 @pytest.fixture
@@ -89,12 +89,12 @@ def mapping(session_client, connection, mapping_url, sync_task):
 GROUP_MAPPING = {"source_type": "group", "source_id": 7, "default_gitlab_project_id": 100}
 
 
-def client_for(workspace=None, workspace_role=None, project=None, project_role=None):
+def client_for(workspace=None, workspace_role=None, project=None, project_role=None, is_engineer=False):
     user = UserFactory()
     if workspace_role:
         WorkspaceMember.objects.create(workspace=workspace, member=user, role=workspace_role)
     if project_role:
-        ProjectMember.objects.create(project=project, member=user, role=project_role)
+        ProjectMember.objects.create(project=project, member=user, role=project_role, is_system_engineer=is_engineer)
     client = APIClient()
     client.force_authenticate(user=user)
     return client
@@ -215,13 +215,25 @@ class TestConnection:
         assert session_client.post(connection_url, data, format="json").status_code == 201
         assert session_client.get(mapping_url).content == b"null"
 
-    @pytest.mark.parametrize("role, get, write", [(20, 200, 400), (15, 200, 403), (5, 403, 403), (None, 403, 403)])
-    def test_permissions(self, gitlab, connection_url, workspace, role, get, write):
-        client = client_for(workspace, role)
+    @pytest.mark.parametrize(
+        "role, project_role, is_engineer, get, write",
+        [
+            (20, None, False, 200, 400),
+            (15, 15, True, 200, 400),
+            (15, 20, True, 200, 400),
+            (15, 20, False, 200, 403),
+            (15, 15, False, 200, 403),
+            (5, 5, False, 403, 403),
+            (15, None, False, 403, 403),
+            (None, None, False, 403, 403),
+        ],
+    )
+    def test_permissions(self, gitlab, connection_url, workspace, project, role, project_role, is_engineer, get, write):
+        client = client_for(workspace, role, project, project_role, is_engineer)
         assert client.get(connection_url).status_code == get
         assert client.post(connection_url, {}, format="json").status_code == write
-        assert client.patch(connection_url, {}, format="json").status_code == (404 if role == 20 else 403)
-        assert client.delete(connection_url).status_code == (204 if role == 20 else 403)
+        assert client.patch(connection_url, {}, format="json").status_code == (404 if write == 400 else 403)
+        assert client.delete(connection_url).status_code == (204 if write == 400 else 403)
 
     def test_signed_out(self, api_client, connection_url):
         assert api_client.get(connection_url).status_code == 401
@@ -229,8 +241,8 @@ class TestConnection:
 
 class TestSources:
     @pytest.fixture
-    def urls(self, workspace):
-        base = f"/api/workspaces/{workspace.slug}/gitlab"
+    def urls(self, workspace, project):
+        base = f"/api/workspaces/{workspace.slug}/projects/{project.id}/gitlab"
         return [f"{base}/sources/?type=project&search=ap", f"{base}/groups/7/projects/"]
 
     def test_lists(self, session_client, gitlab, connection, urls):
@@ -241,13 +253,15 @@ class TestSources:
         assert [project["id"] for project in projects.data] == [100, 200]
         gitlab.projects.assert_called_once_with("group", 7)
 
-    def test_groups(self, session_client, gitlab, connection, workspace):
+    def test_groups(self, session_client, gitlab, connection, workspace, project):
         gitlab.search_sources.return_value = [GROUP]
-        response = session_client.get(f"/api/workspaces/{workspace.slug}/gitlab/sources/?type=group")
+        response = session_client.get(
+            f"/api/workspaces/{workspace.slug}/projects/{project.id}/gitlab/sources/?type=group"
+        )
         assert response.data == [{"id": 7, "name": "Group", "full_path": "group", "web_url": f"{URL}/groups/group"}]
 
-    def test_invalid(self, session_client, workspace, urls, gitlab):
-        assert session_client.get(f"/api/workspaces/{workspace.slug}/gitlab/sources/").status_code == 400
+    def test_invalid(self, session_client, urls, gitlab):
+        assert session_client.get(urls[0].split("?")[0]).status_code == 400
         assert session_client.get(urls[0]).status_code == 400
 
     @pytest.mark.parametrize(
@@ -255,30 +269,20 @@ class TestSources:
         [(20, None, 200), (15, 20, 403), (15, 15, 403), (15, None, 403), (None, None, 403)],
     )
     def test_permissions(self, gitlab, connection, workspace, project, urls, workspace_role, project_role, expected):
-        """The token sees the groups of all projects, so a project admin may not look through them"""
+        """Not even those who lead the project look through what the token sees"""
         client = client_for(workspace, workspace_role, project, project_role)
         assert [client.get(url).status_code for url in urls] == [expected, expected]
         assert gitlab.search_sources.called is gitlab.projects.called is (expected == 200)
 
-    def test_a_project_admin_gets_the_projects_of_their_own_group(self, workspace, project, mapping, urls):
+    def test_a_project_admin_does_not_get_the_projects_of_their_own_group(self, workspace, project, mapping, urls):
         client = client_for(workspace, 15, project, 20)
-        response = client.get(urls[1])
-        assert [found["id"] for found in response.data] == [100, 200]
-        assert client.get(urls[0]).status_code == 403
-        assert client.get(f"/api/workspaces/{workspace.slug}/gitlab/groups/8/projects/").status_code == 403
-        # Neither the members of the project nor the admins of other projects
-        assert client_for(workspace, 15, project, 15).get(urls[1]).status_code == 403
-        other = Project.objects.create(name="Other", identifier="OTH", workspace=workspace)
-        assert client_for(workspace, 15, other, 20).get(urls[1]).status_code == 403
-        # The source is a project that has the number of the group
-        GitlabProjectSync.objects.update(source_type="project")
-        assert client.get(urls[1]).status_code == 403
+        assert [client.get(url).status_code for url in urls] == [403, 403]
 
-    @pytest.mark.parametrize("model", [ProjectMember, WorkspaceMember])
-    def test_a_project_admin_who_left(self, workspace, project, mapping, urls, model):
-        client = client_for(workspace, 15, project, 20)
-        model.objects.exclude(member=workspace.owner).update(is_active=False)
-        assert client.get(urls[1]).status_code == 403
+    def test_the_system_engineer(self, workspace, project, connection, urls):
+        client = client_for(workspace, 15, project, 15, is_engineer=True)
+        assert [client.get(url).status_code for url in urls] == [200, 200]
+        WorkspaceMember.objects.exclude(member=workspace.owner).update(is_active=False)
+        assert [client.get(url).status_code for url in urls] == [403, 403]
 
     def test_admin_of_a_project_elsewhere(self, connection, urls):
         other = Workspace.objects.create(name="Other", slug="other", owner=UserFactory())
@@ -370,13 +374,13 @@ class TestMapping:
     def test_run_without_a_mapping(self, session_client, mapping_url):
         assert session_client.post(f"{mapping_url}run/").status_code == 404
 
-    @pytest.mark.parametrize("role, get, write", [(20, 200, 200), (15, 200, 403), (5, 403, 403), (None, 403, 403)])
+    @pytest.mark.parametrize("role, get, write", [(20, 200, 403), (15, 200, 403), (5, 403, 403), (None, 403, 403)])
     def test_permissions(self, workspace, project, mapping, mapping_url, sync_task, role, get, write):
         client = client_for(workspace, 15, project, role)
         assert client.get(mapping_url).status_code == get
         assert client.put(mapping_url, GROUP_MAPPING, format="json").status_code == write
         assert client.post(f"{mapping_url}run/").status_code == (202 if role == 20 else 403)
-        assert client.delete(mapping_url).status_code == (204 if role == 20 else 403)
+        assert client.delete(mapping_url).status_code == 403
 
     @pytest.mark.parametrize(
         "source",
@@ -407,8 +411,19 @@ class TestMapping:
         admin = client_for(workspace, 20, project, 15)
         assert admin.put(mapping_url, GROUP_MAPPING, format="json").status_code == 200
 
-    def test_a_project_admin_can_change_the_other_options(self, workspace, project, mapping, mapping_url, sync_task):
+    @pytest.mark.parametrize("change", [{"default_gitlab_project_id": 200}, {"is_active": False}])
+    def test_a_project_admin_cannot_change_the_other_options(
+        self, workspace, project, mapping, mapping_url, sync_task, change
+    ):
         client = client_for(workspace, 15, project, 20)
+        assert client.put(mapping_url, {**GROUP_MAPPING, **change}, format="json").status_code == 403
+        assert client.delete(mapping_url).status_code == 403
+        mapping.refresh_from_db()
+        assert (mapping.default_gitlab_project_id, mapping.is_active) == (100, True)
+        assert client.post(f"{mapping_url}run/").status_code == 202
+
+    def test_the_system_engineer_can_change_them(self, workspace, project, mapping, mapping_url, sync_task):
+        client = client_for(workspace, 15, project, 15, is_engineer=True)
         changed = {**GROUP_MAPPING, "default_gitlab_project_id": 200, "is_active": False}
         assert client.put(mapping_url, changed, format="json").status_code == 200
         mapping.refresh_from_db()
@@ -419,33 +434,15 @@ class TestMapping:
         assert client.delete(mapping_url).status_code == 204
         assert client.put(mapping_url, GROUP_MAPPING, format="json").data["is_active"] is True
 
-    def test_a_project_admin_can_only_switch_confidential_off(
-        self, session_client, workspace, project, mapping, mapping_url, sync_task
+    @pytest.mark.parametrize("is_on", [True, False])
+    def test_a_project_admin_cannot_switch_confidential(
+        self, workspace, project, mapping, mapping_url, sync_task, is_on
     ):
+        GitlabProjectSync.objects.update(include_confidential=is_on)
         client = client_for(workspace, 15, project, 20)
-        confidential = {**GROUP_MAPPING, "include_confidential": True}
-        assert client.put(mapping_url, confidential, format="json").status_code == 403
-        assert GitlabProjectSync.objects.get().include_confidential is False
-        assert session_client.put(mapping_url, confidential, format="json").status_code == 200
-        # It is on, so they can change other options without switching it off
-        assert client.put(mapping_url, confidential, format="json").status_code == 200
-        assert client.put(mapping_url, GROUP_MAPPING, format="json").data["include_confidential"] is False
-        assert client.put(mapping_url, confidential, format="json").status_code == 403
-
-    def test_the_source_changed_while_a_project_admin_saved(
-        self, gitlab, workspace, project, mapping, mapping_url, sync_task
-    ):
-        """They would have put back what a workspace admin had just taken from them"""
-
-        def change_the_source(source_type, source_id):
-            GitlabProjectSync.objects.update(source_id=8, source_path="new")
-            return GROUP
-
-        gitlab.source.side_effect = change_the_source
-        client = client_for(workspace, 15, project, 20)
-        assert client.put(mapping_url, GROUP_MAPPING, format="json").status_code == 403
-        mapping.refresh_from_db()
-        assert (mapping.source_id, mapping.source_path) == (8, "new")
+        changed = {**GROUP_MAPPING, "include_confidential": not is_on}
+        assert client.put(mapping_url, changed, format="json").status_code == 403
+        assert GitlabProjectSync.objects.get().include_confidential is is_on
 
     def test_another_workspaces_project(self, session_client, mapping, workspace, sync_task):
         """Neither through the project's own workspace nor through one's own"""
@@ -465,14 +462,14 @@ class TestMapping:
         assert GitlabProjectSync.objects.get().is_active is True
 
 
-def test_the_token_is_never_returned(session_client, mapping, connection_url, mapping_url, workspace):
+def test_the_token_is_never_returned(session_client, mapping, connection_url, mapping_url, workspace, project):
     stored = GitlabConnection.objects.get().token
     responses = [
         session_client.get(connection_url),
         session_client.patch(connection_url, {"token": TOKEN}, format="json"),
         session_client.get(mapping_url),
         session_client.put(mapping_url, GROUP_MAPPING, format="json"),
-        session_client.get(f"/api/workspaces/{workspace.slug}/gitlab/sources/?type=project"),
+        session_client.get(f"/api/workspaces/{workspace.slug}/projects/{project.id}/gitlab/sources/?type=project"),
     ]
     for response in responses:
         assert response.status_code == 200

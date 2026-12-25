@@ -6,7 +6,8 @@
       "delete_project": {
         "title": "Projeyi sil",
         "confirm_description": "{projectName} projesini silmek istediğinizden emin misiniz? Bu projedeki tüm veriler kalıcı olarak kaldırılacak. Bu işlem geri alınamaz.",
-        "success_message": "Proje başarıyla silindi."
+        "success_message": "Proje başarıyla silindi.",
+        "description": "Proje ve içindeki her şey kalıcı olarak silinir. Bu işlem geri alınamaz."
       },
       "toast": {
         "success": "Proje başarıyla güncellendi"
@@ -14,13 +15,36 @@
       "confirm_project_name_label": "Devam etmek için proje adını yazın.",
       "leave_project": {
         "confirm_description": "{projectName} projesinden ayrılmak istediğinizden emin misiniz? Sizinle ilişkili iş öğelerine artık erişilemeyecek."
+      },
+      "archive_project": {
+        "description": "Proje kenar çubuğundan kalkar, ancak projeler sayfasında arşivlenmiş projeler arasında kalır. İstenildiği zaman geri yüklenebilir.",
+        "title": "{project} arşivlensin mi?",
+        "content": "Proje; iş öğeleri, döngüleri, modülleri ve sayfalarıyla birlikte arşivlenir ve iş öğeleri artık aramada görünmez. Bir proje lideri projeyi geri yükleyebilir.",
+        "success": "{project} arşivlendi.",
+        "error": "Proje arşivlenemedi"
+      },
+      "restore_project": {
+        "title": "{project} geri yüklensin mi?",
+        "content": "Proje yeniden etkin olur ve tüm üyelerine görünür.",
+        "success": "{project} geri yüklendi. Projelerinizde bulabilirsiniz.",
+        "error": "Proje geri yüklenemedi"
       }
     },
     "members": {
       "invite_members": {
         "title": "Üyeleri davet et",
         "sub_heading": "Projenizde çalışmaları için üyeleri davet edin."
-      }
+      },
+      "last_lead": "Bir projenin her zaman bir lideri olmalıdır. Önce başka birini proje lideri yapın.",
+      "last_lead_of": "Bu kişi olmazsa şu projelerin lideri kalmaz: {projects}. Önce bu projelerde başka birini proje lideri yapın.",
+      "defaults": {
+        "lead_description": "Seçilen kişi proje lideri olur ve üyeleri ile proje ayarlarını yönetebilir.",
+        "assignee": "Varsayılan atanan kişi",
+        "assignee_description": "Atanan kişisi olmayan yeni iş öğeleri bu kişiye atanır.",
+        "guest_access": "Misafirler tüm iş öğelerini görür",
+        "guest_access_description": "Misafirler yalnızca kendi oluşturduklarını değil, bu projenin tüm iş öğelerini görür."
+      },
+      "choose_member": "Üye seçin"
     },
     "states": {
       "heading": "Durumlar",
@@ -195,13 +219,11 @@
       "description": "Bu projenin iş öğelerini ve GitLab konularını iki yönlü olarak eşitleyin.",
       "no_connection": {
         "title": "GitLab henüz bağlı değil",
-        "admin_description": "Önce çalışma alanı ayarlarında GitLab'ı bağlayın, ardından bu projenin neyle eşitleneceğini seçin.",
-        "member_description": "Bir çalışma alanı yöneticisinden çalışma alanı ayarlarında GitLab'ı bağlamasını isteyin.",
-        "action": "Çalışma alanı ayarlarını aç"
+        "description": "GitLab'ı burada bu projenin sistem mühendisi bağlar. Projede henüz yoksa bir platform yöneticisinden veya direktörden üyeler sayfasında birini belirlemesini isteyin."
       },
       "not_linked": {
         "title": "Bu proje henüz GitLab'a bağlı değil",
-        "description": "Bir çalışma alanı yöneticisinden GitLab projesini veya grubunu seçmesini isteyin."
+        "description": "Bu projenin sistem mühendisi GitLab projesini veya grubunu henüz seçmedi."
       },
       "load_error": "GitLab ayarları yüklenemedi.",
       "source_type": {
@@ -218,8 +240,7 @@
         "group_placeholder": "Bir GitLab grubu seçin",
         "search": "GitLab'da ara",
         "searching": "Aranıyor…",
-        "error": "GitLab'da arama yapılamadı.",
-        "admin_only": "Bu projenin neyle eşitleneceğini bir çalışma alanı yöneticisi seçer."
+        "error": "GitLab'da arama yapılamadı."
       },
       "default_project": {
         "label": "Varsayılan GitLab projesi",
@@ -229,8 +250,7 @@
       },
       "confidential": {
         "label": "Gizli konuları dahil et",
-        "description": "Bu Beehive projesinin tüm üyeleri gizli konuları ve dahili notları görür.",
-        "admin_only": "Bunu yalnızca bir çalışma alanı yöneticisi açabilir."
+        "description": "Bu Beehive projesinin tüm üyeleri gizli konuları ve dahili notları görür."
       },
       "new_items": {
         "label": "Yeni iş öğelerini varsayılan olarak eşitle",
@@ -287,9 +307,45 @@
         "skip": "Atla",
         "link": "GitLab'a bağla",
         "connect_title": "GitLab bağlansın mı?",
-        "connect_description": "{project} projesinin iş öğelerini GitLab konularıyla eşitlemek için GitLab sunucunuzu bağlayın. Bunu daha sonra çalışma alanı ayarlarında da yapabilirsiniz.",
-        "ask_admin": "Bu projeyi GitLab'a bağlamak için bir çalışma alanı yöneticisine başvurun."
-      }
-    }
+        "connect_description": "{project} projesinin iş öğelerini GitLab konularıyla eşitlemek için GitLab sunucunuzu bağlayın. Bunu daha sonra proje ayarlarında da yapabilirsiniz.",
+        "name_engineer": "Bu projeyi GitLab ile eşitlemek için proje ayarlarındaki üyeler sayfasında bir sistem mühendisi belirleyin."
+      },
+      "who_can_change": "Bu ayarları yalnızca bir platform yöneticisi veya bu projenin sistem mühendisi değiştirebilir.",
+      "on": "Açık",
+      "off": "Kapalı",
+      "connection": {
+        "url_label": "GitLab URL'si",
+        "url_invalid": "http:// veya https:// ile başlayan bir URL girin.",
+        "token_label": "Erişim tokenı",
+        "token_description": "Bu projenin GitLab grubunda api kapsamı ve Maintainer rolüyle oluşturulan bir grup erişim tokenı öneririz. Böylece Beehive yalnızca o grubu görür.",
+        "token_keep": "Mevcut tokenı korumak için boş bırakın.",
+        "token_required": "Erişim tokenı gereklidir.",
+        "token_required_for_url": "URL'yi değiştirmek için erişim tokenını yeniden girin.",
+        "connect": "Bağla",
+        "connected_as": "{username} olarak bağlandı",
+        "edit": "Bağlantıyı düzenle",
+        "load_error": "GitLab bağlantısı yüklenemedi.",
+        "toast": {
+          "connected": "GitLab bağlandı",
+          "updated": "GitLab bağlantısı güncellendi",
+          "save_error": "GitLab bağlantısı kaydedilemedi",
+          "disconnected": "GitLab bağlantısı kesildi",
+          "disconnect_error": "GitLab bağlantısı kesilemedi"
+        },
+        "disconnect": {
+          "button": "Bağlantıyı kes",
+          "title": "GitLab bağlantısı kesilsin mi?",
+          "description": "Bu projede eşitleme durur. İş öğeleri ve GitLab konuları korunur. Yeniden bağlandıktan sonra eşitlemeyi tekrar başlatın.",
+          "loading": "Bağlantı kesiliyor"
+        },
+        "connected_with": {
+          "group": "Grup erişim tokenı ile bağlandı",
+          "project": "Proje erişim tokenı ile bağlandı"
+        }
+      },
+      "log_description": "GitLab bağlantısını veya bu projenin eşlemesini kimin değiştirdiği."
+    },
+    "title": "Proje ayarları",
+    "back": "Projeye dön"
   }
 }

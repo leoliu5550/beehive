@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import { sortBy } from "lodash-es";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
@@ -44,15 +45,14 @@ export const WorkspaceMembersList = observer(function WorkspaceMembersList(props
     },
   } = useMember();
   const { t } = useTranslation();
-  // fetching workspace invitations
   useSWR(
-    workspaceSlug ? `WORKSPACE_MEMBERS_AND_MEMBER_INVITATIONS_${workspaceSlug.toString()}` : null,
-    workspaceSlug
-      ? async () => {
-          await fetchWorkspaceMemberInvitations(workspaceSlug.toString());
-          await fetchWorkspaceMembers(workspaceSlug.toString());
-        }
-      : null
+    workspaceSlug ? `WORKSPACE_MEMBERS_${workspaceSlug.toString()}` : null,
+    workspaceSlug ? () => fetchWorkspaceMembers(workspaceSlug.toString()) : null
+  );
+  // only a platform admin may see who is invited
+  useSWR(
+    workspaceSlug && isAdmin ? `WORKSPACE_MEMBER_INVITATIONS_${workspaceSlug.toString()}` : null,
+    workspaceSlug && isAdmin ? () => fetchWorkspaceMemberInvitations(workspaceSlug.toString()) : null
   );
 
   if (!workspaceMemberIds && !workspaceMemberInvitationIds) return <MembersSettingsLoader />;
@@ -61,19 +61,17 @@ export const WorkspaceMembersList = observer(function WorkspaceMembersList(props
   const filteredMemberIds = workspaceSlug ? getFilteredWorkspaceMemberIds(workspaceSlug.toString()) : [];
   const searchedMemberIds = searchQuery ? getSearchedWorkspaceMemberIds(searchQuery) : filteredMemberIds;
   const searchedInvitationsIds = getSearchedWorkspaceInvitationIds(searchQuery);
-  const memberDetails = searchedMemberIds
-    ?.map((memberId) => getWorkspaceMemberDetails(memberId))
-    .sort((a, b) => {
-      if (a?.is_active && !b?.is_active) return -1;
-      if (!a?.is_active && b?.is_active) return 1;
-      return 0;
-    });
+  // those who left go last
+  const memberDetails = sortBy(
+    searchedMemberIds?.map((memberId) => getWorkspaceMemberDetails(memberId)),
+    (member) => !member?.is_active
+  );
 
   return (
     <>
       <div className="flex min-h-[50vh] grow flex-col overflow-hidden">
-        {searchedMemberIds?.length !== 0 && <WorkspaceMembersListItem memberDetails={memberDetails ?? []} />}
-        {searchedInvitationsIds?.length === 0 && searchedMemberIds?.length === 0 && (
+        {searchedMemberIds?.length !== 0 && <WorkspaceMembersListItem memberDetails={memberDetails} />}
+        {!searchedInvitationsIds?.length && searchedMemberIds?.length === 0 && (
           <EmptyStateCompact
             assetKey="search-compact"
             title={t("no_matching_members")}

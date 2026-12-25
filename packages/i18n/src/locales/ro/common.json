@@ -560,8 +560,11 @@
       "description": "Poate citi, scrie, edita și șterge entități în proiecte, cicluri și module"
     },
     "admin": {
-      "title": "Administrator",
-      "description": "Toate permisiunile setate pe adevărat în cadrul workspace-ului."
+      "title": "Administrator al platformei",
+      "description": "Gestionează setările, persoanele și rolurile și se poate alătura oricărui proiect."
+    },
+    "director": {
+      "title": "Director"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "Abonat"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "Invitat"
+    },
+    "member": {
+      "title": "Membru al proiectului"
+    },
+    "admin": {
+      "title": "Responsabil de proiect"
+    },
+    "system_engineer": {
+      "title": "Inginer de sistem",
+      "description": "Poate configura GitLab pentru acest proiect"
     }
   }
 }

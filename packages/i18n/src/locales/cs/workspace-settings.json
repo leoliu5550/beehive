@@ -57,7 +57,17 @@
         },
         "leave_input_label": "Pro pokračování zadejte název tohoto pracovního prostoru.",
         "description": "Spravujte přístup k tomuto pracovnímu prostoru.",
-        "leave_title": "Opustit pracovní prostor?"
+        "leave_title": "Opustit pracovní prostor?",
+        "role_error": "Roli se nepodařilo změnit",
+        "last_admin": "Vždy musí existovat správce platformy. Nejprve určete jinou osobu.",
+        "make_admin": {
+          "title": "Udělat z uživatele {name} správce platformy?",
+          "description": "Správce platformy spravuje nastavení, lidi a role. Může se připojit k libovolnému projektu a projekty mazat."
+        },
+        "remove_admin": {
+          "title": "Odebrat uživateli {name} správu platformy?",
+          "description": "{name} získá roli {role} a nebude již moci spravovat platformu."
+        }
       },
       "exports": {
         "heading": "Exporty",
@@ -148,34 +158,99 @@
         "expired": "Vypršelo",
         "not_used_yet": "Zatím nepoužito"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "Připojte svůj server GitLab, aby projekty mohly synchronizovat pracovní položky s issues v GitLabu.",
-        "url_label": "URL adresa GitLabu",
-        "url_invalid": "Zadejte URL adresu začínající http:// nebo https://.",
-        "token_label": "Přístupový token",
-        "token_description": "Token potřebuje rozsah api a roli Maintainer v každém projektu GitLabu, který chcete synchronizovat.",
-        "token_keep": "Ponechte prázdné, chcete-li zachovat současný token.",
-        "token_required": "Přístupový token je povinný.",
-        "token_required_for_url": "Chcete-li změnit URL adresu, zadejte přístupový token znovu.",
-        "connect": "Připojit",
-        "connected_as": "Připojeno jako {username}",
-        "edit": "Upravit připojení",
-        "load_error": "Připojení ke GitLabu se nepodařilo načíst.",
-        "toast": {
-          "connected": "GitLab byl připojen",
-          "updated": "Připojení ke GitLabu bylo aktualizováno",
-          "save_error": "Připojení ke GitLabu se nepodařilo uložit",
-          "disconnected": "GitLab byl odpojen",
-          "disconnect_error": "GitLab se nepodařilo odpojit"
+      "roles": {
+        "title": "Role",
+        "description": "Určete, co kdo může ve firmě dělat kromě práce v projektech. Vedoucí a systémoví inženýři se určují v každém projektu.",
+        "log_description": "Kdo změnil roli nebo ji někomu přidělil.",
+        "name": "Název",
+        "rights_label": "Co tato role umožňuje",
+        "rights": {
+          "projects_overview": {
+            "title": "Zobrazit všechny projekty",
+            "description": "Přehled projektů ukazuje čísla všech projektů, nejen vlastních."
+          },
+          "projects_join": {
+            "title": "Připojit se k libovolnému projektu",
+            "description": "Účast v projektu bez pozvánky. Vedoucí projektu dostanou oznámení."
+          },
+          "projects_create": {
+            "title": "Vytvářet projekty",
+            "description": "Vytvářet nové projekty. Ve vlastních projektech: určovat vedoucí, archivovat a obnovovat projekt."
+          },
+          "team_overview": {
+            "title": "Zobrazit hodiny všech",
+            "description": "Přehled týmu ukazuje plánované hodiny všech lidí ve všech projektech."
+          },
+          "bookings_manage": {
+            "title": "Plánovat hodiny ve všech projektech",
+            "description": "Plánovat hodiny komukoli v jakémkoli projektu, i nad 8 hodin denně."
+          },
+          "roles_watch": {
+            "title": "Sledovat změny rolí",
+            "description": "Číst záznam změn rolí a dostávat oznámení, když někdo získá jinou roli."
+          }
         },
-        "disconnect": {
-          "button": "Odpojit",
-          "title": "Odpojit GitLab?",
-          "description": "Synchronizace se zastaví ve všech projektech tohoto pracovního prostoru. Pracovní položky i issues v GitLabu zůstanou zachovány. Po opětovném připojení spusťte synchronizaci znovu v každém projektu.",
-          "loading": "Odpojování"
-        }
+        "name_taken": "Role s tímto názvem již existuje. Zvolte jiný.",
+        "in_use": "{count, plural, one {# osoba má tuto roli. Nejprve jí přidělte jinou roli.} few {# osoby mají tuto roli. Nejprve jim přidělte jinou roli.} many {# osoby má tuto roli. Nejprve jim přidělte jinou roli.} other {# osob má tuto roli. Nejprve jim přidělte jinou roli.}}",
+        "people": "{count, plural, one {# osoba} few {# osoby} many {# osoby} other {# osob}}",
+        "create": "Vytvořit roli",
+        "edit_title": "Upravit roli",
+        "dialog_description": "Změny platí okamžitě pro všechny s touto rolí.",
+        "needed_by": "Potřebné pro „{right}“",
+        "needs": "Vyžaduje také „{right}“",
+        "saved": "Role uložena",
+        "deleted": "Role smazána",
+        "delete_error": "Roli se nepodařilo smazat",
+        "delete_title": "Smazat roli {role}?",
+        "delete_description": "Tuto roli nikdo nemá. Tuto akci nelze vrátit zpět.",
+        "no_rights": "Žádná další práva",
+        "load_error": "Role se nepodařilo načíst.",
+        "empty": "Zatím nejsou žádné vlastní role.",
+        "fixed": "Pevné role",
+        "fixed_description": "Existují vždy a nelze je změnit.",
+        "custom": "Role vaší firmy",
+        "custom_description": "Umožňují totéž co člen a navíc to, co je uvedeno zde."
       }
-    }
+    },
+    "changes": {
+      "heading": "Poslední změny",
+      "load_error": "Změny se nepodařilo načíst.",
+      "empty": "Zatím žádné změny.",
+      "role_created": "Vytvořena role {role} ({actor})",
+      "role_updated": "Změněna role {role} ({actor})",
+      "role_renamed": "Dřívější název: {name}",
+      "rights_added": "Přidáno: {rights}",
+      "rights_removed": "Odebráno: {rights}",
+      "role_deleted": "Smazána role {role} ({actor})",
+      "member_role_changed": "Role uživatele {member} změněna z {from} na {to} ({actor})",
+      "member_role_given": "Přidán uživatel {member} s rolí {to} ({actor})",
+      "member_removed": "Ukončen přístup uživatele {member}, role {from} ({actor})",
+      "your_role_changed": "Vaše role byla změněna z {from} na {to} ({actor})",
+      "your_role_given": "Byla vám přidělena role {to} ({actor})",
+      "your_removed": "Váš přístup byl ukončen, role {from} ({actor})",
+      "gitlab_connected": "GitLab připojen: {url} ({actor})",
+      "gitlab_changed": "Připojení ke GitLab změněno: {url} ({actor})",
+      "gitlab_disconnected": "GitLab odpojen: {url} ({actor})",
+      "url_changed": "Dřívější adresa: {url}",
+      "token_changed": "Přístupový token byl vyměněn",
+      "mapping_moved": "Zdroj synchronizace projektu {project} změněn z {from} na {to} ({actor})",
+      "mapping_linked": "Projekt {project} propojen s {to} ({actor})",
+      "mapping_stopped": "Synchronizace projektu {project} zastavena ({actor})",
+      "mapping_started": "Synchronizace projektu {project} znovu spuštěna ({actor})",
+      "mapping_changed": "Změněno nastavení GitLab projektu {project} ({actor})",
+      "confidential_on": "Důvěrné issues jsou nyní zahrnuty",
+      "confidential_off": "Důvěrné issues již nejsou zahrnuty",
+      "new_items_on": "Nové pracovní položky se nyní ve výchozím nastavení synchronizují",
+      "new_items_off": "Nové pracovní položky se již ve výchozím nastavení nesynchronizují",
+      "default_project_changed": "Byl zvolen jiný výchozí projekt GitLab",
+      "states_changed": "Změněny štítky stavů: {states}",
+      "unknown": "Provedena změna ({actor})",
+      "separator": ", ",
+      "member_engineer_given": "{member}: přidělena role systémového inženýra v projektu {project} ({actor})",
+      "member_engineer_taken": "{member}: odebrána role systémového inženýra v projektu {project} ({actor})",
+      "your_engineer_given": "Byla vám přidělena role systémového inženýra v projektu {project} ({actor})",
+      "your_engineer_taken": "Byla vám odebrána role systémového inženýra v projektu {project} ({actor})"
+    },
+    "title": "Nastavení pracovního prostoru"
   }
 }

@@ -4,7 +4,7 @@
 
 # Django imports
 from django.db import transaction
-from django.db.models import Count, Q, OuterRef, Subquery, IntegerField
+from django.db.models import Count, OuterRef, Subquery, IntegerField
 from django.utils import timezone
 from django.db.models.functions import Coalesce
 
@@ -12,7 +12,7 @@ from django.db.models.functions import Coalesce
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import WorkspaceEntityPermission, allow_permission, ROLE
+from plane.app.permissions import WorkspaceEntityPermission, allow_permission, is_platform_admin, ROLE
 
 # Module imports
 from plane.app.serializers import (
@@ -22,29 +22,24 @@ from plane.app.serializers import (
     WorkSpaceMemberSerializer,
 )
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Project, ProjectMember, WorkspaceMember, DraftIssue
+from plane.db.models import ProjectMember, WorkspaceMember, WorkspaceRole, DraftIssue
 from plane.utils.cache import invalidate_cache
+from plane.utils.workspace_roles import (
+    change_member,
+    denied,
+    clear_project_lead,
+    end_engineering,
+    lock_memberships,
+    refuse_last_admin,
+    refuse_last_lead,
+    remove_from_workspace,
+)
 
 from .. import BaseViewSet
 
 
-def is_sole_admin_of_any_project(slug, user_id):
-    """Whether the user is the only member, and an admin, of a project in the workspace."""
-    return (
-        Project.objects.annotate(
-            total_members=Count("project_projectmember"),
-            member_with_role=Count(
-                "project_projectmember",
-                filter=Q(project_projectmember__member_id=user_id, project_projectmember__role=20),
-            ),
-        )
-        .filter(total_members=1, member_with_role=1, workspace__slug=slug)
-        .exists()
-    )
-
-
 # Guests only get id/member/role; the web app also reads is_active (suspended state) and created_at (join date).
-NON_GUEST_FIELDS = ("id", "member", "role", "is_active", "created_at")
+NON_GUEST_FIELDS = ("id", "member", "role", "custom_role", "is_active", "created_at")
 
 
 class WorkSpaceMemberViewSet(BaseViewSet):
@@ -93,10 +88,19 @@ class WorkSpaceMemberViewSet(BaseViewSet):
             serializer = WorkSpaceMemberSerializer(member, fields=("id", "member", "role"))
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    def _lock(self, slug, user):
+        """Take turns, and check that nobody has lowered the user while they waited"""
+        workspace = lock_memberships(slug=slug)
+        if not is_platform_admin(user, slug):
+            raise denied()
+        return workspace
+
     @allow_permission(allowed_roles=[ROLE.ADMIN], level="WORKSPACE")
+    @transaction.atomic
     def partial_update(self, request, slug, pk):
-        workspace_member = WorkspaceMember.objects.select_related("member", "member__avatar_asset").get(
-            pk=pk, workspace__slug=slug, member__is_bot=False, is_active=True
+        workspace = self._lock(slug, request.user)
+        workspace_member = WorkspaceMember.objects.select_related("member", "member__avatar_asset", "custom_role").get(
+            pk=pk, workspace=workspace, member__is_bot=False, is_active=True
         )
         if request.user.id == workspace_member.member_id:
             return Response(
@@ -104,9 +108,9 @@ class WorkSpaceMemberViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # SECURITY: only ``role`` is writable here. Passing other keys through let an
+        # SECURITY: only the roles are writable here. Passing other keys through let an
         # admin move a member row into another workspace via ``workspace``.
-        if not isinstance(request.data, dict) or set(request.data) != {"role"}:
+        if not isinstance(request.data, dict) or not request.data or not set(request.data) <= {"role", "custom_role"}:
             return Response(
                 {"error": "Only the role of a workspace member can be updated"},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -115,68 +119,50 @@ class WorkSpaceMemberViewSet(BaseViewSet):
         serializer = WorkSpaceMemberSerializer(workspace_member, data=request.data, partial=True)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        role = serializer.validated_data["role"]
-
-        # A guest can't hold any other project role, so demoting downgrades every project membership.
-        is_guest = role == ROLE.GUEST.value
-        if is_guest and is_sole_admin_of_any_project(slug, workspace_member.member_id):
-            return Response(
-                {
-                    "error": "User is a part of some projects where they are the only admin, they should either leave that project or promote another user to admin."  # noqa: E501
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+        role = serializer.validated_data.get("role", workspace_member.role)
+        custom_role = serializer.validated_data.get("custom_role", workspace_member.custom_role)
+        if "custom_role" in serializer.validated_data and custom_role:
+            # Locked, or it could be deleted before this is saved
+            custom_role = (
+                WorkspaceRole.objects.select_for_update().filter(pk=custom_role.pk, workspace=workspace).first()
             )
+            if custom_role is None:
+                return Response({"custom_role": ["The role does not exist."]}, status=status.HTTP_400_BAD_REQUEST)
+            if role != ROLE.MEMBER.value:
+                return Response(
+                    {"code": "ROLE_MISMATCH", "error": "Only members can have a custom role"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
-        with transaction.atomic():
-            if is_guest:
-                ProjectMember.objects.filter(
-                    workspace_id=workspace_member.workspace_id, member_id=workspace_member.member_id
-                ).update(role=ROLE.GUEST.value, updated_at=timezone.now())
-            workspace_member.role = role
-            # Write only these columns so a concurrent removal or view_props save isn't reverted.
-            workspace_member.save(update_fields=["role", "updated_at", "updated_by"])
+        if role != ROLE.ADMIN.value:
+            refuse_last_admin(workspace_member)
+        if role == ROLE.GUEST.value:
+            # A guest can't hold any other project role, so demoting downgrades every project membership.
+            refuse_last_lead(workspace, workspace_member.member_id, request.user)
+            clear_project_lead(workspace_member.member_id, workspace=workspace)
+            end_engineering(request.user, member_id=workspace_member.member_id, workspace=workspace)
+            ProjectMember.objects.filter(workspace=workspace, member_id=workspace_member.member_id).update(
+                role=ROLE.GUEST.value, updated_at=timezone.now()
+            )
+        change_member(workspace_member, request.user, role=role, custom_role=custom_role)
 
         return Response(WorkSpaceMemberSerializer(workspace_member).data, status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN], level="WORKSPACE")
+    @transaction.atomic
     def destroy(self, request, slug, pk):
-        # Check the user role who is deleting the user
-        workspace_member = WorkspaceMember.objects.get(
-            workspace__slug=slug, pk=pk, member__is_bot=False, is_active=True
+        workspace = self._lock(slug, request.user)
+        workspace_member = WorkspaceMember.objects.select_related("member", "workspace", "custom_role").get(
+            workspace=workspace, pk=pk, member__is_bot=False, is_active=True
         )
 
-        # check requesting user role
-        requesting_workspace_member = WorkspaceMember.objects.get(
-            workspace__slug=slug, member=request.user, is_active=True
-        )
-
-        if str(workspace_member.id) == str(requesting_workspace_member.id):
+        if workspace_member.member_id == request.user.id:
             return Response(
                 {"error": "You cannot remove yourself from the workspace. Please use leave workspace"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if requesting_workspace_member.role < workspace_member.role:
-            return Response(
-                {"error": "You cannot remove a user having role higher than you"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if is_sole_admin_of_any_project(slug, workspace_member.member_id):
-            return Response(
-                {
-                    "error": "User is a part of some projects where they are the only admin, they should either leave that project or promote another user to admin."  # noqa: E501
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        # Deactivate the users from the projects where the user is part of
-        _ = ProjectMember.objects.filter(
-            workspace__slug=slug, member_id=workspace_member.member_id, is_active=True
-        ).update(is_active=False, updated_at=timezone.now())
-
-        workspace_member.is_active = False
-        workspace_member.save()
+        remove_from_workspace(workspace_member, request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
@@ -188,37 +174,13 @@ class WorkSpaceMemberViewSet(BaseViewSet):
     )
     @invalidate_cache(path="/api/users/me/settings/")
     @invalidate_cache(path="api/users/me/workspaces/", user=False, multiple=True)
+    @transaction.atomic
     def leave(self, request, slug):
-        workspace_member = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
-
-        # Check if the leaving user is the only admin of the workspace
-        if (
-            workspace_member.role == 20
-            and not WorkspaceMember.objects.filter(workspace__slug=slug, role=20, is_active=True).count() > 1
-        ):
-            return Response(
-                {
-                    "error": "You cannot leave the workspace as you are the only admin of the workspace you will have to either delete the workspace or promote another user to admin."  # noqa: E501
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if is_sole_admin_of_any_project(slug, request.user.id):
-            return Response(
-                {
-                    "error": "You are a part of some projects where you are the only admin, you should either leave the project or promote another user to admin."  # noqa: E501
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        # # Deactivate the users from the projects where the user is part of
-        _ = ProjectMember.objects.filter(
-            workspace__slug=slug, member_id=workspace_member.member_id, is_active=True
-        ).update(is_active=False, updated_at=timezone.now())
-
-        # # Deactivate the user
-        workspace_member.is_active = False
-        workspace_member.save()
+        workspace = lock_memberships(slug=slug)
+        workspace_member = WorkspaceMember.objects.select_related("member", "workspace", "custom_role").get(
+            workspace=workspace, member=request.user, is_active=True
+        )
+        remove_from_workspace(workspace_member, request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -226,7 +188,8 @@ class WorkspaceMemberUserViewsEndpoint(BaseAPIView):
     def post(self, request, slug):
         workspace_member = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
         workspace_member.view_props = request.data.get("view_props", {})
-        workspace_member.save()
+        # Not the role, which may have changed meanwhile
+        workspace_member.save(update_fields=["view_props", "updated_at", "updated_by"])
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -244,6 +207,7 @@ class WorkspaceMemberUserEndpoint(BaseAPIView):
 
         workspace_member = (
             WorkspaceMember.objects.filter(member=request.user, workspace__slug=slug, is_active=True)
+            .select_related("custom_role")
             .annotate(draft_issue_count=Coalesce(Subquery(draft_issue_count, output_field=IntegerField()), 0))
             .first()
         )

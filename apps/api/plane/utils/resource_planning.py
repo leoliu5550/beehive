@@ -4,7 +4,7 @@
 
 """Who is planned for what, and whether they still have the time.
 
-Conflicts and availability are shown to project admins, who may learn which
+Conflicts and availability are shown to project members, who may learn which
 project takes a person's time and who manages it, and nothing else of that
 project: what is built for them here has no ids, titles or notes.
 """
@@ -73,27 +73,40 @@ def days_in_range(booking, start, end):
 
 
 def project_leads(projects):
-    """The users who lead each project, by project id: its lead or, without one, its admins.
+    """The users who lead each project, by project id: its project_lead or, if that is no admin of it, its admins.
 
+    A platform admin becomes a project admin by joining, so they only count where nobody else leads. Without any admin
+    it is the project_lead after all. ProjectListSerializer.get_lead_ids does the same.
     Select project_lead__avatar_asset with the projects, or each costs a query.
     """
-    leads = {project.id: [project.project_lead] if project.project_lead else [] for project in projects}
+    admins, platform_admins = defaultdict(list), defaultdict(list)
+    is_platform_admin = WorkspaceMember.objects.filter(
+        workspace_id=OuterRef("workspace_id"), member_id=OuterRef("member_id"), role=ROLE.ADMIN.value, is_active=True
+    )
     for admin in (
         ProjectMember.objects.filter(
-            project_id__in=[project_id for project_id, users in leads.items() if not users],
+            project_id__in=[project.id for project in projects],
             role=ROLE.ADMIN.value,
             is_active=True,
             member__is_bot=False,
         )
+        .annotate(is_platform_admin=Exists(is_platform_admin))
         .select_related("member__avatar_asset")
         .order_by("member__display_name", "member_id")
     ):
-        leads[admin.project_id].append(admin.member)
+        (platform_admins if admin.is_platform_admin else admins)[admin.project_id].append(admin.member)
+    leads = {}
+    for project in projects:
+        named = [project.project_lead] if project.project_lead else []
+        if named and named[0] in admins[project.id] + platform_admins[project.id]:
+            leads[project.id] = named
+        else:
+            leads[project.id] = admins[project.id] or platform_admins[project.id] or named
     return leads
 
 
 def project_descriptions(project_ids, own_project_id):
-    """What a project admin may know of the projects that take a person's time"""
+    """What a project member may know of the projects that take a person's time"""
     projects = Project.objects.filter(id__in=project_ids).select_related("project_lead__avatar_asset")
     leads = project_leads(projects)
     return {

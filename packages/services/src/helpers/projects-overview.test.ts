@@ -21,6 +21,7 @@ const project = (name: string, values: Partial<TProjectOverview> = {}): TProject
   identifier: name.slice(0, 3).toUpperCase(),
   logo_props: {} as TProjectOverview["logo_props"],
   is_member: true,
+  can_join: false,
   leads: [],
   total: 0,
   completed: 0,

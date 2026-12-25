@@ -54,6 +54,7 @@
         "select_time": "時間を選択",
         "no_available_time": "この日付に選択できる時間はありません"
       }
-    }
+    },
+    "joined_project": "{actor} がプロジェクト {project} に参加しました"
   }
 }

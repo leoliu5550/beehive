@@ -58,7 +58,8 @@ def can_modify_asset(user, asset):
 
     Follows the rule of the entity the asset belongs to: the workspace logo needs a
     workspace admin and a project cover a project admin (as in the settings views), an
-    issue attachment a project admin or its uploader (as in attachment delete), and
+    issue attachment a project admin or its uploader (as in attachment delete), a file in
+    a comment its uploader or a workspace admin in the project (as with the comment), and
     any other asset a member, an admin or its uploader. The uploader must still be an
     active member of the asset's project, if it has one.
     """
@@ -105,6 +106,9 @@ def can_modify_asset(user, asset):
         return True
     if asset.entity_type == FileAsset.EntityTypeContext.ISSUE_ATTACHMENT:
         return role == ROLE.ADMIN.value
+    # Part of what somebody wrote, as in the comment views
+    if asset.entity_type == FileAsset.EntityTypeContext.COMMENT_DESCRIPTION:
+        return role is not None and workspace_role == ROLE.ADMIN.value
     return role in (ROLE.ADMIN.value, ROLE.MEMBER.value)
 
 

@@ -10,6 +10,7 @@ from typing import Optional, Any
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models.functions import Lower
 
 # Module imports
 from .base import BaseModel
@@ -195,6 +196,64 @@ class WorkspaceBaseModel(BaseModel):
         super(WorkspaceBaseModel, self).save(*args, **kwargs)
 
 
+class WorkspaceRole(BaseModel):
+    """A role the platform admin has made up, with rights of plane.app.permissions.rights"""
+
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="roles")
+    # Of a role that every workspace starts with
+    key = models.CharField(max_length=50, null=True, blank=True)
+    # Only empty with a key, whose translation is shown then
+    name = models.CharField(max_length=80, blank=True)
+    description = models.CharField(max_length=500, blank=True)
+    rights = models.JSONField(default=list)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                "workspace",
+                condition=models.Q(deleted_at__isnull=True) & ~models.Q(name=""),
+                name="workspace_role_unique_name_workspace_when_deleted_at_null",
+            ),
+            models.UniqueConstraint(
+                fields=["workspace", "key"],
+                condition=models.Q(deleted_at__isnull=True),
+                name="workspace_role_unique_key_workspace_when_deleted_at_null",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(key__isnull=False) | ~models.Q(name=""), name="workspace_role_has_key_or_name"
+            ),
+        ]
+        verbose_name = "Workspace Role"
+        verbose_name_plural = "Workspace Roles"
+        db_table = "workspace_roles"
+        ordering = ("created_at",)
+
+    def __str__(self):
+        return self.name or self.key
+
+
+class WorkspaceChange(BaseModel):
+    """The log of changed roles and GitLab settings. Never holds a token."""
+
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="changes")
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="workspace_changes"
+    )
+    kind = models.CharField(max_length=50)
+    data = models.JSONField(default=dict)
+
+    class Meta:
+        indexes = [models.Index(fields=["workspace", "-created_at"], name="workspace_change_created_idx")]
+        verbose_name = "Workspace Change"
+        verbose_name_plural = "Workspace Changes"
+        db_table = "workspace_changes"
+        ordering = ("-created_at",)
+
+    def __str__(self):
+        return f"{self.kind} <{self.workspace_id}>"
+
+
 class WorkspaceMember(BaseModel):
     workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="workspace_member")
     member = models.ForeignKey(
@@ -203,6 +262,9 @@ class WorkspaceMember(BaseModel):
         related_name="member_workspace",
     )
     role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=5)
+    custom_role = models.ForeignKey(
+        WorkspaceRole, on_delete=models.SET_NULL, null=True, blank=True, related_name="members"
+    )
     company_role = models.TextField(null=True, blank=True)
     view_props = models.JSONField(default=get_default_props)
     default_props = models.JSONField(default=get_default_props)
@@ -219,7 +281,12 @@ class WorkspaceMember(BaseModel):
                 fields=["workspace", "member"],
                 condition=models.Q(deleted_at__isnull=True),
                 name="workspace_member_unique_workspace_member_when_deleted_at_null",
-            )
+            ),
+            # Or a person who comes back, or is no longer an admin, would have old rights again
+            models.CheckConstraint(
+                condition=models.Q(custom_role__isnull=True) | models.Q(role=15, is_active=True),
+                name="workspace_member_custom_role_only_as_active_member",
+            ),
         ]
         verbose_name = "Workspace Member"
         verbose_name_plural = "Workspace Members"

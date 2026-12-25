@@ -24,24 +24,34 @@ import type { TIssueComment, TCommentsOperations } from "@plane/types";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 import { resolveItemVariant } from "@plane/blocks/context-menu";
 // hooks
-import { useUser } from "@/hooks/store/user";
+import { useUser, useUserPermissions } from "@/hooks/store/user";
 
 type TCommentCard = {
   activityOperations: TCommentsOperations;
   comment: TIssueComment;
+  workspaceSlug: string;
+  projectId?: string;
   setEditMode: () => void;
   showAccessSpecifier: boolean;
   showCopyLinkOption: boolean;
 };
 
 export const CommentQuickActions = observer(function CommentQuickActions(props: TCommentCard) {
-  const { activityOperations, comment, setEditMode, showAccessSpecifier, showCopyLinkOption } = props;
+  const {
+    activityOperations,
+    comment,
+    workspaceSlug,
+    projectId,
+    setEditMode,
+    showAccessSpecifier,
+    showCopyLinkOption,
+  } = props;
   // store hooks
   const { data: currentUser } = useUser();
+  const { getProjectAbilities } = useUserPermissions();
   // derived values
-  const isAuthor = currentUser?.id === comment.actor;
-  const canEdit = isAuthor;
-  const canDelete = isAuthor;
+  const canChange =
+    currentUser?.id === comment.actor || getProjectAbilities(workspaceSlug, projectId).canModerateComments;
   // translation
   const { t } = useTranslation();
 
@@ -53,7 +63,7 @@ export const CommentQuickActions = observer(function CommentQuickActions(props: 
           action: setEditMode,
           title: t("common.actions.edit"),
           icon: EditOutline,
-          shouldRender: canEdit,
+          shouldRender: canChange,
         },
         {
           key: "copy_link",
@@ -76,18 +86,18 @@ export const CommentQuickActions = observer(function CommentQuickActions(props: 
               ? t("issue.comments.switch.public")
               : t("issue.comments.switch.private"),
           icon: comment.access === EIssueCommentAccessSpecifier.INTERNAL ? GlobeOutline : LockOutline,
-          shouldRender: showAccessSpecifier,
+          shouldRender: showAccessSpecifier && canChange,
         },
         {
           key: "delete",
           action: () => activityOperations.removeComment(comment.id),
           title: t("common.actions.delete"),
           icon: DeleteOutline,
-          shouldRender: canDelete,
+          shouldRender: canChange,
         },
       ].filter((item) => item.shouldRender !== false);
     },
-    [t, setEditMode, canEdit, showCopyLinkOption, activityOperations, comment, showAccessSpecifier, canDelete]
+    [t, setEditMode, canChange, showCopyLinkOption, activityOperations, comment, showAccessSpecifier]
   );
 
   if (MENU_ITEMS.length === 0) return null;

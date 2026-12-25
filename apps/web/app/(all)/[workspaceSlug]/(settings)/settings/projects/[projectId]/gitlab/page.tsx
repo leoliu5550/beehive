@@ -6,7 +6,7 @@
 
 import { observer } from "mobx-react";
 // plane imports
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { PROJECT_SETTINGS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
@@ -27,15 +27,15 @@ function GitlabProjectSettingsPage({ params }: Route.ComponentProps) {
   // plane hooks
   const { t } = useTranslation();
   // store hooks
-  const { workspaceUserInfo, allowPermissions } = useUserPermissions();
+  const { workspaceUserInfo, canOpenProjectSetting } = useUserPermissions();
   const { currentProjectDetails } = useProject();
   // derived values
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT);
+  const canOpen = canOpenProjectSetting(workspaceSlug, projectId, PROJECT_SETTINGS.gitlab);
   const pageTitle = currentProjectDetails?.name
     ? `${currentProjectDetails.name} - ${t("project_settings.gitlab.label")}`
     : undefined;
 
-  if (workspaceUserInfo && !isAdmin) {
+  if (workspaceUserInfo && !canOpen) {
     return <NotAuthorizedView section="settings" isProjectView className="h-auto" />;
   }
 

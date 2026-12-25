@@ -79,7 +79,8 @@
       "public": {
         "title": "Öffentlich",
         "description": "Jeder im Arbeitsbereich außer Gästen kann beitreten"
-      }
+      },
+      "access": "Zugriff"
     },
     "error": {
       "permission": "Sie haben keine Berechtigung für diese Aktion.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Beigetreten",
       "archived": "Archiviert",
-      "no_lead": "Keine Leitung"
+      "no_lead": "Keine Projektleitung"
     },
     "join": {
       "description": "Möchten Sie dem Projekt {name} beitreten?",

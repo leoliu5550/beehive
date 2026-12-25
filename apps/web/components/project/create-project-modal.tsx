@@ -6,10 +6,8 @@
 
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { Dialog, DialogBody, DialogContent, DialogMain } from "@makeplane/propel/components/dialog";
-import { Loader } from "@plane/blocks/skeleton";
+import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
 import { getAssetIdFromUrl, checkURLValidity } from "@plane/utils";
 // plane ui
 // helpers
@@ -17,7 +15,6 @@ import { getAssetIdFromUrl, checkURLValidity } from "@plane/utils";
 import { CreateProjectForm } from "@/components/projects/create/root";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
-import { useGitlabConnection } from "@/hooks/use-gitlab";
 // plane web types
 import type { TProject } from "@plane/types";
 // services
@@ -38,6 +35,7 @@ type Props = {
 
 enum EProjectCreationSteps {
   CREATE_PROJECT = "CREATE_PROJECT",
+  GITLAB_CONNECT = "GITLAB_CONNECT",
   GITLAB_LINK = "GITLAB_LINK",
   FEATURE_SELECTION = "FEATURE_SELECTION",
 }
@@ -49,20 +47,10 @@ export const CreateProjectModal = observer(function CreateProjectModal(props: Pr
   const [currentStep, setCurrentStep] = useState<EProjectCreationSteps>(EProjectCreationSteps.CREATE_PROJECT);
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
   // store hooks
-  const { allowPermissions } = useUserPermissions();
+  const { getProjectAbilities } = useUserPermissions();
   // derived values
-  const isWorkspaceAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
-  // data
-  const {
-    data: gitlabConnection,
-    error: gitlabConnectionError,
-    mutate: mutateGitlabConnection,
-  } = useGitlabConnection(isOpen && isWorkspaceAdmin ? workspaceSlug : undefined);
-  // derived values
-  const isGitlabStep = currentStep === EProjectCreationSteps.GITLAB_LINK;
-  // only a workspace admin connects GitLab and chooses what a project syncs with; everybody else goes on to the features
-  const isGitlabStepSkipped =
-    isGitlabStep && (!isWorkspaceAdmin || (gitlabConnection === undefined && Boolean(gitlabConnectionError)));
+  // nobody is system engineer of a new project yet, so this is for platform admins
+  const { canManageGitlab } = getProjectAbilities(workspaceSlug, createdProjectId);
 
   useEffect(() => {
     if (isOpen) {
@@ -71,15 +59,10 @@ export const CreateProjectModal = observer(function CreateProjectModal(props: Pr
     }
   }, [isOpen]);
 
-  // Moves on for good: a connection that shows up later must not bring the user back from the features
-  useEffect(() => {
-    if (isGitlabStepSkipped) setCurrentStep(EProjectCreationSteps.FEATURE_SELECTION);
-  }, [isGitlabStepSkipped]);
-
   const handleNextStep = (projectId: string) => {
     if (!projectId) return;
     setCreatedProjectId(projectId);
-    setCurrentStep(EProjectCreationSteps.GITLAB_LINK);
+    setCurrentStep(canManageGitlab ? EProjectCreationSteps.GITLAB_CONNECT : EProjectCreationSteps.FEATURE_SELECTION);
   };
 
   const handleCoverImageStatusUpdate = async (projectId: string, coverImage: string) => {
@@ -112,36 +95,27 @@ export const CreateProjectModal = observer(function CreateProjectModal(props: Pr
             />
           </div>
         )}
-        {isGitlabStep && gitlabConnection === undefined && !isGitlabStepSkipped && (
-          <DialogMain>
-            <DialogBody>
-              <Loader>
-                <Loader.Item height="240px" />
-              </Loader>
-            </DialogBody>
-          </DialogMain>
-        )}
-        {isGitlabStep && gitlabConnection === null && !isGitlabStepSkipped && createdProjectId && (
+        {currentStep === EProjectCreationSteps.GITLAB_CONNECT && createdProjectId && (
           <ProjectGitlabConnect
             workspaceSlug={workspaceSlug}
             projectId={createdProjectId}
-            onConnected={(connection) => void mutateGitlabConnection(connection, { revalidate: false })}
+            onConnected={() => setCurrentStep(EProjectCreationSteps.GITLAB_LINK)}
             onSkip={() => setCurrentStep(EProjectCreationSteps.FEATURE_SELECTION)}
           />
         )}
-        {isGitlabStep && gitlabConnection && createdProjectId && (
+        {currentStep === EProjectCreationSteps.GITLAB_LINK && createdProjectId && (
           <ProjectGitlabLink
             workspaceSlug={workspaceSlug}
             projectId={createdProjectId}
             onNext={() => setCurrentStep(EProjectCreationSteps.FEATURE_SELECTION)}
           />
         )}
-        {(currentStep === EProjectCreationSteps.FEATURE_SELECTION || isGitlabStepSkipped) && (
+        {currentStep === EProjectCreationSteps.FEATURE_SELECTION && (
           <ProjectFeatureUpdate
             projectId={createdProjectId}
             workspaceSlug={workspaceSlug}
             onClose={onClose}
-            note={isWorkspaceAdmin ? undefined : t("project_settings.gitlab.create_step.ask_admin")}
+            note={canManageGitlab ? undefined : t("project_settings.gitlab.create_step.name_engineer")}
           />
         )}
       </DialogContent>

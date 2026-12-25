@@ -54,6 +54,7 @@
         "select_time": "Selecteer tijd",
         "no_available_time": "Geen beschikbare tijd voor deze datum"
       }
-    }
+    },
+    "joined_project": "{actor} neemt nu deel aan het project {project}"
   }
 }

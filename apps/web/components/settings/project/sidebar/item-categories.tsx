@@ -10,7 +10,6 @@ import { useParams } from "react-router";
 // plane imports
 import { List } from "@makeplane/propel/components/list";
 import {
-  EUserPermissionsLevel,
   GROUPED_PROJECT_SETTINGS,
   PROJECT_SETTINGS_CATEGORIES,
   PROJECT_SETTINGS_CATEGORY_LABELS,
@@ -36,7 +35,7 @@ export const ProjectSettingsSidebarItemCategories = observer(function ProjectSet
   const { workspaceSlug } = useParams();
   const pathname = usePathname();
   // store hooks
-  const { allowPermissions } = useUserPermissions();
+  const { canOpenProjectSetting } = useUserPermissions();
   // translation
   const { t } = useTranslation();
 
@@ -44,9 +43,7 @@ export const ProjectSettingsSidebarItemCategories = observer(function ProjectSet
     <div className="mt-1.5 flex flex-col divide-y divide-subtle px-3 pb-2">
       {PROJECT_SETTINGS_CATEGORIES.map((category) => {
         const categoryItems = GROUPED_PROJECT_SETTINGS[category];
-        const accessibleItems = categoryItems.filter((item) =>
-          allowPermissions(item.access, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId)
-        );
+        const accessibleItems = categoryItems.filter((item) => canOpenProjectSetting(workspaceSlug, projectId, item));
 
         if (accessibleItems.length === 0) return null;
 

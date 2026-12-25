@@ -8,7 +8,6 @@ import { useCallback, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { AddOutline, SearchOutline } from "@makeplane/propel/icons";
@@ -29,6 +28,8 @@ import { useUserPermissions } from "@/hooks/store/user";
 import type { TProject } from "@plane/types";
 import { ExtendedSidebarWrapper } from "./extended-sidebar-wrapper";
 
+const focusOnMount = (input: HTMLElement | null) => input?.focus();
+
 export const ExtendedProjectSidebar = observer(function ExtendedProjectSidebar() {
   // refs
   const extendedProjectSidebarRef = useRef<HTMLDivElement | null>(null);
@@ -41,7 +42,7 @@ export const ExtendedProjectSidebar = observer(function ExtendedProjectSidebar()
   const { t } = useTranslation();
   const { isExtendedProjectSidebarOpened, toggleExtendedProjectSidebar } = useAppTheme();
   const { getPartialProjectById, joinedProjectIds: joinedProjects, updateProjectView } = useProject();
-  const { allowPermissions } = useUserPermissions();
+  const { hasRight } = useUserPermissions();
 
   const handleOnProjectDrop = (
     sourceId: string | undefined,
@@ -81,20 +82,16 @@ export const ExtendedProjectSidebar = observer(function ExtendedProjectSidebar()
   });
 
   // auth
-  const isAuthorizedUser = allowPermissions(
-    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
-  );
+  const canCreateProject = hasRight(workspaceSlug?.toString(), "projects.create");
 
   const handleClose = useCallback(() => toggleExtendedProjectSidebar(false), [toggleExtendedProjectSidebar]);
 
-  const handleCopyText = (projectId: string) => {
-    copyUrlToClipboard(`${workspaceSlug}/projects/${projectId}/issues`).then(() => {
-      setToast({
-        type: "success",
-        title: t("link_copied"),
-        message: t("project_link_copied_to_clipboard"),
-      });
+  const handleCopyText = async (projectId: string) => {
+    await copyUrlToClipboard(`${workspaceSlug}/projects/${projectId}/issues`);
+    setToast({
+      type: "success",
+      title: t("link_copied"),
+      message: t("project_link_copied_to_clipboard"),
     });
   };
   return (
@@ -117,7 +114,7 @@ export const ExtendedProjectSidebar = observer(function ExtendedProjectSidebar()
         <div className="sticky top-4 flex w-full flex-col gap-1 px-4">
           <div className="flex items-center justify-between">
             <span className="py-1.5 text-body-xs-semibold text-tertiary">{t("projects")}</span>
-            {isAuthorizedUser && (
+            {canCreateProject && (
               <Tooltip label={t("create_project")}>
                 <button
                   type="button"
@@ -140,7 +137,7 @@ export const ExtendedProjectSidebar = observer(function ExtendedProjectSidebar()
                 type="text"
                 placeholder={t("search")}
                 value={searchQuery}
-                autoFocus
+                ref={focusOnMount}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </InputGroup>

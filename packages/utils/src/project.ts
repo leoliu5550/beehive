@@ -51,6 +51,14 @@ export const orderJoinedProjects = (
 export const projectIdentifierSanitizer = (identifier: string): string =>
   identifier.replace(/[^ÇŞĞIİÖÜA-Za-z0-9]/g, "");
 
+/** Who leads a project. */
+export const getProjectLeadIds = (project: Pick<TProject, "lead_ids" | "project_lead">): string[] => {
+  if (project.lead_ids) return project.lead_ids;
+  const lead = project.project_lead;
+  const leadId = typeof lead === "string" ? lead : lead?.id;
+  return leadId ? [leadId] : [];
+};
+
 /**
  * @description filters projects based on the filter
  * @param {TProject} project
@@ -69,7 +77,7 @@ export const shouldFilterProject = (
     if (filterKey === "access" && filters.access && filters.access.length > 0)
       fallsInFilters = fallsInFilters && filters.access.includes(`${project.network}`);
     if (filterKey === "lead" && filters.lead && filters.lead.length > 0)
-      fallsInFilters = fallsInFilters && filters.lead.includes(`${project.project_lead}`);
+      fallsInFilters = fallsInFilters && getProjectLeadIds(project).some((id) => filters.lead?.includes(id));
     if (filterKey === "members" && filters.members && filters.members.length > 0) {
       const memberIds = project.members;
       fallsInFilters = fallsInFilters && filters.members.some((memberId) => memberIds?.includes(memberId));
@@ -100,11 +108,11 @@ export const orderProjects = (projects: TProject[], orderByKey: TProjectOrderByO
 
   if (orderByKey === "sort_order") orderedProjects = sortBy(projects, [(p) => p.sort_order]);
   if (orderByKey === "name") orderedProjects = sortBy(projects, [(p) => p.name.toLowerCase()]);
-  if (orderByKey === "-name") orderedProjects = sortBy(projects, [(p) => p.name.toLowerCase()]).reverse();
+  if (orderByKey === "-name") orderedProjects = sortBy(projects, [(p) => p.name.toLowerCase()]).toReversed();
   if (orderByKey === "created_at") orderedProjects = sortBy(projects, [(p) => p.created_at]);
   if (orderByKey === "-created_at") orderedProjects = sortBy(projects, [(p) => !p.created_at]);
   if (orderByKey === "members_length") orderedProjects = sortBy(projects, [(p) => p.members?.length]);
-  if (orderByKey === "-members_length") orderedProjects = sortBy(projects, [(p) => p.members?.length]).reverse();
+  if (orderByKey === "-members_length") orderedProjects = sortBy(projects, [(p) => p.members?.length]).toReversed();
 
   return orderedProjects;
 };

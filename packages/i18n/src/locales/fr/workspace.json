@@ -79,7 +79,8 @@
       "public": {
         "title": "Public",
         "description": "Accessible à tous dans l’espace de travail, sauf les invités"
-      }
+      },
+      "access": "Accès"
     },
     "error": {
       "permission": "Vous n’avez pas la permission d’effectuer cette action.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Rejoint",
       "archived": "Archivé",
-      "no_lead": "Aucun responsable"
+      "no_lead": "Aucun responsable de projet"
     },
     "join": {
       "description": "Voulez-vous rejoindre le projet {name} ?",

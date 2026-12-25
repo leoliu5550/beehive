@@ -79,7 +79,8 @@
       "public": {
         "title": "Umum",
         "description": "Siapa pun di ruang kerja kecuali Tamu dapat bergabung"
-      }
+      },
+      "access": "Akses"
     },
     "error": {
       "permission": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Bergabung",
       "archived": "Diarsipkan",
-      "no_lead": "Tanpa pemimpin"
+      "no_lead": "Tanpa pemimpin proyek"
     },
     "join": {
       "description": "Apakah Anda ingin bergabung dengan proyek {name}?",

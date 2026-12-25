@@ -19,17 +19,17 @@ from plane.app.views import (
 
 urlpatterns = [
     path(
-        "workspaces/<str:slug>/gitlab/connection/",
+        "workspaces/<str:slug>/projects/<uuid:project_id>/gitlab/connection/",
         GitlabConnectionEndpoint.as_view(),
         name="gitlab-connection",
     ),
     path(
-        "workspaces/<str:slug>/gitlab/sources/",
+        "workspaces/<str:slug>/projects/<uuid:project_id>/gitlab/sources/",
         GitlabSourcesEndpoint.as_view(),
         name="gitlab-sources",
     ),
     path(
-        "workspaces/<str:slug>/gitlab/groups/<int:group_id>/projects/",
+        "workspaces/<str:slug>/projects/<uuid:project_id>/gitlab/groups/<int:group_id>/projects/",
         GitlabGroupProjectsEndpoint.as_view(),
         name="gitlab-group-projects",
     ),

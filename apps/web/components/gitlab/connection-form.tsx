@@ -23,6 +23,7 @@ const isHttpUrl = (value: string) => /^https?:\/\//i.test(value) && URL.canParse
 
 type Props = {
   workspaceSlug: string;
+  projectId: string;
   /** The current connection when editing it. Its token is never available here. */
   connection: TGitlabConnection | null;
   onSaved: (connection: TGitlabConnection) => void;
@@ -31,7 +32,7 @@ type Props = {
 };
 
 export function GitlabConnectionForm(props: Props) {
-  const { workspaceSlug, connection, onSaved, onCancel, cancelLabel } = props;
+  const { workspaceSlug, projectId, connection, onSaved, onCancel, cancelLabel } = props;
   // plane hooks
   const { t } = useTranslation();
   // form info
@@ -49,15 +50,15 @@ export function GitlabConnectionForm(props: Props) {
   // The backend never sends the stored token to another URL, so a new URL needs the token again
   const validateToken = (token: string, { url }: TGitlabConnectionPayload) => {
     if (token.trim()) return true;
-    if (!connection) return t("workspace_settings.settings.gitlab.token_required");
-    return !isNewUrl(url) || t("workspace_settings.settings.gitlab.token_required_for_url");
+    if (!connection) return t("project_settings.gitlab.connection.token_required");
+    return !isNewUrl(url) || t("project_settings.gitlab.connection.token_required_for_url");
   };
 
   const getTokenHint = () => {
     if (!connection) return undefined;
     return isUrlChanged
-      ? t("workspace_settings.settings.gitlab.token_required_for_url")
-      : t("workspace_settings.settings.gitlab.token_keep");
+      ? t("project_settings.gitlab.connection.token_required_for_url")
+      : t("project_settings.gitlab.connection.token_keep");
   };
 
   const onSubmit = async (formData: TGitlabConnectionPayload) => {
@@ -65,22 +66,22 @@ export function GitlabConnectionForm(props: Props) {
     const token = formData.token.trim();
     try {
       const saved = connection
-        ? await gitlabService.updateConnection(workspaceSlug, {
+        ? await gitlabService.updateConnection(workspaceSlug, projectId, {
             ...(isNewUrl(url) && { url }),
             ...(token && { token }),
           })
-        : await gitlabService.createConnection(workspaceSlug, { url, token });
+        : await gitlabService.createConnection(workspaceSlug, projectId, { url, token });
       setToast({
         type: "success",
         title: connection
-          ? t("workspace_settings.settings.gitlab.toast.updated")
-          : t("workspace_settings.settings.gitlab.toast.connected"),
+          ? t("project_settings.gitlab.connection.toast.updated")
+          : t("project_settings.gitlab.connection.toast.connected"),
       });
       onSaved(saved);
     } catch (error) {
       setToast({
         type: "error",
-        title: t("workspace_settings.settings.gitlab.toast.save_error"),
+        title: t("project_settings.gitlab.connection.toast.save_error"),
         message: getGitlabErrorMessage(error) ?? t("something_went_wrong_please_try_again"),
       });
     }
@@ -92,7 +93,7 @@ export function GitlabConnectionForm(props: Props) {
         control={control}
         name="url"
         rules={{
-          validate: (value) => isHttpUrl(value.trim()) || t("workspace_settings.settings.gitlab.url_invalid"),
+          validate: (value) => isHttpUrl(value.trim()) || t("project_settings.gitlab.connection.url_invalid"),
           deps: ["token"],
         }}
         render={({ field: { value, onChange, onBlur, ref } }) => (
@@ -102,7 +103,7 @@ export function GitlabConnectionForm(props: Props) {
             orientation="vertical"
             name="gitlab-url"
             inputMode="url"
-            label={t("workspace_settings.settings.gitlab.url_label")}
+            label={t("project_settings.gitlab.connection.url_label")}
             placeholder={URL_PLACEHOLDER}
             required
             value={value}
@@ -124,8 +125,8 @@ export function GitlabConnectionForm(props: Props) {
             name="gitlab-token"
             type="password"
             autoComplete="new-password"
-            label={t("workspace_settings.settings.gitlab.token_label")}
-            description={t("workspace_settings.settings.gitlab.token_description")}
+            label={t("project_settings.gitlab.connection.token_label")}
+            description={t("project_settings.gitlab.connection.token_description")}
             hint={getTokenHint()}
             required={!connection || isUrlChanged}
             value={value}
@@ -141,7 +142,7 @@ export function GitlabConnectionForm(props: Props) {
           variant="primary"
           size="md"
           stretch="auto"
-          label={connection ? t("save_changes") : t("workspace_settings.settings.gitlab.connect")}
+          label={connection ? t("save_changes") : t("project_settings.gitlab.connection.connect")}
           loading={isSubmitting}
           disabled={!hasChanges}
         />

@@ -8,6 +8,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 # Module imports
 from plane.db.models import User, Workspace, WorkspaceMember
+from plane.utils.workspace_roles import add_prepared_roles
 
 
 class Command(BaseCommand):
@@ -35,6 +36,7 @@ class Command(BaseCommand):
             members = members.split(",") if members != "" else []
             # Create workspace
             workspace = Workspace.objects.create(slug=workspace_slug, name=workspace_name, owner=user)
+            add_prepared_roles(workspace.id)
             # Create workspace member
             WorkspaceMember.objects.create(workspace=workspace, role=20, member=user)
             user_ids = User.objects.filter(email__in=members)

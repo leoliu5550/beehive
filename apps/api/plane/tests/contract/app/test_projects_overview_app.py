@@ -134,6 +134,7 @@ def test_the_whole_answer(workspace, gm, case_a):
                 "identifier": "CASEA",
                 "logo_props": logo,
                 "is_member": False,
+                "can_join": True,
                 "leads": [
                     {"id": str(lead.id), "display_name": "Chen", "avatar_url": "https://example.com/chen.png"},
                 ],
@@ -238,8 +239,14 @@ class TestLeads:
 
     def test_the_project_lead_alone(self, workspace, gm, case_a):
         lead = person(workspace, "Lin")
-        join(case_a, lead), join(case_a, person(workspace, "Chen"), 20)
+        row = join(case_a, lead, 20)
+        chen = join(case_a, person(workspace, "Chen"), 20)
         Project.objects.filter(id=case_a.id).update(project_lead=lead)
+        assert self.names(case_a, gm) == ["Lin"]
+        # Of the time before the field and the role had to agree
+        ProjectMember.objects.filter(id=row.id).update(role=15)
+        assert self.names(case_a, gm) == ["Chen"]
+        ProjectMember.objects.filter(id=chen.id).update(role=15)
         assert self.names(case_a, gm) == ["Lin"]
 
     def test_without_one_the_active_admins(self, workspace, gm, case_a, case_b):

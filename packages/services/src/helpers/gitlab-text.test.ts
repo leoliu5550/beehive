@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getGitlabStateActor, getLabelOfGitlabError } from "./gitlab-text";
+import { getGitlabStateActor, getGitlabTokenOwner, getLabelOfGitlabError } from "./gitlab-text";
 
 describe("getGitlabStateActor", () => {
   it.each([
@@ -46,10 +46,21 @@ describe("getLabelOfGitlabError", () => {
     expect(getLabelOfGitlabError(message)).toBe(expected);
   });
 
-  it.each(["The workspace is not connected to GitLab", "The project has no such state", ""])(
+  it.each(["The project is not connected to GitLab", "The project has no such state", ""])(
     "finds no label in %j",
     (message) => {
       expect(getLabelOfGitlabError(message)).toBeUndefined();
     }
   );
+});
+
+describe("getGitlabTokenOwner", () => {
+  it.each([
+    ["group_5_bot_8dccca", "group"],
+    ["project_12_bot", "project"],
+    ["project_lead", undefined],
+    ["my_group_5_bot", undefined],
+  ])("reads the owner from %j", (username, expected) => {
+    expect(getGitlabTokenOwner(username)).toBe(expected);
+  });
 });

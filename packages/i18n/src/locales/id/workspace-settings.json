@@ -57,7 +57,17 @@
         },
         "leave_input_label": "Ketik nama ruang kerja ini untuk melanjutkan.",
         "description": "Kelola akses ke ruang kerja ini.",
-        "leave_title": "Tinggalkan ruang kerja?"
+        "leave_title": "Tinggalkan ruang kerja?",
+        "role_error": "Peran tidak dapat diubah",
+        "last_admin": "Harus selalu ada admin platform. Tunjuk orang lain terlebih dahulu.",
+        "make_admin": {
+          "title": "Jadikan {name} admin platform?",
+          "description": "Admin platform mengelola pengaturan, orang, dan peran. Mereka dapat bergabung ke proyek mana pun dan menghapus proyek."
+        },
+        "remove_admin": {
+          "title": "Cabut peran admin platform dari {name}?",
+          "description": "{name} mendapat peran {role} dan tidak dapat lagi mengelola platform."
+        }
       },
       "exports": {
         "heading": "Ekspor",
@@ -148,34 +158,99 @@
         "expired": "Kedaluwarsa",
         "not_used_yet": "Belum digunakan"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "Hubungkan server GitLab Anda agar proyek dapat menyinkronkan item kerja dengan issue GitLab.",
-        "url_label": "URL GitLab",
-        "url_invalid": "Masukkan URL yang diawali dengan http:// atau https://.",
-        "token_label": "Token akses",
-        "token_description": "Token memerlukan cakupan api dan peran Maintainer di setiap proyek GitLab yang ingin Anda sinkronkan.",
-        "token_keep": "Biarkan kosong untuk tetap memakai token saat ini.",
-        "token_required": "Token akses wajib diisi.",
-        "token_required_for_url": "Masukkan kembali token akses untuk mengubah URL.",
-        "connect": "Hubungkan",
-        "connected_as": "Terhubung sebagai {username}",
-        "edit": "Edit koneksi",
-        "load_error": "Koneksi GitLab tidak dapat dimuat.",
-        "toast": {
-          "connected": "GitLab terhubung",
-          "updated": "Koneksi GitLab diperbarui",
-          "save_error": "Koneksi GitLab tidak dapat disimpan",
-          "disconnected": "Koneksi GitLab diputus",
-          "disconnect_error": "Koneksi GitLab tidak dapat diputus"
+      "roles": {
+        "title": "Peran",
+        "description": "Tentukan apa yang boleh dilakukan di perusahaan di luar pekerjaan proyek. Pemimpin proyek dan teknisi sistem ditunjuk di masing-masing proyek.",
+        "log_description": "Siapa yang mengubah peran atau memberikannya kepada seseorang.",
+        "name": "Nama",
+        "rights_label": "Yang boleh dilakukan peran ini",
+        "rights": {
+          "projects_overview": {
+            "title": "Melihat semua proyek",
+            "description": "Ikhtisar proyek menampilkan angka semua proyek, bukan hanya proyek yang diikuti."
+          },
+          "projects_join": {
+            "title": "Bergabung ke proyek mana pun",
+            "description": "Ikut serta dalam proyek tanpa undangan. Pemimpin proyek diberi tahu."
+          },
+          "projects_create": {
+            "title": "Membuat proyek",
+            "description": "Membuat proyek baru. Di proyek yang diikuti: memilih pemimpin proyek, mengarsipkan, dan memulihkan proyek."
+          },
+          "team_overview": {
+            "title": "Melihat jam semua orang",
+            "description": "Ikhtisar tim menampilkan jam terencana semua orang di semua proyek."
+          },
+          "bookings_manage": {
+            "title": "Merencanakan jam di semua proyek",
+            "description": "Merencanakan jam untuk siapa pun di proyek mana pun, juga di atas 8 jam sehari."
+          },
+          "roles_watch": {
+            "title": "Memantau perubahan peran",
+            "description": "Membaca catatan perubahan peran dan menerima pemberitahuan saat seseorang mendapat peran lain."
+          }
         },
-        "disconnect": {
-          "button": "Putuskan koneksi",
-          "title": "Putuskan koneksi GitLab?",
-          "description": "Sinkronisasi berhenti di semua proyek dalam ruang kerja ini. Item kerja dan issue GitLab tetap disimpan. Setelah terhubung kembali, mulai lagi sinkronisasi di setiap proyek.",
-          "loading": "Memutuskan koneksi"
-        }
+        "name_taken": "Sudah ada peran dengan nama ini. Pilih nama lain.",
+        "in_use": "{count, plural, one {# orang memiliki peran ini. Berikan peran lain terlebih dahulu.} other {# orang memiliki peran ini. Berikan peran lain terlebih dahulu.}}",
+        "people": "{count, plural, one {# orang} other {# orang}}",
+        "create": "Buat peran",
+        "edit_title": "Edit peran",
+        "dialog_description": "Perubahan langsung berlaku bagi semua orang dengan peran ini.",
+        "needed_by": "Diperlukan untuk “{right}”",
+        "needs": "Juga memerlukan “{right}”",
+        "saved": "Peran disimpan",
+        "deleted": "Peran dihapus",
+        "delete_error": "Peran tidak dapat dihapus",
+        "delete_title": "Hapus peran {role}?",
+        "delete_description": "Tidak ada yang memiliki peran ini. Tindakan ini tidak dapat dibatalkan.",
+        "no_rights": "Tidak ada hak tambahan",
+        "load_error": "Peran tidak dapat dimuat.",
+        "empty": "Belum ada peran buatan sendiri.",
+        "fixed": "Peran tetap",
+        "fixed_description": "Peran ini selalu ada dan tidak dapat diubah.",
+        "custom": "Peran perusahaan Anda",
+        "custom_description": "Mereka dapat melakukan yang dapat dilakukan anggota, ditambah yang tercantum di sini."
       }
-    }
+    },
+    "changes": {
+      "heading": "Perubahan terbaru",
+      "load_error": "Perubahan tidak dapat dimuat.",
+      "empty": "Belum ada perubahan.",
+      "role_created": "{actor} membuat peran {role}",
+      "role_updated": "{actor} mengubah peran {role}",
+      "role_renamed": "Nama sebelumnya: {name}",
+      "rights_added": "Ditambahkan: {rights}",
+      "rights_removed": "Dihapus: {rights}",
+      "role_deleted": "{actor} menghapus peran {role}",
+      "member_role_changed": "{actor} mengubah peran {member} dari {from} menjadi {to}",
+      "member_role_given": "{actor} menambahkan {member} sebagai {to}",
+      "member_removed": "{actor} mengakhiri akses {member} ({from})",
+      "your_role_changed": "{actor} mengubah peran Anda dari {from} menjadi {to}",
+      "your_role_given": "{actor} menambahkan Anda sebagai {to}",
+      "your_removed": "{actor} mengakhiri akses Anda ({from})",
+      "gitlab_connected": "{actor} menghubungkan GitLab: {url}",
+      "gitlab_changed": "{actor} mengubah koneksi GitLab: {url}",
+      "gitlab_disconnected": "{actor} memutuskan GitLab: {url}",
+      "url_changed": "Alamat sebelumnya: {url}",
+      "token_changed": "Token akses telah diganti",
+      "mapping_moved": "{actor} mengubah sumber sinkronisasi {project} dari {from} menjadi {to}",
+      "mapping_linked": "{actor} menautkan {project} ke {to}",
+      "mapping_stopped": "{actor} menghentikan sinkronisasi {project}",
+      "mapping_started": "{actor} memulai kembali sinkronisasi {project}",
+      "mapping_changed": "{actor} mengubah pengaturan GitLab {project}",
+      "confidential_on": "Issue rahasia kini disertakan",
+      "confidential_off": "Issue rahasia tidak lagi disertakan",
+      "new_items_on": "Item kerja baru kini disinkronkan secara default",
+      "new_items_off": "Item kerja baru tidak lagi disinkronkan secara default",
+      "default_project_changed": "Proyek GitLab default lain telah dipilih",
+      "states_changed": "Label diubah untuk status: {states}",
+      "unknown": "{actor} membuat perubahan",
+      "separator": ", ",
+      "member_engineer_given": "{actor} menunjuk {member} sebagai teknisi sistem {project}",
+      "member_engineer_taken": "{actor} mencabut peran teknisi sistem {member} di {project}",
+      "your_engineer_given": "{actor} menunjuk Anda sebagai teknisi sistem {project}",
+      "your_engineer_taken": "{actor} mencabut peran teknisi sistem Anda di {project}"
+    },
+    "title": "Pengaturan ruang kerja"
   }
 }

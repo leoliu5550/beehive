@@ -49,11 +49,11 @@ export const useBookingAvailability = (
     { shouldRetryOnError: false }
   );
 
-/** What takes the time of the project's members in a range, in all projects. For project and workspace admins. */
-export const useTakenTime = (workspaceSlug: string, projectId: string, range: TPlanningColumn, isEnabled: boolean) =>
+/** What takes the time of the project's members in a range, in all projects. Of the others, only the name is known. */
+export const useTakenTime = (workspaceSlug: string, projectId: string, range: TPlanningColumn) =>
   useBookingAvailability(
     workspaceSlug,
-    isEnabled ? projectId : null,
+    projectId,
     // the least possible hours, since only what is taken matters here
     { start_date: range.from, end_date: range.to, weekdays: ISO_WEEKDAYS, hours_per_day: 0.25 }
   );

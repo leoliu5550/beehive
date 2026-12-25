@@ -54,6 +54,7 @@
         "select_time": "選擇時間",
         "no_available_time": "此日期沒有可用的時間"
       }
-    }
+    },
+    "joined_project": "{actor} 加入了專案 {project}"
   }
 }

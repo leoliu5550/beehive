@@ -79,7 +79,8 @@
       "public": {
         "title": "Openbaar",
         "description": "Iedereen in de werkruimte behalve gasten kan deelnemen"
-      }
+      },
+      "access": "Toegang"
     },
     "error": {
       "permission": "Je hebt geen toestemming om deze actie uit te voeren.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Lid",
       "archived": "Gearchiveerd",
-      "no_lead": "Geen lead"
+      "no_lead": "Geen projectleider"
     },
     "join": {
       "description": "Wilt u deelnemen aan het project {name}?",

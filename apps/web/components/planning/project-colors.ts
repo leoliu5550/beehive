@@ -17,6 +17,9 @@ const PROJECT_COLORS = [
 
 export type TProjectColor = (typeof PROJECT_COLORS)[number];
 
+/** For projects the user may not look into: they only show that time is taken. */
+export const OTHER_PROJECT_COLOR: TProjectColor = { chip: "border-subtle bg-layer-1 text-tertiary", dot: "bg-layer-3" };
+
 /** Colors repeat after a few projects, so a project's name always has to be next to its color. */
 export const getProjectColor = (index: number): TProjectColor =>
   PROJECT_COLORS[Math.max(0, index) % PROJECT_COLORS.length];

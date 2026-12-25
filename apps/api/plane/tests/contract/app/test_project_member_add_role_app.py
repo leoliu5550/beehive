@@ -51,6 +51,14 @@ def admin_client(workspace, project):
     return client
 
 
+@pytest.fixture
+def workspace_admin_client(workspace, project, create_user):
+    """In the project, so they decide who leads it"""
+    client = APIClient()
+    client.force_authenticate(user=create_user)
+    return client
+
+
 def add(client, project, members):
     url = f"/api/workspaces/{project.workspace.slug}/projects/{project.id}/members/"
     return client.post(url, {"members": members}, format="json")
@@ -68,7 +76,7 @@ class TestProjectMemberAddRole:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert not ProjectMember.objects.filter(project=project, member=guest).exists()
 
-    def test_numeric_member_id_checks_and_adds_the_same_user(self, admin_client, workspace, project):
+    def test_numeric_member_id_checks_and_adds_the_same_user(self, workspace_admin_client, workspace, project):
         # A JSON number whose digits also read as a UUID: Django would store uuid.UUID(int=number)
         number = 11111111111141118111111111111111
         checked = User.objects.create(id=UUID(str(number)), email="checked@plane.so", username="checked")
@@ -76,7 +84,7 @@ class TestProjectMemberAddRole:
         other = User.objects.create(id=UUID(int=number), email="other@plane.so", username="other")
         WorkspaceMember.objects.create(workspace=workspace, member=other, role=5)
 
-        response = add(admin_client, project, [{"member_id": number, "role": 20}])
+        response = add(workspace_admin_client, project, [{"member_id": number, "role": 20}])
 
         assert response.status_code in (status.HTTP_200_OK, status.HTTP_201_CREATED), response.data
         assert ProjectMember.objects.get(project=project, member=checked).role == 20
@@ -98,7 +106,7 @@ class TestProjectMemberAddRole:
 
         response = add(admin_client, project, [{"member_id": str(peer.id), "role": 5}])
 
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.status_code == status.HTTP_403_FORBIDDEN
         assert ProjectMember.objects.get(project=project, member=peer).role == 20
 
     def test_adds_members_with_valid_roles(self, admin_client, workspace, project):

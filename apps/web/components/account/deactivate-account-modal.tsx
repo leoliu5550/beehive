@@ -12,6 +12,7 @@ import { setToast } from "@plane/blocks/toast";
 // hooks
 import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { usePermissionErrorMessage } from "@/hooks/use-workspace-roles";
 
 type Props = {
   isOpen: boolean;
@@ -27,6 +28,9 @@ export function DeactivateAccountModal(props: Props) {
 
   // states
   const [isDeactivating, setIsDeactivating] = useState(false);
+
+  // hooks
+  const getErrorMessage = usePermissionErrorMessage();
 
   const handleClose = () => {
     setIsDeactivating(false);
@@ -48,11 +52,11 @@ export function DeactivateAccountModal(props: Props) {
         handleClose();
         return;
       })
-      .catch((err: any) => {
+      .catch((err: unknown) => {
         setToast({
           type: "error",
           title: "Error!",
-          message: err?.error,
+          message: getErrorMessage(err),
         });
       })
       .finally(() => setIsDeactivating(false));

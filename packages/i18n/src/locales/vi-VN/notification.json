@@ -54,6 +54,7 @@
         "select_time": "Chọn giờ",
         "no_available_time": "Không có giờ khả dụng cho ngày này"
       }
-    }
+    },
+    "joined_project": "{actor} đã tham gia dự án {project}"
   }
 }

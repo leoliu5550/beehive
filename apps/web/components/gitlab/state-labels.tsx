@@ -5,7 +5,6 @@
  */
 
 import { useState } from "react";
-import { observer } from "mobx-react";
 // plane imports
 import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
@@ -23,7 +22,6 @@ import type { TGitlabProjectSync, TGitlabStateLabel } from "@plane/types";
 // components
 import { SettingsHeading } from "@/components/settings/heading";
 // hooks
-import { useProjectState } from "@/hooks/store/use-project-state";
 import { getGitlabErrorMessage, gitlabService, useGitlabStateLabels } from "@/hooks/use-gitlab";
 // local imports
 import { GitlabLabelSelect } from "./label-select";
@@ -33,11 +31,13 @@ type Props = {
   workspaceSlug: string;
   projectId: string;
   sync: TGitlabProjectSync;
+  isReadOnly?: boolean;
+  onSaved?: () => void;
 };
 
 /** Chooses which GitLab label stands for each state of the project. */
-export const GitlabStateLabels = observer(function GitlabStateLabels(props: Props) {
-  const { workspaceSlug, projectId, sync } = props;
+export function GitlabStateLabels(props: Props) {
+  const { workspaceSlug, projectId, sync, isReadOnly = false, onSaved } = props;
   // states
   /** By state id: the label chosen here and not saved yet, `null` for the default. */
   const [choices, setChoices] = useState<Record<string, string | null>>({});
@@ -45,12 +45,9 @@ export const GitlabStateLabels = observer(function GitlabStateLabels(props: Prop
   const [isSaving, setIsSaving] = useState(false);
   // plane hooks
   const { t } = useTranslation();
-  // store hooks
-  const { getProjectStates, getStateById, getStatePercentageInGroup } = useProjectState();
   // data
   const { data: stateLabels, error, mutate } = useGitlabStateLabels(workspaceSlug, projectId);
   // derived values
-  const hasStates = getProjectStates(projectId) !== undefined;
   const isChanged = ({ state_id, label, is_default }: TGitlabStateLabel) => {
     const choice = choices[state_id];
     if (choice === undefined) return false;
@@ -77,6 +74,7 @@ export const GitlabStateLabels = observer(function GitlabStateLabels(props: Prop
       );
       await mutate(saved, { revalidate: false });
       setChoices({});
+      onSaved?.();
       setToast({
         type: "success",
         title: t("project_settings.gitlab.state_labels.saved"),
@@ -90,67 +88,60 @@ export const GitlabStateLabels = observer(function GitlabStateLabels(props: Prop
   };
 
   const renderRow = (stateLabel: TGitlabStateLabel) => {
-    const { state_id: stateId, label, is_default: isDefault } = stateLabel;
-    const state = getStateById(stateId);
-    // just created or deleted elsewhere
-    if (!state) return null;
-
+    const { state_id: stateId, name, color, group, label, is_default: isDefault } = stateLabel;
     const isRowChanged = isChanged(stateLabel);
     const value = isRowChanged ? choices[stateId] : label;
-    const isClosed = state.group === "completed" || state.group === "cancelled";
+    const isClosed = group === "completed" || group === "cancelled";
     const withoutLabel = isClosed
       ? t("project_settings.gitlab.state_labels.just_closed")
       : t("project_settings.gitlab.state_labels.just_open");
-    const percentage = getStatePercentageInGroup(stateId);
-    const resetLabel = t("project_settings.gitlab.state_labels.reset", { state: state.name });
+    const resetLabel = t("project_settings.gitlab.state_labels.reset", { state: name });
 
     return (
       <li key={stateId} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-2">
-          <StateGroupIcon
-            stateGroup={state.group}
-            color={state.color}
-            size="lg"
-            percentage={percentage ? percentage / 100 : undefined}
-            className="shrink-0"
-          />
-          <span className="text-body-sm-medium break-words text-primary">{state.name}</span>
+          <StateGroupIcon stateGroup={group} color={color} size="lg" className="shrink-0" />
+          <span className="text-body-sm-medium break-words text-primary">{name}</span>
         </div>
-        <div className="flex w-full items-start gap-1 sm:w-80 sm:shrink-0">
-          {/* the trigger's own minimum of 18rem does not leave room for the button on a phone */}
-          <div className="min-w-0 flex-1 [&_[role=combobox]]:min-w-0">
-            <GitlabLabelSelect
-              workspaceSlug={workspaceSlug}
-              projectId={projectId}
-              sourceKey={`${sync.source_type}_${sync.source_id}`}
-              ariaLabel={t("project_settings.gitlab.state_labels.picker", { state: state.name })}
-              value={value}
-              onChange={(name) => choose(stateId, name)}
-              // which label the default is, is known once it is saved
-              placeholder={isRowChanged ? t("common.default") : withoutLabel}
-              error={refused.includes(stateLabel) ? (saveError ?? undefined) : undefined}
-              disabled={isSaving}
-            />
+        {isReadOnly ? (
+          <span className="text-body-sm-regular break-words text-secondary">{label ?? withoutLabel}</span>
+        ) : (
+          <div className="flex w-full items-start gap-1 sm:w-80 sm:shrink-0">
+            {/* the trigger's own minimum of 18rem does not leave room for the button on a phone */}
+            <div className="min-w-0 flex-1 [&_[role=combobox]]:min-w-0">
+              <GitlabLabelSelect
+                workspaceSlug={workspaceSlug}
+                projectId={projectId}
+                sourceKey={`${sync.source_type}_${sync.source_id}`}
+                ariaLabel={t("project_settings.gitlab.state_labels.picker", { state: name })}
+                value={value}
+                onChange={(labelName) => choose(stateId, labelName)}
+                // which label the default is, is known once it is saved
+                placeholder={isRowChanged ? t("common.default") : withoutLabel}
+                error={refused.includes(stateLabel) ? (saveError ?? undefined) : undefined}
+                disabled={isSaving}
+              />
+            </div>
+            <div className="h-7 w-8 shrink-0">
+              {(isRowChanged ? value !== null : !isDefault) && (
+                <Tooltip label={resetLabel} layout="stacked">
+                  <IconButton
+                    variant="ghost"
+                    size="md"
+                    aria-label={resetLabel}
+                    icon={<Icon icon={UndoOutline} />}
+                    onClick={(e) => {
+                      choose(stateId, null);
+                      // this button goes away, and the focus would go with it
+                      e.currentTarget.closest("li")?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
+                    }}
+                    disabled={isSaving}
+                  />
+                </Tooltip>
+              )}
+            </div>
           </div>
-          <div className="h-7 w-8 shrink-0">
-            {(isRowChanged ? value !== null : !isDefault) && (
-              <Tooltip label={resetLabel} layout="stacked">
-                <IconButton
-                  variant="ghost"
-                  size="md"
-                  aria-label={resetLabel}
-                  icon={<Icon icon={UndoOutline} />}
-                  onClick={(e) => {
-                    choose(stateId, null);
-                    // this button goes away, and the focus would go with it
-                    e.currentTarget.closest("li")?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
-                  }}
-                  disabled={isSaving}
-                />
-              </Tooltip>
-            )}
-          </div>
-        </div>
+        )}
       </li>
     );
   };
@@ -164,7 +155,7 @@ export const GitlabStateLabels = observer(function GitlabStateLabels(props: Prop
           onRetry={() => void mutate()}
         />
       );
-    if (!stateLabels || !hasStates)
+    if (!stateLabels)
       return (
         <Loader>
           <Loader.Item height="240px" />
@@ -197,17 +188,19 @@ export const GitlabStateLabels = observer(function GitlabStateLabels(props: Prop
             description={saveError}
           />
         )}
-        <div>
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            stretch="auto"
-            label={t("project_settings.gitlab.state_labels.save")}
-            loading={isSaving}
-            disabled={changed.length === 0}
-          />
-        </div>
+        {!isReadOnly && (
+          <div>
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              stretch="auto"
+              label={t("project_settings.gitlab.state_labels.save")}
+              loading={isSaving}
+              disabled={changed.length === 0}
+            />
+          </div>
+        )}
       </form>
     );
   };
@@ -222,4 +215,4 @@ export const GitlabStateLabels = observer(function GitlabStateLabels(props: Prop
       {renderContent()}
     </section>
   );
-});
+}

@@ -560,8 +560,11 @@
       "description": "Capacidade de ler, escrever, editar e excluir entidades dentro de projetos, ciclos e módulos"
     },
     "admin": {
-      "title": "Administrador",
-      "description": "Todas as permissões definidas como verdadeiras dentro do espaço de trabalho."
+      "title": "Administrador da plataforma",
+      "description": "Gerencia as configurações, as pessoas e as funções e pode entrar em qualquer projeto."
+    },
+    "director": {
+      "title": "Diretor"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "Inscrito"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "Convidado"
+    },
+    "member": {
+      "title": "Membro do projeto"
+    },
+    "admin": {
+      "title": "Líder do projeto"
+    },
+    "system_engineer": {
+      "title": "Engenheiro de sistemas",
+      "description": "Pode configurar o GitLab para este projeto"
     }
   }
 }

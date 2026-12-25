@@ -8,6 +8,7 @@ from decimal import Decimal
 
 # Django imports
 from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
 
 # Third party imports
 from rest_framework import serializers, status
@@ -15,7 +16,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, allow_permission
+from plane.app.permissions import ROLE, Right, allow_permission, has_right, project_role
 from plane.app.serializers import (
     BookingPatternSerializer,
     ResourceBookingSerializer,
@@ -73,37 +74,21 @@ def query_range(request):
 
 
 class ProjectBookingBaseEndpoint(BaseAPIView):
-    """Bookings of one project, for its members and for every workspace admin.
-
-    allow_permission wants project membership of workspace admins too, but they
-    plan for all projects of the workspace.
-    """
+    """Bookings of one project, for its members and for who plans in all projects of the workspace"""
 
     def check_access(self, request, slug, project_id, write=False):
-        """Returns the project and whether the user is a workspace admin"""
-        workspace_role = (
-            WorkspaceMember.objects.filter(workspace__slug=slug, member=request.user, is_active=True)
-            .values_list("role", flat=True)
-            .first()
-        )
-        is_workspace_admin = workspace_role == ROLE.ADMIN.value
-        if not is_workspace_admin and (
-            workspace_role is None
-            or not ProjectMember.objects.filter(
-                workspace__slug=slug,
-                project_id=project_id,
-                member=request.user,
-                is_active=True,
-                role__gte=ROLE.ADMIN.value if write else ROLE.MEMBER.value,
-            ).exists()
-        ):
-            raise PermissionDenied({"error": "You don't have the required permissions."})
-        return Project.objects.get(pk=project_id, workspace__slug=slug), is_workspace_admin
+        """Returns the project and whether the user plans in every project, also over the limit"""
+        may_manage = has_right(request.user, slug, Right.BOOKINGS_MANAGE)
+        if not may_manage:
+            role = project_role(request.user, slug, project_id)
+            if role is None or role < (ROLE.ADMIN.value if write else ROLE.MEMBER.value):
+                raise PermissionDenied({"error": "You don't have the required permissions."})
+        return Project.objects.get(pk=project_id, workspace__slug=slug), may_manage
 
     def answer(self, slug, ids):
         return ResourceBookingSerializer(bookings(slug).filter(id__in=ids), many=True).data
 
-    def check_time(self, project, slug, is_workspace_admin, pattern, force, exclude=None):
+    def check_time(self, project, slug, may_manage, pattern, force, exclude=None):
         """Whether the booking is over the limit, and the answer that refuses it if so.
 
         Call it in the transaction that saves the booking: it locks the person,
@@ -131,10 +116,8 @@ class ProjectBookingBaseEndpoint(BaseAPIView):
         found = availability(slug, project.id, [member_id], pattern, exclude=exclude)[member_id]
         if found["is_available"]:
             return False, None
-        if force and not is_workspace_admin:
-            raise PermissionDenied(
-                {"code": "FORCE_NOT_ALLOWED", "error": "Only a workspace admin can book over the daily limit"}
-            )
+        if force and not may_manage:
+            raise PermissionDenied({"code": "FORCE_NOT_ALLOWED", "error": "You cannot book over the daily limit"})
         if force:
             return True, None
         return True, Response(
@@ -161,14 +144,14 @@ class ProjectBookingsEndpoint(ProjectBookingBaseEndpoint):
         return Response(ResourceBookingSerializer(found, many=True).data, status=status.HTTP_200_OK)
 
     def post(self, request, slug, project_id):
-        project, is_workspace_admin = self.check_access(request, slug, project_id, write=True)
+        project, may_manage = self.check_access(request, slug, project_id, write=True)
         self.check_not_archived(project)
         values = {"member_id": None, **validated(ResourceBookingWriteSerializer(data=request.data))}
         force, count = values.pop("force"), values.pop("count")
         with transaction.atomic():
             is_forced = False
             if values["member_id"]:
-                is_forced, refusal = self.check_time(project, slug, is_workspace_admin, values, force)
+                is_forced, refusal = self.check_time(project, slug, may_manage, values, force)
                 if refusal:
                     return refusal
             created = ResourceBooking.objects.bulk_create(
@@ -186,7 +169,7 @@ class ProjectBookingsEndpoint(ProjectBookingBaseEndpoint):
 
 class ProjectBookingEndpoint(ProjectBookingBaseEndpoint):
     def patch(self, request, slug, project_id, pk):
-        project, is_workspace_admin = self.check_access(request, slug, project_id, write=True)
+        project, may_manage = self.check_access(request, slug, project_id, write=True)
         self.check_not_archived(project)
         with transaction.atomic():
             # Always the booking before the person, so that two changes cannot wait for each other
@@ -202,7 +185,7 @@ class ProjectBookingEndpoint(ProjectBookingBaseEndpoint):
             elif changes_time:
                 pattern = {field: getattr(booking, field) for field in TIME_FIELDS}
                 booking.is_forced, refusal = self.check_time(
-                    project, slug, is_workspace_admin, pattern, force, exclude=booking.id
+                    project, slug, may_manage, pattern, force, exclude=booking.id
                 )
                 if refusal:
                     return refusal
@@ -219,7 +202,7 @@ class ProjectBookingAvailabilityEndpoint(ProjectBookingBaseEndpoint):
     """Who in the project has the time for a booking"""
 
     def get(self, request, slug, project_id):
-        project, _ = self.check_access(request, slug, project_id, write=True)
+        project, _ = self.check_access(request, slug, project_id)
         params = request.query_params
         data = {
             "start_date": params.get("from"),
@@ -251,51 +234,100 @@ class ProjectBookingAvailabilityEndpoint(ProjectBookingBaseEndpoint):
 
 
 class WorkspaceBookingOverviewEndpoint(BaseAPIView):
-    """Everybody's time, over all projects"""
+    """People's time, over all projects.
 
-    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    Everybody's, or that of the people in the projects the viewer leads or is system engineer of. What these do in
+    other projects counts towards their hours, but only the project's name is told.
+    """
+
+    @staticmethod
+    def _projects(user, slug):
+        """The projects to tell all about, and whether these are all"""
+        projects = Project.objects.filter(workspace__slug=slug, archived_at__isnull=True)
+        if has_right(user, slug, Right.TEAM_OVERVIEW):
+            return projects, True
+        own = projects.filter(
+            Exists(
+                ProjectMember.objects.filter(
+                    Q(role=ROLE.ADMIN.value) | Q(is_system_engineer=True),
+                    project_id=OuterRef("id"),
+                    member=user,
+                    is_active=True,
+                )
+            )
+        )
+        if not own.exists():
+            raise PermissionDenied({"error": "You don't have the required permissions."})
+        return own, False
+
+    @staticmethod
+    def _booking(booking, is_other):
+        data = {**ResourceBookingSerializer(booking).data, "is_other": is_other}
+        if is_other:
+            data.update(title="", note="", is_forced=False, created_by=None, created_at=None, updated_at=None)
+        return data
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
     def get(self, request, slug):
+        shown_projects, sees_all = self._projects(request.user, slug)
         start, end = query_range(request)
         if not start or not end:
             raise invalid("from and to are required")
         if (end - start).days >= MAX_OVERVIEW_DAYS:
             raise invalid(f"The range can be at most {MAX_OVERVIEW_DAYS} days")
         project_id = query_value(request, "project_id", serializers.UUIDField())
-        projects = list(
-            Project.objects.filter(workspace__slug=slug, archived_at__isnull=True)
-            .order_by("name")
-            .values("id", "name", "identifier", "logo_props")
-        )
-        if project_id and project_id not in {project["id"] for project in projects}:
+        projects = [
+            {**project, "is_other": False}
+            for project in shown_projects.order_by("name").values("id", "name", "identifier", "logo_props")
+        ]
+        shown_ids = {project["id"] for project in projects}
+        if project_id and project_id not in shown_ids:
             return Response({"error": "The project does not exist"}, status=status.HTTP_404_NOT_FOUND)
 
         bookings_of = defaultdict(list)
         hours_of = defaultdict(lambda: defaultdict(lambda: defaultdict(Decimal)))
-        for booking in in_range(taken_bookings(slug), start, end):
+        people = WorkspaceMember.objects.filter(
+            workspace__slug=slug, is_active=True, role__gte=ROLE.MEMBER.value, member__is_bot=False
+        )
+        taken = in_range(taken_bookings(slug), start, end)
+        if not sees_all:
+            people = people.filter(
+                member_id__in=ProjectMember.objects.filter(
+                    project_id__in=shown_ids, is_active=True, role__gte=ROLE.MEMBER.value
+                ).values("member_id")
+            )
+            taken = taken.filter(member_id__in=people.values("member_id"))
+        for booking in taken:
             bookings_of[booking.member_id].append(booking)
             for day in days_in_range(booking, start, end):
                 hours_of[booking.member_id][day.isoformat()][str(booking.project_id)] += booking.hours_per_day
 
+        if not sees_all:
+            others = {booking.project_id for found in bookings_of.values() for booking in found} - shown_ids
+            projects += [
+                {"id": other_id, "name": name, "identifier": "", "logo_props": {}, "is_other": True}
+                for other_id, name in Project.objects.filter(id__in=others).order_by("name").values_list("id", "name")
+            ]
+
         open_positions = in_range(open_bookings(slug), start, end)
+        if not sees_all:
+            open_positions = open_positions.filter(project_id__in=shown_ids)
         if project_id:
             open_positions = open_positions.filter(project_id=project_id)
 
         capacity = DAILY_LIMIT * len(matching_days(start, end, MONDAY_TO_FRIDAY))
         members = []
-        for member_id in (
-            WorkspaceMember.objects.filter(
-                workspace__slug=slug, is_active=True, role__gte=ROLE.MEMBER.value, member__is_bot=False
-            )
-            .order_by("member__display_name", "member_id")
-            .values_list("member_id", flat=True)
-        ):
+        for member_id in people.order_by("member__display_name", "member_id").values_list("member_id", flat=True):
             days = hours_of[member_id]
             if project_id and not any(str(project_id) in by_project for by_project in days.values()):
                 continue
             members.append(
                 {
                     "member_id": str(member_id),
-                    "bookings": ResourceBookingSerializer(bookings_of[member_id], many=True).data,
+                    "bookings": [
+                        self._booking(booking, booking.project_id not in shown_ids)
+                        for booking in bookings_of[member_id]
+                    ],
                     "days": {
                         day: {
                             "hours": float(sum(days[day].values())),
@@ -309,10 +341,11 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
             )
         return Response(
             {
+                "scope": "all" if sees_all else "joined",
                 "daily_limit": DAILY_LIMIT,
                 "projects": projects,
                 "members": members,
-                "open_positions": ResourceBookingSerializer(open_positions, many=True).data,
+                "open_positions": [self._booking(booking, False) for booking in open_positions],
             },
             status=status.HTTP_200_OK,
         )

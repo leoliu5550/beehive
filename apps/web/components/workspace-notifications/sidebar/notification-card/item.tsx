@@ -8,6 +8,9 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 import { ClockOutline } from "@makeplane/propel/icons";
 // plane imports
+import { PROJECT_SETTINGS, WORKSPACE_SETTINGS } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
+import { describeNotificationEvent, getNotificationEvent, isEventNotification } from "@plane/services";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Row } from "@plane/blocks/layout";
 import { cn, calculateTimeAgo, renderFormattedDate, renderFormattedTime, getFileURL } from "@plane/utils";
@@ -16,6 +19,8 @@ import { useWorkspaceNotifications } from "@/hooks/store/notifications";
 import { useNotification } from "@/hooks/store/notifications/use-notification";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { useAppRouter } from "@/hooks/use-app-router";
 // local imports
 import { NotificationContent } from "./content";
 import { NotificationOption } from "./options";
@@ -27,11 +32,16 @@ type TNotificationItem = {
 
 export const NotificationItem = observer(function NotificationItem(props: TNotificationItem) {
   const { workspaceSlug, notificationId } = props;
+  // router
+  const router = useAppRouter();
+  const { t } = useTranslation();
   // hooks
   const { currentSelectedNotificationId, setCurrentSelectedNotificationId } = useWorkspaceNotifications();
   const { asJson: notification, markNotificationAsRead } = useNotification(notificationId);
   const { getIsIssuePeeked, setPeekIssue } = useIssueDetail();
   const { getWorkspaceBySlug } = useWorkspace();
+  const { data: currentUser } = useUser();
+  const { canOpenWorkspaceSetting } = useUserPermissions();
   // states
   const [isSnoozeStateModalOpen, setIsSnoozeStateModalOpen] = useState(false);
   const [customSnoozeModal, setCustomSnoozeModal] = useState(false);
@@ -42,8 +52,28 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
   const isUnread = notification.read_at === null;
   const workspace = getWorkspaceBySlug(workspaceSlug);
 
-  const notificationField = notification?.data?.issue_activity.field || undefined;
+  const notificationField = notification?.data?.issue_activity?.field || undefined;
   const notificationTriggeredBy = notification.triggered_by_details || undefined;
+
+  // a role or a project, instead of a work item
+  const isEvent = isEventNotification(notification);
+  const event = getNotificationEvent(notification);
+  const eventText =
+    event && describeNotificationEvent(event, notificationTriggeredBy?.display_name ?? "", t, currentUser?.id);
+
+  const handleEventOpen = () => {
+    if (isSnoozeStateModalOpen || customSnoozeModal) return;
+    if (isUnread) markNotificationAsRead(workspaceSlug).catch((error: unknown) => console.error(error));
+    if (event?.kind === "joined_project") router.push(`/${workspaceSlug}/projects/${event.project.id}/issues/`);
+    else if (
+      event?.kind === "project_engineer_changed" &&
+      event.is_system_engineer &&
+      event.member.id === currentUser?.id
+    )
+      router.push(`/${workspaceSlug}/settings/projects/${event.project.id}${PROJECT_SETTINGS.gitlab.href}/`);
+    else if (canOpenWorkspaceSetting(workspaceSlug, WORKSPACE_SETTINGS.roles))
+      router.push(`/${workspaceSlug}${WORKSPACE_SETTINGS.roles.href}/`);
+  };
 
   const handleNotificationIssuePeekOverview = async () => {
     if (workspaceSlug && projectId && issueId && !isSnoozeStateModalOpen && !customSnoozeModal) {
@@ -67,8 +97,8 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
     }
   };
 
-  if (!workspaceSlug || !notificationId || !notification?.id || !notificationField || !workspace?.id || !projectId)
-    return <></>;
+  if (!workspaceSlug || !notificationId || !notification?.id || !workspace?.id) return <></>;
+  if (!isEvent && (!notificationField || !projectId)) return <></>;
 
   return (
     <Row
@@ -78,7 +108,7 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
           "bg-layer-1/30": currentSelectedNotificationId === notification?.id,
         }
       )}
-      onClick={handleNotificationIssuePeekOverview}
+      onClick={isEvent ? handleEventOpen : handleNotificationIssuePeekOverview}
     >
       {isUnread && (
         <div className="absolute top-[50%] left-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent-primary" />
@@ -98,20 +128,27 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
         </div>
 
         <div className="w-full space-y-1">
-          <div className="relative flex h-8 items-center gap-3">
+          <div className={cn("relative flex items-center gap-3", isEvent ? "min-h-8" : "h-8")}>
             <div
               className={cn(
-                "-mt-2 line-clamp-1 w-full truncate overflow-hidden break-all whitespace-normal",
+                "w-full",
+                isEvent
+                  ? "line-clamp-3 break-words"
+                  : "-mt-2 line-clamp-1 truncate overflow-hidden break-all whitespace-normal",
                 isUnread ? "text-body-xs-semibold text-primary" : "text-body-xs-regular text-secondary"
               )}
             >
-              <NotificationContent
-                notification={notification}
-                workspaceId={workspace.id}
-                workspaceSlug={workspaceSlug}
-                projectId={projectId}
-                isUnread={isUnread}
-              />
+              {isEvent
+                ? (eventText?.sentence ?? notification.title)
+                : projectId && (
+                    <NotificationContent
+                      notification={notification}
+                      workspaceId={workspace.id}
+                      workspaceSlug={workspaceSlug}
+                      projectId={projectId}
+                      isUnread={isUnread}
+                    />
+                  )}
             </div>
             <NotificationOption
               workspaceSlug={workspaceSlug}
@@ -125,8 +162,14 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
 
           <div className="relative flex items-center gap-3 text-caption-sm-regular text-secondary">
             <div className="line-clamp-1 w-full truncate overflow-hidden break-words whitespace-normal">
-              {notification?.data?.issue?.identifier}-{notification?.data?.issue?.sequence_id}&nbsp;
-              {notification?.data?.issue?.name}
+              {isEvent ? (
+                eventText?.details.join(" ")
+              ) : (
+                <>
+                  {notification?.data?.issue?.identifier}-{notification?.data?.issue?.sequence_id}&nbsp;
+                  {notification?.data?.issue?.name}
+                </>
+              )}
             </div>
             <div className="flex-shrink-0">
               {notification?.snoozed_till ? (

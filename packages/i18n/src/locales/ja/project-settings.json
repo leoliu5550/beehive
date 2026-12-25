@@ -6,7 +6,8 @@
       "delete_project": {
         "title": "プロジェクトを削除",
         "confirm_description": "プロジェクト {projectName} を削除してもよろしいですか？このプロジェクトのすべてのデータは完全に削除されます。この操作は取り消せません。",
-        "success_message": "プロジェクトを削除しました。"
+        "success_message": "プロジェクトを削除しました。",
+        "description": "プロジェクトとその内容がすべて完全に削除されます。この操作は元に戻せません。"
       },
       "toast": {
         "success": "プロジェクトが正常に更新されました"
@@ -14,13 +15,36 @@
       "confirm_project_name_label": "続行するには、プロジェクト名を入力してください。",
       "leave_project": {
         "confirm_description": "プロジェクト {projectName} から退出してもよろしいですか？あなたに関連付けられた作業項目にはアクセスできなくなります。"
+      },
+      "archive_project": {
+        "description": "プロジェクトはサイドバーから消えますが、プロジェクトページのアーカイブ済みに残り、いつでも復元できます。",
+        "title": "{project} をアーカイブしますか？",
+        "content": "プロジェクトは作業項目、サイクル、モジュール、ページとともにアーカイブされ、作業項目は検索に表示されなくなります。プロジェクトリーダーが復元できます。",
+        "success": "{project} をアーカイブしました。",
+        "error": "プロジェクトをアーカイブできませんでした"
+      },
+      "restore_project": {
+        "title": "{project} を復元しますか？",
+        "content": "プロジェクトが再び有効になり、すべてのメンバーに表示されます。",
+        "success": "{project} を復元しました。プロジェクト一覧に表示されます。",
+        "error": "プロジェクトを復元できませんでした"
       }
     },
     "members": {
       "invite_members": {
         "title": "メンバーを招待",
         "sub_heading": "プロジェクトに参加するメンバーを招待します。"
-      }
+      },
+      "last_lead": "プロジェクトには常にプロジェクトリーダーが必要です。先に別の人をプロジェクトリーダーにしてください。",
+      "last_lead_of": "この人がいなくなると、次のプロジェクトにリーダーがいなくなります：{projects}。先に別の人をプロジェクトリーダーにしてください。",
+      "defaults": {
+        "lead_description": "選んだ人はプロジェクトリーダーになり、メンバーとプロジェクトの設定を管理できます。",
+        "assignee": "デフォルトの担当者",
+        "assignee_description": "担当者のない新しい作業項目は、この人に割り当てられます。",
+        "guest_access": "ゲストがすべての作業項目を閲覧",
+        "guest_access_description": "ゲストは自分が作成したものだけでなく、このプロジェクトのすべての作業項目を閲覧できます。"
+      },
+      "choose_member": "メンバーを選択"
     },
     "states": {
       "heading": "ステータス",
@@ -195,13 +219,11 @@
       "description": "このプロジェクトの作業項目と GitLab イシューを双方向で同期します。",
       "no_connection": {
         "title": "GitLab はまだ接続されていません",
-        "admin_description": "先にワークスペース設定で GitLab を接続してから、このプロジェクトの同期先を選択してください。",
-        "member_description": "ワークスペース設定で GitLab を接続するよう、ワークスペースの管理者に依頼してください。",
-        "action": "ワークスペース設定を開く"
+        "description": "GitLab の接続は、このプロジェクトのシステムエンジニアがここで行います。まだいない場合は、メンバーページで指定するよう、プラットフォーム管理者またはディレクターに依頼してください。"
       },
       "not_linked": {
         "title": "このプロジェクトはまだ GitLab に連携されていません",
-        "description": "GitLab のプロジェクトまたはグループを選択するよう、ワークスペースの管理者に依頼してください。"
+        "description": "同期する GitLab プロジェクトまたはグループを、このプロジェクトのシステムエンジニアがまだ選択していません。"
       },
       "load_error": "GitLab の設定を読み込めませんでした。",
       "source_type": {
@@ -218,8 +240,7 @@
         "group_placeholder": "GitLab グループを選択",
         "search": "GitLab を検索",
         "searching": "検索中……",
-        "error": "GitLab を検索できませんでした。",
-        "admin_only": "このプロジェクトの同期対象はワークスペースの管理者が選択します。"
+        "error": "GitLab を検索できませんでした。"
       },
       "default_project": {
         "label": "デフォルトの GitLab プロジェクト",
@@ -229,8 +250,7 @@
       },
       "confidential": {
         "label": "非公開イシューを含める",
-        "description": "この Beehive プロジェクトのすべてのメンバーに、非公開イシューと内部メモが表示されます。",
-        "admin_only": "オンにできるのはワークスペースの管理者のみです。"
+        "description": "この Beehive プロジェクトのすべてのメンバーに、非公開イシューと内部メモが表示されます。"
       },
       "new_items": {
         "label": "新しい作業項目をデフォルトで同期",
@@ -287,9 +307,45 @@
         "skip": "スキップ",
         "link": "GitLab に連携",
         "connect_title": "GitLab を接続しますか？",
-        "connect_description": "GitLab サーバーを接続すると、{project} の作業項目と GitLab イシューが同期されます。後でワークスペース設定から接続することもできます。",
-        "ask_admin": "このプロジェクトを GitLab に連携するには、ワークスペースの管理者に依頼してください。"
-      }
-    }
+        "connect_description": "GitLab サーバーを接続すると、{project} の作業項目と GitLab イシューが同期されます。後でプロジェクト設定から接続することもできます。",
+        "name_engineer": "このプロジェクトを GitLab と同期するには、プロジェクト設定のメンバーページでシステムエンジニアを指定してください。"
+      },
+      "who_can_change": "これらの設定を変更できるのは、プラットフォーム管理者とこのプロジェクトのシステムエンジニアだけです。",
+      "on": "オン",
+      "off": "オフ",
+      "connection": {
+        "url_label": "GitLab の URL",
+        "url_invalid": "http:// または https:// で始まる URL を入力してください。",
+        "token_label": "アクセストークン",
+        "token_description": "このプロジェクトに対応する GitLab グループで、グループアクセストークン（api スコープ、Maintainer ロール）を作成することをおすすめします。Beehive から見えるのはそのグループだけになります。",
+        "token_keep": "現在のトークンを維持する場合は空欄のままにしてください。",
+        "token_required": "アクセストークンは必須です。",
+        "token_required_for_url": "URL を変更するには、アクセストークンをもう一度入力してください。",
+        "connect": "接続",
+        "connected_as": "{username} として接続済み",
+        "edit": "接続を編集",
+        "load_error": "GitLab の接続を読み込めませんでした。",
+        "toast": {
+          "connected": "GitLab を接続しました",
+          "updated": "GitLab の接続を更新しました",
+          "save_error": "GitLab の接続を保存できませんでした",
+          "disconnected": "GitLab の接続を解除しました",
+          "disconnect_error": "GitLab の接続を解除できませんでした"
+        },
+        "disconnect": {
+          "button": "接続を解除",
+          "title": "GitLab の接続を解除しますか？",
+          "description": "このプロジェクトの同期が停止します。作業項目と GitLab イシューは保持されます。再接続後、同期を再開してください。",
+          "loading": "接続を解除中"
+        },
+        "connected_with": {
+          "group": "グループアクセストークンで接続済み",
+          "project": "プロジェクトアクセストークンで接続済み"
+        }
+      },
+      "log_description": "このプロジェクトの GitLab 接続または対応付けの変更記録です。"
+    },
+    "title": "プロジェクト設定",
+    "back": "プロジェクトに戻る"
   }
 }

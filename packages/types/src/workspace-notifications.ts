@@ -6,6 +6,7 @@
 
 import type { ENotificationFilterType } from "./enums";
 import type { IUserLite } from "./users";
+import type { TWorkspaceChangeEvent } from "./workspace-role";
 
 // filters
 export type TNotificationFilter = {
@@ -40,9 +41,25 @@ export type TNotificationData = {
   };
 };
 
+/** Somebody joined a project by oneself. */
+export type TProjectMemberNotificationData = {
+  kind: "joined_project";
+  project: { id: string; name: string };
+};
+
+/** `data` of a notification that is not about a work item: the entity is a `workspace_role` or `project_member`. */
+export type TNotificationEventData =
+  | (TWorkspaceChangeEvent extends infer E
+      ? E extends { kind: infer K; data: infer D }
+        ? { kind: K } & D
+        : never
+      : never)
+  | TProjectMemberNotificationData;
+
 export type TNotification = {
   id: string;
   title: string | undefined;
+  /** For a work item. Use `getNotificationEvent` for the others. */
   data: TNotificationData | undefined;
   entity_identifier: string | undefined;
   entity_name: string | undefined;

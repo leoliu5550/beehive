@@ -84,7 +84,7 @@ def issue(project, create_user):
 @pytest.fixture
 def link(workspace, project, issue, gitlab):
     connection = GitlabConnection.objects.create(
-        workspace=workspace,
+        project=project,
         url="https://gitlab.example.com",
         token=encrypt_data("glpat-secret"),
         gitlab_user_id=1,
@@ -168,8 +168,9 @@ class TestGet:
         assert response.status_code == 400 and response.data["error"]
         assert gitlab.calls == []
 
-    def test_disconnecting(self, session_client, link, url, workspace):
-        assert session_client.delete(f"/api/workspaces/{workspace.slug}/gitlab/connection/").status_code == 204
+    def test_disconnecting(self, session_client, link, url, workspace, project):
+        base = f"/api/workspaces/{workspace.slug}/projects/{project.id}"
+        assert session_client.delete(f"{base}/gitlab/connection/").status_code == 204
         assert session_client.get(url).content == b"null"
 
     def test_confidential_when_included(self, session_client, link, url):

@@ -25,27 +25,33 @@ function ProjectSettingsPage({ params }: Route.ComponentProps) {
   const { workspaceSlug, projectId } = params;
   // store hooks
   const { currentProjectDetails } = useProject();
-  const { allowPermissions } = useUserPermissions();
+  const { allowPermissions, getProjectAbilities } = useUserPermissions();
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
 
+  const { canChangeNetwork, canArchive, canDelete } = getProjectAbilities(workspaceSlug, projectId);
   const pageTitle = currentProjectDetails?.name ? `${currentProjectDetails?.name} - General Settings` : undefined;
 
   return (
     <SettingsContentWrapper header={<GeneralProjectSettingsHeader />}>
       <PageHead title={pageTitle} />
-      <div className={`w-full ${isAdmin ? "" : "opacity-60"}`}>
-        {currentProjectDetails ? (
-          <ProjectDetailsForm
-            project={currentProjectDetails}
-            workspaceSlug={workspaceSlug}
-            projectId={projectId}
-            isAdmin={isAdmin}
-          />
-        ) : (
-          <ProjectDetailsFormLoader />
+      <div className="w-full">
+        <div className={isAdmin ? undefined : "opacity-60"}>
+          {currentProjectDetails ? (
+            <ProjectDetailsForm
+              project={currentProjectDetails}
+              workspaceSlug={workspaceSlug}
+              projectId={projectId}
+              isAdmin={isAdmin}
+              canChangeNetwork={canChangeNetwork}
+            />
+          ) : (
+            <ProjectDetailsFormLoader />
+          )}
+        </div>
+        {(canArchive || canDelete) && (
+          <GeneralProjectSettingsControlSection projectId={projectId} canArchive={canArchive} canDelete={canDelete} />
         )}
-        {isAdmin && <GeneralProjectSettingsControlSection projectId={projectId} />}
       </div>
     </SettingsContentWrapper>
   );

@@ -10,6 +10,7 @@ from datetime import datetime
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.conf import settings
+from django.db import transaction
 from django.utils import timezone
 
 # Third Party imports
@@ -23,7 +24,7 @@ from plane.app.serializers import (
     ProjectMemberInviteSerializer,
     ProjectMemberInvitePublicSerializer,
 )
-from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions import allow_permission, has_right, Right, ROLE
 from plane.db.models import (
     ProjectMember,
     Workspace,
@@ -34,6 +35,7 @@ from plane.db.models import (
 )
 from plane.db.models.project import ProjectNetwork
 from plane.utils.host import base_host
+from plane.utils.workspace_roles import admit_to_workspace, lock_memberships, tell_leads_of_join
 
 
 class ProjectInvitationsViewset(BaseViewSet):
@@ -52,8 +54,7 @@ class ProjectInvitationsViewset(BaseViewSet):
             .select_related("workspace", "workspace__owner")
         )
 
-    # Every invitation action (list/retrieve/destroy, like create) is limited to
-    # project admins.
+    # list/retrieve/destroy are limited to project admins.
     @allow_permission([ROLE.ADMIN])
     def list(self, request, slug, project_id):
         return super().list(request)
@@ -66,7 +67,8 @@ class ProjectInvitationsViewset(BaseViewSet):
     def destroy(self, request, slug, project_id, pk):
         return super().destroy(request)
 
-    @allow_permission([ROLE.ADMIN])
+    # Whoever accepts joins the workspace too, so only platform admins in the project invite
+    @allow_permission([])
     def create(self, request, slug, project_id):
         emails = request.data.get("emails", [])
 
@@ -142,7 +144,9 @@ class UserProjectInvitationsViewset(BaseViewSet):
         )
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    @transaction.atomic
     def create(self, request, slug):
+        lock_memberships(slug=slug)
         project_ids = request.data.get("project_ids", [])
 
         # Get the workspace user role
@@ -151,10 +155,11 @@ class UserProjectInvitationsViewset(BaseViewSet):
         # Get all the projects
         projects = Project.objects.filter(id__in=project_ids, workspace__slug=slug).only("id", "network")
         # Check if user has permission to join each project
+        may_join_private = has_right(request.user, slug, Right.PROJECTS_JOIN)
         for project in projects:
-            if project.network == ProjectNetwork.SECRET.value and workspace_member.role != ROLE.ADMIN.value:
+            if project.network == ProjectNetwork.SECRET.value and not may_join_private:
                 return Response(
-                    {"error": "Only workspace admins can join private project"},
+                    {"error": "You cannot join a private project by yourself"},
                     status=status.HTTP_403_FORBIDDEN,
                 )
 
@@ -164,6 +169,10 @@ class UserProjectInvitationsViewset(BaseViewSet):
         # Membership writes use only the project IDs validated above: projects in
         # this workspace that passed the network check.
         validated_project_ids = [str(p.id) for p in projects]
+        joined_already = ProjectMember.objects.filter(
+            project_id__in=validated_project_ids, member=request.user, is_active=True
+        ).values_list("project_id", flat=True)
+        newly_joined = {p.id for p in projects} - set(joined_already)
 
         # If the user was already part of the project, reactivate them with the
         # same role a new joiner gets; a previous project role is not restored.
@@ -197,6 +206,8 @@ class UserProjectInvitationsViewset(BaseViewSet):
             ],
             ignore_conflicts=True,
         )
+
+        tell_leads_of_join(newly_joined, request.user)
 
         return Response({"message": "Projects joined successfully"}, status=status.HTTP_201_CREATED)
 
@@ -245,21 +256,10 @@ class ProjectJoinEndpoint(BaseAPIView):
                 # validated as the invite recipient above.
                 user = request.user
 
-                # Check if user is a part of workspace
-                workspace_member = WorkspaceMember.objects.filter(workspace__slug=slug, member=user).first()
-                # Add him to workspace
-                if workspace_member is None:
-                    _ = WorkspaceMember.objects.create(
-                        workspace_id=project_invite.workspace_id,
-                        member=user,
-                        role=(15 if project_invite.role >= 15 else project_invite.role),
-                    )
-                elif not workspace_member.is_active:
-                    # Reactivate with the invite's role, capped like a new member;
-                    # the role held before deactivation is not restored.
-                    workspace_member.is_active = True
-                    workspace_member.role = 15 if project_invite.role >= 15 else project_invite.role
-                    workspace_member.save()
+                # Add him to workspace, unless he is in it
+                admit_to_workspace(
+                    project_invite.workspace_id, user, min(project_invite.role, 15), project_invite.created_by_id
+                )
 
                 # Check if the user was already a member of the invited project
                 # then activate the user.  The lookup must be scoped to
@@ -279,9 +279,10 @@ class ProjectJoinEndpoint(BaseAPIView):
                         member=user,
                         role=project_invite.role,
                     )
-                else:
+                elif not project_member.is_active:
                     # The invitation's role is what the inviting admin chose; the
                     # stale role on a deactivated row must not survive the rejoin.
+                    # Who is in the project keeps their role, or its last lead could be lowered.
                     project_member.is_active = True
                     project_member.role = project_invite.role
                     project_member.save()

@@ -5,6 +5,7 @@
  */
 
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 // plane imports
 import { EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
@@ -18,15 +19,18 @@ import { useUserPermissions } from "@/hooks/store/user";
 export const GlobalViewEmptyState = observer(function GlobalViewEmptyState() {
   // plane imports
   const { t } = useTranslation();
+  // router
+  const { workspaceSlug } = useParams();
   // store hooks
   const { workspaceProjectIds } = useProject();
   const { toggleCreateIssueModal, toggleCreateProjectModal } = useCommandPalette();
-  const { allowPermissions } = useUserPermissions();
+  const { allowPermissions, hasRight } = useUserPermissions();
   // derived values
   const hasMemberLevelPermission = allowPermissions(
     [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     EUserPermissionsLevel.WORKSPACE
   );
+  const canCreateProject = hasRight(workspaceSlug?.toString(), "projects.create");
 
   if (workspaceProjectIds?.length === 0) {
     return (
@@ -35,16 +39,19 @@ export const GlobalViewEmptyState = observer(function GlobalViewEmptyState() {
         description={t("workspace_projects.empty_state.no_projects.description")}
         assetKey="project"
         assetClassName="size-40"
-        actions={[
-          {
-            label: t("workspace_projects.empty_state.no_projects.primary_button.text"),
-            onClick: () => {
-              toggleCreateProjectModal(true);
-            },
-            disabled: !hasMemberLevelPermission,
-            variant: "primary",
-          },
-        ]}
+        actions={
+          canCreateProject
+            ? [
+                {
+                  label: t("workspace_projects.empty_state.no_projects.primary_button.text"),
+                  onClick: () => {
+                    toggleCreateProjectModal(true);
+                  },
+                  variant: "primary",
+                },
+              ]
+            : undefined
+        }
       />
     );
   }

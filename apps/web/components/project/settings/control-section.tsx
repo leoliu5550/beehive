@@ -20,12 +20,14 @@ import { DeleteProjectModal } from "../delete-project-modal";
 
 type Props = {
   projectId: string;
+  canArchive: boolean;
+  canDelete: boolean;
 };
 
 export const GeneralProjectSettingsControlSection = observer(function GeneralProjectSettingsControlSection(
   props: Props
 ) {
-  const { projectId } = props;
+  const { projectId, canArchive, canDelete } = props;
   // states
   const [selectProject, setSelectedProject] = useState<string | null>(null);
   const [archiveProject, setArchiveProject] = useState<boolean>(false);
@@ -54,37 +56,39 @@ export const GeneralProjectSettingsControlSection = observer(function GeneralPro
         isOpen={Boolean(selectProject)}
         onClose={() => setSelectedProject(null)}
       />
-      <div className="rounded-lg border border-subtle bg-layer-2">
-        {/* Project Selector */}
-        <SettingsBoxedControlItem
-          className="rounded-b-none border-0 border-b"
-          title={t("archive")}
-          description="Archiving a project will unlist your project from your side navigation although you will still be able to access it from your projects page. You can restore the project or delete it whenever you want."
-          control={
-            <Button
-              variant="secondary"
-              size="sm"
-              stretch="auto"
-              label={t("archive")}
-              onClick={() => setArchiveProject(true)}
-            />
-          }
-        />
-        {/* Format Selector */}
-        <SettingsBoxedControlItem
-          className="rounded-t-none border-0"
-          title={t("delete")}
-          description="When deleting a project, all of the data and resources within that project will be permanently removed and cannot be recovered."
-          control={
-            <Button
-              variant="danger-outline"
-              size="sm"
-              stretch="auto"
-              label={t("delete")}
-              onClick={() => setSelectedProject(currentProjectDetails.id ?? null)}
-            />
-          }
-        />
+      <div className="divide-y divide-subtle overflow-hidden rounded-lg border border-subtle bg-layer-2">
+        {canArchive && (
+          <SettingsBoxedControlItem
+            className="rounded-none border-0"
+            title={t("archive")}
+            description={t("project_settings.general.archive_project.description")}
+            control={
+              <Button
+                variant="secondary"
+                size="sm"
+                stretch="auto"
+                label={t("archive")}
+                onClick={() => setArchiveProject(true)}
+              />
+            }
+          />
+        )}
+        {canDelete && (
+          <SettingsBoxedControlItem
+            className="rounded-none border-0"
+            title={t("delete")}
+            description={t("project_settings.general.delete_project.description")}
+            control={
+              <Button
+                variant="danger-outline"
+                size="sm"
+                stretch="auto"
+                label={t("delete")}
+                onClick={() => setSelectedProject(currentProjectDetails.id ?? null)}
+              />
+            }
+          />
+        )}
       </div>
     </div>
   );

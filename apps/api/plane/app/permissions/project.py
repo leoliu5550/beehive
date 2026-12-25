@@ -8,6 +8,7 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 # Module import
 from plane.db.models import ProjectMember, WorkspaceMember
 from plane.db.models.project import ROLE
+from .rights import Right, can_change_lead_only, can_run_project, has_right, is_platform_admin
 
 
 class ProjectBasePermission(BasePermission):
@@ -53,49 +54,32 @@ class ProjectBasePermission(BasePermission):
             )
 
 
-class ProjectArchiveUnarchivePermission(BasePermission):
-    """Archive (POST) and unarchive (DELETE) of the URL project.
+class ProjectSettingsPermission(ProjectBasePermission):
+    """Creating (POST), changing (PATCH) and deleting the project itself"""
 
-    Both verbs act on an existing ``project_id``, so they require an active
-    workspace membership and an active ProjectMember row on that project with
-    role ADMIN or MEMBER, or any active project membership plus workspace
-    ADMIN. The project-role rule matches the app endpoint's
-    ``allow_permission([ROLE.ADMIN, ROLE.MEMBER])``. ProjectBasePermission's
-    POST branch is for project creation and is not used here.
-    """
+    def has_permission(self, request, view):
+        if request.user.is_anonymous:
+            return False
+        if request.method == "POST":
+            return has_right(request.user, view.workspace_slug, Right.PROJECTS_CREATE)
+        if request.method == "DELETE":
+            return is_platform_admin(request.user, view.workspace_slug)
+        return super().has_permission(request, view) or (
+            request.method == "PATCH"
+            and can_change_lead_only(request.user, view.workspace_slug, view.project_id, request.data)
+        )
+
+
+class ProjectLeadPermission(BasePermission):
+    """For who runs the URL project: archiving and restoring it, and managing its members"""
 
     def has_permission(self, request, view):
         if request.user.is_anonymous:
             return False
 
-        if not WorkspaceMember.objects.filter(
+        return WorkspaceMember.objects.filter(
             workspace__slug=view.workspace_slug, member=request.user, is_active=True
-        ).exists():
-            return False
-
-        if ProjectMember.objects.filter(
-            workspace__slug=view.workspace_slug,
-            member=request.user,
-            project_id=view.project_id,
-            role__in=[ROLE.ADMIN.value, ROLE.MEMBER.value],
-            is_active=True,
-        ).exists():
-            return True
-
-        return (
-            ProjectMember.objects.filter(
-                workspace__slug=view.workspace_slug,
-                member=request.user,
-                project_id=view.project_id,
-                is_active=True,
-            ).exists()
-            and WorkspaceMember.objects.filter(
-                member=request.user,
-                workspace__slug=view.workspace_slug,
-                role=ROLE.ADMIN.value,
-                is_active=True,
-            ).exists()
-        )
+        ).exists() and can_run_project(request.user, view.workspace_slug, view.project_id)
 
 
 class ProjectMemberPermission(BasePermission):

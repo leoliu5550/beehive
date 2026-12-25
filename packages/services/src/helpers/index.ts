@@ -8,5 +8,7 @@ export * from "./url";
 export * from "./gitlab-duration";
 export * from "./gitlab-sync";
 export * from "./gitlab-text";
+export * from "./permissions";
 export * from "./planning";
 export * from "./projects-overview";
+export * from "./workspace-changes";

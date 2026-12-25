@@ -560,8 +560,11 @@
       "description": "Może czytać, tworzyć, edytować i usuwać encje."
     },
     "admin": {
-      "title": "Administrator",
-      "description": "Posiada wszystkie uprawnienia w przestrzeni."
+      "title": "Administrator platformy",
+      "description": "Zarządza ustawieniami, osobami i rolami oraz może dołączyć do dowolnego projektu."
+    },
+    "director": {
+      "title": "Dyrektor"
     }
   },
   "user_roles": {
@@ -630,6 +633,21 @@
     },
     "properties": {
       "subscriber": "Subskrybent"
+    }
+  },
+  "project_role_details": {
+    "guest": {
+      "title": "Gość"
+    },
+    "member": {
+      "title": "Członek projektu"
+    },
+    "admin": {
+      "title": "Kierownik projektu"
+    },
+    "system_engineer": {
+      "title": "Inżynier systemów",
+      "description": "Może skonfigurować GitLab dla tego projektu"
     }
   }
 }

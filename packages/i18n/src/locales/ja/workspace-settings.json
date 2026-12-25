@@ -57,7 +57,17 @@
         },
         "leave_input_label": "続行するには、このワークスペースの名前を入力してください。",
         "description": "このワークスペースへのアクセスを管理します。",
-        "leave_title": "ワークスペースから退出しますか？"
+        "leave_title": "ワークスペースから退出しますか？",
+        "role_error": "ロールを変更できませんでした",
+        "last_admin": "プラットフォーム管理者は常に必要です。先に別の人をプラットフォーム管理者にしてください。",
+        "make_admin": {
+          "title": "{name} をプラットフォーム管理者にしますか？",
+          "description": "プラットフォーム管理者は設定、メンバー、ロールを管理します。どのプロジェクトにも参加でき、プロジェクトの削除もできます。"
+        },
+        "remove_admin": {
+          "title": "{name} からプラットフォーム管理者の権限を外しますか？",
+          "description": "{name} は{role}になり、プラットフォームを管理できなくなります。"
+        }
       },
       "exports": {
         "heading": "エクスポート",
@@ -148,34 +158,99 @@
         "expired": "期限切れ",
         "not_used_yet": "未使用"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "GitLab サーバーを接続すると、プロジェクトの作業項目を GitLab イシューと同期できます。",
-        "url_label": "GitLab の URL",
-        "url_invalid": "http:// または https:// で始まる URL を入力してください。",
-        "token_label": "アクセストークン",
-        "token_description": "トークンには api スコープと、同期するすべての GitLab プロジェクトでの Maintainer ロールが必要です。",
-        "token_keep": "現在のトークンを維持する場合は空欄のままにしてください。",
-        "token_required": "アクセストークンは必須です。",
-        "token_required_for_url": "URL を変更するには、アクセストークンをもう一度入力してください。",
-        "connect": "接続",
-        "connected_as": "{username} として接続済み",
-        "edit": "接続を編集",
-        "load_error": "GitLab の接続を読み込めませんでした。",
-        "toast": {
-          "connected": "GitLab を接続しました",
-          "updated": "GitLab の接続を更新しました",
-          "save_error": "GitLab の接続を保存できませんでした",
-          "disconnected": "GitLab の接続を解除しました",
-          "disconnect_error": "GitLab の接続を解除できませんでした"
+      "roles": {
+        "title": "ロール",
+        "description": "プロジェクトでの作業以外に、社内で何ができるかを決めます。プロジェクトリーダーとシステムエンジニアは各プロジェクトで指定します。",
+        "log_description": "ロールの変更と割り当ての記録です。",
+        "name": "名前",
+        "rights_label": "このロールでできること",
+        "rights": {
+          "projects_overview": {
+            "title": "すべてのプロジェクトを見る",
+            "description": "プロジェクト概要に、参加中のプロジェクトだけでなく、すべてのプロジェクトの数値が表示されます。"
+          },
+          "projects_join": {
+            "title": "任意のプロジェクトに参加",
+            "description": "招待なしでプロジェクトに参加できます。プロジェクトリーダーに通知されます。"
+          },
+          "projects_create": {
+            "title": "プロジェクトを作成",
+            "description": "新しいプロジェクトを作成できます。参加中のプロジェクトでは、リーダーの指定、アーカイブ、復元ができます。"
+          },
+          "team_overview": {
+            "title": "全員の工数を見る",
+            "description": "チーム概要に、すべてのプロジェクトの全員の予定工数が表示されます。"
+          },
+          "bookings_manage": {
+            "title": "すべてのプロジェクトの工数を計画",
+            "description": "どのプロジェクトの誰にでも、1 日 8 時間を超えて工数を計画できます。"
+          },
+          "roles_watch": {
+            "title": "ロールの変更を確認",
+            "description": "ロールの変更履歴を見て、誰かのロールが変わると通知を受け取ります。"
+          }
         },
-        "disconnect": {
-          "button": "接続を解除",
-          "title": "GitLab の接続を解除しますか？",
-          "description": "このワークスペースのすべてのプロジェクトで同期が停止します。作業項目と GitLab イシューは保持されます。再接続後、各プロジェクトで同期を再開してください。",
-          "loading": "接続を解除中"
-        }
+        "name_taken": "同じ名前のロールがすでにあります。別の名前にしてください。",
+        "in_use": "{count, plural, one {# 人がこのロールを使用しています。先に別のロールを割り当ててください。} other {# 人がこのロールを使用しています。先に別のロールを割り当ててください。}}",
+        "people": "{count, plural, one {# 人} other {# 人}}",
+        "create": "ロールを作成",
+        "edit_title": "ロールを編集",
+        "dialog_description": "変更は、このロールを持つ全員にすぐに適用されます。",
+        "needed_by": "「{right}」に必要です",
+        "needs": "「{right}」も必要です",
+        "saved": "ロールを保存しました",
+        "deleted": "ロールを削除しました",
+        "delete_error": "ロールを削除できませんでした",
+        "delete_title": "ロール「{role}」を削除しますか？",
+        "delete_description": "このロールを使用している人はいません。この操作は元に戻せません。",
+        "no_rights": "追加の権限はありません",
+        "load_error": "ロールを読み込めませんでした。",
+        "empty": "独自のロールはまだありません。",
+        "fixed": "固定ロール",
+        "fixed_description": "常に存在し、変更できません。",
+        "custom": "独自のロール",
+        "custom_description": "メンバーができることに加えて、ここに記載されたことができます。"
       }
-    }
+    },
+    "changes": {
+      "heading": "最近の変更",
+      "load_error": "変更履歴を読み込めませんでした。",
+      "empty": "変更はまだありません。",
+      "role_created": "{actor} がロール「{role}」を作成しました",
+      "role_updated": "{actor} がロール「{role}」を変更しました",
+      "role_renamed": "以前の名前：{name}",
+      "rights_added": "追加：{rights}",
+      "rights_removed": "削除：{rights}",
+      "role_deleted": "{actor} がロール「{role}」を削除しました",
+      "member_role_changed": "{actor} が {member} のロールを「{from}」から「{to}」に変更しました",
+      "member_role_given": "{actor} が {member} を「{to}」として追加しました",
+      "member_removed": "{actor} が {member} のアクセスを終了しました（{from}）",
+      "your_role_changed": "{actor} があなたのロールを「{from}」から「{to}」に変更しました",
+      "your_role_given": "{actor} があなたを「{to}」として追加しました",
+      "your_removed": "{actor} があなたのアクセスを終了しました（{from}）",
+      "gitlab_connected": "{actor} が GitLab を接続しました：{url}",
+      "gitlab_changed": "{actor} が GitLab の接続を変更しました：{url}",
+      "gitlab_disconnected": "{actor} が GitLab の接続を解除しました：{url}",
+      "url_changed": "以前のアドレス：{url}",
+      "token_changed": "アクセストークンが交換されました",
+      "mapping_moved": "{actor} が {project} の同期先を {from} から {to} に変更しました",
+      "mapping_linked": "{actor} が {project} を {to} にリンクしました",
+      "mapping_stopped": "{actor} が {project} の同期を停止しました",
+      "mapping_started": "{actor} が {project} の同期を再開しました",
+      "mapping_changed": "{actor} が {project} の GitLab 設定を変更しました",
+      "confidential_on": "機密イシューが含まれるようになりました",
+      "confidential_off": "機密イシューは含まれなくなりました",
+      "new_items_on": "新しい作業項目はデフォルトで同期されます",
+      "new_items_off": "新しい作業項目はデフォルトで同期されなくなりました",
+      "default_project_changed": "別のデフォルト GitLab プロジェクトが選択されました",
+      "states_changed": "次のステータスのラベルが変更されました：{states}",
+      "unknown": "{actor} が変更を行いました",
+      "separator": "、",
+      "member_engineer_given": "{actor} が {member} を {project} のシステムエンジニアに指定しました",
+      "member_engineer_taken": "{actor} が {member} を {project} のシステムエンジニアから外しました",
+      "your_engineer_given": "{actor} があなたを {project} のシステムエンジニアに指定しました",
+      "your_engineer_taken": "{actor} があなたを {project} のシステムエンジニアから外しました"
+    },
+    "title": "ワークスペース設定"
   }
 }

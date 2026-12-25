@@ -6,7 +6,6 @@
 
 import { observer } from "mobx-react";
 // plane package imports
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tabs";
@@ -32,17 +31,14 @@ function AnalyticsPage({ params }: Route.ComponentProps) {
   const { toggleCreateProjectModal } = useCommandPalette();
   const { workspaceProjectIds, loader } = useProject();
   const { currentWorkspace } = useWorkspace();
-  const { allowPermissions } = useUserPermissions();
+  const { hasRight } = useUserPermissions();
 
   const pageTitle = currentWorkspace?.name
     ? t(`workspace_analytics.page_label`, { workspace: currentWorkspace?.name })
     : undefined;
 
   // permissions
-  const canPerformEmptyStateActions = allowPermissions(
-    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
-  );
+  const canCreateProject = hasRight(params.workspaceSlug, "projects.create");
 
   const workspaceSlug = params.workspaceSlug;
   const ANALYTICS_TABS = useAnalyticsTabs(workspaceSlug.toString());
@@ -96,15 +92,18 @@ function AnalyticsPage({ params }: Route.ComponentProps) {
               assetKey="project"
               title={t("workspace_projects.empty_state.no_projects.title")}
               description={t("workspace_projects.empty_state.no_projects.description")}
-              actions={[
-                {
-                  label: t("create_project"),
-                  onClick: () => {
-                    toggleCreateProjectModal(true);
-                  },
-                  disabled: !canPerformEmptyStateActions,
-                },
-              ]}
+              actions={
+                canCreateProject
+                  ? [
+                      {
+                        label: t("create_project"),
+                        onClick: () => {
+                          toggleCreateProjectModal(true);
+                        },
+                      },
+                    ]
+                  : undefined
+              }
             />
           )}
         </>

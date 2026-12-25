@@ -21,6 +21,7 @@ const getSourcePath = (source: TGitlabSelectedSource) => source.full_path;
 
 type Props = {
   workspaceSlug: string;
+  projectId: string;
   type: TGitlabSourceType;
   value: TGitlabSelectedSource | null;
   onChange: (source: TGitlabSelectedSource | null) => void;
@@ -29,7 +30,7 @@ type Props = {
 
 /** Picks a GitLab project or group. GitLab does the searching, since the server can hold thousands. */
 export function GitlabSourceSelect(props: Props) {
-  const { workspaceSlug, type, value, onChange, disabled } = props;
+  const { workspaceSlug, projectId, type, value, onChange, disabled } = props;
   // states
   const [query, setQuery] = useState("");
   const search = useDebounce(query.trim(), 300);
@@ -41,8 +42,8 @@ export function GitlabSourceSelect(props: Props) {
     error,
     isLoading,
   } = useSWR(
-    ["GITLAB_SOURCES", workspaceSlug, type, search],
-    () => gitlabService.searchSources(workspaceSlug, type, search),
+    ["GITLAB_SOURCES", workspaceSlug, projectId, type, search],
+    () => gitlabService.searchSources(workspaceSlug, projectId, type, search),
     { revalidateOnFocus: false }
   );
   // derived values

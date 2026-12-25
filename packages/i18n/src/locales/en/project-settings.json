@@ -6,7 +6,8 @@
       "delete_project": {
         "title": "Delete project",
         "confirm_description": "Are you sure you want to delete the project {projectName}? All data in this project will be permanently removed. This action cannot be undone.",
-        "success_message": "Project deleted successfully."
+        "success_message": "Project deleted successfully.",
+        "description": "The project and everything in it are permanently deleted. This cannot be undone."
       },
       "toast": {
         "success": "Project updated successfully"
@@ -14,13 +15,36 @@
       "confirm_project_name_label": "Type the project name to continue.",
       "leave_project": {
         "confirm_description": "Are you sure you want to leave the project {projectName}? Work items associated with you will become inaccessible."
+      },
+      "archive_project": {
+        "description": "The project leaves the sidebar, but stays on the projects page under archived projects. It can be restored at any time.",
+        "title": "Archive {project}?",
+        "content": "The project is archived with its work items, cycles, modules and pages, and its work items no longer appear in search. A project lead can restore it.",
+        "success": "{project} has been archived.",
+        "error": "The project could not be archived"
+      },
+      "restore_project": {
+        "title": "Restore {project}?",
+        "content": "The project becomes active again and visible to all its members.",
+        "success": "{project} has been restored. You find it in your projects.",
+        "error": "The project could not be restored"
       }
     },
     "members": {
       "invite_members": {
         "title": "Invite members",
         "sub_heading": "Invite members to work on your project."
-      }
+      },
+      "last_lead": "A project always needs a project lead. Make somebody else project lead first.",
+      "last_lead_of": "Without this person, there would be no project lead in: {projects}. Make somebody else project lead there first.",
+      "defaults": {
+        "lead_description": "The person chosen becomes project lead, and can manage the members and settings of the project.",
+        "assignee": "Default assignee",
+        "assignee_description": "New work items without an assignee go to this person.",
+        "guest_access": "Guests see all work items",
+        "guest_access_description": "Guests see all work items of this project, not only the ones that they created."
+      },
+      "choose_member": "Choose a member"
     },
     "states": {
       "heading": "States",
@@ -195,13 +219,11 @@
       "description": "Keep the work items of this project and GitLab issues in sync, in both directions.",
       "no_connection": {
         "title": "GitLab is not connected yet",
-        "admin_description": "Connect GitLab in the workspace settings first, then choose what this project syncs with.",
-        "member_description": "Ask a workspace admin to connect GitLab in the workspace settings.",
-        "action": "Open workspace settings"
+        "description": "The system engineer of this project connects GitLab here. If the project has none yet, ask a platform admin or a director to choose one on the members page."
       },
       "not_linked": {
         "title": "This project is not linked to GitLab yet",
-        "description": "Ask a workspace admin to choose the GitLab project or group."
+        "description": "The system engineer of this project still has to choose the GitLab project or group."
       },
       "load_error": "The GitLab settings could not be loaded.",
       "source_type": {
@@ -218,8 +240,7 @@
         "group_placeholder": "Choose a GitLab group",
         "search": "Search GitLab",
         "searching": "Searching…",
-        "error": "GitLab could not be searched.",
-        "admin_only": "A workspace admin chooses what this project syncs with."
+        "error": "GitLab could not be searched."
       },
       "default_project": {
         "label": "Default GitLab project",
@@ -229,8 +250,7 @@
       },
       "confidential": {
         "label": "Include confidential issues",
-        "description": "Every member of this Beehive project will see confidential issues and internal notes.",
-        "admin_only": "Only a workspace admin can switch this on."
+        "description": "Every member of this Beehive project will see confidential issues and internal notes."
       },
       "new_items": {
         "label": "Sync new work items by default",
@@ -287,9 +307,45 @@
         "skip": "Skip",
         "link": "Link to GitLab",
         "connect_title": "Connect GitLab?",
-        "connect_description": "Connect your GitLab server to keep the work items of {project} and GitLab issues in sync. You can also do this later in the workspace settings.",
-        "ask_admin": "To link this project to GitLab, ask a workspace admin."
-      }
-    }
+        "connect_description": "Connect your GitLab server to keep the work items of {project} and GitLab issues in sync. You can also do this later in the project settings.",
+        "name_engineer": "To sync this project with GitLab, choose a system engineer on the members page in the project settings."
+      },
+      "who_can_change": "Only a platform admin or a system engineer of this project can change these settings.",
+      "on": "On",
+      "off": "Off",
+      "connection": {
+        "url_label": "GitLab URL",
+        "url_invalid": "Enter a URL that starts with http:// or https://.",
+        "token_label": "Access token",
+        "token_description": "We recommend a group access token, created in the GitLab group of this project with the api scope and the Maintainer role. Beehive then sees only that group.",
+        "token_keep": "Leave blank to keep the current token.",
+        "token_required": "Access token is required.",
+        "token_required_for_url": "Enter the access token again to change the URL.",
+        "connect": "Connect",
+        "connected_as": "Connected as {username}",
+        "edit": "Edit connection",
+        "load_error": "The GitLab connection could not be loaded.",
+        "toast": {
+          "connected": "GitLab connected",
+          "updated": "GitLab connection updated",
+          "save_error": "The GitLab connection could not be saved",
+          "disconnected": "GitLab disconnected",
+          "disconnect_error": "GitLab could not be disconnected"
+        },
+        "disconnect": {
+          "button": "Disconnect",
+          "title": "Disconnect GitLab?",
+          "description": "Syncing stops in this project. Work items and GitLab issues are kept. After you reconnect, start the sync again.",
+          "loading": "Disconnecting"
+        },
+        "connected_with": {
+          "group": "Connected with a group access token",
+          "project": "Connected with a project access token"
+        }
+      },
+      "log_description": "Who changed the GitLab connection or the mapping of this project."
+    },
+    "title": "Project settings",
+    "back": "Back to project"
   }
 }

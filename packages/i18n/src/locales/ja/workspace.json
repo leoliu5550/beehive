@@ -79,7 +79,8 @@
       "public": {
         "title": "公開",
         "description": "ゲスト以外のワークスペースの全員が参加可能"
-      }
+      },
+      "access": "アクセス"
     },
     "error": {
       "permission": "この操作を実行する権限がありません。",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "参加済み",
       "archived": "アーカイブ済み",
-      "no_lead": "リーダーなし"
+      "no_lead": "プロジェクトリーダーなし"
     },
     "join": {
       "description": "プロジェクト「{name}」に参加しますか？",

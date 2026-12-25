@@ -79,7 +79,8 @@
       "public": {
         "title": "公開",
         "description": "工作區中除了訪客以外的任何人都可以加入"
-      }
+      },
+      "access": "存取權限"
     },
     "error": {
       "permission": "您沒有執行此操作的權限。",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "已加入",
       "archived": "已封存",
-      "no_lead": "無負責人"
+      "no_lead": "無專案主持"
     },
     "join": {
       "description": "您要加入專案「{name}」嗎？",

@@ -4,7 +4,9 @@
  * See the LICENSE file for details.
  */
 
-/** The workspace's GitLab server. The access token is write-only and never part of a response. */
+import type { TStateGroups } from "./state";
+
+/** The GitLab server of a project. The access token is write-only and never part of a response. */
 export type TGitlabConnection = {
   id: string;
   url: string;
@@ -95,8 +97,11 @@ export type TGitlabStateLabelChoice = {
 /** How GitLab shows a state. */
 export type TGitlabStateLabel = {
   state_id: string;
+  name: string;
+  color: string;
+  group: TStateGroups;
   /** The name of the GitLab label, `null` when an issue is just open or closed. */
   label: string | null;
-  /** `false` when an admin chose the label. */
+  /** `false` when somebody chose the label. */
   is_default: boolean;
 };

@@ -24,9 +24,11 @@ from plane.db.models import (
     IssueSequence,
     WorkspaceMember,
 )
+from plane.db.models.project import ROLE
 from plane.utils.content_validator import (
     validate_html_content,
 )
+from plane.utils.workspace_roles import can_lead
 
 
 class ProjectSerializer(BaseSerializer):
@@ -36,8 +38,8 @@ class ProjectSerializer(BaseSerializer):
     class Meta:
         model = Project
         fields = "__all__"
-        # Audit fields are set server-side by BaseModel.save().
-        read_only_fields = ["workspace", "deleted_at", "created_by", "updated_by"]
+        # Audit fields are set server-side by BaseModel.save(). Archiving has its own endpoint and rule.
+        read_only_fields = ["workspace", "archived_at", "deleted_at", "created_by", "updated_by"]
 
     def validate_estimate(self, value):
         # Only this project's own estimate (or null) can be linked
@@ -94,7 +96,7 @@ class ProjectSerializer(BaseSerializer):
         return identifier
 
     def validate(self, data):
-        # project_lead / default_assignee must be active members of the workspace
+        # default_assignee must be an active member of the workspace, and project_lead somebody who can lead
         for field in ("project_lead", "default_assignee"):
             user = data.get(field)
             # an unchanged assignment may be resent after the user left the workspace
@@ -104,6 +106,12 @@ class ProjectSerializer(BaseSerializer):
                 workspace_id=self.context["workspace_id"], member=user, is_active=True
             ).exists():
                 raise serializers.ValidationError({field: "The provided user is not a member of this workspace."})
+            if (
+                user is not None
+                and field == "project_lead"
+                and not can_lead(user, self.context["workspace_id"], self.instance and self.instance.pk)
+            ):
+                raise serializers.ValidationError({field: "The provided user cannot lead this project."})
 
         # Validate description content for security
         if "description_html" in data and data["description_html"]:
@@ -147,7 +155,9 @@ class ProjectListSerializer(DynamicBaseSerializer):
     sort_order = serializers.FloatField(read_only=True)
     member_role = serializers.IntegerField(read_only=True)
     anchor = serializers.CharField(read_only=True)
+    is_system_engineer = serializers.BooleanField(read_only=True)
     members = serializers.SerializerMethodField()
+    lead_ids = serializers.SerializerMethodField()
     cover_image_url = serializers.CharField(read_only=True)
     inbox_view = serializers.BooleanField(read_only=True, source="intake_view")
     next_work_item_sequence = serializers.SerializerMethodField()
@@ -158,6 +168,21 @@ class ProjectListSerializer(DynamicBaseSerializer):
             # Filter members by the project ID
             return [member.member_id for member in project_members if member.is_active and not member.member.is_bot]
         return []
+
+    def get_lead_ids(self, obj):
+        """Who leads the project, as project_leads() says it, of the members the view has prefetched"""
+        leads = [
+            member
+            for member in getattr(obj, "members_list", None) or []
+            if member.is_active and member.role == ROLE.ADMIN.value and not member.member.is_bot
+        ]
+        named = [obj.project_lead_id] if obj.project_lead_id else []
+        if named and named[0] in {member.member_id for member in leads}:
+            return named
+        # Platform admins lead by joining, so they only count where nobody else does
+        leads = [member for member in leads if not member.is_platform_admin] or leads
+        leads.sort(key=lambda member: (member.member.display_name, member.member_id))
+        return [member.member_id for member in leads] or named
 
     def get_next_work_item_sequence(self, obj):
         """Get the next sequence ID that will be assigned to a new issue"""
@@ -221,7 +246,7 @@ class ProjectMemberRoleSerializer(DynamicBaseSerializer):
 
     class Meta:
         model = ProjectMember
-        fields = ("id", "role", "member", "project", "original_role", "created_at")
+        fields = ("id", "role", "is_system_engineer", "member", "project", "original_role", "created_at")
         read_only_fields = ["original_role", "created_at"]
 
 

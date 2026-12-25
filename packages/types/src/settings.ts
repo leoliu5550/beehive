@@ -7,15 +7,18 @@
 // local imports
 import type { EUserProjectRoles } from ".";
 import type { EUserWorkspaceRoles } from "./workspace";
+import type { TWorkspaceRight } from "./workspace-role";
 
 export type TProfileSettingsTabs = "general" | "preferences" | "notifications" | "security" | "api-tokens";
 
-export type TWorkspaceSettingsTabs = "general" | "members" | "export" | "webhooks" | "gitlab";
+export type TWorkspaceSettingsTabs = "general" | "members" | "roles" | "export" | "webhooks";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;
   href: string;
   access: EUserWorkspaceRoles[];
+  /** Also opens for custom roles with this right. */
+  right?: TWorkspaceRight;
   highlight: (pathname: string, baseUrl: string) => boolean;
 };
 

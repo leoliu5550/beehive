@@ -5,10 +5,10 @@
  */
 
 import { observer } from "mobx-react";
+import { useState } from "react";
 import Link from "next/link";
-import { Controller, useForm } from "react-hook-form";
 // plane imports
-import { ROLE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { DeactivatedUserOutline, DeleteOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -16,6 +16,7 @@ import { Badge } from "@makeplane/propel/components/badge";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
+import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
 import type { IUser, IWorkspaceMember } from "@plane/types";
 // plane ui
@@ -25,11 +26,14 @@ import { getFileURL } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { useMemberRoleName, usePermissionErrorMessage, useWorkspaceRoles } from "@/hooks/use-workspace-roles";
+import type { TWorkspaceMemberRole } from "@/store/member/workspace/workspace-member.store";
 
 export interface RowData {
   member: IWorkspaceMember;
   role: EUserPermissions;
   is_active: boolean;
+  custom_role?: string | null;
 }
 
 type NameProps = {
@@ -40,12 +44,8 @@ type NameProps = {
   setRemoveMemberModal: (rowData: RowData) => void;
 };
 
-type TRoleOption = { key: EUserPermissions; label: string };
-
-const ROLE_OPTIONS: TRoleOption[] = Object.entries(ROLE).map(([key, label]) => ({
-  key: Number(key) as EUserPermissions,
-  label,
-}));
+/** The key is the number of a fixed role, or the id of a custom one. */
+type TRoleOption = { key: string; label: string; value: TWorkspaceMemberRole };
 
 type AccountTypeProps = {
   rowData: RowData;
@@ -108,70 +108,107 @@ export function NameColumn(props: NameProps) {
 
 export const AccountTypeColumn = observer(function AccountTypeColumn(props: AccountTypeProps) {
   const { rowData, workspaceSlug } = props;
-  // form info
-  const { control } = useForm();
+  // states
+  /** Making somebody platform admin, or taking that away, is confirmed first. */
+  const [unconfirmed, setUnconfirmed] = useState<TRoleOption | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { allowPermissions } = useUserPermissions();
-
   const {
     workspace: { updateMember },
   } = useMember();
   const { data: currentUser } = useUser();
-
+  // hooks
+  const { data: customRoles } = useWorkspaceRoles(workspaceSlug);
+  const getMemberRoleName = useMemberRoleName(workspaceSlug);
+  const getErrorMessage = usePermissionErrorMessage();
   // derived values
   const isCurrentUser = currentUser?.id === rowData.member.id;
   const isAdminRole = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   const isRoleNonEditable = isCurrentUser || !isAdminRole;
   const isSuspended = rowData.is_active === false;
+  const roleName = getMemberRoleName(rowData.role, rowData.custom_role);
+  const getFixedOption = (role: EUserPermissions): TRoleOption => ({
+    key: String(role),
+    label: getMemberRoleName(role),
+    value: { role, custom_role: null },
+  });
+  const roleOptions: TRoleOption[] = [
+    getFixedOption(EUserPermissions.ADMIN),
+    ...(customRoles ?? []).map((role) => ({
+      key: role.id,
+      label: getMemberRoleName(EUserPermissions.MEMBER, role.id),
+      value: { role: EUserPermissions.MEMBER, custom_role: role.id },
+    })),
+    getFixedOption(EUserPermissions.MEMBER),
+    getFixedOption(EUserPermissions.GUEST),
+  ];
+  const isMadeAdmin = unconfirmed?.value.role === EUserPermissions.ADMIN;
+
+  const save = async (option: TRoleOption) => {
+    setIsSaving(true);
+    try {
+      await updateMember(workspaceSlug, rowData.member.id, option.value);
+    } catch (error) {
+      setToast({
+        type: "error",
+        title: t("workspace_settings.settings.members.role_error"),
+        message: getErrorMessage(error),
+      });
+    } finally {
+      setIsSaving(false);
+      setUnconfirmed(null);
+    }
+  };
+
+  if (isSuspended)
+    return (
+      <div className="flex w-40">
+        <Badge variant="neutral" size="sm" label="Suspended" />
+      </div>
+    );
+  if (isRoleNonEditable) return <div className="w-40 truncate">{roleName}</div>;
 
   return (
-    <>
-      {isSuspended ? (
-        <div className="flex w-32">
-          <Badge variant="neutral" size="sm" label="Suspended" />
-        </div>
-      ) : isRoleNonEditable ? (
-        <div className="flex w-32">
-          <span>{ROLE[rowData.role]}</span>
-        </div>
-      ) : (
-        <Controller
-          name="role"
-          control={control}
-          rules={{ required: "Role is required." }}
-          render={() => (
-            <div className="w-32">
-              <Select<TRoleOption>
-                value={ROLE_OPTIONS.find((role) => role.key === rowData.role) ?? null}
-                onChange={(val) => {
-                  if (!workspaceSlug) return;
-                  updateMember(workspaceSlug.toString(), rowData.member.id, {
-                    role: Number(val) as EUserPermissions,
-                  }).catch((err: unknown) => {
-                    const error = err as { error?: string | string[] };
-                    const errorString = Array.isArray(error?.error) ? error.error[0] : error?.error;
-
-                    setToast({
-                      type: "error",
-                      title: "Error!",
-                      message: errorString ?? "An error occurred while updating member role. Please try again.",
-                    });
-                  });
-                }}
-                getValues={() => ROLE_OPTIONS}
-                getOptionValue={(role) => String(role.key)}
-                getOptionLabel={(role) => role.label}
-                showSearch={false}
-                pinSelected={false}
-              >
-                <Select.Trigger<TRoleOption> variant="select-ghost-md">
-                  <span className="min-w-0 flex-1 truncate text-left">{ROLE[rowData.role]}</span>
-                </Select.Trigger>
-              </Select>
-            </div>
-          )}
-        />
-      )}
-    </>
+    <div className="w-40">
+      <ConfirmDialog
+        variant="warning"
+        isOpen={!!unconfirmed}
+        handleClose={() => setUnconfirmed(null)}
+        handleSubmit={async () => {
+          if (unconfirmed) await save(unconfirmed);
+        }}
+        isSubmitting={isSaving}
+        title={t(`workspace_settings.settings.members.${isMadeAdmin ? "make_admin" : "remove_admin"}.title`, {
+          name: rowData.member.display_name ?? "",
+        })}
+        content={t(`workspace_settings.settings.members.${isMadeAdmin ? "make_admin" : "remove_admin"}.description`, {
+          name: rowData.member.display_name ?? "",
+          role: unconfirmed?.label ?? "",
+        })}
+        primaryButtonText={{ default: t("confirm"), loading: t("saving") }}
+      />
+      <Select<TRoleOption>
+        value={roleOptions.find(({ key }) => key === (rowData.custom_role ?? String(rowData.role))) ?? null}
+        onChange={(key) => {
+          const option = roleOptions.find((role) => role.key === key);
+          if (!option || key === (rowData.custom_role ?? String(rowData.role))) return;
+          if ([option.value.role, rowData.role].includes(EUserPermissions.ADMIN)) setUnconfirmed(option);
+          else void save(option);
+        }}
+        getValues={() => roleOptions}
+        getOptionValue={(role) => role.key}
+        getOptionLabel={(role) => role.label}
+        showSearch={false}
+        pinSelected={false}
+        disabled={isSaving}
+      >
+        <Select.Trigger<TRoleOption> variant="select-ghost-md">
+          <span className="min-w-0 flex-1 truncate text-left">{roleName}</span>
+        </Select.Trigger>
+      </Select>
+    </div>
   );
 });

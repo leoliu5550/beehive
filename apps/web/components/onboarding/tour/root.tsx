@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { BeehiveLogo } from "@plane/blocks/brand";
@@ -19,7 +20,7 @@ import PagesTour from "@/app/assets/onboarding/pages.webp?url";
 import ViewsTour from "@/app/assets/onboarding/views.webp?url";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
-import { useUser } from "@/hooks/store/user";
+import { useUser, useUserPermissions } from "@/hooks/store/user";
 // local imports
 import { TourSidebar } from "./sidebar";
 
@@ -85,8 +86,11 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
   const [step, setStep] = useState<TTourSteps>("welcome");
   // store hooks
   const { toggleCreateProjectModal } = useCommandPalette();
+  const { hasRight } = useUserPermissions();
+  const { workspaceSlug } = useParams();
   const { data: currentUser } = useUser();
 
+  const canCreateProject = hasRight(workspaceSlug?.toString(), "projects.create");
   const currentStepIndex = TOUR_STEPS.findIndex((tourStep) => tourStep.key === step);
   const currentStep = TOUR_STEPS[currentStepIndex];
 
@@ -183,10 +187,14 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                     variant="primary"
                     size="sm"
                     stretch="auto"
-                    label={t("workspace_projects.empty_state.general.primary_button.text")}
+                    label={
+                      canCreateProject
+                        ? t("workspace_projects.empty_state.general.primary_button.text")
+                        : t("common.done")
+                    }
                     onClick={() => {
                       onComplete();
-                      toggleCreateProjectModal(true);
+                      if (canCreateProject) toggleCreateProjectModal(true);
                     }}
                   />
                 )}

@@ -5,7 +5,8 @@
  */
 
 import { useState } from "react";
-// ui
+// plane imports
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
 import {
@@ -21,6 +22,7 @@ import {
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { usePermissionErrorMessage } from "@/hooks/use-workspace-roles";
 
 type Props = {
   workspaceSlug: string;
@@ -37,6 +39,10 @@ export function ArchiveRestoreProjectModal(props: Props) {
   const router = useAppRouter();
   // states
   const [isLoading, setIsLoading] = useState(false);
+  // plane hooks
+  const { t } = useTranslation();
+  // hooks
+  const getErrorMessage = usePermissionErrorMessage();
   // store hooks
   const { getProjectById, archiveProject, restoreProject } = useProject();
 
@@ -54,18 +60,18 @@ export function ArchiveRestoreProjectModal(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Archive success",
-          message: `${projectDetails.name} has been archived successfully`,
+          title: t("toast.success"),
+          message: t("project_settings.general.archive_project.success", { project: projectDetails.name }),
         });
         onClose();
         router.push(`/${workspaceSlug}/projects/`);
         return;
       })
-      .catch(() =>
+      .catch((error) =>
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Project could not be archived. Please try again.",
+          title: t("project_settings.general.archive_project.error"),
+          message: getErrorMessage(error),
         })
       )
       .finally(() => setIsLoading(false));
@@ -77,18 +83,18 @@ export function ArchiveRestoreProjectModal(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Restore success",
-          message: `You can find ${projectDetails.name} in your projects.`,
+          title: t("toast.success"),
+          message: t("project_settings.general.restore_project.success", { project: projectDetails.name }),
         });
         onClose();
         router.push(`/${workspaceSlug}/projects/`);
         return;
       })
-      .catch(() =>
+      .catch((error) =>
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Project could not be restored. Please try again.",
+          title: t("project_settings.general.restore_project.error"),
+          message: getErrorMessage(error),
         })
       )
       .finally(() => setIsLoading(false));
@@ -106,25 +112,25 @@ export function ArchiveRestoreProjectModal(props: Props) {
           <DialogHeader>
             <DialogHeading>
               <DialogTitle>
-                {archive ? "Archive" : "Restore"} {projectDetails.name}
+                {t(`project_settings.general.${archive ? "archive" : "restore"}_project.title`, {
+                  project: projectDetails.name,
+                })}
               </DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody>
             <p className="text-body-xs-regular text-secondary">
-              {archive
-                ? "This project and its work items, cycles, modules, and pages will be archived. Its work items won't appear in search. Only project admins can restore the project."
-                : "Restoring a project will activate it and make it visible to all members of the project. Are you sure you want to continue?"}
+              {t(`project_settings.general.${archive ? "archive" : "restore"}_project.content`)}
             </p>
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={onClose} />
+          <Button variant="secondary" size="md" stretch="auto" label={t("cancel")} onClick={onClose} />
           <Button
             variant="primary"
             size="md"
             stretch="auto"
-            label={archive ? (isLoading ? "Archiving" : "Archive") : isLoading ? "Restoring" : "Restore"}
+            label={archive ? t("archive") : t("restore")}
             onClick={archive ? handleArchiveProject : handleRestoreProject}
             loading={isLoading}
           />

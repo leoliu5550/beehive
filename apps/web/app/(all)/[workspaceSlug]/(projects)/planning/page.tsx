@@ -6,7 +6,6 @@
 
 import { observer } from "mobx-react";
 // plane imports
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
@@ -24,13 +23,14 @@ function PlanningOverviewPage({ params }: Route.ComponentProps) {
   // plane hooks
   const { t } = useTranslation();
   // store hooks
-  const { workspaceUserInfo, allowPermissions } = useUserPermissions();
+  const { workspaceUserInfo, workspaceProjectsPermissions, canOpenTeamOverview } = useUserPermissions();
   const { currentWorkspace } = useWorkspace();
   // derived values
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
+  // a project lead is only known as such once the roles in the projects are loaded
+  const isKnown = !!workspaceUserInfo[workspaceSlug] && !!workspaceProjectsPermissions[workspaceSlug];
   const pageTitle = currentWorkspace?.name ? `${currentWorkspace.name} - ${t("sidebar.team_overview")}` : undefined;
 
-  if (!isAdmin) return workspaceUserInfo ? <NotAuthorizedView className="h-auto" /> : null;
+  if (!canOpenTeamOverview(workspaceSlug)) return isKnown ? <NotAuthorizedView className="h-auto" /> : null;
 
   return (
     <>

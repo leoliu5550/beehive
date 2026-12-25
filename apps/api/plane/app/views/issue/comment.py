@@ -144,7 +144,8 @@ class IssueCommentViewSet(BaseViewSet):
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @allow_permission(allowed_roles=[ROLE.ADMIN], creator=True, model=IssueComment)
+    # Its author, or a platform admin who is in the project
+    @allow_permission(allowed_roles=[], creator=True, model=IssueComment)
     def partial_update(self, request, slug, project_id, issue_id, pk):
         if issue_hidden_from_guest(request, slug, project_id, issue_id):
             return Response(
@@ -187,7 +188,8 @@ class IssueCommentViewSet(BaseViewSet):
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @allow_permission(allowed_roles=[ROLE.ADMIN], creator=True, model=IssueComment)
+    # Its author, or a platform admin who is in the project
+    @allow_permission(allowed_roles=[], creator=True, model=IssueComment)
     def destroy(self, request, slug, project_id, issue_id, pk):
         if issue_hidden_from_guest(request, slug, project_id, issue_id):
             return Response(

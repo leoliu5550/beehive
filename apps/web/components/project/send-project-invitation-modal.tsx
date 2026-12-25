@@ -8,9 +8,11 @@ import { useEffect } from "react";
 import { observer } from "mobx-react";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 // plane imports
-import { ROLE, EUserPermissions } from "@plane/constants";
+import { EUserPermissions, PROJECT_ROLE_DETAILS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import { getAssignableProjectRoles } from "@plane/services";
 import { Button } from "@makeplane/propel/components/button";
+import { CheckboxField } from "@makeplane/propel/components/checkbox-field";
 import { AddOutline, ChevronDownOutline, CloseOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import { Select } from "@plane/blocks/select";
@@ -30,6 +32,7 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUserPermissions } from "@/hooks/store/user";
+import { usePermissionErrorMessage } from "@/hooks/use-workspace-roles";
 
 type Props = {
   isOpen: boolean;
@@ -42,6 +45,7 @@ type Props = {
 type member = {
   role: EUserPermissions;
   member_id: string;
+  is_system_engineer?: boolean;
 };
 
 type FormValues = {
@@ -67,11 +71,13 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
   // plane hooks
   const { t } = useTranslation();
   // store hooks
-  const { getProjectRoleByWorkspaceSlugAndProjectId } = useUserPermissions();
+  const { getProjectAbilities } = useUserPermissions();
   const {
     project: { getProjectMemberDetails, bulkAddMembersToProject },
     workspace: { workspaceMemberIds, getWorkspaceMemberDetails },
   } = useMember();
+  // hooks
+  const getErrorMessage = usePermissionErrorMessage();
   // form info
   const {
     formState: { errors, isSubmitting },
@@ -86,36 +92,54 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
     name: "members",
   });
   // derived values
-  const currentProjectRole = getProjectRoleByWorkspaceSlugAndProjectId(workspaceSlug, projectId);
+  const { canManageLeads } = getProjectAbilities(workspaceSlug, projectId);
+  /** The roles this person can get from this user, the highest first. */
+  const getRoleOptions = (memberId: string): TRoleOption[] => {
+    const workspaceRole = Number(getWorkspaceMemberDetails(memberId)?.role ?? EUserPermissions.MEMBER);
+    return getAssignableProjectRoles(canManageLeads)
+      .filter((role) => {
+        if (workspaceRole === EUserPermissions.GUEST) return Number(role) === EUserPermissions.GUEST;
+        // a platform admin who is in a project always leads it
+        if (workspaceRole === EUserPermissions.ADMIN) return Number(role) === EUserPermissions.ADMIN;
+        return true;
+      })
+      .map((role) => ({ key: role as number as EUserPermissions, label: t(PROJECT_ROLE_DETAILS[role].i18n_title) }));
+  };
+
+  const canNameEngineer = (memberId: string, role: EUserPermissions) =>
+    canManageLeads && !!memberId && Number(role) >= EUserPermissions.MEMBER;
+
   const uninvitedPeople =
     workspaceMemberIds?.filter((userId) => {
       if (!getWorkspaceMemberDetails(userId)?.member) return false;
       const projectMemberDetails = getProjectMemberDetails(userId, projectId);
       const isInvited = projectMemberDetails?.member.id && projectMemberDetails?.original_role;
-      return !isInvited;
+      return !isInvited && getRoleOptions(userId).length > 0;
     }) ?? [];
 
   const onSubmit = async (formData: FormValues) => {
     if (!workspaceSlug || !projectId || isSubmitting) return;
 
-    const payload = { ...formData };
+    const members = formData.members.map(({ member_id, role, is_system_engineer }) => ({
+      member_id,
+      role,
+      is_system_engineer: (canNameEngineer(member_id, role) && is_system_engineer) || undefined,
+    }));
 
-    await bulkAddMembersToProject(workspaceSlug.toString(), projectId.toString(), payload)
-      .then(() => {
-        if (onSuccess) onSuccess();
-        onClose();
-        setToast({
-          title: "Success!",
-          type: "success",
-          message: "Members added successfully.",
-        });
-      })
-      .catch((error) => {
-        console.error(error);
-      })
-      .finally(() => {
-        reset(defaultValues);
+    try {
+      await bulkAddMembersToProject(workspaceSlug.toString(), projectId.toString(), { members });
+      if (onSuccess) onSuccess();
+      onClose();
+      setToast({
+        title: "Success!",
+        type: "success",
+        message: "Members added successfully.",
       });
+    } catch (error) {
+      setToast({ type: "error", title: t("toast.error"), message: getErrorMessage(error) });
+    } finally {
+      reset(defaultValues);
+    }
   };
 
   const handleClose = () => {
@@ -145,31 +169,13 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
     }
   }, [fields, append]);
 
-  const checkCurrentOptionWorkspaceRole = (value: string) => {
-    const currentMemberWorkspaceRole = getWorkspaceMemberDetails(value)?.role;
-    if (!value || !currentMemberWorkspaceRole) return ROLE;
-
-    const isGuestOROwner = [EUserPermissions.ADMIN, EUserPermissions.GUEST].includes(
-      currentMemberWorkspaceRole as EUserPermissions
-    );
-
-    return Object.fromEntries(
-      Object.entries(ROLE).filter(([key]) => !isGuestOROwner || [currentMemberWorkspaceRole].includes(parseInt(key)))
-    );
-  };
-
-  const getRoleOptions = (memberId: string): TRoleOption[] =>
-    Object.entries(checkCurrentOptionWorkspaceRole(memberId))
-      .filter(([key]) => parseInt(key) <= (currentProjectRole ?? EUserPermissions.GUEST))
-      .map(([key, label]) => ({ key: parseInt(key) as EUserPermissions, label }));
-
   const handleMemberChange = (index: number, memberId: string, onChange: (val: string) => void) => {
     onChange(memberId);
-    // Update the role to the workspace role when member ID changes
-    const workspaceMemberDetails = getWorkspaceMemberDetails(memberId);
-    const workspaceRole = workspaceMemberDetails?.role ?? 5;
-    const newValue = ROLE[workspaceRole].toUpperCase();
-    setValue(`members.${index}.role`, EUserPermissions[newValue as keyof typeof EUserPermissions]);
+    // start with the role that the person has in the workspace, or else the highest one that can be given
+    const options = getRoleOptions(memberId);
+    const workspaceRole = Number(getWorkspaceMemberDetails(memberId)?.role ?? EUserPermissions.GUEST);
+    const role = options.find(({ key }) => Number(key) === workspaceRole) ?? options[0];
+    setValue(`members.${index}.role`, role.key);
   };
 
   return (
@@ -206,7 +212,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                             onChange={(val: string) => handleMemberChange(index, val, onChange)}
                             variant="select-lg"
                             memberIds={uninvitedPeople}
-                            placeholder="Select co-worker"
+                            placeholder={t("project_settings.members.choose_member")}
                           />
                         )}
                       />
@@ -214,6 +220,21 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                         <span className="px-1 text-body-xs-regular text-danger-primary">
                           {errors.members[index]?.member_id?.message}
                         </span>
+                      )}
+                      {canNameEngineer(watch(`members.${index}.member_id`), watch(`members.${index}.role`)) && (
+                        <Controller
+                          control={control}
+                          name={`members.${index}.is_system_engineer`}
+                          render={({ field: { value, onChange } }) => (
+                            <CheckboxField
+                              size="md"
+                              label={t("project_role_details.system_engineer.title")}
+                              description={t("project_role_details.system_engineer.description")}
+                              checked={!!value}
+                              onCheckedChange={onChange}
+                            />
+                          )}
+                        />
                       )}
                     </div>
 
@@ -243,7 +264,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                                     tooltip={{ emptyContent: "Select role" }}
                                   >
                                     <span className="min-w-0 grow truncate text-left capitalize">
-                                      {value ? ROLE[value] : "Select role"}
+                                      {t(PROJECT_ROLE_DETAILS[value].i18n_title)}
                                     </span>
                                   </Select.Trigger>
                                 </Select>

@@ -54,6 +54,7 @@
         "select_time": "Pilih waktu",
         "no_available_time": "Tidak ada waktu yang tersedia untuk tanggal ini"
       }
-    }
+    },
+    "joined_project": "{actor} bergabung ke proyek {project}"
   }
 }

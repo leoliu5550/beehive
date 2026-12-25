@@ -26,7 +26,7 @@ export const NoProjectsEmptyState = observer(function NoProjectsEmptyState() {
   // navigation
   const { workspaceSlug } = useParams();
   // store hooks
-  const { allowPermissions } = useUserPermissions();
+  const { allowPermissions, hasRight } = useUserPermissions();
   const { toggleCreateProjectModal } = useCommandPalette();
   const { data: currentUser } = useUser();
   const { joinedProjectIds } = useProject();
@@ -40,10 +40,7 @@ export const NoProjectsEmptyState = observer(function NoProjectsEmptyState() {
   });
   const { t } = useTranslation();
   // derived values
-  const canCreateProject = allowPermissions(
-    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
-  );
+  const canCreateProject = hasRight(workspaceSlug?.toString(), "projects.create");
   const isWorkspaceAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
 
   const EMPTY_STATE_DATA = [
@@ -149,7 +146,7 @@ export const NoProjectsEmptyState = observer(function NoProjectsEmptyState() {
         </button>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {EMPTY_STATE_DATA.map((item) => {
+        {EMPTY_STATE_DATA.filter((item) => !item.cta.disabled).map((item) => {
           const isStateComplete = isComplete(item.flag);
           return (
             <div key={item.id} className="flex flex-col rounded-xl border border-subtle bg-layer-2 p-4">
@@ -166,35 +163,32 @@ export const NoProjectsEmptyState = observer(function NoProjectsEmptyState() {
                 <div className="flex w-fit items-center gap-2 rounded-full bg-[#17a34a] p-1">
                   <TickOutline className="size-3 text-accent-primary text-on-color" />
                 </div>
+              ) : item.cta.link ? (
+                <Link
+                  href={item.cta.link}
+                  onClick={(e) => {
+                    if (!storedValue) {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      return;
+                    }
+                    setValue({
+                      ...storedValue,
+                      [item.flag]: true,
+                    });
+                  }}
+                  className={cn("text-body-xs-medium text-accent-primary hover:text-accent-secondary", {})}
+                >
+                  {t(item.cta.text)}
+                </Link>
               ) : (
-                !item.cta.disabled &&
-                (item.cta.link ? (
-                  <Link
-                    href={item.cta.link}
-                    onClick={(e) => {
-                      if (!storedValue) {
-                        e.stopPropagation();
-                        e.preventDefault();
-                        return;
-                      }
-                      setValue({
-                        ...storedValue,
-                        [item.flag]: true,
-                      });
-                    }}
-                    className={cn("text-body-xs-medium text-accent-primary hover:text-accent-secondary", {})}
-                  >
-                    {t(item.cta.text)}
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    className="text-left text-body-xs-medium text-accent-primary hover:text-accent-secondary"
-                    onClick={item.cta.onClick}
-                  >
-                    {t(item.cta.text)}
-                  </button>
-                ))
+                <button
+                  type="button"
+                  className="text-left text-body-xs-medium text-accent-primary hover:text-accent-secondary"
+                  onClick={item.cta.onClick}
+                >
+                  {t(item.cta.text)}
+                </button>
               )}
             </div>
           );

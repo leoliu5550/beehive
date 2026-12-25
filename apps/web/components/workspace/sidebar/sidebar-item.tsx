@@ -37,7 +37,7 @@ export const SidebarItemBase = observer(function SidebarItemBase({
   const { t } = useTranslation();
   const pathname = usePathname();
   const { workspaceSlug } = useParams();
-  const { allowPermissions } = useUserPermissions();
+  const { allowPermissions, canOpenTeamOverview } = useUserPermissions();
   const { isWorkspaceItemPinned } = useWorkspaceNavigationPreferences();
   const { data } = useUser();
 
@@ -61,6 +61,7 @@ export const SidebarItemBase = observer(function SidebarItemBase({
   const slug = workspaceSlug?.toString() || "";
 
   if (!allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, slug)) return null;
+  if (item.key === "planning" && !canOpenTeamOverview(slug)) return null;
 
   const isPinned = isWorkspaceItemPinned(item.key);
   if (!isPinned && !staticItems.includes(item.key)) return null;

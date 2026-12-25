@@ -7,12 +7,10 @@
 import { useState } from "react";
 import useSWR from "swr";
 // plane imports
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TGitlabProjectSync, TGitlabSource, TGitlabSourceType } from "@plane/types";
 // hooks
-import { useUserPermissions } from "@/hooks/store/user";
 import { getGitlabErrorMessage, gitlabService } from "@/hooks/use-gitlab";
 
 export type TGitlabSelectedSource = Pick<TGitlabSource, "id" | "full_path">;
@@ -25,13 +23,14 @@ type Params = {
   onSaved: (sync: TGitlabProjectSync) => void;
 };
 
-/** State of the "what does this project sync with" form, shared by the settings page and project creation. */
+/**
+ * State of the "what does this project sync with" form, shared by the settings page and project creation. Only for
+ * those who may manage the GitLab settings of the project: the connection sees the groups of all projects.
+ */
 export const useGitlabSyncForm = (params: Params) => {
   const { workspaceSlug, projectId, sync, onSaved } = params;
   // plane hooks
   const { t } = useTranslation();
-  // store hooks
-  const { allowPermissions } = useUserPermissions();
   // states
   const [sourceType, setSourceType] = useState<TGitlabSourceType>(sync?.source_type ?? "project");
   const [source, setSource] = useState<TGitlabSelectedSource | null>(
@@ -48,13 +47,10 @@ export const useGitlabSyncForm = (params: Params) => {
     error: groupProjectsError,
     isLoading: isLoadingGroupProjects,
   } = useSWR(
-    groupId ? `GITLAB_GROUP_PROJECTS_${workspaceSlug}_${groupId}` : null,
-    groupId ? () => gitlabService.getGroupProjects(workspaceSlug, groupId) : null
+    groupId ? `GITLAB_GROUP_PROJECTS_${workspaceSlug}_${projectId}_${groupId}` : null,
+    groupId ? () => gitlabService.getGroupProjects(workspaceSlug, projectId, groupId) : null
   );
   // derived values
-  // the connection sees the groups of all projects, so a project admin must not search or pick among them
-  const canChooseSource = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
-  const canIncludeConfidential = canChooseSource || Boolean(sync?.include_confidential);
   // a saved default can have left the group since
   const defaultProject = groupProjects?.find((project) => project.id === defaultProjectId) ?? null;
   const isSourceChanged = Boolean(sync) && (sourceType !== sync?.source_type || source?.id !== sync?.source_id);
@@ -106,9 +102,7 @@ export const useGitlabSyncForm = (params: Params) => {
 
   return {
     workspaceSlug,
-    canChooseSource,
-    /** Only a workspace admin may switch confidential issues on. Switching them off is up to the project. */
-    canIncludeConfidential,
+    projectId,
     sourceType,
     changeSourceType,
     source,

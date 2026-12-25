@@ -57,7 +57,17 @@
         },
         "leave_input_label": "Nhập tên không gian làm việc này để tiếp tục.",
         "description": "Quản lý quyền truy cập vào không gian làm việc này.",
-        "leave_title": "Rời khỏi không gian làm việc?"
+        "leave_title": "Rời khỏi không gian làm việc?",
+        "role_error": "Không thể thay đổi vai trò",
+        "last_admin": "Luôn phải có một quản trị viên nền tảng. Hãy chỉ định người khác trước.",
+        "make_admin": {
+          "title": "Đặt {name} làm quản trị viên nền tảng?",
+          "description": "Quản trị viên nền tảng quản lý cài đặt, con người và vai trò. Họ có thể tham gia bất kỳ dự án nào và xóa dự án."
+        },
+        "remove_admin": {
+          "title": "Gỡ quyền quản trị nền tảng của {name}?",
+          "description": "{name} sẽ có vai trò {role} và không còn quản lý nền tảng được nữa."
+        }
       },
       "exports": {
         "heading": "Xuất",
@@ -148,34 +158,99 @@
         "expired": "Đã hết hạn",
         "not_used_yet": "Chưa sử dụng"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "Kết nối máy chủ GitLab của bạn để các dự án có thể đồng bộ mục công việc với issue trên GitLab.",
-        "url_label": "URL GitLab",
-        "url_invalid": "Nhập URL bắt đầu bằng http:// hoặc https://.",
-        "token_label": "Token truy cập",
-        "token_description": "Token cần có phạm vi api và vai trò Maintainer trong mọi dự án GitLab mà bạn muốn đồng bộ.",
-        "token_keep": "Để trống để giữ token hiện tại.",
-        "token_required": "Token truy cập là bắt buộc.",
-        "token_required_for_url": "Nhập lại token truy cập để thay đổi URL.",
-        "connect": "Kết nối",
-        "connected_as": "Đã kết nối với tên {username}",
-        "edit": "Chỉnh sửa kết nối",
-        "load_error": "Không thể tải kết nối GitLab.",
-        "toast": {
-          "connected": "Đã kết nối GitLab",
-          "updated": "Đã cập nhật kết nối GitLab",
-          "save_error": "Không thể lưu kết nối GitLab",
-          "disconnected": "Đã ngắt kết nối GitLab",
-          "disconnect_error": "Không thể ngắt kết nối GitLab"
+      "roles": {
+        "title": "Vai trò",
+        "description": "Quyết định mọi người được làm gì trong công ty ngoài công việc trong dự án. Trưởng dự án và kỹ sư hệ thống được chỉ định trong từng dự án.",
+        "log_description": "Ai đã thay đổi vai trò hoặc giao vai trò cho ai.",
+        "name": "Tên",
+        "rights_label": "Vai trò này được làm gì",
+        "rights": {
+          "projects_overview": {
+            "title": "Xem tất cả dự án",
+            "description": "Tổng quan dự án hiển thị số liệu của mọi dự án, không chỉ dự án mình tham gia."
+          },
+          "projects_join": {
+            "title": "Tham gia bất kỳ dự án nào",
+            "description": "Tham gia dự án mà không cần lời mời. Trưởng dự án sẽ được thông báo."
+          },
+          "projects_create": {
+            "title": "Tạo dự án",
+            "description": "Tạo dự án mới. Trong các dự án mình tham gia: chọn trưởng dự án, lưu trữ và khôi phục dự án."
+          },
+          "team_overview": {
+            "title": "Xem giờ của mọi người",
+            "description": "Tổng quan nhóm hiển thị số giờ dự kiến của mọi người trong tất cả dự án."
+          },
+          "bookings_manage": {
+            "title": "Lên kế hoạch giờ trong mọi dự án",
+            "description": "Lên kế hoạch giờ cho bất kỳ ai trong bất kỳ dự án nào, kể cả trên 8 giờ mỗi ngày."
+          },
+          "roles_watch": {
+            "title": "Theo dõi thay đổi vai trò",
+            "description": "Xem nhật ký thay đổi vai trò và nhận thông báo khi ai đó có vai trò khác."
+          }
         },
-        "disconnect": {
-          "button": "Ngắt kết nối",
-          "title": "Ngắt kết nối GitLab?",
-          "description": "Việc đồng bộ sẽ dừng trong mọi dự án của không gian làm việc này. Các mục công việc và issue trên GitLab được giữ lại. Sau khi kết nối lại, hãy bắt đầu đồng bộ lại trong từng dự án.",
-          "loading": "Đang ngắt kết nối"
-        }
+        "name_taken": "Đã có vai trò với tên này. Hãy chọn tên khác.",
+        "in_use": "{count, plural, one {# người có vai trò này. Hãy giao vai trò khác cho họ trước.} other {# người có vai trò này. Hãy giao vai trò khác cho họ trước.}}",
+        "people": "{count, plural, one {# người} other {# người}}",
+        "create": "Tạo vai trò",
+        "edit_title": "Chỉnh sửa vai trò",
+        "dialog_description": "Thay đổi có hiệu lực ngay với mọi người có vai trò này.",
+        "needed_by": "Cần cho “{right}”",
+        "needs": "Cũng cần “{right}”",
+        "saved": "Đã lưu vai trò",
+        "deleted": "Đã xóa vai trò",
+        "delete_error": "Không thể xóa vai trò",
+        "delete_title": "Xóa vai trò {role}?",
+        "delete_description": "Không ai có vai trò này. Không thể hoàn tác thao tác này.",
+        "no_rights": "Không có quyền bổ sung",
+        "load_error": "Không thể tải các vai trò.",
+        "empty": "Chưa có vai trò riêng nào.",
+        "fixed": "Vai trò cố định",
+        "fixed_description": "Các vai trò này luôn tồn tại và không thể thay đổi.",
+        "custom": "Vai trò của công ty bạn",
+        "custom_description": "Họ làm được những gì thành viên làm được, cùng những gì liệt kê ở đây."
       }
-    }
+    },
+    "changes": {
+      "heading": "Thay đổi gần đây",
+      "load_error": "Không thể tải các thay đổi.",
+      "empty": "Chưa có thay đổi nào.",
+      "role_created": "{actor} đã tạo vai trò {role}",
+      "role_updated": "{actor} đã thay đổi vai trò {role}",
+      "role_renamed": "Tên trước đây: {name}",
+      "rights_added": "Đã thêm: {rights}",
+      "rights_removed": "Đã gỡ: {rights}",
+      "role_deleted": "{actor} đã xóa vai trò {role}",
+      "member_role_changed": "{actor} đã đổi vai trò của {member} từ {from} thành {to}",
+      "member_role_given": "{actor} đã thêm {member} với vai trò {to}",
+      "member_removed": "{actor} đã kết thúc quyền truy cập của {member} ({from})",
+      "your_role_changed": "{actor} đã đổi vai trò của bạn từ {from} thành {to}",
+      "your_role_given": "{actor} đã thêm bạn với vai trò {to}",
+      "your_removed": "{actor} đã kết thúc quyền truy cập của bạn ({from})",
+      "gitlab_connected": "{actor} đã kết nối GitLab: {url}",
+      "gitlab_changed": "{actor} đã thay đổi kết nối GitLab: {url}",
+      "gitlab_disconnected": "{actor} đã ngắt kết nối GitLab: {url}",
+      "url_changed": "Địa chỉ trước đây: {url}",
+      "token_changed": "Mã truy cập đã được thay",
+      "mapping_moved": "{actor} đã đổi nguồn đồng bộ của {project} từ {from} thành {to}",
+      "mapping_linked": "{actor} đã liên kết {project} với {to}",
+      "mapping_stopped": "{actor} đã dừng đồng bộ {project}",
+      "mapping_started": "{actor} đã bật lại đồng bộ {project}",
+      "mapping_changed": "{actor} đã thay đổi cài đặt GitLab của {project}",
+      "confidential_on": "Các issue bảo mật nay được bao gồm",
+      "confidential_off": "Các issue bảo mật không còn được bao gồm",
+      "new_items_on": "Mục công việc mới nay được đồng bộ theo mặc định",
+      "new_items_off": "Mục công việc mới không còn được đồng bộ theo mặc định",
+      "default_project_changed": "Đã chọn dự án GitLab mặc định khác",
+      "states_changed": "Đã đổi nhãn cho các trạng thái: {states}",
+      "unknown": "{actor} đã thực hiện một thay đổi",
+      "separator": ", ",
+      "member_engineer_given": "{actor} đã chỉ định {member} làm kỹ sư hệ thống của {project}",
+      "member_engineer_taken": "{actor} đã gỡ vai trò kỹ sư hệ thống của {member} trong {project}",
+      "your_engineer_given": "{actor} đã chỉ định bạn làm kỹ sư hệ thống của {project}",
+      "your_engineer_taken": "{actor} đã gỡ vai trò kỹ sư hệ thống của bạn trong {project}"
+    },
+    "title": "Cài đặt không gian làm việc"
   }
 }

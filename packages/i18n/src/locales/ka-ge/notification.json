@@ -54,6 +54,7 @@
         "select_time": "აირჩიეთ დრო",
         "no_available_time": "ამ თარიღისთვის ხელმისაწვდომი დრო არ არის"
       }
-    }
+    },
+    "joined_project": "{actor}: გაწევრიანება პროექტში {project}"
   }
 }

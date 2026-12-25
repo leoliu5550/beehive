@@ -57,7 +57,17 @@
         },
         "leave_input_label": "Digita il nome di questo spazio di lavoro per continuare.",
         "description": "Gestisci l'accesso a questo spazio di lavoro.",
-        "leave_title": "Lasciare lo spazio di lavoro?"
+        "leave_title": "Lasciare lo spazio di lavoro?",
+        "role_error": "Impossibile modificare il ruolo",
+        "last_admin": "Deve esserci sempre un amministratore della piattaforma. Nomini prima un’altra persona.",
+        "make_admin": {
+          "title": "Nominare {name} amministratore della piattaforma?",
+          "description": "Un amministratore della piattaforma gestisce le impostazioni, le persone e i ruoli. Può partecipare a qualsiasi progetto ed eliminare progetti."
+        },
+        "remove_admin": {
+          "title": "Togliere a {name} l’amministrazione della piattaforma?",
+          "description": "Il ruolo di {name} diventa {role}, senza gestione della piattaforma."
+        }
       },
       "exports": {
         "heading": "Esportazioni",
@@ -148,34 +158,99 @@
         "expired": "Scaduto",
         "not_used_yet": "Non ancora usato"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "Connetta il server GitLab per consentire ai progetti di sincronizzare gli elementi di lavoro con le issue di GitLab.",
-        "url_label": "URL di GitLab",
-        "url_invalid": "Inserisca un URL che inizi con http:// o https://.",
-        "token_label": "Token di accesso",
-        "token_description": "Il token richiede l'ambito api e il ruolo Maintainer in ogni progetto GitLab da sincronizzare.",
-        "token_keep": "Lasci vuoto per mantenere il token attuale.",
-        "token_required": "Il token di accesso è obbligatorio.",
-        "token_required_for_url": "Inserisca di nuovo il token di accesso per modificare l'URL.",
-        "connect": "Connetti",
-        "connected_as": "Connesso come {username}",
-        "edit": "Modifica connessione",
-        "load_error": "Impossibile caricare la connessione a GitLab.",
-        "toast": {
-          "connected": "GitLab connesso",
-          "updated": "Connessione a GitLab aggiornata",
-          "save_error": "Impossibile salvare la connessione a GitLab",
-          "disconnected": "GitLab disconnesso",
-          "disconnect_error": "Impossibile disconnettere GitLab"
+      "roles": {
+        "title": "Ruoli",
+        "description": "Decida che cosa ciascuno può fare in azienda, oltre al lavoro nei progetti. I responsabili e gli ingegneri di sistema si scelgono in ogni progetto.",
+        "log_description": "Chi ha modificato un ruolo o lo ha assegnato a qualcuno.",
+        "name": "Nome",
+        "rights_label": "Che cosa consente questo ruolo",
+        "rights": {
+          "projects_overview": {
+            "title": "Vedere tutti i progetti",
+            "description": "La panoramica dei progetti mostra i dati di tutti i progetti, non solo dei propri."
+          },
+          "projects_join": {
+            "title": "Partecipare a qualsiasi progetto",
+            "description": "Entrare in un progetto senza invito. I responsabili del progetto vengono avvisati."
+          },
+          "projects_create": {
+            "title": "Creare progetti",
+            "description": "Creare nuovi progetti. Nei propri progetti: scegliere i responsabili, archiviare e ripristinare il progetto."
+          },
+          "team_overview": {
+            "title": "Vedere le ore di tutti",
+            "description": "La panoramica del team mostra le ore pianificate di tutte le persone in tutti i progetti."
+          },
+          "bookings_manage": {
+            "title": "Pianificare le ore in tutti i progetti",
+            "description": "Pianificare ore per chiunque in qualsiasi progetto, anche oltre 8 ore al giorno."
+          },
+          "roles_watch": {
+            "title": "Seguire le modifiche ai ruoli",
+            "description": "Leggere il registro delle modifiche ai ruoli e ricevere una notifica quando qualcuno cambia ruolo."
+          }
         },
-        "disconnect": {
-          "button": "Disconnetti",
-          "title": "Disconnettere GitLab?",
-          "description": "La sincronizzazione si interrompe in tutti i progetti di questo spazio di lavoro. Gli elementi di lavoro e le issue di GitLab vengono conservati. Dopo la riconnessione, avvii di nuovo la sincronizzazione in ogni progetto.",
-          "loading": "Disconnessione in corso"
-        }
+        "name_taken": "Esiste già un ruolo con questo nome. Ne scelga un altro.",
+        "in_use": "{count, plural, one {# persona ha questo ruolo. Le assegni prima un altro ruolo.} many {# di persone hanno questo ruolo. Assegni loro prima un altro ruolo.} other {# persone hanno questo ruolo. Assegni loro prima un altro ruolo.}}",
+        "people": "{count, plural, one {# persona} many {# di persone} other {# persone}}",
+        "create": "Crea ruolo",
+        "edit_title": "Modifica ruolo",
+        "dialog_description": "Le modifiche valgono subito per tutte le persone con questo ruolo.",
+        "needed_by": "Necessario per “{right}”",
+        "needs": "Richiede anche “{right}”",
+        "saved": "Ruolo salvato",
+        "deleted": "Ruolo eliminato",
+        "delete_error": "Impossibile eliminare il ruolo",
+        "delete_title": "Eliminare il ruolo {role}?",
+        "delete_description": "Nessuno ha questo ruolo. L’azione non può essere annullata.",
+        "no_rights": "Nessun diritto aggiuntivo",
+        "load_error": "Impossibile caricare i ruoli.",
+        "empty": "Non ci sono ancora ruoli personalizzati.",
+        "fixed": "Ruoli fissi",
+        "fixed_description": "Esistono sempre e non possono essere modificati.",
+        "custom": "Ruoli della Sua azienda",
+        "custom_description": "Consentono ciò che può fare un membro e anche ciò che è elencato qui."
       }
-    }
+    },
+    "changes": {
+      "heading": "Modifiche recenti",
+      "load_error": "Impossibile caricare le modifiche.",
+      "empty": "Ancora nessuna modifica.",
+      "role_created": "{actor} ha creato il ruolo {role}",
+      "role_updated": "{actor} ha modificato il ruolo {role}",
+      "role_renamed": "Nome precedente: {name}",
+      "rights_added": "Aggiunto: {rights}",
+      "rights_removed": "Rimosso: {rights}",
+      "role_deleted": "{actor} ha eliminato il ruolo {role}",
+      "member_role_changed": "{actor} ha cambiato il ruolo di {member} da {from} a {to}",
+      "member_role_given": "{actor} ha aggiunto {member} come {to}",
+      "member_removed": "{actor} ha revocato l’accesso di {member} ({from})",
+      "your_role_changed": "{actor} ha cambiato il Suo ruolo da {from} a {to}",
+      "your_role_given": "{actor} L’ha aggiunta come {to}",
+      "your_removed": "{actor} ha revocato il Suo accesso ({from})",
+      "gitlab_connected": "{actor} ha connesso GitLab: {url}",
+      "gitlab_changed": "{actor} ha modificato la connessione GitLab: {url}",
+      "gitlab_disconnected": "{actor} ha disconnesso GitLab: {url}",
+      "url_changed": "Indirizzo precedente: {url}",
+      "token_changed": "Il token di accesso è stato sostituito",
+      "mapping_moved": "{actor} ha cambiato la sincronizzazione di {project} da {from} a {to}",
+      "mapping_linked": "{actor} ha collegato {project} a {to}",
+      "mapping_stopped": "{actor} ha interrotto la sincronizzazione di {project}",
+      "mapping_started": "{actor} ha riavviato la sincronizzazione di {project}",
+      "mapping_changed": "{actor} ha modificato le impostazioni GitLab di {project}",
+      "confidential_on": "Le issue riservate ora sono incluse",
+      "confidential_off": "Le issue riservate non sono più incluse",
+      "new_items_on": "I nuovi elementi di lavoro ora si sincronizzano per impostazione predefinita",
+      "new_items_off": "I nuovi elementi di lavoro non si sincronizzano più per impostazione predefinita",
+      "default_project_changed": "È stato scelto un altro progetto GitLab predefinito",
+      "states_changed": "Etichette modificate per gli stati: {states}",
+      "unknown": "{actor} ha effettuato una modifica",
+      "separator": ", ",
+      "member_engineer_given": "{actor} ha nominato {member} ingegnere di sistema di {project}",
+      "member_engineer_taken": "{actor} ha tolto a {member} il ruolo di ingegnere di sistema di {project}",
+      "your_engineer_given": "{actor} L’ha nominata ingegnere di sistema di {project}",
+      "your_engineer_taken": "{actor} Le ha tolto il ruolo di ingegnere di sistema di {project}"
+    },
+    "title": "Impostazioni dello spazio di lavoro"
   }
 }

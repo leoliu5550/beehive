@@ -54,6 +54,7 @@
         "select_time": "Saat seçin",
         "no_available_time": "Bu tarih için uygun saat yok"
       }
-    }
+    },
+    "joined_project": "{actor}, {project} projesine katıldı"
   }
 }

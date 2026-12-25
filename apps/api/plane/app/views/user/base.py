@@ -10,7 +10,6 @@ import secrets
 
 # Django imports
 from django.db import transaction
-from django.db.models import Case, Count, IntegerField, Q, When
 from django.contrib.auth import logout
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -39,7 +38,6 @@ from plane.db.models import (
     Account,
     IssueActivity,
     Profile,
-    ProjectMember,
     User,
     WorkspaceMember,
     WorkspaceMemberInvite,
@@ -51,6 +49,7 @@ from plane.utils.order_queryset import ACTIVITY_ORDER_BY_ALLOWLIST, sanitize_ord
 from plane.authentication.utils.host import user_ip
 from plane.bgtasks.user_deactivation_email_task import user_deactivation_email
 from plane.utils.host import base_host
+from plane.utils.workspace_roles import lock_memberships, remove_from_workspace
 from plane.bgtasks.user_email_update_task import send_email_update_magic_code, send_email_update_confirmation
 from plane.authentication.rate_limit import AuthenticationThrottle, EmailVerificationThrottle
 from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
@@ -303,54 +302,15 @@ class UserEndpoint(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        projects_to_deactivate = []
-        workspaces_to_deactivate = []
-
-        projects = ProjectMember.objects.filter(member=request.user, is_active=True).annotate(
-            other_admin_exists=Count(
-                Case(
-                    When(Q(role=20, is_active=True) & ~Q(member=request.user), then=1),
-                    default=0,
-                    output_field=IntegerField(),
-                )
-            ),
-            total_members=Count("id"),
-        )
-
-        for project in projects:
-            if project.other_admin_exists > 0 or (project.total_members == 1):
-                project.is_active = False
-                projects_to_deactivate.append(project)
-            else:
-                return Response(
-                    {"error": "You cannot deactivate account as you are the only admin in some projects."},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-        workspaces = WorkspaceMember.objects.filter(member=request.user, is_active=True).annotate(
-            other_admin_exists=Count(
-                Case(
-                    When(Q(role=20, is_active=True) & ~Q(member=request.user), then=1),
-                    default=0,
-                    output_field=IntegerField(),
-                )
-            ),
-            total_members=Count("id"),
-        )
-
-        for workspace in workspaces:
-            if workspace.other_admin_exists > 0 or (workspace.total_members == 1):
-                workspace.is_active = False
-                workspaces_to_deactivate.append(workspace)
-            else:
-                return Response(
-                    {"error": "You cannot deactivate account as you are the only admin in some workspaces."},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-        ProjectMember.objects.bulk_update(projects_to_deactivate, ["is_active"], batch_size=100)
-
-        WorkspaceMember.objects.bulk_update(workspaces_to_deactivate, ["is_active"], batch_size=100)
+        with transaction.atomic():
+            memberships = WorkspaceMember.objects.filter(member=user, is_active=True).select_related(
+                "member", "workspace", "custom_role"
+            )
+            # In the same order for everybody, so that two of them do not wait for each other
+            for workspace_id in memberships.order_by("workspace_id").values_list("workspace_id", flat=True):
+                lock_memberships(id=workspace_id)
+            for membership in memberships:
+                remove_from_workspace(membership, user)
 
         # Delete all workspace invites
         WorkspaceMemberInvite.objects.filter(email=user.email).delete()

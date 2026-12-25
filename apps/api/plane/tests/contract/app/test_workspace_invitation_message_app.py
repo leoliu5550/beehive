@@ -58,15 +58,13 @@ class TestWorkspaceInvitationMessage:
     def test_member_list_has_no_token(self, member_client, workspace, invite):
         response = member_client.get(f"/api/workspaces/{workspace.slug}/invitations/")
 
-        assert response.status_code == status.HTTP_200_OK
-        assert [row["email"] for row in response.data] == [invite.email]
+        assert response.status_code == status.HTTP_403_FORBIDDEN
         assert INVITE_TOKEN not in response.content.decode()
 
     def test_member_retrieve_has_no_token(self, member_client, workspace, invite):
         response = member_client.get(f"/api/workspaces/{workspace.slug}/invitations/{invite.id}/")
 
-        assert response.status_code == status.HTTP_200_OK
-        assert response.data["email"] == invite.email
+        assert response.status_code == status.HTTP_403_FORBIDDEN
         assert INVITE_TOKEN not in response.content.decode()
 
     def test_public_join_page_has_no_token(self, workspace, invite):

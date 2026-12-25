@@ -6,7 +6,8 @@
       "delete_project": {
         "title": "Hapus proyek",
         "confirm_description": "Apakah Anda yakin ingin menghapus proyek {projectName}? Semua data dalam proyek ini akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
-        "success_message": "Proyek berhasil dihapus."
+        "success_message": "Proyek berhasil dihapus.",
+        "description": "Proyek dan seluruh isinya dihapus secara permanen. Tindakan ini tidak dapat dibatalkan."
       },
       "toast": {
         "success": "Proyek berhasil diperbarui"
@@ -14,13 +15,36 @@
       "confirm_project_name_label": "Ketik nama proyek untuk melanjutkan.",
       "leave_project": {
         "confirm_description": "Apakah Anda yakin ingin meninggalkan proyek {projectName}? Item kerja yang terkait dengan Anda tidak akan dapat diakses lagi."
+      },
+      "archive_project": {
+        "description": "Proyek hilang dari bilah sisi, tetapi tetap ada di halaman proyek di antara proyek yang diarsipkan. Proyek dapat dipulihkan kapan saja.",
+        "title": "Arsipkan {project}?",
+        "content": "Proyek diarsipkan beserta item kerja, siklus, modul, dan halamannya, dan item kerjanya tidak lagi muncul di pencarian. Pemimpin proyek dapat memulihkannya.",
+        "success": "{project} telah diarsipkan.",
+        "error": "Proyek tidak dapat diarsipkan"
+      },
+      "restore_project": {
+        "title": "Pulihkan {project}?",
+        "content": "Proyek aktif kembali dan terlihat oleh semua anggotanya.",
+        "success": "{project} telah dipulihkan. Anda dapat menemukannya di proyek Anda.",
+        "error": "Proyek tidak dapat dipulihkan"
       }
     },
     "members": {
       "invite_members": {
         "title": "Undang anggota",
         "sub_heading": "Undang anggota untuk bekerja di proyek Anda."
-      }
+      },
+      "last_lead": "Proyek selalu memerlukan pemimpin proyek. Jadikan orang lain pemimpin proyek terlebih dahulu.",
+      "last_lead_of": "Tanpa orang ini, proyek berikut tidak memiliki pemimpin: {projects}. Jadikan orang lain pemimpin proyek terlebih dahulu.",
+      "defaults": {
+        "lead_description": "Orang yang dipilih menjadi pemimpin proyek dan dapat mengelola anggota serta pengaturan proyek.",
+        "assignee": "Penerima tugas default",
+        "assignee_description": "Item kerja baru tanpa penerima tugas diberikan kepada orang ini.",
+        "guest_access": "Tamu melihat semua item kerja",
+        "guest_access_description": "Tamu melihat semua item kerja proyek ini, bukan hanya yang mereka buat."
+      },
+      "choose_member": "Pilih anggota"
     },
     "states": {
       "heading": "Status",
@@ -195,13 +219,11 @@
       "description": "Jaga agar item kerja proyek ini dan issue GitLab tetap sinkron dua arah.",
       "no_connection": {
         "title": "GitLab belum terhubung",
-        "admin_description": "Hubungkan GitLab terlebih dahulu di pengaturan ruang kerja, lalu pilih tujuan sinkronisasi proyek ini.",
-        "member_description": "Minta admin ruang kerja untuk menghubungkan GitLab di pengaturan ruang kerja.",
-        "action": "Buka pengaturan ruang kerja"
+        "description": "Teknisi sistem proyek ini menghubungkan GitLab di sini. Jika proyek belum memilikinya, minta admin platform atau direktur untuk menunjuknya di halaman anggota."
       },
       "not_linked": {
         "title": "Proyek ini belum ditautkan ke GitLab",
-        "description": "Minta admin ruang kerja untuk memilih proyek atau grup GitLab."
+        "description": "Teknisi sistem proyek ini belum memilih proyek atau grup GitLab."
       },
       "load_error": "Pengaturan GitLab tidak dapat dimuat.",
       "source_type": {
@@ -218,8 +240,7 @@
         "group_placeholder": "Pilih grup GitLab",
         "search": "Cari di GitLab",
         "searching": "Mencari…",
-        "error": "Pencarian di GitLab gagal.",
-        "admin_only": "Admin ruang kerja memilih sumber sinkronisasi proyek ini."
+        "error": "Pencarian di GitLab gagal."
       },
       "default_project": {
         "label": "Proyek GitLab default",
@@ -229,8 +250,7 @@
       },
       "confidential": {
         "label": "Sertakan issue rahasia",
-        "description": "Semua anggota proyek Beehive ini akan melihat issue rahasia dan catatan internal.",
-        "admin_only": "Hanya admin ruang kerja yang dapat mengaktifkan ini."
+        "description": "Semua anggota proyek Beehive ini akan melihat issue rahasia dan catatan internal."
       },
       "new_items": {
         "label": "Sinkronkan item kerja baru secara default",
@@ -287,9 +307,45 @@
         "skip": "Lewati",
         "link": "Tautkan ke GitLab",
         "connect_title": "Hubungkan GitLab?",
-        "connect_description": "Hubungkan server GitLab Anda agar item kerja {project} dan issue GitLab tetap sinkron. Anda juga dapat melakukannya nanti di pengaturan ruang kerja.",
-        "ask_admin": "Untuk menautkan proyek ini ke GitLab, hubungi admin ruang kerja."
-      }
-    }
+        "connect_description": "Hubungkan server GitLab Anda agar item kerja {project} dan issue GitLab tetap sinkron. Anda juga dapat melakukannya nanti di pengaturan proyek.",
+        "name_engineer": "Untuk menyinkronkan proyek ini dengan GitLab, tunjuk teknisi sistem di halaman anggota pada pengaturan proyek."
+      },
+      "who_can_change": "Hanya admin platform atau teknisi sistem proyek ini yang dapat mengubah pengaturan ini.",
+      "on": "Aktif",
+      "off": "Nonaktif",
+      "connection": {
+        "url_label": "URL GitLab",
+        "url_invalid": "Masukkan URL yang diawali dengan http:// atau https://.",
+        "token_label": "Token akses",
+        "token_description": "Kami menyarankan token akses grup, yang dibuat di grup GitLab proyek ini dengan cakupan api dan peran Maintainer. Dengan begitu Beehive hanya melihat grup tersebut.",
+        "token_keep": "Biarkan kosong untuk tetap memakai token saat ini.",
+        "token_required": "Token akses wajib diisi.",
+        "token_required_for_url": "Masukkan kembali token akses untuk mengubah URL.",
+        "connect": "Hubungkan",
+        "connected_as": "Terhubung sebagai {username}",
+        "edit": "Edit koneksi",
+        "load_error": "Koneksi GitLab tidak dapat dimuat.",
+        "toast": {
+          "connected": "GitLab terhubung",
+          "updated": "Koneksi GitLab diperbarui",
+          "save_error": "Koneksi GitLab tidak dapat disimpan",
+          "disconnected": "Koneksi GitLab diputus",
+          "disconnect_error": "Koneksi GitLab tidak dapat diputus"
+        },
+        "disconnect": {
+          "button": "Putuskan koneksi",
+          "title": "Putuskan koneksi GitLab?",
+          "description": "Sinkronisasi berhenti di proyek ini. Item kerja dan issue GitLab tetap disimpan. Setelah terhubung kembali, mulai lagi sinkronisasi.",
+          "loading": "Memutuskan koneksi"
+        },
+        "connected_with": {
+          "group": "Terhubung dengan token akses grup",
+          "project": "Terhubung dengan token akses proyek"
+        }
+      },
+      "log_description": "Siapa yang mengubah koneksi GitLab atau pemetaan proyek ini."
+    },
+    "title": "Pengaturan proyek",
+    "back": "Kembali ke proyek"
   }
 }

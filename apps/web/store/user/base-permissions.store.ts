@@ -14,7 +14,23 @@ import {
   EUserPermissionsLevel,
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS,
 } from "@plane/constants";
-import type { EUserProjectRoles, IUserProjectsRole, IWorkspaceMemberMe, TProjectMembership } from "@plane/types";
+import type { TOwnProjectMembership, TProjectAbilities } from "@plane/services";
+import {
+  canJoinProject,
+  canOpenTeamOverview,
+  canOpenWorkspaceSetting,
+  getProjectAbilities,
+  hasRight,
+} from "@plane/services";
+import type {
+  EUserProjectRoles,
+  IUserProjectsRole,
+  IWorkspaceMemberMe,
+  TProjectMembership,
+  TProjectSettingsItem,
+  TWorkspaceRight,
+  TWorkspaceSettingsItem,
+} from "@plane/types";
 import { EUserWorkspaceRoles } from "@plane/types";
 // plane web imports
 import { WorkspaceService } from "@/services/workspace.service";
@@ -50,6 +66,19 @@ export interface IBaseUserPermissionStore {
     projectId?: string,
     onPermissionAllowed?: () => boolean
   ) => boolean;
+  hasRight: (workspaceSlug: string | undefined, right: TWorkspaceRight) => boolean;
+  getProjectAbilities: (workspaceSlug: string | undefined, projectId: string | null | undefined) => TProjectAbilities;
+  canJoinProject: (workspaceSlug: string | undefined, network: number | undefined) => boolean;
+  canOpenWorkspaceSetting: (
+    workspaceSlug: string | undefined,
+    setting: Pick<TWorkspaceSettingsItem, "access" | "right">
+  ) => boolean;
+  canOpenProjectSetting: (
+    workspaceSlug: string | undefined,
+    projectId: string | undefined,
+    setting: Pick<TProjectSettingsItem, "key" | "access">
+  ) => boolean;
+  canOpenTeamOverview: (workspaceSlug: string | undefined) => boolean;
   // actions
   fetchUserWorkspaceInfo: (workspaceSlug: string) => Promise<IWorkspaceMemberMe>;
   leaveWorkspace: (workspaceSlug: string) => Promise<void>;
@@ -179,6 +208,61 @@ export class BaseUserPermissionStore implements IBaseUserPermissionStore {
     }
     return false;
   });
+
+  /** Whether the user has a right in the workspace: the one place that every action asks. */
+  hasRight = computedFn((workspaceSlug: string | undefined, right: TWorkspaceRight): boolean =>
+    hasRight(this.workspaceInfoBySlug(workspaceSlug ?? ""), right)
+  );
+
+  private getOwnMembership = (
+    workspaceSlug: string | undefined,
+    projectId: string | null | undefined
+  ): TOwnProjectMembership => {
+    const project = this.store.projectRoot.project.getPartialProjectById(projectId);
+    return {
+      // archived projects are not among the roles
+      role: this.getProjectRole(workspaceSlug ?? "", projectId ?? undefined) ?? project?.member_role ?? undefined,
+      isSystemEngineer: project?.is_system_engineer,
+    };
+  };
+
+  /** What the user may do with a project, from the company role and the role in the project. */
+  getProjectAbilities = computedFn(
+    (workspaceSlug: string | undefined, projectId: string | null | undefined): TProjectAbilities =>
+      getProjectAbilities(
+        this.workspaceInfoBySlug(workspaceSlug ?? ""),
+        this.getOwnMembership(workspaceSlug, projectId)
+      )
+  );
+
+  canJoinProject = computedFn((workspaceSlug: string | undefined, network: number | undefined): boolean =>
+    canJoinProject(this.workspaceInfoBySlug(workspaceSlug ?? ""), network)
+  );
+
+  canOpenWorkspaceSetting = computedFn(
+    (workspaceSlug: string | undefined, setting: Pick<TWorkspaceSettingsItem, "access" | "right">): boolean =>
+      canOpenWorkspaceSetting(this.workspaceInfoBySlug(workspaceSlug ?? ""), setting)
+  );
+
+  canOpenProjectSetting = computedFn(
+    (
+      workspaceSlug: string | undefined,
+      projectId: string | undefined,
+      setting: Pick<TProjectSettingsItem, "key" | "access">
+    ): boolean =>
+      setting.key === "gitlab"
+        ? this.getProjectAbilities(workspaceSlug, projectId).canRunGitlabSync
+        : this.allowPermissions(setting.access, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId)
+  );
+
+  canOpenTeamOverview = computedFn((workspaceSlug: string | undefined): boolean =>
+    canOpenTeamOverview(
+      this.workspaceInfoBySlug(workspaceSlug ?? ""),
+      Object.keys(this.workspaceProjectsPermissions[workspaceSlug ?? ""] ?? {}).map((projectId) =>
+        this.getOwnMembership(workspaceSlug, projectId)
+      )
+    )
+  );
 
   // action helpers
   /**

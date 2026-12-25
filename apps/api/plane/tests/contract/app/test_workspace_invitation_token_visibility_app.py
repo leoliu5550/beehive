@@ -3,9 +3,8 @@
 # See the LICENSE file for details.
 
 """
-Only workspace admins see an invitation's ``token`` and ``invite_link`` on
-``/api/workspaces/<slug>/invitations/``. Members still list pending invitations
-(email and role) and manage those up to their own role, as for ``create()``.
+Only workspace admins see and manage invitations on
+``/api/workspaces/<slug>/invitations/``, and with them ``token`` and ``invite_link``.
 """
 
 import pytest
@@ -18,7 +17,6 @@ from plane.tests.factories import UserFactory
 
 ADMIN_INVITE_TOKEN = "admin-invite-token-value"
 MEMBER_INVITE_TOKEN = "member-invite-token-value"
-TOKEN_FIELDS = {"token", "invite_link"}
 
 
 def _list_url(slug):
@@ -66,37 +64,36 @@ def _assert_no_tokens(response):
 @pytest.mark.django_db
 @pytest.mark.usefixtures("admin_invite", "member_invite", "mock_celery")
 class TestWorkspaceInvitationTokenVisibility:
-    def test_member_list_omits_tokens(self, member_client, workspace):
+    def test_member_does_not_list_them(self, member_client, workspace):
         response = member_client.get(_list_url(workspace.slug))
 
-        assert response.status_code == status.HTTP_200_OK
-        assert {row["email"] for row in response.data} == {"new-admin@plane.so", "new-member@plane.so"}
-        for row in response.data:
-            assert not TOKEN_FIELDS & set(row)
+        assert response.status_code == status.HTTP_403_FORBIDDEN
         _assert_no_tokens(response)
 
-    def test_member_retrieve_omits_token(self, member_client, workspace, admin_invite):
+    def test_member_does_not_retrieve_one(self, member_client, workspace, admin_invite):
         response = member_client.get(_detail_url(workspace.slug, admin_invite.id))
 
-        assert response.status_code == status.HTTP_200_OK
-        assert response.data["role"] == 20
-        assert not TOKEN_FIELDS & set(response.data)
+        assert response.status_code == status.HTTP_403_FORBIDDEN
         _assert_no_tokens(response)
 
-    def test_member_role_update_response_omits_token(self, member_client, workspace, member_invite):
-        response = member_client.patch(_detail_url(workspace.slug, member_invite.id), {"role": 5}, format="json")
+    @pytest.mark.parametrize("which", ["admin_invite", "member_invite"])
+    def test_member_cannot_update_one(self, request, member_client, workspace, which):
+        invite = request.getfixturevalue(which)
+        role = invite.role
 
-        assert response.status_code == status.HTTP_200_OK
-        assert response.data["role"] == 5
+        response = member_client.patch(_detail_url(workspace.slug, invite.id), {"role": 5}, format="json")
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
         _assert_no_tokens(response)
+        invite.refresh_from_db()
+        assert invite.role == role
 
-    def test_member_cannot_join_with_listed_admin_invitation(self, member_client, workspace, admin_invite):
-        listed = next(row for row in member_client.get(_list_url(workspace.slug)).data if row["role"] == 20)
-        account = UserFactory(email=listed["email"])
+    def test_nobody_joins_without_the_token(self, workspace, admin_invite):
+        account = UserFactory(email=admin_invite.email)
 
         response = _client(account).post(
-            reverse("workspace-join", kwargs={"slug": workspace.slug, "pk": listed["id"]}),
-            {"accepted": True, "token": listed.get("token", "")},
+            reverse("workspace-join", kwargs={"slug": workspace.slug, "pk": admin_invite.id}),
+            {"accepted": True, "token": ""},
             format="json",
         )
 
@@ -104,24 +101,14 @@ class TestWorkspaceInvitationTokenVisibility:
         assert not WorkspaceMember.objects.filter(workspace=workspace, member=account).exists()
         assert WorkspaceMemberInvite.objects.filter(pk=admin_invite.pk).exists()
 
-    def test_member_cannot_update_invitation_above_own_role(self, member_client, workspace, admin_invite):
-        response = member_client.patch(_detail_url(workspace.slug, admin_invite.id), {"role": 15}, format="json")
+    @pytest.mark.parametrize("which", ["admin_invite", "member_invite"])
+    def test_member_cannot_delete_one(self, request, member_client, workspace, which):
+        invite = request.getfixturevalue(which)
 
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
-        admin_invite.refresh_from_db()
-        assert admin_invite.role == 20
+        response = member_client.delete(_detail_url(workspace.slug, invite.id))
 
-    def test_member_cannot_delete_invitation_above_own_role(self, member_client, workspace, admin_invite):
-        response = member_client.delete(_detail_url(workspace.slug, admin_invite.id))
-
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert WorkspaceMemberInvite.objects.filter(pk=admin_invite.pk).exists()
-
-    def test_member_can_delete_invitation_within_own_role(self, member_client, workspace, member_invite):
-        response = member_client.delete(_detail_url(workspace.slug, member_invite.id))
-
-        assert response.status_code == status.HTTP_204_NO_CONTENT
-        assert not WorkspaceMemberInvite.objects.filter(pk=member_invite.pk).exists()
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert WorkspaceMemberInvite.objects.filter(pk=invite.pk).exists()
 
     def test_admin_list_includes_tokens(self, session_client, workspace):
         response = session_client.get(_list_url(workspace.slug))
@@ -137,17 +124,14 @@ class TestWorkspaceInvitationTokenVisibility:
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
 
-    @pytest.mark.parametrize(
-        "role, expected, stored_roles", [(15, status.HTTP_200_OK, [15]), (20, status.HTTP_400_BAD_REQUEST, [])]
-    )
-    def test_member_invites_up_to_own_role(self, member_client, workspace, role, expected, stored_roles):
+    @pytest.mark.parametrize("role", [5, 15, 20])
+    def test_member_invites_nobody(self, member_client, workspace, role):
         response = member_client.post(
             _list_url(workspace.slug), {"emails": [{"email": "another@plane.so", "role": role}]}, format="json"
         )
 
-        assert response.status_code == expected
-        invites = WorkspaceMemberInvite.objects.filter(workspace=workspace, email="another@plane.so")
-        assert list(invites.values_list("role", flat=True)) == stored_roles
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert not WorkspaceMemberInvite.objects.filter(workspace=workspace, email="another@plane.so").exists()
 
     def test_invitee_joins_with_emailed_token(self, workspace, admin_invite):
         invitee = UserFactory(email=admin_invite.email)

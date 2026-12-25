@@ -57,7 +57,17 @@
         },
         "leave_input_label": "Digite o nome deste espaço de trabalho para continuar.",
         "description": "Gerencie o acesso a este espaço de trabalho.",
-        "leave_title": "Sair do espaço de trabalho?"
+        "leave_title": "Sair do espaço de trabalho?",
+        "role_error": "Não foi possível alterar a função",
+        "last_admin": "Sempre deve haver um administrador da plataforma. Nomeie antes outra pessoa.",
+        "make_admin": {
+          "title": "Tornar {name} administrador da plataforma?",
+          "description": "Um administrador da plataforma gerencia as configurações, as pessoas e as funções. Pode entrar em qualquer projeto e excluir projetos."
+        },
+        "remove_admin": {
+          "title": "Retirar de {name} a administração da plataforma?",
+          "description": "A função de {name} passa a ser {role}, sem acesso à administração da plataforma."
+        }
       },
       "exports": {
         "heading": "Exportações",
@@ -148,34 +158,99 @@
         "expired": "Expirado",
         "not_used_yet": "Ainda não usado"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "Conecte seu servidor GitLab para que os projetos possam sincronizar seus itens de trabalho com as issues do GitLab.",
-        "url_label": "URL do GitLab",
-        "url_invalid": "Informe uma URL que comece com http:// ou https://.",
-        "token_label": "Token de acesso",
-        "token_description": "O token precisa do escopo api e da função Maintainer em cada projeto do GitLab que você deseja sincronizar.",
-        "token_keep": "Deixe em branco para manter o token atual.",
-        "token_required": "O token de acesso é obrigatório.",
-        "token_required_for_url": "Informe o token de acesso novamente para alterar a URL.",
-        "connect": "Conectar",
-        "connected_as": "Conectado como {username}",
-        "edit": "Editar conexão",
-        "load_error": "Não foi possível carregar a conexão com o GitLab.",
-        "toast": {
-          "connected": "GitLab conectado",
-          "updated": "Conexão com o GitLab atualizada",
-          "save_error": "Não foi possível salvar a conexão com o GitLab",
-          "disconnected": "GitLab desconectado",
-          "disconnect_error": "Não foi possível desconectar o GitLab"
+      "roles": {
+        "title": "Funções",
+        "description": "Defina o que cada pessoa pode fazer na empresa, além do trabalho nos projetos. Os líderes e os engenheiros de sistemas são escolhidos em cada projeto.",
+        "log_description": "Quem alterou uma função ou a atribuiu a alguém.",
+        "name": "Nome",
+        "rights_label": "O que esta função permite",
+        "rights": {
+          "projects_overview": {
+            "title": "Ver todos os projetos",
+            "description": "A visão geral dos projetos mostra os números de todos os projetos, não só dos próprios."
+          },
+          "projects_join": {
+            "title": "Entrar em qualquer projeto",
+            "description": "Participar de um projeto sem convite. Os líderes do projeto são avisados."
+          },
+          "projects_create": {
+            "title": "Criar projetos",
+            "description": "Criar novos projetos. Nos próprios projetos: escolher os líderes, arquivar e restaurar o projeto."
+          },
+          "team_overview": {
+            "title": "Ver as horas de todos",
+            "description": "A visão geral da equipe mostra as horas planejadas de todas as pessoas em todos os projetos."
+          },
+          "bookings_manage": {
+            "title": "Planejar horas em todos os projetos",
+            "description": "Planejar horas para qualquer pessoa em qualquer projeto, mesmo acima de 8 horas por dia."
+          },
+          "roles_watch": {
+            "title": "Acompanhar mudanças de funções",
+            "description": "Ler o registro de mudanças de funções e ser avisado quando alguém muda de função."
+          }
         },
-        "disconnect": {
-          "button": "Desconectar",
-          "title": "Desconectar o GitLab?",
-          "description": "A sincronização para em todos os projetos deste espaço de trabalho. Os itens de trabalho e as issues do GitLab são mantidos. Depois de reconectar, inicie a sincronização novamente em cada projeto.",
-          "loading": "Desconectando"
-        }
+        "name_taken": "Já existe uma função com este nome. Escolha outro.",
+        "in_use": "{count, plural, one {# pessoa tem esta função. Atribua antes outra função a ela.} many {# de pessoas têm esta função. Atribua antes outra função a elas.} other {# pessoas têm esta função. Atribua antes outra função a elas.}}",
+        "people": "{count, plural, one {# pessoa} many {# de pessoas} other {# pessoas}}",
+        "create": "Criar função",
+        "edit_title": "Editar função",
+        "dialog_description": "As mudanças valem imediatamente para todos que têm esta função.",
+        "needed_by": "Necessário para “{right}”",
+        "needs": "Também requer “{right}”",
+        "saved": "Função salva",
+        "deleted": "Função excluída",
+        "delete_error": "Não foi possível excluir a função",
+        "delete_title": "Excluir a função {role}?",
+        "delete_description": "Ninguém tem esta função. Esta ação não pode ser desfeita.",
+        "no_rights": "Sem permissões adicionais",
+        "load_error": "Não foi possível carregar as funções.",
+        "empty": "Ainda não há funções próprias.",
+        "fixed": "Funções fixas",
+        "fixed_description": "Elas sempre existem e não podem ser alteradas.",
+        "custom": "Funções da sua empresa",
+        "custom_description": "Permitem o que um membro pode fazer e também o que está listado aqui."
       }
-    }
+    },
+    "changes": {
+      "heading": "Mudanças recentes",
+      "load_error": "Não foi possível carregar as mudanças.",
+      "empty": "Nenhuma mudança ainda.",
+      "role_created": "{actor} criou a função {role}",
+      "role_updated": "{actor} alterou a função {role}",
+      "role_renamed": "Nome anterior: {name}",
+      "rights_added": "Adicionado: {rights}",
+      "rights_removed": "Removido: {rights}",
+      "role_deleted": "{actor} excluiu a função {role}",
+      "member_role_changed": "{actor} alterou a função de {member} de {from} para {to}",
+      "member_role_given": "{actor} adicionou {member} como {to}",
+      "member_removed": "{actor} encerrou o acesso de {member} ({from})",
+      "your_role_changed": "{actor} alterou sua função de {from} para {to}",
+      "your_role_given": "{actor} adicionou você como {to}",
+      "your_removed": "{actor} encerrou seu acesso ({from})",
+      "gitlab_connected": "{actor} conectou o GitLab: {url}",
+      "gitlab_changed": "{actor} alterou a conexão com o GitLab: {url}",
+      "gitlab_disconnected": "{actor} desconectou o GitLab: {url}",
+      "url_changed": "Endereço anterior: {url}",
+      "token_changed": "O token de acesso foi substituído",
+      "mapping_moved": "{actor} alterou a sincronização de {project} de {from} para {to}",
+      "mapping_linked": "{actor} vinculou {project} a {to}",
+      "mapping_stopped": "{actor} interrompeu a sincronização de {project}",
+      "mapping_started": "{actor} retomou a sincronização de {project}",
+      "mapping_changed": "{actor} alterou as configurações do GitLab de {project}",
+      "confidential_on": "As issues confidenciais agora são incluídas",
+      "confidential_off": "As issues confidenciais não são mais incluídas",
+      "new_items_on": "Novos itens de trabalho agora são sincronizados por padrão",
+      "new_items_off": "Novos itens de trabalho não são mais sincronizados por padrão",
+      "default_project_changed": "Outro projeto padrão do GitLab foi escolhido",
+      "states_changed": "Etiquetas alteradas para os estados: {states}",
+      "unknown": "{actor} fez uma alteração",
+      "separator": ", ",
+      "member_engineer_given": "{actor} definiu {member} como engenheiro de sistemas de {project}",
+      "member_engineer_taken": "{actor} retirou de {member} a função de engenheiro de sistemas de {project}",
+      "your_engineer_given": "{actor} definiu você como engenheiro de sistemas de {project}",
+      "your_engineer_taken": "{actor} retirou de você a função de engenheiro de sistemas de {project}"
+    },
+    "title": "Configurações do espaço de trabalho"
   }
 }

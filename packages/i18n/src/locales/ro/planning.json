@@ -38,7 +38,8 @@
       "no_match": "Nimeni nu corespunde acestui filtru",
       "more": "Încă {count}",
       "shares": "Ponderea fiecărui proiect",
-      "work_items": "Afișează activitățile"
+      "work_items": "Afișează activitățile",
+      "scope_joined": "Vedeți persoanele din proiectele pe care le conduceți sau în care sunteți inginer de sistem. Din celelalte proiecte ale lor se văd doar numele și orele."
     },
     "projects": {
       "load_error": "Prezentarea proiectelor nu a putut fi încărcată.",
@@ -80,7 +81,7 @@
       "book_anyway": "Rezervă oricum",
       "conflict_title": "{name} nu are suficient timp",
       "conflict_description": "Timpul nu ajunge în {count, plural, one {# zi} few {# zile} other {# de zile}}. Alegeți alte zile, mai puține ore sau altă persoană.",
-      "conflict_admin": "Ca administrator al spațiului de lucru, puteți rezerva peste limita zilnică.",
+      "conflict_admin": "Puteți totuși depăși limita zilnică.",
       "conflict_day": "{day}: {taken} h ocupate de {projects}, {free} h rămase",
       "conflict_limit": "{day}: {requested} h solicitate, {free} h rămase",
       "more_days": "{count, plural, one {încă # zi} few {încă # zile} other {încă # de zile}}"
@@ -105,6 +106,7 @@
       "save_error": "Orele planificate nu au putut fi salvate",
       "deleted": "Orele planificate au fost șterse",
       "delete_error": "Orele planificate nu au putut fi șterse"
-    }
+    },
+    "other_project": "Nu participați la acest proiect, așa că se afișează doar orele."
   }
 }

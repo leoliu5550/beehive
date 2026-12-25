@@ -38,7 +38,8 @@
       "no_match": "Nikt nie pasuje do tego filtra",
       "more": "Jeszcze {count}",
       "shares": "Udział projektów",
-      "work_items": "Pokaż elementy pracy"
+      "work_items": "Pokaż elementy pracy",
+      "scope_joined": "Widoczne są osoby z projektów, którymi kierujesz lub w których pełnisz rolę inżyniera systemów. Z ich innych projektów widać tylko nazwę i godziny."
     },
     "projects": {
       "load_error": "Nie udało się wczytać przeglądu projektów.",
@@ -80,7 +81,7 @@
       "book_anyway": "Zarezerwuj mimo to",
       "conflict_title": "{name} nie ma wystarczająco dużo czasu",
       "conflict_description": "Brakuje czasu w ciągu {count, plural, one {# dnia} few {# dni} many {# dni} other {# dnia}}. Wybierz inne dni, mniej godzin lub inną osobę.",
-      "conflict_admin": "Administrator przestrzeni roboczej może mimo to przekroczyć dzienny limit.",
+      "conflict_admin": "Mimo to można zaplanować więcej niż dzienny limit.",
       "conflict_day": "{day}: {taken} godz. zajęte przez {projects}, pozostało {free} godz.",
       "conflict_limit": "{day}: potrzeba {requested} godz., pozostało {free} godz.",
       "more_days": "{count, plural, one {jeszcze # dzień} few {jeszcze # dni} many {jeszcze # dni} other {jeszcze # dnia}}"
@@ -105,6 +106,7 @@
       "save_error": "Nie udało się zapisać zaplanowanych godzin",
       "deleted": "Usunięto zaplanowane godziny",
       "delete_error": "Nie udało się usunąć zaplanowanych godzin"
-    }
+    },
+    "other_project": "Nie bierzesz udziału w tym projekcie, dlatego widać tylko godziny."
   }
 }

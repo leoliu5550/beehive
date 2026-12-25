@@ -38,7 +38,8 @@
       "no_match": "Nobody matches this filter",
       "more": "{count} more",
       "shares": "Share of each project",
-      "work_items": "Show work items"
+      "work_items": "Show work items",
+      "scope_joined": "You see the people of the projects that you lead or are system engineer in. Of their other projects, only the name and the hours are shown."
     },
     "projects": {
       "load_error": "The project overview could not be loaded.",
@@ -80,7 +81,7 @@
       "book_anyway": "Book anyway",
       "conflict_title": "{name} does not have enough time",
       "conflict_description": "There is not enough time on {count, plural, one {# day} other {# days}}. Choose other days, fewer hours or another person.",
-      "conflict_admin": "As a workspace admin, you can still book over the daily limit.",
+      "conflict_admin": "You may still book over the daily limit.",
       "conflict_day": "{day}: {taken} h taken by {projects}, {free} h left",
       "conflict_limit": "{day}: {requested} h requested, {free} h left",
       "more_days": "{count, plural, one {# more day} other {# more days}}"
@@ -105,6 +106,7 @@
       "save_error": "The planned hours could not be saved",
       "deleted": "Planned hours deleted",
       "delete_error": "The planned hours could not be deleted"
-    }
+    },
+    "other_project": "You are not in this project, so only the hours are shown."
   }
 }

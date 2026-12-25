@@ -28,6 +28,7 @@ from plane.db.models import (
     Sticky,
     WorkspaceUserPreference,
 )
+from plane.app.permissions import rights_of_member
 from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
 from plane.utils.url import contains_url
 from plane.utils.content_validator import (
@@ -124,6 +125,10 @@ class WorkSpaceMemberSerializer(DynamicBaseSerializer):
 
 class WorkspaceMemberMeSerializer(BaseSerializer):
     draft_issue_count = serializers.IntegerField(read_only=True)
+    rights = serializers.SerializerMethodField()
+
+    def get_rights(self, obj):
+        return rights_of_member(obj)
 
     class Meta:
         model = WorkspaceMember

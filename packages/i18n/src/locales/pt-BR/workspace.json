@@ -79,7 +79,8 @@
       "public": {
         "title": "Público",
         "description": "Qualquer pessoa no espaço de trabalho, exceto convidados, pode participar"
-      }
+      },
+      "access": "Acesso"
     },
     "error": {
       "permission": "Você não tem permissão para realizar esta ação.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Participando",
       "archived": "Arquivado",
-      "no_lead": "Sem líder"
+      "no_lead": "Sem líder do projeto"
     },
     "join": {
       "description": "Você quer participar do projeto {name}?",

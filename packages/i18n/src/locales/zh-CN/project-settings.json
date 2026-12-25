@@ -6,7 +6,8 @@
       "delete_project": {
         "title": "删除项目",
         "confirm_description": "您确定要删除项目 {projectName} 吗？此项目中的所有数据都将被永久删除。此操作无法撤消。",
-        "success_message": "项目已成功删除。"
+        "success_message": "项目已成功删除。",
+        "description": "项目及其所有内容会永久删除，无法恢复。"
       },
       "toast": {
         "success": "项目更新成功"
@@ -14,13 +15,36 @@
       "confirm_project_name_label": "输入项目名称以继续。",
       "leave_project": {
         "confirm_description": "您确定要离开项目 {projectName} 吗？与您关联的工作项将无法再访问。"
+      },
+      "archive_project": {
+        "description": "项目会从侧边栏移除，但仍可在项目页面的已归档项目中找到，并可随时恢复。",
+        "title": "要归档 {project} 吗？",
+        "content": "项目及其工作项、周期、模块和页面都会归档，搜索时也不会再出现其中的工作项。项目负责人可以恢复项目。",
+        "success": "已归档 {project}。",
+        "error": "无法归档项目"
+      },
+      "restore_project": {
+        "title": "要恢复 {project} 吗？",
+        "content": "项目会重新启用，所有项目成员都能看到。",
+        "success": "已恢复 {project}，您可以在项目列表中找到。",
+        "error": "无法恢复项目"
       }
     },
     "members": {
       "invite_members": {
         "title": "邀请成员",
         "sub_heading": "邀请成员参与您的项目。"
-      }
+      },
+      "last_lead": "项目至少要有一位负责人。请先指定其他人为项目负责人。",
+      "last_lead_of": "缺少此人，下列项目就没有负责人：{projects}。请先在这些项目中指定其他人为项目负责人。",
+      "defaults": {
+        "lead_description": "选择的人会成为项目负责人，可以管理成员和项目设置。",
+        "assignee": "默认经办人",
+        "assignee_description": "未指派人员的新工作项会指派给此人。",
+        "guest_access": "访客可查看所有工作项",
+        "guest_access_description": "访客可以看到此项目的所有工作项，不限于自己创建的。"
+      },
+      "choose_member": "选择成员"
     },
     "states": {
       "heading": "状态",
@@ -195,13 +219,11 @@
       "description": "让此项目的工作项与 GitLab 议题保持双向同步。",
       "no_connection": {
         "title": "尚未连接 GitLab",
-        "admin_description": "请先在工作区设置中连接 GitLab，然后选择此项目的同步对象。",
-        "member_description": "请联系工作区管理员，在工作区设置中连接 GitLab。",
-        "action": "打开工作区设置"
+        "description": "由此项目的系统工程师在这里连接 GitLab。如果项目还没有系统工程师，请联系平台管理员或总监，在成员页面指定一位。"
       },
       "not_linked": {
         "title": "此项目尚未关联到 GitLab",
-        "description": "请联系工作区管理员，选择要同步的 GitLab 项目或群组。"
+        "description": "尚待此项目的系统工程师选择要同步的 GitLab 项目或群组。"
       },
       "load_error": "无法加载 GitLab 设置。",
       "source_type": {
@@ -218,8 +240,7 @@
         "group_placeholder": "选择 GitLab 群组",
         "search": "搜索 GitLab",
         "searching": "正在搜索……",
-        "error": "无法搜索 GitLab。",
-        "admin_only": "由工作区管理员选择此项目的同步对象。"
+        "error": "无法搜索 GitLab。"
       },
       "default_project": {
         "label": "默认 GitLab 项目",
@@ -229,8 +250,7 @@
       },
       "confidential": {
         "label": "包含机密议题",
-        "description": "此 Beehive 项目的所有成员都会看到机密议题和内部备注。",
-        "admin_only": "只有工作区管理员可以开启此选项。"
+        "description": "此 Beehive 项目的所有成员都会看到机密议题和内部备注。"
       },
       "new_items": {
         "label": "默认同步新工作项",
@@ -287,9 +307,45 @@
         "skip": "跳过",
         "link": "关联到 GitLab",
         "connect_title": "要连接 GitLab 吗？",
-        "connect_description": "连接您的 GitLab 服务器，让 {project} 的工作项与 GitLab 议题保持同步。您也可以稍后在工作区设置中连接。",
-        "ask_admin": "如需将此项目关联到 GitLab，请联系工作区管理员。"
-      }
-    }
+        "connect_description": "连接您的 GitLab 服务器，让 {project} 的工作项与 GitLab 议题保持同步。您也可以稍后在项目设置中连接。",
+        "name_engineer": "如需让此项目与 GitLab 同步，请在项目设置的成员页面指定系统工程师。"
+      },
+      "who_can_change": "只有平台管理员或此项目的系统工程师可以更改这些设置。",
+      "on": "开启",
+      "off": "关闭",
+      "connection": {
+        "url_label": "GitLab URL",
+        "url_invalid": "请输入以 http:// 或 https:// 开头的 URL。",
+        "token_label": "访问令牌",
+        "token_description": "建议在此项目对应的 GitLab 群组中创建群组访问令牌（api 范围、Maintainer 角色），这样 Beehive 只会看到这个群组。",
+        "token_keep": "留空则继续使用当前令牌。",
+        "token_required": "访问令牌为必填项。",
+        "token_required_for_url": "如需更改 URL，请重新输入访问令牌。",
+        "connect": "连接",
+        "connected_as": "已以 {username} 的身份连接",
+        "edit": "编辑连接",
+        "load_error": "无法加载 GitLab 连接。",
+        "toast": {
+          "connected": "已连接 GitLab",
+          "updated": "已更新 GitLab 连接",
+          "save_error": "无法保存 GitLab 连接",
+          "disconnected": "已断开 GitLab 连接",
+          "disconnect_error": "无法断开 GitLab 连接"
+        },
+        "disconnect": {
+          "button": "断开连接",
+          "title": "要断开 GitLab 连接吗？",
+          "description": "此项目将停止同步。工作项和 GitLab 议题都会保留。重新连接后，请重新开始同步。",
+          "loading": "正在断开连接"
+        },
+        "connected_with": {
+          "group": "使用群组访问令牌连接",
+          "project": "使用项目访问令牌连接"
+        }
+      },
+      "log_description": "谁更改了此项目的 GitLab 连接或映射。"
+    },
+    "title": "项目设置",
+    "back": "返回项目"
   }
 }

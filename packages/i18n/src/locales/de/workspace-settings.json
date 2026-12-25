@@ -57,7 +57,17 @@
         },
         "leave_input_label": "Geben Sie zum Fortfahren den Namen dieses Arbeitsbereichs ein.",
         "description": "Verwalten Sie den Zugriff auf diesen Arbeitsbereich.",
-        "leave_title": "Arbeitsbereich verlassen?"
+        "leave_title": "Arbeitsbereich verlassen?",
+        "role_error": "Die Rolle konnte nicht geändert werden",
+        "last_admin": "Es muss immer einen Plattform-Admin geben. Bestimmen Sie zuerst eine andere Person.",
+        "make_admin": {
+          "title": "{name} zum Plattform-Admin machen?",
+          "description": "Ein Plattform-Admin verwaltet Einstellungen, Personen und Rollen, kann jedem Projekt beitreten und Projekte löschen."
+        },
+        "remove_admin": {
+          "title": "{name} die Plattform-Verwaltung entziehen?",
+          "description": "{name} erhält die Rolle {role} und kann die Plattform nicht mehr verwalten."
+        }
       },
       "exports": {
         "heading": "Exporte",
@@ -148,34 +158,99 @@
         "expired": "Abgelaufen",
         "not_used_yet": "Noch nicht verwendet"
       },
-      "gitlab": {
-        "title": "GitLab",
-        "description": "Verbinden Sie Ihren GitLab-Server, damit Projekte ihre Arbeitselemente mit GitLab-Issues synchronisieren können.",
-        "url_label": "GitLab-URL",
-        "url_invalid": "Geben Sie eine URL ein, die mit http:// oder https:// beginnt.",
-        "token_label": "Zugriffstoken",
-        "token_description": "Das Token benötigt den Scope api und die Rolle Maintainer in jedem GitLab-Projekt, das synchronisiert werden soll.",
-        "token_keep": "Leer lassen, um das aktuelle Token beizubehalten.",
-        "token_required": "Zugriffstoken ist erforderlich.",
-        "token_required_for_url": "Zum Ändern der URL muss das Zugriffstoken erneut eingegeben werden.",
-        "connect": "Verbinden",
-        "connected_as": "Verbunden als {username}",
-        "edit": "Verbindung bearbeiten",
-        "load_error": "Die GitLab-Verbindung konnte nicht geladen werden.",
-        "toast": {
-          "connected": "GitLab verbunden",
-          "updated": "GitLab-Verbindung aktualisiert",
-          "save_error": "Die GitLab-Verbindung konnte nicht gespeichert werden",
-          "disconnected": "GitLab getrennt",
-          "disconnect_error": "GitLab konnte nicht getrennt werden"
+      "roles": {
+        "title": "Rollen",
+        "description": "Legen Sie fest, was Personen im Unternehmen über ihre Projektarbeit hinaus dürfen. Projektleitung und Systemtechnik werden im jeweiligen Projekt festgelegt.",
+        "log_description": "Wer eine Rolle geändert oder vergeben hat.",
+        "name": "Name",
+        "rights_label": "Was diese Rolle darf",
+        "rights": {
+          "projects_overview": {
+            "title": "Alle Projekte sehen",
+            "description": "Die Projektübersicht zeigt die Zahlen aller Projekte, nicht nur der eigenen."
+          },
+          "projects_join": {
+            "title": "Jedem Projekt beitreten",
+            "description": "Ohne Einladung an einem Projekt teilnehmen. Die Projektleitung wird informiert."
+          },
+          "projects_create": {
+            "title": "Projekte erstellen",
+            "description": "Neue Projekte erstellen. In den eigenen Projekten: Projektleitung bestimmen, Projekt archivieren und wiederherstellen."
+          },
+          "team_overview": {
+            "title": "Stunden aller Personen sehen",
+            "description": "Die Teamübersicht zeigt die geplanten Stunden aller Personen in allen Projekten."
+          },
+          "bookings_manage": {
+            "title": "Stunden in allen Projekten planen",
+            "description": "Stunden für alle Personen in jedem Projekt planen, auch über 8 Stunden am Tag."
+          },
+          "roles_watch": {
+            "title": "Rollenänderungen verfolgen",
+            "description": "Das Protokoll der Rollenänderungen lesen und benachrichtigt werden, wenn jemand eine andere Rolle erhält."
+          }
         },
-        "disconnect": {
-          "button": "Trennen",
-          "title": "GitLab trennen?",
-          "description": "Die Synchronisierung wird in allen Projekten dieses Arbeitsbereichs beendet. Arbeitselemente und GitLab-Issues bleiben erhalten. Nach dem erneuten Verbinden muss die Synchronisierung in jedem Projekt neu gestartet werden.",
-          "loading": "Wird getrennt"
-        }
+        "name_taken": "Es gibt bereits eine Rolle mit diesem Namen. Wählen Sie einen anderen.",
+        "in_use": "{count, plural, one {# Person hat diese Rolle. Geben Sie ihr zuerst eine andere Rolle.} other {# Personen haben diese Rolle. Geben Sie ihnen zuerst eine andere Rolle.}}",
+        "people": "{count, plural, one {# Person} other {# Personen}}",
+        "create": "Rolle erstellen",
+        "edit_title": "Rolle bearbeiten",
+        "dialog_description": "Änderungen gelten sofort für alle Personen mit dieser Rolle.",
+        "needed_by": "Erforderlich für „{right}“",
+        "needs": "Benötigt auch „{right}“",
+        "saved": "Rolle gespeichert",
+        "deleted": "Rolle gelöscht",
+        "delete_error": "Die Rolle konnte nicht gelöscht werden",
+        "delete_title": "Rolle {role} löschen?",
+        "delete_description": "Niemand hat diese Rolle. Dies kann nicht rückgängig gemacht werden.",
+        "no_rights": "Keine zusätzlichen Rechte",
+        "load_error": "Die Rollen konnten nicht geladen werden.",
+        "empty": "Es gibt noch keine eigenen Rollen.",
+        "fixed": "Feste Rollen",
+        "fixed_description": "Diese Rollen gibt es immer, sie können nicht geändert werden.",
+        "custom": "Rollen Ihres Unternehmens",
+        "custom_description": "Sie dürfen alles, was ein Mitglied darf, und zusätzlich das hier Aufgeführte."
       }
-    }
+    },
+    "changes": {
+      "heading": "Letzte Änderungen",
+      "load_error": "Die Änderungen konnten nicht geladen werden.",
+      "empty": "Noch keine Änderungen.",
+      "role_created": "{actor} hat die Rolle {role} erstellt",
+      "role_updated": "{actor} hat die Rolle {role} geändert",
+      "role_renamed": "Früherer Name: {name}",
+      "rights_added": "Hinzugefügt: {rights}",
+      "rights_removed": "Entfernt: {rights}",
+      "role_deleted": "{actor} hat die Rolle {role} gelöscht",
+      "member_role_changed": "{actor} hat die Rolle von {member} von {from} auf {to} geändert",
+      "member_role_given": "{actor} hat {member} mit der Rolle {to} hinzugefügt",
+      "member_removed": "{actor} hat den Zugang von {member} beendet ({from})",
+      "your_role_changed": "{actor} hat Ihre Rolle von {from} auf {to} geändert",
+      "your_role_given": "{actor} hat Sie mit der Rolle {to} hinzugefügt",
+      "your_removed": "{actor} hat Ihren Zugang beendet ({from})",
+      "gitlab_connected": "{actor} hat GitLab verbunden: {url}",
+      "gitlab_changed": "{actor} hat die GitLab-Verbindung geändert: {url}",
+      "gitlab_disconnected": "{actor} hat GitLab getrennt: {url}",
+      "url_changed": "Frühere Adresse: {url}",
+      "token_changed": "Das Zugriffstoken wurde ersetzt",
+      "mapping_moved": "{actor} hat die Synchronisierung von {project} von {from} auf {to} geändert",
+      "mapping_linked": "{actor} hat {project} mit {to} verknüpft",
+      "mapping_stopped": "{actor} hat die Synchronisierung von {project} beendet",
+      "mapping_started": "{actor} hat die Synchronisierung von {project} wieder gestartet",
+      "mapping_changed": "{actor} hat die GitLab-Einstellungen von {project} geändert",
+      "confidential_on": "Vertrauliche Issues werden jetzt einbezogen",
+      "confidential_off": "Vertrauliche Issues werden nicht mehr einbezogen",
+      "new_items_on": "Neue Arbeitselemente werden jetzt standardmäßig synchronisiert",
+      "new_items_off": "Neue Arbeitselemente werden nicht mehr standardmäßig synchronisiert",
+      "default_project_changed": "Ein anderes Standard-GitLab-Projekt wurde gewählt",
+      "states_changed": "Labels geändert für die Status: {states}",
+      "unknown": "{actor} hat eine Änderung vorgenommen",
+      "separator": ", ",
+      "member_engineer_given": "{actor} hat {member} die Systemtechnik von {project} übertragen",
+      "member_engineer_taken": "{actor} hat {member} die Systemtechnik von {project} entzogen",
+      "your_engineer_given": "{actor} hat Ihnen die Systemtechnik von {project} übertragen",
+      "your_engineer_taken": "{actor} hat Ihnen die Systemtechnik von {project} entzogen"
+    },
+    "title": "Einstellungen des Arbeitsbereichs"
   }
 }

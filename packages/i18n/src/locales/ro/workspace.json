@@ -79,7 +79,8 @@
       "public": {
         "title": "Public",
         "description": "Oricine din spațiul de lucru, cu excepția celor din categoria Invitați, se poate alătura"
-      }
+      },
+      "access": "Acces"
     },
     "error": {
       "permission": "Nu ai permisiunea să efectuezi această acțiune.",
@@ -130,7 +131,7 @@
     "card": {
       "joined": "Membru",
       "archived": "Arhivat",
-      "no_lead": "Fără lider"
+      "no_lead": "Fără responsabil de proiect"
     },
     "join": {
       "description": "Doriți să vă alăturați proiectului {name}?",

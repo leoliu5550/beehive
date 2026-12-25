@@ -13,11 +13,15 @@ import ProjectDarkEmptyState from "@/app/assets/empty-state/project-settings/no-
 import ProjectLightEmptyState from "@/app/assets/empty-state/project-settings/no-projects-light.png?url";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
+import { useUserPermissions } from "@/hooks/store/user";
+// local imports
+import type { Route } from "./+types/page";
 
-function ProjectSettingsPage() {
+function ProjectSettingsPage({ params }: Route.ComponentProps) {
   // store hooks
   const { resolvedTheme } = useTheme();
   const { toggleCreateProjectModal } = useCommandPalette();
+  const { hasRight } = useUserPermissions();
   // derived values
   const resolvedPath = resolvedTheme === "dark" ? ProjectDarkEmptyState : ProjectLightEmptyState;
   return (
@@ -28,13 +32,15 @@ function ProjectSettingsPage() {
         Projects act as the foundation for goal-driven work. They let you manage your teams, tasks, and everything you
         need to get things done.
       </div>
-      <Button
-        variant="primary"
-        size="sm"
-        stretch="auto"
-        label="Start your first project"
-        onClick={() => toggleCreateProjectModal(true)}
-      />
+      {hasRight(params.workspaceSlug, "projects.create") && (
+        <Button
+          variant="primary"
+          size="sm"
+          stretch="auto"
+          label="Start your first project"
+          onClick={() => toggleCreateProjectModal(true)}
+        />
+      )}
     </div>
   );
 }
