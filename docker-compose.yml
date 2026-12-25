@@ -202,6 +202,9 @@ services:
 
   plane-mq:
     container_name: plane-mq
+    # RabbitMQ names its data folder after the host. Without a fixed name, a new container starts with
+    # an empty queue.
+    hostname: plane-mq
     image: rabbitmq:3.13.6-management-alpine
     restart: always
     env_file:
