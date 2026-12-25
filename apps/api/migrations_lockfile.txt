@@ -4,6 +4,6 @@
 # A merge conflict here means another PR added a migration to the same app first:
 # merge main, delete your migration, and run makemigrations again.
 
-db: 0138_directory_groups
+db: 0139_cycles_and_views_by_default
 
 license: 0007_remove_instance_is_telemetry_enabled

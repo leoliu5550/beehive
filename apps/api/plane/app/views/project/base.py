@@ -49,7 +49,6 @@ from plane.db.models import (
     ProjectNetwork,
     ProjectUserProperty,
     State,
-    DEFAULT_STATES,
     Workspace,
     WorkspaceMember,
 )
@@ -320,21 +319,7 @@ class ProjectViewSet(BaseViewSet):
                 own = {replace(row, project_id=project.id) for row in rows}
                 save_project_groups(workspace, project, own, groups, request.user)
 
-        State.objects.bulk_create(
-            [
-                State(
-                    name=state["name"],
-                    color=state["color"],
-                    project=serializer.instance,
-                    sequence=state["sequence"],
-                    workspace=serializer.instance.workspace,
-                    group=state["group"],
-                    default=state.get("default", False),
-                    created_by=request.user,
-                )
-                for state in DEFAULT_STATES
-            ]
-        )
+        State.create_defaults(serializer.instance, request.user)
 
         project = self.get_queryset().filter(pk=serializer.data["id"]).first()
 

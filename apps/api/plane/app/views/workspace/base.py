@@ -49,6 +49,7 @@ from plane.license.utils.instance_value import get_configuration_value
 from plane.bgtasks.workspace_seed_task import workspace_seed
 from plane.utils.url import contains_url
 from plane.utils.csv_utils import sanitize_csv_row
+from plane.utils.work_item_conditions import is_overdue
 from plane.utils.workspace_roles import add_prepared_roles, record_first_admin
 
 
@@ -292,11 +293,10 @@ class UserWorkspaceDashboardEndpoint(BaseAPIView):
         )
 
         overdue_issues = Issue.issue_objects.filter(
-            ~Q(state__group__in=["completed", "cancelled"]),
+            is_overdue(timezone.localdate()),
             _visible_issues_q(request.user),
             workspace__slug=slug,
             assignees__in=[request.user],
-            target_date__lt=timezone.now(),
             completed_at__isnull=True,
         ).values("id", "name", "workspace__slug", "project_id", "target_date")
 

@@ -19,7 +19,14 @@ from plane.app.permissions import ROLE, Right, allow_permission, can_run_gitlab,
 from plane.app.serializers import WorkspaceChangeSerializer, WorkspaceRoleSerializer
 from plane.app.views.base import BaseAPIView
 from plane.db.models import DirectoryGroupRole, Workspace, WorkspaceChange, WorkspaceMember, WorkspaceRole
-from plane.utils.workspace_roles import denied, record_role_change, role_name, role_watchers, user_name
+from plane.utils.workspace_roles import (
+    denied,
+    lock_memberships,
+    record_role_change,
+    role_name,
+    role_watchers,
+    user_name,
+)
 
 ROLE_KINDS = (
     "role_created",
@@ -107,7 +114,8 @@ class WorkspaceRoleEndpoint(WorkspaceRoleBaseEndpoint):
     def patch(self, request, slug, pk):
         try:
             with transaction.atomic():
-                role = WorkspaceRole.objects.select_for_update().get(pk=pk, workspace__slug=slug)
+                # Not the workspace, which others lock before a role: waiting for it here could be a deadlock
+                role = WorkspaceRole.objects.select_for_update(of=("self",)).get(pk=pk, workspace__slug=slug)
                 old = {"name": role.name, "description": role.description, "rights": role.rights}
                 serializer = WorkspaceRoleSerializer(role, data=request.data, partial=True)
                 if not serializer.is_valid():
@@ -138,8 +146,9 @@ class WorkspaceRoleEndpoint(WorkspaceRoleBaseEndpoint):
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def delete(self, request, slug, pk):
         with transaction.atomic():
-            # Whoever assigns the role locks it too
-            role = WorkspaceRole.objects.select_for_update().get(pk=pk, workspace__slug=slug)
+            # Whoever gives the role to a person or a group does this too. Always before a role, or it is a deadlock.
+            lock_memberships(slug=slug)
+            role = WorkspaceRole.objects.select_for_update(of=("self",)).get(pk=pk, workspace__slug=slug)
             member_count = self.roles(slug).get(pk=pk).member_count
             if member_count or DirectoryGroupRole.objects.filter(custom_role=role).exists():
                 return Response(

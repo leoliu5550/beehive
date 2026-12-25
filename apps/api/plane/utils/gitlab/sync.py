@@ -1083,6 +1083,14 @@ class GitlabSyncer(LabelsMixin, StatesMixin, ExtrasMixin):
         if gitlab_issue:
             self.sync_gitlab_issue(gitlab_issue)
 
+    def sync_work_items(self, issue_ids):
+        """The same for several. One that fails is left to the next sync, which reports it."""
+        for issue_id in issue_ids:
+            if not self._settings_unchanged().exists():
+                return
+            with collect_errors([], f"work item {issue_id}"):
+                self.sync_work_item(issue_id)
+
     def changed_work_items(self):
         """
         Work items not yet in GitLab, or edited or switched on since they were last synced, or with something yet to be

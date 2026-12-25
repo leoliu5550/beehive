@@ -62,6 +62,18 @@ DEFAULT_STATES = [
 ]
 
 
+# In the languages of Beehive that have their own. "Triage" is not shown, and is looked up by its name.
+DEFAULT_STATE_NAMES = {
+    "zh-TW": {
+        "Backlog": "待規劃",
+        "Todo": "待處理",
+        "In Progress": "進行中",
+        "Done": "已完成",
+        "Cancelled": "已取消",
+    },
+}
+
+
 class StateManager(SoftDeletionManager):
     """Default manager - excludes triage states"""
 
@@ -113,6 +125,23 @@ class State(ProjectBaseModel):
         verbose_name_plural = "States"
         db_table = "states"
         ordering = ("sequence",)
+
+    @classmethod
+    def create_defaults(cls, project, user):
+        """The states of a new project, named in the language of the user who creates it"""
+        language = getattr(getattr(user, "profile", None), "language", None)
+        names = DEFAULT_STATE_NAMES.get(language, {})
+        return cls.objects.bulk_create(
+            [
+                cls(
+                    **{**state, "name": names.get(state["name"], state["name"])},
+                    project=project,
+                    workspace_id=project.workspace_id,
+                    created_by=user,
+                )
+                for state in DEFAULT_STATES
+            ]
+        )
 
     def save(self, *args, **kwargs):
         self.slug = slugify(self.name)

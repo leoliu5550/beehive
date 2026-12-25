@@ -10,6 +10,7 @@ import json
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.db.models import (
     Count,
     Exists,
@@ -33,6 +34,7 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE, allow_permission, visible_relation_prefetches
+from plane.app.permissions.rights import is_platform_admin, project_role
 from plane.app.serializers import (
     IssueCreateSerializer,
     IssueDetailSerializer,
@@ -40,6 +42,8 @@ from plane.app.serializers import (
     IssueSerializer,
     ProjectUserPropertySerializer,
 )
+from plane.bgtasks.deletion_task import soft_delete_related_objects
+from plane.bgtasks.gitlab_sync_task import queue_gitlab_pushes
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.issue_description_version_task import issue_description_version_task
 from plane.bgtasks.recent_visited_task import recent_visited_task
@@ -69,6 +73,15 @@ from plane.utils.grouper import (
     issue_queryset_grouper,
 )
 from plane.utils.host import base_host
+from plane.utils.issue_bulk_update import (
+    BulkUpdateError,
+    apply_bulk_update,
+    check_dates,
+    check_values,
+    lock_all,
+    parse_bulk_update,
+    parse_issue_ids,
+)
 from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
 from plane.utils.issue_filters import issue_filters
@@ -77,6 +90,29 @@ from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPagina
 from plane.utils.timezone_converter import user_timezone_converter
 
 from .. import BaseAPIView, BaseViewSet
+
+
+def record_deletion(request, slug, project_id, issue_ids):
+    """What follows once work items are deleted, apart from what the cascade does"""
+    UserRecentVisit.objects.filter(
+        project_id=project_id,
+        workspace__slug=slug,
+        entity_identifier__in=issue_ids,
+        entity_name="issue",
+    ).delete(soft=False)
+    for issue_id in issue_ids:
+        issue_activity.delay(
+            type="issue.activity.deleted",
+            requested_data=json.dumps({"issue_id": str(issue_id)}),
+            actor_id=str(request.user.id),
+            issue_id=str(issue_id),
+            project_id=str(project_id),
+            current_instance={},
+            epoch=int(timezone.now().timestamp()),
+            notification=True,
+            origin=base_host(request=request, is_app=True),
+            subscriber=False,
+        )
 
 
 class IssueListEndpoint(BaseAPIView):
@@ -627,6 +663,49 @@ class IssueViewSet(BaseViewSet):
         serializer = IssueDetailSerializer(issue, expand=self.expand)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    def annotate_ids(self, issues):
+        """With the labels, assignees and modules, as the snapshot that an edit is compared with has them"""
+        return issues.annotate(
+            label_ids=Coalesce(
+                ArrayAgg(
+                    "labels__id",
+                    distinct=True,
+                    filter=Q(~Q(labels__id__isnull=True) & Q(label_issue__deleted_at__isnull=True)),
+                ),
+                Value([], output_field=ArrayField(UUIDField())),
+            ),
+            assignee_ids=Coalesce(
+                ArrayAgg(
+                    "assignees__id",
+                    distinct=True,
+                    filter=Q(
+                        ~Q(assignees__id__isnull=True)
+                        & Q(assignees__member_project__is_active=True)
+                        & Q(issue_assignee__deleted_at__isnull=True)
+                    ),
+                ),
+                Value([], output_field=ArrayField(UUIDField())),
+            ),
+            module_ids=Coalesce(
+                ArrayAgg(
+                    "issue_module__module_id",
+                    distinct=True,
+                    filter=Q(
+                        ~Q(issue_module__module_id__isnull=True)
+                        & Q(issue_module__module__archived_at__isnull=True)
+                        & Q(issue_module__deleted_at__isnull=True)
+                    ),
+                ),
+                Value([], output_field=ArrayField(UUIDField())),
+            ),
+        )
+
+    @staticmethod
+    def snapshot(issue):
+        """A work item before an edit, for its history, notifications and webhooks"""
+        fields = IssueDetailSerializer.Meta.snapshot_fields
+        return json.dumps(IssueDetailSerializer(issue, fields=fields).data, cls=DjangoJSONEncoder)
+
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], creator=True, model=Issue)
     def partial_update(self, request, slug, project_id, pk=None):
         queryset = self.get_queryset()
@@ -640,51 +719,12 @@ class IssueViewSet(BaseViewSet):
             "description_binary",
         }
 
-        issue = (
-            queryset.annotate(
-                label_ids=Coalesce(
-                    ArrayAgg(
-                        "labels__id",
-                        distinct=True,
-                        filter=Q(~Q(labels__id__isnull=True) & Q(label_issue__deleted_at__isnull=True)),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                assignee_ids=Coalesce(
-                    ArrayAgg(
-                        "assignees__id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(assignees__id__isnull=True)
-                            & Q(assignees__member_project__is_active=True)
-                            & Q(issue_assignee__deleted_at__isnull=True)
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                module_ids=Coalesce(
-                    ArrayAgg(
-                        "issue_module__module_id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(issue_module__module_id__isnull=True)
-                            & Q(issue_module__module__archived_at__isnull=True)
-                            & Q(issue_module__deleted_at__isnull=True)
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-            )
-            .filter(pk=pk)
-            .first()
-        )
+        issue = self.annotate_ids(queryset).filter(pk=pk).first()
 
         if not issue:
             return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
 
-        current_instance = json.dumps(
-            IssueDetailSerializer(issue, fields=IssueDetailSerializer.Meta.snapshot_fields).data, cls=DjangoJSONEncoder
-        )
+        current_instance = self.snapshot(issue)
 
         serializer = IssueCreateSerializer(issue, data=request.data, partial=True, context={"project_id": project_id})
         if serializer.is_valid():
@@ -724,6 +764,64 @@ class IssueViewSet(BaseViewSet):
             return Response(status=status.HTTP_204_NO_CONTENT)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
+    def bulk_update(self, request, slug, project_id):
+        """Change the given properties of several work items, all or none"""
+        try:
+            issue_ids, values = parse_bulk_update(request.data)
+            with transaction.atomic():
+                allowed = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id)
+                role = project_role(request.user, slug, project_id) or 0
+                if role < ROLE.MEMBER.value and not is_platform_admin(request.user, slug):
+                    # As with a single one, guests change what they created
+                    allowed = allowed.filter(created_by=request.user)
+                issues = lock_all(allowed, issue_ids)
+                state = check_values(project_id, values)
+                check_dates(issues, values)
+                before = self.annotate_ids(self.apply_annotations(self.get_queryset().filter(id__in=issue_ids)))
+                snapshots = {issue.id: self.snapshot(issue) for issue in before}
+                changes = apply_bulk_update(issues, values, state, request.user)
+        except BulkUpdateError as e:
+            return Response(e.data, status=status.HTTP_400_BAD_REQUEST)
+
+        epoch, origin = int(timezone.now().timestamp()), base_host(request=request, is_app=True)
+        for issue_id, change in changes.items():
+            requested_data = json.dumps(change, cls=DjangoJSONEncoder)
+            issue_activity.delay(
+                type="issue.activity.updated",
+                requested_data=requested_data,
+                actor_id=str(request.user.id),
+                issue_id=str(issue_id),
+                project_id=str(project_id),
+                current_instance=snapshots[issue_id],
+                epoch=epoch,
+                notification=True,
+                origin=origin,
+                gitlab_push=False,
+            )
+            model_activity.delay(
+                model_name="issue",
+                model_id=str(issue_id),
+                requested_data=json.loads(requested_data),
+                current_instance=snapshots[issue_id],
+                actor_id=request.user.id,
+                slug=slug,
+                origin=origin,
+            )
+        # Together, as only one can be sent at a time
+        queue_gitlab_pushes(project_id, list(changes), request.user.id)
+
+        answer = {}
+        for issue in issues:
+            snapshot, shown = json.loads(snapshots[issue.id]), {}
+            for key in values:
+                key = "label_ids" if key == "add_label_ids" else key
+                shown[key] = changes.get(issue.id, {}).get(key, snapshot[key])
+            if "state_id" in values:
+                shown["completed_at"] = issue.completed_at
+            answer[issue.id] = {"id": issue.id, **shown, "updated_at": issue.updated_at}
+        return Response([answer[issue_id] for issue_id in issue_ids], status=status.HTTP_200_OK)
+
     @allow_permission([ROLE.ADMIN], creator=True, model=Issue)
     def destroy(self, request, slug, project_id, pk=None):
         issue = Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
@@ -741,25 +839,7 @@ class IssueViewSet(BaseViewSet):
             detach_sub_issues_not_created_by(issue.id, request.user.id)
 
         issue.delete()
-        # delete the issue from recent visits
-        UserRecentVisit.objects.filter(
-            project_id=project_id,
-            workspace__slug=slug,
-            entity_identifier=pk,
-            entity_name="issue",
-        ).delete(soft=False)
-        issue_activity.delay(
-            type="issue.activity.deleted",
-            requested_data=json.dumps({"issue_id": str(pk)}),
-            actor_id=str(request.user.id),
-            issue_id=str(pk),
-            project_id=str(project_id),
-            current_instance={},
-            epoch=int(timezone.now().timestamp()),
-            notification=True,
-            origin=base_host(request=request, is_app=True),
-            subscriber=False,
-        )
+        record_deletion(request, slug, project_id, [pk])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -786,26 +866,24 @@ class ProjectUserDisplayPropertyEndpoint(BaseAPIView):
 class BulkDeleteIssuesEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN])
     def delete(self, request, slug, project_id):
-        issue_ids = request.data.get("issue_ids", [])
+        """Delete several work items with their sub-work items, all or none, as if one by one"""
+        try:
+            issue_ids = parse_issue_ids(request.data)
+            with transaction.atomic():
+                # Read before any is deleted, as one can be a sub-work item of another
+                lock_all(Issue.objects.filter(workspace__slug=slug, project_id=project_id), issue_ids)
+                now = timezone.now()
+                Issue.objects.filter(id__in=issue_ids).update(deleted_at=now, updated_at=now, updated_by=request.user)
+        except BulkUpdateError as e:
+            return Response(e.data, status=status.HTTP_400_BAD_REQUEST)
 
-        if not len(issue_ids):
-            return Response({"error": "Issue IDs are required"}, status=status.HTTP_400_BAD_REQUEST)
-
-        issues = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=issue_ids)
-
-        total_issues = len(issues)
-
-        # First, delete all related cycle issues
-        CycleIssue.objects.filter(issue__in=issues).delete()
-
-        # Then, delete all related module issues
-        ModuleIssue.objects.filter(issue__in=issues).delete()
-
-        # Finally, delete the issues themselves
-        issues.delete()
+        # Not before the transaction is through, as the worker would not see it
+        for issue_id in issue_ids:
+            soft_delete_related_objects.delay(Issue._meta.app_label, Issue._meta.model_name, issue_id, using=None)
+        record_deletion(request, slug, project_id, issue_ids)
 
         return Response(
-            {"message": f"{total_issues} issues were deleted"},
+            {"message": f"{len(issue_ids)} issues were deleted"},
             status=status.HTTP_200_OK,
         )
 

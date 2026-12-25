@@ -1565,10 +1565,12 @@ def issue_activity(
     intake=None,
     from_gitlab=False,
     gitlab_name=None,
+    gitlab_push=True,
 ):
     """
     from_gitlab is for changes the GitLab sync brought, which are not pushed back. gitlab_name is the name of the
-    person who changed the state there, when they have no Beehive account to be the actor.
+    person who changed the state there, when they have no Beehive account to be the actor. Without gitlab_push the
+    caller has the change sent to GitLab, together with others.
     """
     try:
         issue_activities = []
@@ -1659,7 +1661,7 @@ def issue_activity(
                 current_instance=current_instance,
             )
 
-        if from_gitlab:
+        if from_gitlab or not gitlab_push:
             return
         if issue_id is not None and issue:
             queue_gitlab_push(project_id=project_id, issue_id=issue_id, actor_id=actor_id)

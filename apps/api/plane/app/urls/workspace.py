@@ -13,6 +13,7 @@ from plane.app.views import (
     WorkspaceInvitationsViewset,
     WorkspaceMemberUserEndpoint,
     WorkspaceMemberUserViewsEndpoint,
+    WorkspaceMyWorkItemsEndpoint,
     WorkSpaceAvailabilityCheckEndpoint,
     UserLastProjectWithWorkspaceEndpoint,
     WorkspaceThemeViewSet,
@@ -272,6 +273,11 @@ urlpatterns = [
         "workspaces/<str:slug>/quick-links/<uuid:pk>/",
         QuickLinkViewSet.as_view({"get": "retrieve", "patch": "partial_update", "delete": "destroy"}),
         name="workspace-quick-links",
+    ),
+    path(
+        "workspaces/<str:slug>/home/my-items/",
+        WorkspaceMyWorkItemsEndpoint.as_view(),
+        name="workspace-my-work-items",
     ),
     # Widgets
     path(

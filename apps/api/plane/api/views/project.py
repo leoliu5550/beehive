@@ -29,7 +29,6 @@ from plane.db.models import (
     DeployBoard,
     ProjectMember,
     State,
-    DEFAULT_STATES,
     Workspace,
     WorkspaceMember,
     UserFavorite,
@@ -257,21 +256,7 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
                 ProjectMember.objects.create(project=serializer.instance, member=request.user, role=20)
                 make_lead(serializer.instance, is_new=True)
 
-                State.objects.bulk_create(
-                    [
-                        State(
-                            name=state["name"],
-                            color=state["color"],
-                            project=serializer.instance,
-                            sequence=state["sequence"],
-                            workspace=serializer.instance.workspace,
-                            group=state["group"],
-                            default=state.get("default", False),
-                            created_by=request.user,
-                        )
-                        for state in DEFAULT_STATES
-                    ]
-                )
+                State.create_defaults(serializer.instance, request.user)
 
                 # Same as PATCH: intake work items need the project's default intake to exist.
                 if serializer.instance.intake_view:

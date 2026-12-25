@@ -23,6 +23,7 @@ from plane.db.models import (
     ProjectMember,
     State,
 )
+from plane.db.models.state import DEFAULT_STATE_NAMES
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.tests.factories import UserFactory
 from plane.utils.gitlab.client import GitlabError, GitlabUnavailable
@@ -107,6 +108,21 @@ class TestPlaneToGitlab:
         assert (created["labels"], created["state"]) == (labels, there)
         assert notes_of(gitlab, created) == []
         assert_at_rest(gitlab, run, activity)
+
+    def test_names_in_chinese(self, gitlab, run, linked, change, state_of, project, activity):
+        """As the states of a new project have them when its creator uses Beehive in Chinese"""
+        issue, gitlab_issue = linked
+        for english, chinese in DEFAULT_STATE_NAMES["zh-TW"].items():
+            State.objects.filter(project=project, name=english).update(name=chinese)
+        change(issue, "進行中")
+        assert run() == []
+        assert (gitlab_issue["labels"], gitlab_issue["state"]) == (["status::進行中"], "opened")
+        gitlab.edit(gitlab_issue, labels=["status::待處理"])
+        assert run() == []
+        assert state_of(issue) == "待處理"
+        gitlab.edit(gitlab_issue, state="closed")
+        assert run() == []
+        assert state_of(issue) == "已完成" and gitlab_issue["labels"] == []
 
     def test_one_request_swaps_the_label_and_closes(self, gitlab, run, linked, change, activity):
         issue, gitlab_issue = linked
