@@ -16,6 +16,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TProjectOverviewColumn, TProjectOverviewSort } from "@plane/services";
 import { getProgressPercent, PROJECT_OVERVIEW_COLUMNS } from "@plane/services";
 import type { TProjectItemsKind, TProjectOverview } from "@plane/types";
+import { cn } from "@plane/utils";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 // local imports
@@ -97,14 +98,16 @@ export const ProjectsOverviewTable = observer(function ProjectsOverviewTable(pro
           <>
             <span className="max-w-full min-w-0">{name}</span>
             {project.can_join && (
-              <Button
-                variant="ghost"
-                size="sm"
-                stretch="auto"
-                label={t("common.join")}
-                aria-label={t("planning.projects.join", { name: project.name })}
-                onClick={() => onJoin(project)}
-              />
+              <span className="print:hidden">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  stretch="auto"
+                  label={t("common.join")}
+                  aria-label={t("planning.projects.join", { name: project.name })}
+                  onClick={() => onJoin(project)}
+                />
+              </span>
             )}
           </>
         )}
@@ -117,13 +120,14 @@ export const ProjectsOverviewTable = observer(function ProjectsOverviewTable(pro
     const others = leads.slice(MAX_LEADS).map((lead) => lead.display_name);
     return (
       <ul className="flex max-w-48 flex-col gap-1">
-        {leads.slice(0, MAX_LEADS).map((lead) => (
-          <li key={lead.id}>
+        {leads.map((lead, index) => (
+          // paper has room for all of them
+          <li key={lead.id} className={cn({ "hidden print:list-item": index >= MAX_LEADS })}>
             <PersonLabel name={lead.display_name} avatarUrl={lead.avatar_url} />
           </li>
         ))}
         {others.length > 0 && (
-          <li className="text-caption-md-regular text-tertiary" title={format.list(others)}>
+          <li className="text-caption-md-regular text-tertiary print:hidden" title={format.list(others)}>
             <span aria-hidden>{t("planning.overview.more", { count: others.length })}</span>
             <span className="sr-only">{format.list(others)}</span>
           </li>

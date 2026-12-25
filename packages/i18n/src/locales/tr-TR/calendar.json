@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "İş günleri ve tatiller",
+    "description": "Planlamada hangi günlerin sayıldığını ve kişilerin kaç saati olduğunu belirler.",
+    "load_error": "İş günleri yüklenemedi.",
+    "working_time": {
+      "title": "Çalışma saatleri",
+      "description": "Olağan bir haftada geçerli olanlar.",
+      "weekdays": "İş günleri",
+      "start": "Başlangıç",
+      "end": "Bitiş",
+      "lunch": "Öğle arası",
+      "lunch_start": "Öğle arası başlangıcı",
+      "lunch_end": "Öğle arası bitişi",
+      "daily_hours": "Günde {hours} çalışma saati",
+      "saved": "Çalışma saatleri kaydedildi",
+      "save_error": "Çalışma saatleri kaydedilemedi"
+    },
+    "problems": {
+      "weekdays_missing": "En az bir iş günü seçiniz.",
+      "end_before_start": "Bitiş, başlangıçtan sonra olmalıdır.",
+      "lunch_invalid": "Öğle arası çalışma saatleri içinde olmalı ve başlangıcından sonra bitmelidir.",
+      "no_hours": "Öğle arası dışında çalışma saati kalmıyor."
+    },
+    "kinds": {
+      "off": "Tatil",
+      "working": "İş günü"
+    },
+    "days": {
+      "title": "Tatiller ve ek iş günleri",
+      "description": "Haftalık iş günlerinden önceliklidir.",
+      "add": "Gün ekle",
+      "previous_year": "Önceki yıl",
+      "next_year": "Sonraki yıl",
+      "empty": "Bu yıl için girilmiş gün yok.",
+      "kind": "Tür",
+      "off_description": "Bu gün çalışılmaz. Planlanan saatler bu günü atlar.",
+      "working_description": "Boş olması gerekirken çalışılan gün, örneğin bir cumartesi.",
+      "replaces": "Bu tarih için zaten girilmiş olan \"{name}\" kaydının yerini alır.",
+      "saved": "Gün kaydedildi",
+      "save_error": "Gün kaydedilemedi",
+      "deleted": "Gün silindi",
+      "delete_error": "Gün silinemedi",
+      "delete_title": "{day} silinsin mi?",
+      "delete_description": "Bu tarih için yeniden haftalık iş günleri geçerli olur."
+    },
+    "import": {
+      "title": "Dosya içe aktar",
+      "description": "Kaydetmeden önce nelerin değişeceğini görürsünüz.",
+      "choose": "Dosya seç",
+      "choose_other": "Başka dosya seç",
+      "error": "Dosya içe aktarılamadı",
+      "problems": {
+        "type": ".ics veya .csv dosyası seçiniz.",
+        "size": "Dosya 1 MB'tan büyük.",
+        "unreadable": "Dosya okunamadı. Aşağıdaki uygun dosyalarla karşılaştırınız."
+      },
+      "nothing_new": "Kaydedilecek bir şey yok: dosyada yeni veya değişen gün yok.",
+      "ready": "Yeni veya değişen günler: {count}",
+      "confirm": "Günleri kaydet",
+      "saved": "Günler içe aktarıldı",
+      "new": "Yeni",
+      "changed": "Değişen",
+      "same": "Zaten girilmiş",
+      "skipped": "Atlanan",
+      "line": "Satır {line}",
+      "reasons": {
+        "repeating": "Yinelenen etkinlikler desteklenmez.",
+        "not_all_day": "Yalnızca tüm gün süren etkinlikler içe aktarılır.",
+        "bad_date": "Tarih okunamadı.",
+        "bad_kind": "Gün türü okunamadı."
+      },
+      "help": {
+        "title": "Uygun dosyalar",
+        "ics": "İnternetteki tatil takvimleri gibi, tüm gün süren etkinlikler içeren takvim dosyaları (.ics). Adında 補班 veya 補行上班 geçen etkinlik iş günü, diğerleri tatil sayılır.",
+        "csv": "date, name ve kind sütunları olan tablolar (.csv). kind sütununda off (tatil) veya working (iş günü) bulunur; yoksa off geçerlidir.",
+        "taiwan": "Tayvan hükümetinin .csv dosyası olarak yayımladığı resmî çalışma takvimi, değiştirilmeden.",
+        "limits": "Dosya başına en fazla 1 MB ve 2.000 gün."
+      }
+    }
+  }
+}

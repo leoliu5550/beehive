@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours} giờ",
     "hours_per_day": "{hours} giờ mỗi ngày",
+    "overtime": "Làm thêm giờ",
+    "ordinary": "Giờ thường",
+    "day_off": "Ngày nghỉ",
     "this_project": "dự án này",
     "managed_by": "{project} (PM: {managers})",
     "scale": {
       "label": "Thang thời gian",
       "day": "Ngày",
       "week": "Tuần",
-      "month": "Tháng"
+      "month": "Tháng",
+      "four_weeks": "4 tuần",
+      "eight_weeks": "8 tuần"
     },
     "previous": "Trước đó",
     "next": "Sau đó",
@@ -39,7 +44,13 @@
       "more": "Thêm {count}",
       "shares": "Tỷ lệ của từng dự án",
       "work_items": "Hiển thị mục công việc",
-      "scope_joined": "Bạn đang xem những người trong các dự án mình phụ trách hoặc làm kỹ sư hệ thống. Với các dự án khác của họ, chỉ hiển thị tên và số giờ."
+      "scope_joined": "Bạn đang xem những người trong các dự án mình phụ trách hoặc làm kỹ sư hệ thống. Với các dự án khác của họ, chỉ hiển thị tên và số giờ.",
+      "none": "Vắng mặt hoặc ngày nghỉ",
+      "order_name": "Theo tên",
+      "order_most_free": "Rảnh nhất trước",
+      "hours_left": "Còn {hours} giờ",
+      "hours_over": "Vượt {hours} giờ",
+      "week_from": "{date}"
     },
     "projects": {
       "load_error": "Không thể tải tổng quan dự án.",
@@ -64,6 +75,15 @@
       "items_load_error": "Không thể tải các mục công việc.",
       "no_items": "Hiện không có mục công việc nào như vậy.",
       "no_due_date": "Không có ngày đến hạn"
+    },
+    "export": {
+      "csv": "Xuất CSV",
+      "print": "In",
+      "planned": "Giờ theo kế hoạch",
+      "available": "Giờ khả dụng",
+      "left": "Giờ còn lại",
+      "total": "Tổng số mục công việc",
+      "week_open_hours": "Giờ chưa phân công tuần này"
     },
     "form": {
       "edit_title": "Chỉnh sửa giờ đã lên kế hoạch",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} không có đủ thời gian",
       "conflict_description": "Không đủ thời gian trong {count, plural, other {# ngày}}. Hãy chọn ngày khác, ít giờ hơn hoặc người khác.",
       "conflict_admin": "Bạn vẫn có thể lên kế hoạch vượt giới hạn mỗi ngày.",
-      "conflict_day": "{day}: {projects} chiếm {taken} giờ, còn {free} giờ",
       "conflict_limit": "{day}: cần {requested} giờ, còn {free} giờ",
-      "more_days": "{count, plural, other {thêm # ngày}}"
+      "more_days": "{count, plural, other {thêm # ngày}}",
+      "absence_title": "{name} vắng mặt",
+      "absence_description": "Nếu người này không vắng mặt thì đủ thời gian. Bạn vẫn có thể lên kế hoạch.",
+      "days_off_title": "Đây là những ngày nghỉ. Tính là làm thêm giờ?",
+      "count_as_overtime": "Tính là làm thêm giờ",
+      "overtime_description": "Ngoài giờ làm việc, kể cả ngày nghỉ. Không chiếm giờ khả dụng.",
+      "skipped_days": "Không tính vì là ngày nghỉ: {days}",
+      "skipped_weekdays": "Không tính vì không phải ngày làm việc: {weekdays}. Chọn làm thêm giờ để tính.",
+      "too_many_hours": "Người này sẽ có hơn 24 giờ trong một ngày.",
+      "changes": "Thay đổi",
+      "empty_value": "không có",
+      "note_changed": "Đã đổi ghi chú"
     },
     "problems": {
       "project_missing": "Hãy chọn một dự án.",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "Xóa giờ đã lên kế hoạch?",
-      "description": "Thời gian này sẽ trống trở lại. Không thể hoàn tác thao tác này.",
+      "description": "Thời gian này sẽ trống trở lại.",
       "loading": "Đang xóa"
+    },
+    "undo": {
+      "action": "Hoàn tác",
+      "done": "Đã hoàn tác",
+      "partly": "Không thể hoàn tác {count} trên {total}",
+      "failed": "Không thể hoàn tác",
+      "no_time": "Thời gian này đã bị kế hoạch khác chiếm.",
+      "days_off": "Tất cả những ngày này hiện là ngày nghỉ.",
+      "not_member": "Người này không còn là thành viên của dự án.",
+      "not_allowed": "Bạn không còn quyền thay đổi kế hoạch của dự án này.",
+      "gone": "Giờ theo kế hoạch không còn tồn tại hoặc đã quá thời gian cho phép."
     },
     "toast": {
       "saved": "Đã lưu giờ theo kế hoạch",
@@ -117,6 +158,7 @@
       "deleted": "Đã xóa giờ theo kế hoạch",
       "delete_error": "Không thể xóa giờ theo kế hoạch"
     },
-    "other_project": "Bạn không tham gia dự án này nên chỉ hiển thị số giờ."
+    "other_project": "Bạn không tham gia dự án này nên chỉ hiển thị số giờ.",
+    "labelled": "{label}: {text}"
   }
 }

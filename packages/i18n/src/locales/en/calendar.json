@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Working days and holidays",
+    "description": "They decide which days count in the planning, and how many hours people have.",
+    "load_error": "The working days could not be loaded.",
+    "working_time": {
+      "title": "Working hours",
+      "description": "What applies in an ordinary week.",
+      "weekdays": "Working days",
+      "start": "Start",
+      "end": "End",
+      "lunch": "Lunch break",
+      "lunch_start": "Lunch from",
+      "lunch_end": "Lunch until",
+      "daily_hours": "{hours} working hours per day",
+      "saved": "Working hours saved",
+      "save_error": "The working hours could not be saved"
+    },
+    "problems": {
+      "weekdays_missing": "Choose at least one working day.",
+      "end_before_start": "The end must be after the start.",
+      "lunch_invalid": "Lunch must lie within the working hours, and its end after its start.",
+      "no_hours": "No working hours are left besides lunch."
+    },
+    "kinds": {
+      "off": "Holiday",
+      "working": "Working day"
+    },
+    "days": {
+      "title": "Holidays and extra working days",
+      "description": "They take precedence over the weekly working days.",
+      "add": "Add day",
+      "previous_year": "Previous year",
+      "next_year": "Next year",
+      "empty": "No days are entered for this year.",
+      "kind": "Type",
+      "off_description": "Nobody works on this day. Planned hours skip it.",
+      "working_description": "This day is worked although it would be free, for example a Saturday.",
+      "replaces": "This replaces “{name}”, which is already entered for this date.",
+      "saved": "Day saved",
+      "save_error": "The day could not be saved",
+      "deleted": "Day deleted",
+      "delete_error": "The day could not be deleted",
+      "delete_title": "Delete {day}?",
+      "delete_description": "The weekly working days then apply to this date again."
+    },
+    "import": {
+      "title": "Import file",
+      "description": "You see what would change before anything is saved.",
+      "choose": "Choose file",
+      "choose_other": "Choose another file",
+      "error": "The file could not be imported",
+      "problems": {
+        "type": "Choose a file that ends in .ics or .csv.",
+        "size": "The file is larger than 1 MB.",
+        "unreadable": "The file could not be read. Compare it with the files listed below."
+      },
+      "nothing_new": "Nothing to save: the file has no days that are new or changed.",
+      "ready": "New or changed days: {count}",
+      "confirm": "Save days",
+      "saved": "Days imported",
+      "new": "New",
+      "changed": "Changed",
+      "same": "Already entered",
+      "skipped": "Skipped",
+      "line": "Line {line}",
+      "reasons": {
+        "repeating": "Repeating events are not supported.",
+        "not_all_day": "Only all-day events are imported.",
+        "bad_date": "The date could not be read.",
+        "bad_kind": "The type of day could not be read."
+      },
+      "help": {
+        "title": "Files that work",
+        "ics": "Calendar files (.ics) with all-day events, such as holiday calendars from the web. An event whose name contains 補班 or 補行上班 counts as a working day, every other one as a holiday.",
+        "csv": "Tables (.csv) with the columns date, name and kind. The kind is off or working, and off when it is missing.",
+        "taiwan": "The office calendar that Taiwan’s government publishes as a .csv file, without any changes.",
+        "limits": "At most 1 MB and 2,000 days per file."
+      }
+    }
+  }
+}

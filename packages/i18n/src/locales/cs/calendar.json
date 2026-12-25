@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Pracovní dny a svátky",
+    "description": "Určují, které dny se v plánování počítají a kolik hodin lidé mají.",
+    "load_error": "Pracovní dny se nepodařilo načíst.",
+    "working_time": {
+      "title": "Pracovní doba",
+      "description": "Co platí v běžném týdnu.",
+      "weekdays": "Pracovní dny",
+      "start": "Začátek",
+      "end": "Konec",
+      "lunch": "Polední přestávka",
+      "lunch_start": "Přestávka od",
+      "lunch_end": "Přestávka do",
+      "daily_hours": "Pracovní hodiny za den: {hours}",
+      "saved": "Pracovní doba uložena",
+      "save_error": "Pracovní dobu se nepodařilo uložit"
+    },
+    "problems": {
+      "weekdays_missing": "Vyberte alespoň jeden pracovní den.",
+      "end_before_start": "Konec musí být po začátku.",
+      "lunch_invalid": "Přestávka musí být v pracovní době a končit po svém začátku.",
+      "no_hours": "Kromě přestávky nezbývají žádné pracovní hodiny."
+    },
+    "kinds": {
+      "off": "Svátek",
+      "working": "Pracovní den"
+    },
+    "days": {
+      "title": "Svátky a mimořádné pracovní dny",
+      "description": "Mají přednost před týdenními pracovními dny.",
+      "add": "Přidat den",
+      "previous_year": "Předchozí rok",
+      "next_year": "Další rok",
+      "empty": "Pro tento rok nejsou zadány žádné dny.",
+      "kind": "Druh",
+      "off_description": "V tento den se nepracuje. Naplánované hodiny ho vynechají.",
+      "working_description": "V tento den se pracuje, i když by byl volný, například v sobotu.",
+      "replaces": "Nahradí „{name}“, který je pro toto datum již zadán.",
+      "saved": "Den uložen",
+      "save_error": "Den se nepodařilo uložit",
+      "deleted": "Den smazán",
+      "delete_error": "Den se nepodařilo smazat",
+      "delete_title": "Smazat {day}?",
+      "delete_description": "Pro toto datum pak budou opět platit týdenní pracovní dny."
+    },
+    "import": {
+      "title": "Importovat soubor",
+      "description": "Před uložením uvidíte, co by se změnilo.",
+      "choose": "Vybrat soubor",
+      "choose_other": "Vybrat jiný soubor",
+      "error": "Soubor se nepodařilo importovat",
+      "problems": {
+        "type": "Vyberte soubor .ics nebo .csv.",
+        "size": "Soubor je větší než 1 MB.",
+        "unreadable": "Soubor se nepodařilo přečíst. Porovnejte ho s použitelnými soubory níže."
+      },
+      "nothing_new": "Není co uložit: soubor neobsahuje nové ani změněné dny.",
+      "ready": "Nové nebo změněné dny: {count}",
+      "confirm": "Uložit dny",
+      "saved": "Dny importovány",
+      "new": "Nové",
+      "changed": "Změněné",
+      "same": "Již zadané",
+      "skipped": "Přeskočené",
+      "line": "Řádek {line}",
+      "reasons": {
+        "repeating": "Opakované události nejsou podporovány.",
+        "not_all_day": "Importují se pouze celodenní události.",
+        "bad_date": "Datum se nepodařilo přečíst.",
+        "bad_kind": "Druh dne se nepodařilo přečíst."
+      },
+      "help": {
+        "title": "Použitelné soubory",
+        "ics": "Soubory kalendáře (.ics) s celodenními událostmi, například kalendáře svátků z internetu. Událost, jejíž název obsahuje 補班 nebo 補行上班, se počítá jako pracovní den, každá jiná jako svátek.",
+        "csv": "Tabulky (.csv) se sloupci date, name a kind. Sloupec kind obsahuje off (svátek) nebo working (pracovní den); pokud chybí, platí off.",
+        "taiwan": "Úřední kalendář, který vláda Tchaj-wanu zveřejňuje jako soubor .csv, beze změn.",
+        "limits": "Nejvýše 1 MB a 2 000 dnů na soubor."
+      }
+    }
+  }
+}

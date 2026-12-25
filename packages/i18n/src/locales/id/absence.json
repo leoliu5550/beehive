@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Tidak hadir",
+    "add": "Tambah ketidakhadiran",
+    "edit": "Ubah ketidakhadiran",
+    "first_day": "Hari pertama",
+    "last_day": "Hari terakhir",
+    "time": "Waktu",
+    "kinds": {
+      "whole_day": "Sepanjang hari",
+      "morning": "Pagi",
+      "afternoon": "Siang",
+      "custom": "Waktu khusus"
+    },
+    "start_time": "Dari",
+    "end_time": "Sampai",
+    "each_day": "Waktu ini berlaku untuk setiap hari tersebut.",
+    "hours": "{hours} jam kerja",
+    "no_hours": "Tidak ada jam kerja dalam waktu ini.",
+    "privacy": "Orang lain hanya melihat \"Tidak hadir\".",
+    "problems": {
+      "range_missing": "Pilih hari pertama dan hari terakhir.",
+      "range_too_long": "Masukkan paling banyak {days} hari sekaligus.",
+      "time_invalid": "Waktu selesai harus setelah waktu mulai."
+    },
+    "saved": "Ketidakhadiran disimpan",
+    "save_error": "Ketidakhadiran tidak dapat disimpan",
+    "deleted": "Ketidakhadiran dihapus",
+    "delete_error": "Ketidakhadiran tidak dapat dihapus",
+    "delete_title": "Hapus ketidakhadiran ini?",
+    "delete_description": "Orang tersebut akan kembali dihitung sebagai tersedia.",
+    "collisions": {
+      "title": "Disimpan, tetapi ada pekerjaan yang direncanakan pada waktu ini",
+      "description": "Jam yang direncanakan tidak berubah. Bicarakan dengan pemimpin proyek jika perlu dipindahkan."
+    },
+    "load_error": "Ketidakhadiran tidak dapat dimuat.",
+    "empty": "Belum ada ketidakhadiran yang dimasukkan."
+  }
+}

@@ -13,37 +13,52 @@ import { ComboboxField } from "@makeplane/propel/components/combobox-field";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Loader } from "@plane/blocks/skeleton";
 import { useTranslation } from "@plane/i18n";
-import type { TLoadStatus, TOverviewScale } from "@plane/services";
+import type { TCsvCell, TLoadStatus, TOverviewScale } from "@plane/services";
 import {
   countBookedDays,
+  getCsvFileName,
   getDefaultRange,
   getLoad,
   getOverviewColumns,
+  getSpecialDays,
+  isHoursLeftScale,
   shiftOverview,
+  sortByFreeHours,
   toPlainDate,
 } from "@plane/services";
-import type { TPlanningColumn, TResourceBooking } from "@plane/types";
+import type { TAbsence, TPlanningColumn, TResourceBooking } from "@plane/types";
+import { cn } from "@plane/utils";
+// components
+import { AbsenceDialog } from "@/components/absence/absence-dialog";
 // hooks
-import { useUserPermissions, useUserProfile } from "@/hooks/store/user";
+import { useUserPermissions } from "@/hooks/store/user";
 import { usePlanningOverview } from "@/hooks/use-planning";
 // local imports
 import { BookingDialog } from "../booking-dialog";
 import { BookingsDialog } from "../bookings-dialog";
+import { ExportActions } from "../export-actions";
 import { PlanningLoadError } from "../load-error";
 import { usePersonName } from "../person-name";
+import { PrintArea } from "../print-area";
 import { getProjectColor, OTHER_PROJECT_COLOR } from "../project-colors";
 import { PlanningToolbar } from "../toolbar";
 import type { TBookingTarget } from "../use-booking-form";
 import { usePlanningFormat } from "../use-planning-format";
+import { PersonAbsences } from "./person-absences";
 import { ProjectShares } from "./project-shares";
 import { OverviewTable } from "./table";
+import type { TCell } from "./use-cell-texts";
+import { getOpenItems, getPersonItems, sumItems, useCellTexts } from "./use-cell-texts";
 
-const SCALES: TOverviewScale[] = ["week", "month"];
-const STATUSES: TLoadStatus[] = ["over", "full", "partial", "free"];
+const SCALES: TOverviewScale[] = ["week", "month", "four_weeks", "eight_weeks"];
+const STATUSES: TLoadStatus[] = ["over", "full", "partial", "free", "none"];
+const ORDERS = ["name", "most_free"] as const;
 const ALL = "all" as const;
 
 /** What was clicked: a person or the open positions of a project, in one column or in the whole period. */
 type TOpened = { memberId: string; column?: TPlanningColumn } | { projectId: string; column?: TPlanningColumn };
+
+type TOpenedAbsence = { memberId: string; absence?: TAbsence; range?: TPlanningColumn };
 
 type Props = {
   workspaceSlug: string;
@@ -57,23 +72,25 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
   const [anchor, setAnchor] = useState(() => toPlainDate(new Date()));
   const [projectId, setProjectId] = useState<string>(ALL);
   const [status, setStatus] = useState<TLoadStatus | typeof ALL>(ALL);
+  const [order, setOrder] = useState<(typeof ORDERS)[number]>("name");
+  const [openedAbsence, setOpenedAbsence] = useState<TOpenedAbsence | null>(null);
   const [opened, setOpened] = useState<TOpened | null>(null);
   const [target, setTarget] = useState<TBookingTarget | null>(null);
   // plane hooks
   const { t } = useTranslation();
   // store hooks
   const { canOpenTeamOverview, getProjectAbilities } = useUserPermissions();
-  const { data: userProfile } = useUserProfile();
   // hooks
   const format = usePlanningFormat();
   const getPersonName = usePersonName();
+  const texts = useCellTexts();
   // derived values
   const today = toPlainDate(new Date());
-  const columns = getOverviewColumns(scale, anchor, userProfile?.start_of_the_week ?? 1);
+  const columns = getOverviewColumns(scale, anchor);
   const range: TPlanningColumn = { from: columns[0].from, to: columns[columns.length - 1].to };
   const chosenProjectId = projectId === ALL ? null : projectId;
   // data
-  const { data, error, mutate } = usePlanningOverview(
+  const { data, error, isLoading, mutate } = usePlanningOverview(
     workspaceSlug,
     range,
     chosenProjectId,
@@ -90,16 +107,17 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
   const ownProjects = projects.filter((project) => !project.is_other);
   const canEdit = (id: string) => getProjectAbilities(workspaceSlug, id).canManageBookings;
   const editableProjects = ownProjects.filter(({ id }) => canEdit(id));
-  const people = (data?.members ?? []).map((member) => ({
-    member,
-    load: getLoad(member.days, range.from, range.to, data?.daily_limit ?? 0),
-  }));
-  const shownPeople = status === ALL ? people : people.filter(({ load }) => load.status === status);
+  const calendar = data?.calendar;
+  const people = calendar
+    ? data.members.map((member) => ({ member, load: getLoad(member, calendar, range.from, range.to) }))
+    : [];
+  const filteredPeople = status === ALL ? people : people.filter(({ load }) => load.status === status);
+  const shownPeople = order === "most_free" ? sortByFreeHours(filteredPeople) : filteredPeople;
   const openPositions = ownProjects
     .map((project) => ({
       project,
       bookings: (data?.open_positions ?? []).filter(
-        (booking) => booking.project_id === project.id && countBookedDays(booking, range.from, range.to) > 0
+        (booking) => booking.project_id === project.id && countBookedDays(booking, range.from, range.to, calendar) > 0
       ),
     }))
     .filter(({ bookings }) => bookings.length > 0);
@@ -112,13 +130,75 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
     })),
   ];
 
+  /** Names of the holidays and the special working days. */
+  const getDayNames = (column: TPlanningColumn) =>
+    calendar ? [...new Set(getSpecialDays(calendar, column).flatMap(({ name }) => name || []))] : [];
+
+  const title = t("sidebar.team_overview");
+  const period = scale === "month" ? format.month(anchor) : format.range(range);
+  const filters = [
+    ...(status === ALL ? [] : [t(`planning.overview.${status}`)]),
+    ...(chosenProjectId ? [getProject(chosenProjectId).name] : []),
+  ];
+
+  /** The table as it is on screen, with the names that are shown there. */
+  const getRows = (): TCsvCell[][] => {
+    if (!calendar) return [];
+    const getLines = (cell: TCell) => (isHoursLeftScale(scale) ? texts.getLeftLines(cell) : texts.getDetails(cell));
+    const heading = [
+      t("planning.person"),
+      ...columns.map((column) => [format.shortRange(column), ...getDayNames(column)].join(" ")),
+      t("planning.overview.load"),
+      t("planning.export.planned"),
+      t("planning.overtime"),
+      t("planning.export.available"),
+      t("planning.export.left"),
+    ];
+    const openRows = openPositions.map(({ project, bookings }) => {
+      const sum = sumItems(getOpenItems(bookings, range, calendar, getProject));
+      const cells = columns.map((column) =>
+        getLines({ items: getOpenItems(bookings, column, calendar, getProject) }).join("; ")
+      );
+      return [
+        format.labelled(t("planning.open_positions"), project.name),
+        ...cells,
+        null,
+        sum.hours,
+        sum.overtime,
+        null,
+        null,
+      ];
+    });
+    const personRows = shownPeople.map(({ member, load }) => {
+      const cells = columns.map((column) =>
+        getLines({
+          items: getPersonItems(member, column, getProject),
+          load: getLoad(member, calendar, column.from, column.to),
+        }).join("; ")
+      );
+      const away = load.status === "none" ? texts.getLeft(load) : t(`planning.overview.${load.status}`);
+      return [
+        getPersonName(member.member_id),
+        ...cells,
+        away,
+        member.total_hours,
+        member.overtime_hours,
+        member.capacity_hours,
+        load.freeHours,
+      ];
+    });
+    return [heading, ...openRows, ...personRows];
+  };
+
   const openCreate = (memberId: string | null, forProjectId: string | null, column?: TPlanningColumn) => {
+    if (!calendar) return;
     setOpened(null);
     setTarget({
       mode: "create",
       projectId: forProjectId ?? (chosenProjectId && canEdit(chosenProjectId) ? chosenProjectId : null),
       memberId,
-      range: column ?? getDefaultRange(range.from <= today && today <= range.to ? today : range.from),
+      range: column ?? getDefaultRange(range.from <= today && today <= range.to ? today : range.from, calendar),
+      calendar,
     });
   };
 
@@ -129,10 +209,13 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
 
   const renderOpened = () => {
     if (!opened) return null;
-    const period = opened.column ?? range;
-    const isVisible = (booking: TResourceBooking) => countBookedDays(booking, period.from, period.to) > 0;
+    const shownRange = opened.column ?? range;
+    const isVisible = (booking: TResourceBooking) =>
+      countBookedDays(booking, shownRange.from, shownRange.to, calendar) > 0;
     const shared = {
-      description: opened.column ? format.shortRange(opened.column) : format.range(range),
+      description: opened.column
+        ? [format.shortRange(opened.column), ...getDayNames(opened.column)].join(" · ")
+        : format.range(range),
       getProject: (id: string) => {
         const { name, color } = getProject(id);
         return { name, dot: color.dot };
@@ -166,12 +249,22 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
         {!opened.column && (
           <ProjectShares workspaceSlug={workspaceSlug} member={member} range={range} getProject={getProject} />
         )}
+        <PersonAbsences
+          workspaceSlug={workspaceSlug}
+          memberId={member.member_id}
+          range={shownRange}
+          editableProjectIds={editableProjects.map(({ id }) => id)}
+          onOpen={(absence) => {
+            setOpened(null);
+            setOpenedAbsence({ memberId: member.member_id, absence, range: opened.column });
+          }}
+        />
       </BookingsDialog>
     );
   };
 
   const renderContent = () => {
-    if (!data)
+    if (!data || !calendar)
       return error ? (
         <PlanningLoadError error={error} onRetry={() => void mutate()} />
       ) : (
@@ -183,10 +276,16 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
       );
 
     return (
-      <div className="min-h-0 flex-1 overflow-auto">
+      // while other dates load, the numbers are still those of the last ones
+      <div
+        className={cn("min-h-0 flex-1 overflow-auto transition-opacity", { "opacity-60": isLoading })}
+        aria-busy={isLoading}
+      >
         <OverviewTable
           scale={scale}
           columns={columns}
+          calendar={calendar}
+          getDayNames={getDayNames}
           today={today}
           people={shownPeople}
           openPositions={openPositions}
@@ -206,12 +305,12 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
   };
 
   return (
-    <div className="flex size-full flex-col overflow-hidden bg-surface-1">
+    <PrintArea title={title} period={period} filters={filters}>
       <PlanningToolbar
         scales={SCALES}
         scale={scale}
         onScaleChange={setScale}
-        label={scale === "month" ? format.month(range.from) : format.range(range)}
+        label={period}
         onMove={(direction) => setAnchor(shiftOverview(scale, anchor, direction))}
         onToday={() => setAnchor(today)}
       >
@@ -222,6 +321,14 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
           options={statusOptions}
           value={status}
           onValueChange={(value) => setStatus(value ?? ALL)}
+        />
+        <SelectField<(typeof ORDERS)[number]>
+          aria-label={t("common.sort.label")}
+          size="md"
+          width="fit"
+          options={ORDERS.map((value) => ({ value, label: t(`planning.overview.order_${value}`) }))}
+          value={order}
+          onValueChange={(value) => setOrder(value ?? "name")}
         />
         <div className="max-w-56 min-w-0">
           <ComboboxField<string, { id: string; name: string }>
@@ -237,6 +344,11 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
             empty={t("common.search.no_matching_results")}
           />
         </div>
+        <ExportActions
+          fileName={getCsvFileName(title, range.from, range.to)}
+          getRows={getRows}
+          isDisabled={!data || isLoading}
+        />
         {editableProjects.length > 0 && (
           <Button
             variant="primary"
@@ -262,6 +374,9 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
           onClose={() => setTarget(null)}
         />
       )}
-    </div>
+      {openedAbsence && (
+        <AbsenceDialog {...openedAbsence} workspaceSlug={workspaceSlug} onClose={() => setOpenedAbsence(null)} />
+      )}
+    </PrintArea>
   );
 });

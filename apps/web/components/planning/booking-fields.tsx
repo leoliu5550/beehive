@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 // plane imports
+import { CheckboxField } from "@makeplane/propel/components/checkbox-field";
 import { ComboboxField } from "@makeplane/propel/components/combobox-field";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { TextAreaField } from "@makeplane/propel/components/text-area-field";
@@ -15,9 +16,8 @@ import { useTranslation } from "@plane/i18n";
 import type { TBookingProblem } from "@plane/services";
 import { ISO_WEEKDAYS, MAX_BOOKING_COUNT, MAX_BOOKING_DAYS, toLocalDate, toPlainDate } from "@plane/services";
 import type { TPlanningProject } from "@plane/types";
+import { EStartOfTheWeek } from "@plane/types";
 import { cn } from "@plane/utils";
-// hooks
-import { useUserProfile } from "@/hooks/store/user";
 // local imports
 import type { TBookingForm } from "./use-booking-form";
 import { usePlanningFormat } from "./use-planning-format";
@@ -48,11 +48,9 @@ type Props = {
 /** What is planned, and when. */
 export const BookingFields = observer(function BookingFields(props: Props) {
   const { form, projects } = props;
-  const { draft, update, booking } = form;
+  const { draft, update, booking, skipped } = form;
   // plane hooks
   const { t } = useTranslation();
-  // store hooks
-  const { data: userProfile } = useUserProfile();
   // hooks
   const format = usePlanningFormat();
 
@@ -114,7 +112,7 @@ export const BookingFields = observer(function BookingFields(props: Props) {
           formatLabel={({ from, to }) =>
             from && to ? format.range({ from: toPlainDate(from), to: toPlainDate(to) }) : ""
           }
-          weekStartsOn={userProfile?.start_of_the_week}
+          weekStartsOn={EStartOfTheWeek.MONDAY}
         />
         <Problem>{getProblem("range_missing") ?? getProblem("range_too_long")}</Problem>
       </div>
@@ -147,6 +145,17 @@ export const BookingFields = observer(function BookingFields(props: Props) {
           })}
         </div>
         <Problem>{getProblem("weekdays_missing") ?? getProblem("weekdays_outside_range")}</Problem>
+        {/* when no day is left, there is a question about it instead */}
+        {skipped && form.obstacle?.type !== "days_off" && (
+          <div aria-live="polite" className="flex flex-col text-body-xs-regular text-secondary">
+            {skipped.daysOff.length > 0 && (
+              <p>{t("planning.form.skipped_days", { days: format.list(format.namedDays(skipped.daysOff)) })}</p>
+            )}
+            {skipped.weekdays.length > 0 && (
+              <p>{t("planning.form.skipped_weekdays", { weekdays: format.weekdays(skipped.weekdays) })}</p>
+            )}
+          </div>
+        )}
       </fieldset>
       <div className="grid grid-cols-2 items-start gap-4">
         <InputField
@@ -181,6 +190,15 @@ export const BookingFields = observer(function BookingFields(props: Props) {
           />
         )}
       </div>
+      <CheckboxField
+        size="lg"
+        name="booking-overtime"
+        label={t("planning.overtime")}
+        description={t("planning.form.overtime_description")}
+        checked={draft.isOvertime}
+        onCheckedChange={(isOvertime) => update({ isOvertime })}
+        disabled={form.isSubmitting}
+      />
       <TextAreaField
         size="lg"
         name="booking-note"

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+export * from "./absence";
 export * from "./activity";
 export * from "./ai";
 export * from "./analytics";
@@ -55,6 +56,7 @@ export * from "./view-props";
 export * from "./views";
 export * from "./waitlist";
 export * from "./webhook";
+export * from "./work-calendar";
 export * from "./workspace";
 export * from "./workspace-draft-issues/base";
 export * from "./workspace-notifications";

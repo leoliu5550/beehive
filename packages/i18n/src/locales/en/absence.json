@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Away",
+    "add": "Add time away",
+    "edit": "Change time away",
+    "first_day": "First day",
+    "last_day": "Last day",
+    "time": "Time",
+    "kinds": {
+      "whole_day": "All day",
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "custom": "Custom times"
+    },
+    "start_time": "From",
+    "end_time": "Until",
+    "each_day": "The times apply to each of these days.",
+    "hours": "{hours} working hours",
+    "no_hours": "There are no working hours in this time.",
+    "privacy": "Others only see “Away”.",
+    "problems": {
+      "range_missing": "Choose a first day and a last day.",
+      "range_too_long": "Enter at most {days} days at a time.",
+      "time_invalid": "The end must be after the start."
+    },
+    "saved": "Time away saved",
+    "save_error": "The time away could not be saved",
+    "deleted": "Time away deleted",
+    "delete_error": "The time away could not be deleted",
+    "delete_title": "Delete this time away?",
+    "delete_description": "The person then counts as available again.",
+    "collisions": {
+      "title": "Saved, but work is planned for this time",
+      "description": "The planned hours stay as they are. Talk to the project lead if they have to move."
+    },
+    "load_error": "The time away could not be loaded.",
+    "empty": "No time away is entered."
+  }
+}

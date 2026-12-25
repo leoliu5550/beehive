@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Werkdagen en feestdagen",
+    "description": "Ze bepalen welke dagen meetellen in de planning en hoeveel uren mensen hebben.",
+    "load_error": "De werkdagen konden niet worden geladen.",
+    "working_time": {
+      "title": "Werktijden",
+      "description": "Wat in een gewone week geldt.",
+      "weekdays": "Werkdagen",
+      "start": "Begin",
+      "end": "Einde",
+      "lunch": "Lunchpauze",
+      "lunch_start": "Lunch van",
+      "lunch_end": "Lunch tot",
+      "daily_hours": "{hours} werkuren per dag",
+      "saved": "Werktijden opgeslagen",
+      "save_error": "De werktijden konden niet worden opgeslagen"
+    },
+    "problems": {
+      "weekdays_missing": "Kies minstens één werkdag.",
+      "end_before_start": "Het einde moet na het begin liggen.",
+      "lunch_invalid": "De lunch moet binnen de werktijden vallen en na het begin eindigen.",
+      "no_hours": "Naast de lunch blijven er geen werkuren over."
+    },
+    "kinds": {
+      "off": "Feestdag",
+      "working": "Werkdag"
+    },
+    "days": {
+      "title": "Feestdagen en extra werkdagen",
+      "description": "Ze gaan voor op de wekelijkse werkdagen.",
+      "add": "Dag toevoegen",
+      "previous_year": "Vorig jaar",
+      "next_year": "Volgend jaar",
+      "empty": "Er zijn geen dagen ingevoerd voor dit jaar.",
+      "kind": "Soort",
+      "off_description": "Niemand werkt op deze dag. Geplande uren slaan deze dag over.",
+      "working_description": "Op deze dag wordt gewerkt hoewel het een vrije dag zou zijn, bijvoorbeeld een zaterdag.",
+      "replaces": "Dit vervangt \"{name}\", dat al voor deze datum is ingevoerd.",
+      "saved": "Dag opgeslagen",
+      "save_error": "De dag kon niet worden opgeslagen",
+      "deleted": "Dag verwijderd",
+      "delete_error": "De dag kon niet worden verwijderd",
+      "delete_title": "{day} verwijderen?",
+      "delete_description": "Voor deze datum gelden dan weer de wekelijkse werkdagen."
+    },
+    "import": {
+      "title": "Bestand importeren",
+      "description": "U ziet wat er zou veranderen voordat er iets wordt opgeslagen.",
+      "choose": "Bestand kiezen",
+      "choose_other": "Ander bestand kiezen",
+      "error": "Het bestand kon niet worden geïmporteerd",
+      "problems": {
+        "type": "Kies een .ics- of .csv-bestand.",
+        "size": "Het bestand is groter dan 1 MB.",
+        "unreadable": "Het bestand kon niet worden gelezen. Vergelijk het met de geschikte bestanden hieronder."
+      },
+      "nothing_new": "Niets om op te slaan: het bestand bevat geen nieuwe of gewijzigde dagen.",
+      "ready": "Nieuwe of gewijzigde dagen: {count}",
+      "confirm": "Dagen opslaan",
+      "saved": "Dagen geïmporteerd",
+      "new": "Nieuw",
+      "changed": "Gewijzigd",
+      "same": "Al ingevoerd",
+      "skipped": "Overgeslagen",
+      "line": "Regel {line}",
+      "reasons": {
+        "repeating": "Terugkerende afspraken worden niet ondersteund.",
+        "not_all_day": "Alleen afspraken voor de hele dag worden geïmporteerd.",
+        "bad_date": "De datum kon niet worden gelezen.",
+        "bad_kind": "Het soort dag kon niet worden gelezen."
+      },
+      "help": {
+        "title": "Geschikte bestanden",
+        "ics": "Agendabestanden (.ics) met afspraken voor de hele dag, zoals feestdagenkalenders van het internet. Een afspraak met 補班 of 補行上班 in de naam telt als werkdag, elke andere als feestdag.",
+        "csv": "Tabellen (.csv) met de kolommen date, name en kind. De kolom kind bevat off (feestdag) of working (werkdag); ontbreekt die, dan geldt off.",
+        "taiwan": "De kantoorkalender die de regering van Taiwan als .csv-bestand publiceert, zonder wijzigingen.",
+        "limits": "Maximaal 1 MB en 2.000 dagen per bestand."
+      }
+    }
+  }
+}

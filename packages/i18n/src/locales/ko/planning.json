@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours}시간",
     "hours_per_day": "하루 {hours}시간",
+    "overtime": "초과 근무",
+    "ordinary": "일반 근무 시간",
+    "day_off": "휴무",
     "this_project": "이 프로젝트",
     "managed_by": "{project}(PM: {managers})",
     "scale": {
       "label": "시간 단위",
       "day": "일",
       "week": "주",
-      "month": "월"
+      "month": "월",
+      "four_weeks": "4주",
+      "eight_weeks": "8주"
     },
     "previous": "이전",
     "next": "다음",
@@ -39,7 +44,13 @@
       "more": "{count}개 더",
       "shares": "프로젝트별 비율",
       "work_items": "작업 항목 보기",
-      "scope_joined": "리더 또는 시스템 엔지니어로 있는 프로젝트의 사람들이 표시됩니다. 다른 프로젝트는 이름과 시간만 표시됩니다."
+      "scope_joined": "리더 또는 시스템 엔지니어로 있는 프로젝트의 사람들이 표시됩니다. 다른 프로젝트는 이름과 시간만 표시됩니다.",
+      "none": "부재 또는 휴무",
+      "order_name": "이름순",
+      "order_most_free": "여유 시간 많은 순",
+      "hours_left": "{hours}시간 남음",
+      "hours_over": "{hours}시간 초과",
+      "week_from": "{date}"
     },
     "projects": {
       "load_error": "프로젝트 개요를 불러올 수 없습니다.",
@@ -64,6 +75,15 @@
       "items_load_error": "작업 항목을 불러올 수 없습니다.",
       "no_items": "현재 해당하는 작업 항목이 없습니다.",
       "no_due_date": "마감일 없음"
+    },
+    "export": {
+      "csv": "CSV 내보내기",
+      "print": "인쇄",
+      "planned": "계획된 시간",
+      "available": "가용 시간",
+      "left": "남은 시간",
+      "total": "전체 작업 항목",
+      "week_open_hours": "이번 주 미배정 시간"
     },
     "form": {
       "edit_title": "계획된 시간 편집",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} 님의 시간이 부족합니다",
       "conflict_description": "{count, plural, other {#일의 시간이 부족합니다}}. 다른 날짜, 더 적은 시간 또는 다른 사람을 선택하세요.",
       "conflict_admin": "일일 한도를 초과하여 계획할 수도 있습니다.",
-      "conflict_day": "{day}: {projects}에서 {taken}시간 사용 중, {free}시간 남음",
       "conflict_limit": "{day}: {requested}시간 필요, {free}시간 남음",
-      "more_days": "{count, plural, other {#일 더}}"
+      "more_days": "{count, plural, other {#일 더}}",
+      "absence_title": "{name} 님은 부재 중입니다",
+      "absence_description": "부재 중이 아니라면 시간이 충분합니다. 그래도 계획할 수 있습니다.",
+      "days_off_title": "해당 날짜는 휴무일입니다. 초과 근무로 계산하시겠습니까?",
+      "count_as_overtime": "초과 근무로 계산",
+      "overtime_description": "근무 시간 외의 시간이며 휴무일에도 적용됩니다. 가용 시간은 줄어들지 않습니다.",
+      "skipped_days": "휴무일이라 제외됨: {days}",
+      "skipped_weekdays": "근무일이 아니라 제외됨: {weekdays}. 포함하려면 초과 근무를 선택하세요.",
+      "too_many_hours": "하루 합계가 24시간을 초과합니다.",
+      "changes": "변경 내용",
+      "empty_value": "없음",
+      "note_changed": "메모 변경됨"
     },
     "problems": {
       "project_missing": "프로젝트를 선택하세요.",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "계획된 시간을 삭제하시겠습니까?",
-      "description": "해당 시간이 다시 비게 됩니다. 이 작업은 취소할 수 없습니다.",
+      "description": "해당 시간이 다시 비게 됩니다.",
       "loading": "삭제 중"
+    },
+    "undo": {
+      "action": "실행 취소",
+      "done": "실행이 취소되었습니다",
+      "partly": "{total}건 중 {count}건을 취소할 수 없습니다",
+      "failed": "실행을 취소할 수 없습니다",
+      "no_time": "이 시간에 이미 다른 계획이 있습니다.",
+      "days_off": "해당 날짜는 이제 모두 휴무일입니다.",
+      "not_member": "이 사람은 더 이상 이 프로젝트의 멤버가 아닙니다.",
+      "not_allowed": "이 프로젝트의 계획을 변경할 권한이 더 이상 없습니다.",
+      "gone": "계획이 더 이상 존재하지 않거나 취소할 수 있는 시간이 지났습니다."
     },
     "toast": {
       "saved": "계획된 시간이 저장되었습니다",
@@ -117,6 +158,7 @@
       "deleted": "계획된 시간이 삭제되었습니다",
       "delete_error": "계획된 시간을 삭제할 수 없습니다"
     },
-    "other_project": "이 프로젝트에 참여하고 있지 않으므로 시간만 표시됩니다."
+    "other_project": "이 프로젝트에 참여하고 있지 않으므로 시간만 표시됩니다.",
+    "labelled": "{label}: {text}"
   }
 }

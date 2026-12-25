@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "근무일 및 휴일",
+    "description": "계획에 포함되는 날짜와 각 사람의 시간을 결정합니다.",
+    "load_error": "근무일을 불러올 수 없습니다.",
+    "working_time": {
+      "title": "근무 시간",
+      "description": "일반적인 주에 적용됩니다.",
+      "weekdays": "근무일",
+      "start": "시작",
+      "end": "종료",
+      "lunch": "점심시간",
+      "lunch_start": "점심 시작",
+      "lunch_end": "점심 종료",
+      "daily_hours": "하루 근무 시간 {hours}시간",
+      "saved": "근무 시간이 저장되었습니다",
+      "save_error": "근무 시간을 저장할 수 없습니다"
+    },
+    "problems": {
+      "weekdays_missing": "근무일을 하나 이상 선택하세요.",
+      "end_before_start": "종료 시간은 시작 시간보다 늦어야 합니다.",
+      "lunch_invalid": "점심시간은 근무 시간 안에 있어야 하며 종료가 시작보다 늦어야 합니다.",
+      "no_hours": "점심시간을 제외하면 남는 근무 시간이 없습니다."
+    },
+    "kinds": {
+      "off": "휴일",
+      "working": "근무일"
+    },
+    "days": {
+      "title": "휴일 및 추가 근무일",
+      "description": "매주 근무일보다 우선합니다.",
+      "add": "날짜 추가",
+      "previous_year": "이전 연도",
+      "next_year": "다음 연도",
+      "empty": "이 연도에 등록된 날짜가 없습니다.",
+      "kind": "유형",
+      "off_description": "이 날은 근무하지 않으며 계획된 시간에서 제외됩니다.",
+      "working_description": "원래 쉬는 날이지만 근무하는 날입니다(예: 토요일).",
+      "replaces": "이 날짜에 이미 등록된 \"{name}\" 항목을 대체합니다.",
+      "saved": "날짜가 저장되었습니다",
+      "save_error": "날짜를 저장할 수 없습니다",
+      "deleted": "날짜가 삭제되었습니다",
+      "delete_error": "날짜를 삭제할 수 없습니다",
+      "delete_title": "{day} 항목을 삭제하시겠습니까?",
+      "delete_description": "삭제하면 이 날짜에 다시 매주 근무일이 적용됩니다."
+    },
+    "import": {
+      "title": "파일 가져오기",
+      "description": "저장하기 전에 변경될 내용을 확인할 수 있습니다.",
+      "choose": "파일 선택",
+      "choose_other": "다른 파일 선택",
+      "error": "파일을 가져올 수 없습니다",
+      "problems": {
+        "type": ".ics 또는 .csv 파일을 선택하세요.",
+        "size": "파일이 1 MB보다 큽니다.",
+        "unreadable": "파일을 읽을 수 없습니다. 아래의 사용할 수 있는 파일을 확인하세요."
+      },
+      "nothing_new": "저장할 내용이 없습니다. 파일에 새 날짜나 변경된 날짜가 없습니다.",
+      "ready": "새 날짜 또는 변경된 날짜: {count}",
+      "confirm": "날짜 저장",
+      "saved": "날짜를 가져왔습니다",
+      "new": "신규",
+      "changed": "변경됨",
+      "same": "이미 등록됨",
+      "skipped": "건너뜀",
+      "line": "{line}행",
+      "reasons": {
+        "repeating": "반복 일정은 지원되지 않습니다.",
+        "not_all_day": "종일 일정만 가져옵니다.",
+        "bad_date": "날짜를 읽을 수 없습니다.",
+        "bad_kind": "유형을 읽을 수 없습니다."
+      },
+      "help": {
+        "title": "사용할 수 있는 파일",
+        "ics": "웹의 공휴일 캘린더처럼 종일 일정이 있는 캘린더 파일(.ics). 이름에 補班 또는 補行上班이 포함된 일정은 근무일로, 나머지는 휴일로 처리됩니다.",
+        "csv": "date, name, kind 열이 있는 표(.csv). kind에는 off(휴일) 또는 working(근무일)을 입력하며, 없으면 휴일로 처리됩니다.",
+        "taiwan": "대만 정부가 공개하는 관공서 달력 .csv 파일. 수정하지 않고 그대로 사용할 수 있습니다.",
+        "limits": "파일당 최대 1 MB, 2,000일입니다."
+      }
+    }
+  }
+}

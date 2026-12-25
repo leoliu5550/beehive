@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "工作日与假日",
+    "description": "决定人力排期计算哪些日子，以及每个人有多少工时。",
+    "load_error": "无法加载工作日与假日。",
+    "working_time": {
+      "title": "工作时间",
+      "description": "一般每周适用的时间。",
+      "weekdays": "每周工作日",
+      "start": "上班时间",
+      "end": "下班时间",
+      "lunch": "午休",
+      "lunch_start": "午休开始",
+      "lunch_end": "午休结束",
+      "daily_hours": "每天 {hours} 个工作小时",
+      "saved": "已保存工作时间",
+      "save_error": "无法保存工作时间"
+    },
+    "problems": {
+      "weekdays_missing": "请至少选择一个工作日。",
+      "end_before_start": "下班时间必须晚于上班时间。",
+      "lunch_invalid": "午休必须在工作时间内，且结束时间晚于开始时间。",
+      "no_hours": "扣除午休后没有剩余的工作时间。"
+    },
+    "kinds": {
+      "off": "假日",
+      "working": "调休上班日"
+    },
+    "days": {
+      "title": "节假日与调休上班日",
+      "description": "优先于每周工作日。",
+      "add": "添加日期",
+      "previous_year": "上一年",
+      "next_year": "下一年",
+      "empty": "这一年还没有登记任何日期。",
+      "kind": "类型",
+      "off_description": "当天不上班，安排的工时会跳过这一天。",
+      "working_description": "原本休息但需要上班的日子，例如调休的星期六。",
+      "replaces": "这一天已登记“{name}”，保存后将替换原有内容。",
+      "saved": "已保存日期",
+      "save_error": "无法保存日期",
+      "deleted": "已删除日期",
+      "delete_error": "无法删除日期",
+      "delete_title": "要删除 {day} 吗？",
+      "delete_description": "删除后，这一天将恢复按每周工作日计算。"
+    },
+    "import": {
+      "title": "导入文件",
+      "description": "保存前会先显示将要更改的内容。",
+      "choose": "选择文件",
+      "choose_other": "选择其他文件",
+      "error": "无法导入文件",
+      "problems": {
+        "type": "请选择 .ics 或 .csv 文件。",
+        "size": "文件超过 1 MB。",
+        "unreadable": "无法读取文件，请参考下方可用的文件。"
+      },
+      "nothing_new": "没有需要保存的内容：文件中没有新增或更改的日期。",
+      "ready": "新增或更改的日期：{count}",
+      "confirm": "保存日期",
+      "saved": "已导入日期",
+      "new": "新增",
+      "changed": "更改",
+      "same": "已登记",
+      "skipped": "已跳过",
+      "line": "第 {line} 行",
+      "reasons": {
+        "repeating": "不支持重复的活动。",
+        "not_all_day": "仅导入全天活动。",
+        "bad_date": "无法识别日期。",
+        "bad_kind": "无法识别类型。"
+      },
+      "help": {
+        "title": "可用的文件",
+        "ics": "日历文件（.ics）中的全天活动，例如网上的节假日日历。名称含“補班”或“補行上班”的活动视为调休上班日，其余视为假日。",
+        "csv": "表格（.csv），列为 date、name、kind。kind 填 off（假日）或 working（上班日），未填视为假日。",
+        "taiwan": "台湾地区政府公布的办公日历表 .csv 文件，无需修改即可导入。",
+        "limits": "每个文件最多 1 MB、2,000 天。"
+      }
+    }
+  }
+}

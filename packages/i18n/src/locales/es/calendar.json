@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Días laborables y festivos",
+    "description": "Determinan qué días cuentan en la planificación y cuántas horas tiene cada persona.",
+    "load_error": "No se pudieron cargar los días laborables.",
+    "working_time": {
+      "title": "Horario laboral",
+      "description": "Lo que se aplica en una semana normal.",
+      "weekdays": "Días laborables",
+      "start": "Inicio",
+      "end": "Fin",
+      "lunch": "Pausa para comer",
+      "lunch_start": "Comida desde",
+      "lunch_end": "Comida hasta",
+      "daily_hours": "{hours} horas laborables al día",
+      "saved": "Horario laboral guardado",
+      "save_error": "No se pudo guardar el horario laboral"
+    },
+    "problems": {
+      "weekdays_missing": "Elija al menos un día laborable.",
+      "end_before_start": "El final debe ser posterior al inicio.",
+      "lunch_invalid": "La pausa para comer debe estar dentro del horario laboral y terminar después de empezar.",
+      "no_hours": "No quedan horas laborables aparte de la comida."
+    },
+    "kinds": {
+      "off": "Festivo",
+      "working": "Día laborable"
+    },
+    "days": {
+      "title": "Festivos y días laborables adicionales",
+      "description": "Tienen prioridad sobre los días laborables semanales.",
+      "add": "Añadir día",
+      "previous_year": "Año anterior",
+      "next_year": "Año siguiente",
+      "empty": "No hay días registrados para este año.",
+      "kind": "Tipo",
+      "off_description": "Nadie trabaja este día. Las horas planificadas lo omiten.",
+      "working_description": "Este día se trabaja aunque sería libre, por ejemplo un sábado.",
+      "replaces": "Esto sustituye a «{name}», ya registrado para esta fecha.",
+      "saved": "Día guardado",
+      "save_error": "No se pudo guardar el día",
+      "deleted": "Día eliminado",
+      "delete_error": "No se pudo eliminar el día",
+      "delete_title": "¿Eliminar {day}?",
+      "delete_description": "A esta fecha se le volverán a aplicar los días laborables semanales."
+    },
+    "import": {
+      "title": "Importar archivo",
+      "description": "Verá qué cambiaría antes de guardar nada.",
+      "choose": "Elegir archivo",
+      "choose_other": "Elegir otro archivo",
+      "error": "No se pudo importar el archivo",
+      "problems": {
+        "type": "Elija un archivo .ics o .csv.",
+        "size": "El archivo supera 1 MB.",
+        "unreadable": "No se pudo leer el archivo. Compárelo con los archivos indicados abajo."
+      },
+      "nothing_new": "Nada que guardar: el archivo no tiene días nuevos ni modificados.",
+      "ready": "Días nuevos o modificados: {count}",
+      "confirm": "Guardar días",
+      "saved": "Días importados",
+      "new": "Nuevos",
+      "changed": "Modificados",
+      "same": "Ya registrados",
+      "skipped": "Omitidos",
+      "line": "Línea {line}",
+      "reasons": {
+        "repeating": "No se admiten eventos periódicos.",
+        "not_all_day": "Solo se importan eventos de todo el día.",
+        "bad_date": "No se pudo leer la fecha.",
+        "bad_kind": "No se pudo leer el tipo de día."
+      },
+      "help": {
+        "title": "Archivos que funcionan",
+        "ics": "Archivos de calendario (.ics) con eventos de todo el día, como los calendarios de festivos de internet. Un evento cuyo nombre contiene 補班 o 補行上班 cuenta como día laborable; los demás, como festivos.",
+        "csv": "Tablas (.csv) con las columnas date, name y kind. La columna kind contiene off (festivo) o working (laborable); si falta, se usa off.",
+        "taiwan": "El calendario administrativo que el Gobierno de Taiwán publica como archivo .csv, sin cambios.",
+        "limits": "Como máximo 1 MB y 2.000 días por archivo."
+      }
+    }
+  }
+}

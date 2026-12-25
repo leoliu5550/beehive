@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "부재",
+    "add": "부재 등록",
+    "edit": "부재 변경",
+    "first_day": "시작일",
+    "last_day": "종료일",
+    "time": "시간",
+    "kinds": {
+      "whole_day": "종일",
+      "morning": "오전",
+      "afternoon": "오후",
+      "custom": "시간 직접 지정"
+    },
+    "start_time": "시작",
+    "end_time": "종료",
+    "each_day": "이 시간은 각 날짜에 적용됩니다.",
+    "hours": "근무 시간 {hours}시간",
+    "no_hours": "이 기간에는 근무 시간이 없습니다.",
+    "privacy": "다른 사람에게는 \"부재\"로만 표시됩니다.",
+    "problems": {
+      "range_missing": "시작일과 종료일을 선택하세요.",
+      "range_too_long": "한 번에 최대 {days}일까지 등록할 수 있습니다.",
+      "time_invalid": "종료 시간은 시작 시간보다 늦어야 합니다."
+    },
+    "saved": "부재가 저장되었습니다",
+    "save_error": "부재를 저장할 수 없습니다",
+    "deleted": "부재가 삭제되었습니다",
+    "delete_error": "부재를 삭제할 수 없습니다",
+    "delete_title": "이 부재를 삭제하시겠습니까?",
+    "delete_description": "삭제하면 이 시간에 다시 작업을 계획할 수 있습니다.",
+    "collisions": {
+      "title": "저장되었지만 이 기간에 계획된 작업이 있습니다",
+      "description": "계획된 시간은 그대로 유지됩니다. 조정이 필요하면 프로젝트 리더와 상의하세요."
+    },
+    "load_error": "부재를 불러올 수 없습니다.",
+    "empty": "등록된 부재가 없습니다."
+  }
+}

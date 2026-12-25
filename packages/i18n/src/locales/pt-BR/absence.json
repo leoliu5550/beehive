@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Ausente",
+    "add": "Adicionar ausência",
+    "edit": "Alterar ausência",
+    "first_day": "Primeiro dia",
+    "last_day": "Último dia",
+    "time": "Horário",
+    "kinds": {
+      "whole_day": "Dia inteiro",
+      "morning": "Manhã",
+      "afternoon": "Tarde",
+      "custom": "Horário personalizado"
+    },
+    "start_time": "Das",
+    "end_time": "Até",
+    "each_day": "O horário vale para cada um desses dias.",
+    "hours": "{hours} horas de trabalho",
+    "no_hours": "Não há horas de trabalho neste período.",
+    "privacy": "Os outros veem apenas \"Ausente\".",
+    "problems": {
+      "range_missing": "Escolha um primeiro e um último dia.",
+      "range_too_long": "Insira no máximo {days} dias por vez.",
+      "time_invalid": "O fim deve ser depois do início."
+    },
+    "saved": "Ausência salva",
+    "save_error": "Não foi possível salvar a ausência",
+    "deleted": "Ausência excluída",
+    "delete_error": "Não foi possível excluir a ausência",
+    "delete_title": "Excluir esta ausência?",
+    "delete_description": "A pessoa voltará a contar como disponível.",
+    "collisions": {
+      "title": "Salvo, mas há trabalho planejado neste período",
+      "description": "As horas planejadas não mudam. Fale com o líder do projeto se for preciso movê-las."
+    },
+    "load_error": "Não foi possível carregar as ausências.",
+    "empty": "Nenhuma ausência registrada."
+  }
+}

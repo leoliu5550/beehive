@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Abwesend",
+    "add": "Abwesenheit eintragen",
+    "edit": "Abwesenheit ändern",
+    "first_day": "Erster Tag",
+    "last_day": "Letzter Tag",
+    "time": "Zeit",
+    "kinds": {
+      "whole_day": "Ganztägig",
+      "morning": "Vormittag",
+      "afternoon": "Nachmittag",
+      "custom": "Eigene Zeiten"
+    },
+    "start_time": "Von",
+    "end_time": "Bis",
+    "each_day": "Die Zeiten gelten für jeden dieser Tage.",
+    "hours": "{hours} Arbeitsstunden",
+    "no_hours": "In dieser Zeit liegen keine Arbeitsstunden.",
+    "privacy": "Andere sehen nur „Abwesend“.",
+    "problems": {
+      "range_missing": "Wählen Sie einen ersten und einen letzten Tag.",
+      "range_too_long": "Tragen Sie höchstens {days} Tage auf einmal ein.",
+      "time_invalid": "Das Ende muss nach dem Beginn liegen."
+    },
+    "saved": "Abwesenheit gespeichert",
+    "save_error": "Die Abwesenheit konnte nicht gespeichert werden",
+    "deleted": "Abwesenheit gelöscht",
+    "delete_error": "Die Abwesenheit konnte nicht gelöscht werden",
+    "delete_title": "Diese Abwesenheit löschen?",
+    "delete_description": "Die Person gilt dann wieder als verfügbar.",
+    "collisions": {
+      "title": "Gespeichert, aber für diese Zeit ist Arbeit geplant",
+      "description": "Die geplanten Stunden bleiben unverändert. Sprechen Sie mit der Projektleitung, wenn sie verschoben werden müssen."
+    },
+    "load_error": "Die Abwesenheiten konnten nicht geladen werden.",
+    "empty": "Es ist keine Abwesenheit eingetragen."
+  }
+}

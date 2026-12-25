@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Afwezig",
+    "add": "Afwezigheid toevoegen",
+    "edit": "Afwezigheid wijzigen",
+    "first_day": "Eerste dag",
+    "last_day": "Laatste dag",
+    "time": "Tijd",
+    "kinds": {
+      "whole_day": "Hele dag",
+      "morning": "Ochtend",
+      "afternoon": "Middag",
+      "custom": "Eigen tijden"
+    },
+    "start_time": "Van",
+    "end_time": "Tot",
+    "each_day": "De tijden gelden voor elk van deze dagen.",
+    "hours": "{hours} werkuren",
+    "no_hours": "In deze periode zijn er geen werkuren.",
+    "privacy": "Anderen zien alleen \"Afwezig\".",
+    "problems": {
+      "range_missing": "Kies een eerste en een laatste dag.",
+      "range_too_long": "Voer maximaal {days} dagen tegelijk in.",
+      "time_invalid": "Het einde moet na het begin liggen."
+    },
+    "saved": "Afwezigheid opgeslagen",
+    "save_error": "De afwezigheid kon niet worden opgeslagen",
+    "deleted": "Afwezigheid verwijderd",
+    "delete_error": "De afwezigheid kon niet worden verwijderd",
+    "delete_title": "Deze afwezigheid verwijderen?",
+    "delete_description": "De persoon telt dan weer als beschikbaar.",
+    "collisions": {
+      "title": "Opgeslagen, maar er is werk gepland in deze periode",
+      "description": "De geplande uren blijven ongewijzigd. Overleg met de projectleider als ze moeten worden verplaatst."
+    },
+    "load_error": "De afwezigheid kon niet worden geladen.",
+    "empty": "Er is geen afwezigheid ingevoerd."
+  }
+}

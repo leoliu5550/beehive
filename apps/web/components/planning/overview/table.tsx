@@ -9,22 +9,29 @@ import { observer } from "mobx-react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import type { TLoad, TOverviewScale } from "@plane/services";
-import { countBookedDays, getIsoWeekday, hasMonthLabel, sumDays } from "@plane/services";
-import type { TPlainDate, TPlanningColumn, TPlanningMember, TPlanningProject, TResourceBooking } from "@plane/types";
+import { getDatesInRange, getLoad, hasMonthLabel, isHoursLeftScale, isWorkingDay } from "@plane/services";
+import type {
+  TPlainDate,
+  TPlanningCalendar,
+  TPlanningColumn,
+  TPlanningMember,
+  TPlanningProject,
+  TResourceBooking,
+} from "@plane/types";
 import { cn } from "@plane/utils";
 // local imports
 import { PlanningColumnLabel } from "../column-label";
 import { PersonName, usePersonName } from "../person-name";
-import type { TProjectColor } from "../project-colors";
 import { usePlanningFormat } from "../use-planning-format";
-import type { TCellItem } from "./cell";
 import { OverviewCell } from "./cell";
 import { LoadBadge } from "./load-badge";
+import type { TGetProject } from "./use-cell-texts";
+import { getOpenItems, getPersonItems, sumItems } from "./use-cell-texts";
 
-const NAME_WIDTH = 200;
 const LOAD_WIDTH = 136;
-const COLUMN_WIDTH = 104;
-const WEEKEND_WIDTH = 72;
+const DAY_OFF_WIDTH = 72;
+/** Eight weeks fit next to the sidebar on a screen of 1280 pixels. */
+const WIDTHS = { projects: { name: 200, column: 104 }, hoursLeft: { name: 168, column: 84 } };
 
 const ARROWS: Record<string, [rows: number, cells: number]> = {
   ArrowUp: [-1, 0],
@@ -54,11 +61,13 @@ export type TOverviewPerson = {
 type Props = {
   scale: TOverviewScale;
   columns: TPlanningColumn[];
+  calendar: TPlanningCalendar;
+  getDayNames: (column: TPlanningColumn) => string[];
   today: TPlainDate;
   people: TOverviewPerson[];
   /** Projects with open positions. */
   openPositions: { project: TPlanningProject; bookings: TResourceBooking[] }[];
-  getProject: (projectId: string) => { name: string; color: TProjectColor };
+  getProject: TGetProject;
   /** Without a column, for the whole period. */
   onOpenPerson: (memberId: string, column?: TPlanningColumn) => void;
   onOpenPositions: (projectId: string, column?: TPlanningColumn) => void;
@@ -66,7 +75,8 @@ type Props = {
 
 /** One row per person, one column per day or week. */
 export const OverviewTable = observer(function OverviewTable(props: Props) {
-  const { scale, columns, today, people, openPositions, getProject, onOpenPerson, onOpenPositions } = props;
+  const { scale, columns, calendar, getDayNames, today, people, openPositions, getProject } = props;
+  const { onOpenPerson, onOpenPositions } = props;
   // plane hooks
   const { t } = useTranslation();
   // hooks
@@ -74,36 +84,28 @@ export const OverviewTable = observer(function OverviewTable(props: Props) {
   const getPersonName = usePersonName();
   // derived values
   const range = { from: columns[0].from, to: columns[columns.length - 1].to };
-  const days = columns.map((column, index) => ({
-    column,
-    hasMonth: hasMonthLabel(column.from, index),
-    label: format.shortRange(column),
-    isToday: column.from <= today && today <= column.to,
-    isWeekend: scale === "week" && getIsoWeekday(column.from) > 5,
-  }));
+  const isHoursLeft = isHoursLeftScale(scale);
+  const widths = isHoursLeft ? WIDTHS.hoursLeft : WIDTHS.projects;
+  const days = columns.map((column, index) => {
+    const dayNames = getDayNames(column);
+    const isDayOff = getDatesInRange(column.from, column.to).every((date) => !isWorkingDay(calendar, date));
+    return {
+      column,
+      dayNames,
+      hasMonth: hasMonthLabel(column.from, index),
+      label: [format.shortRange(column), ...dayNames].join(", "),
+      isToday: column.from <= today && today <= column.to,
+      isDayOff,
+      // the name of a holiday needs its room
+      isNarrow: scale === "week" && isDayOff && dayNames.length === 0,
+    };
+  });
+  // eight weeks have no room for ranges, and a month only for those without a year
+  const isShort =
+    scale === "eight_weeks" ||
+    (scale === "month" && columns.some(({ from, to }) => from.slice(0, 4) !== to.slice(0, 4)));
   const minWidth =
-    NAME_WIDTH + LOAD_WIDTH + days.reduce((sum, { isWeekend }) => sum + (isWeekend ? WEEKEND_WIDTH : COLUMN_WIDTH), 0);
-
-  const getPersonItems = (member: TPlanningMember, column: TPlanningColumn): TCellItem[] =>
-    Object.entries(sumDays(member.days, column.from, column.to).by_project)
-      .map(([projectId, hours]) => {
-        const { name, color } = getProject(projectId);
-        return { key: projectId, label: name, hours, color };
-      })
-      .sort((a, b) => b.hours - a.hours);
-
-  const getOpenItems = (bookings: TResourceBooking[], column: TPlanningColumn): TCellItem[] =>
-    bookings
-      .map((booking) => ({
-        key: booking.id,
-        label: booking.title,
-        hours: countBookedDays(booking, column.from, column.to) * booking.hours_per_day,
-        color: getProject(booking.project_id).color,
-      }))
-      .filter((item) => item.hours > 0);
-
-  const getOpenHours = (bookings: TResourceBooking[]) =>
-    getOpenItems(bookings, range).reduce((sum, item) => sum + item.hours, 0);
+    widths.name + LOAD_WIDTH + days.reduce((sum, { isNarrow }) => sum + (isNarrow ? DAY_OFF_WIDTH : widths.column), 0);
 
   const nameClassName =
     "sticky left-0 z-10 border-r border-b border-subtle bg-surface-1 p-0 text-left align-top font-regular";
@@ -118,9 +120,9 @@ export const OverviewTable = observer(function OverviewTable(props: Props) {
       onKeyDown={handleArrowKeys}
     >
       <colgroup>
-        <col style={{ width: NAME_WIDTH }} />
-        {days.map(({ column, isWeekend }) => (
-          <col key={column.from} style={isWeekend ? { width: WEEKEND_WIDTH } : undefined} />
+        <col style={{ width: widths.name }} />
+        {days.map(({ column, isNarrow }) => (
+          <col key={column.from} style={isNarrow ? { width: DAY_OFF_WIDTH } : undefined} />
         ))}
         <col style={{ width: LOAD_WIDTH }} />
       </colgroup>
@@ -132,17 +134,26 @@ export const OverviewTable = observer(function OverviewTable(props: Props) {
           >
             {t("planning.person")}
           </th>
-          {days.map(({ column, label, hasMonth, isToday }) => (
+          {days.map(({ column, label, dayNames, hasMonth, isToday }) => (
             <th
               key={column.from}
               scope="col"
               title={label}
               aria-current={isToday ? "date" : undefined}
-              className={cn("sticky top-0 z-20 border-r border-b border-subtle bg-surface-1 px-1.5 py-2 text-left", {
-                "text-accent-primary": isToday,
-              })}
+              className={cn(
+                "sticky top-0 z-20 border-r border-b border-subtle bg-surface-1 px-1.5 py-2 text-left align-top",
+                {
+                  "text-accent-primary": isToday,
+                }
+              )}
             >
-              <PlanningColumnLabel column={column} label={label} hasMonth={hasMonth} />
+              <PlanningColumnLabel
+                column={column}
+                label={format.shortRange(column)}
+                hasMonth={hasMonth}
+                dayNames={dayNames}
+                isShort={isShort}
+              />
             </th>
           ))}
           <th
@@ -177,19 +188,22 @@ export const OverviewTable = observer(function OverviewTable(props: Props) {
                   <span className="truncate">{project.name}</span>
                 </button>
               </th>
-              {days.map(({ column, label, isToday, isWeekend }) => (
+              {days.map(({ column, label, isToday, isDayOff }) => (
                 <OverviewCell
                   key={column.from}
                   label={`${project.name}, ${label}`}
-                  items={getOpenItems(bookings, column)}
+                  items={getOpenItems(bookings, column, calendar, getProject)}
+                  isHoursLeft={isHoursLeft}
                   isOpenPosition
                   isToday={isToday}
-                  isWeekend={isWeekend}
+                  isDayOff={isDayOff}
                   onOpen={() => onOpenPositions(project.id, column)}
                 />
               ))}
               <td className={loadClassName}>
-                <span className="text-body-xs-regular text-secondary">{format.hours(getOpenHours(bookings))}</span>
+                <span className="text-body-xs-regular text-secondary">
+                  {format.planned(sumItems(getOpenItems(bookings, range, calendar, getProject)))}
+                </span>
               </td>
             </tr>
           ))}
@@ -214,14 +228,15 @@ export const OverviewTable = observer(function OverviewTable(props: Props) {
                 <PersonName memberId={member.member_id} />
               </button>
             </th>
-            {days.map(({ column, label, isToday, isWeekend }) => (
+            {days.map(({ column, label, isToday, isDayOff }) => (
               <OverviewCell
                 key={column.from}
                 label={`${getPersonName(member.member_id)}, ${label}`}
-                items={getPersonItems(member, column)}
-                isOverbooked={load.overbookedDates.some((date) => column.from <= date && date <= column.to)}
+                items={getPersonItems(member, column, getProject)}
+                load={getLoad(member, calendar, column.from, column.to)}
+                isHoursLeft={isHoursLeft}
                 isToday={isToday}
-                isWeekend={isWeekend}
+                isDayOff={isDayOff}
                 onOpen={() => onOpenPerson(member.member_id, column)}
               />
             ))}
@@ -234,6 +249,11 @@ export const OverviewTable = observer(function OverviewTable(props: Props) {
                     capacity: format.number(member.capacity_hours),
                   })}
                 </span>
+                {member.overtime_hours > 0 && (
+                  <span className="text-body-xs-regular text-secondary tabular-nums">
+                    {`+ ${format.overtime(member.overtime_hours)}`}
+                  </span>
+                )}
               </span>
             </td>
           </tr>

@@ -287,6 +287,10 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/directory/page.tsx"
           ),
           route(
+            ":workspaceSlug/settings/calendar",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/calendar/page.tsx"
+          ),
+          route(
             ":workspaceSlug/settings/exports",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/exports/page.tsx"
           ),

@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Absent",
+    "add": "Adăugați o absență",
+    "edit": "Modificați absența",
+    "first_day": "Prima zi",
+    "last_day": "Ultima zi",
+    "time": "Interval",
+    "kinds": {
+      "whole_day": "Toată ziua",
+      "morning": "Dimineața",
+      "afternoon": "După-amiaza",
+      "custom": "Ore personalizate"
+    },
+    "start_time": "De la",
+    "end_time": "Până la",
+    "each_day": "Orele se aplică fiecăreia dintre aceste zile.",
+    "hours": "Ore de lucru: {hours}",
+    "no_hours": "Nu există ore de lucru în acest interval.",
+    "privacy": "Ceilalți văd doar „Absent”.",
+    "problems": {
+      "range_missing": "Alegeți prima și ultima zi.",
+      "range_too_long": "Numărul maxim de zile introduse o dată: {days}.",
+      "time_invalid": "Sfârșitul trebuie să fie după început."
+    },
+    "saved": "Absența a fost salvată",
+    "save_error": "Absența nu a putut fi salvată",
+    "deleted": "Absența a fost ștearsă",
+    "delete_error": "Absența nu a putut fi ștearsă",
+    "delete_title": "Ștergeți această absență?",
+    "delete_description": "Persoana va fi considerată din nou disponibilă.",
+    "collisions": {
+      "title": "Salvat, dar în acest interval este planificată muncă",
+      "description": "Orele planificate rămân neschimbate. Discutați cu responsabilul proiectului dacă trebuie mutate."
+    },
+    "load_error": "Absențele nu au putut fi încărcate.",
+    "empty": "Nu este introdusă nicio absență."
+  }
+}

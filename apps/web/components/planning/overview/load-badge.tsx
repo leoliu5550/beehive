@@ -7,7 +7,13 @@
 // plane imports
 import { Badge } from "@makeplane/propel/components/badge";
 import { Icon } from "@makeplane/propel/components/icon";
-import { ClockOutline, TickCircleOutline, UserOutline, WarningTriangleOutline } from "@makeplane/propel/icons";
+import {
+  ClockOutline,
+  TickCircleOutline,
+  UserMinusOutline,
+  UserOutline,
+  WarningTriangleOutline,
+} from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TLoad } from "@plane/services";
 // local imports
@@ -17,7 +23,7 @@ type Props = {
   load: TLoad;
 };
 
-/** Whether a person is free, partly free, full or overbooked, as icon, text and color. */
+/** Whether a person is free, partly free, full, overbooked or away, as icon, text and color. */
 export function LoadBadge(props: Props) {
   const { load } = props;
   // plane hooks
@@ -51,6 +57,15 @@ export function LoadBadge(props: Props) {
           size="sm"
           startIcon={<Icon icon={ClockOutline} />}
           label={t("planning.overview.hours_free", { hours: format.number(load.freeHours) })}
+        />
+      );
+    case "none":
+      return (
+        <Badge
+          variant="neutral"
+          size="sm"
+          startIcon={<Icon icon={UserMinusOutline} />}
+          label={t(load.absentHours > 0 ? "absence.title" : "planning.day_off")}
         />
       );
     case "free":

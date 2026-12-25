@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Yok",
+    "add": "Yokluk ekle",
+    "edit": "Yokluğu değiştir",
+    "first_day": "İlk gün",
+    "last_day": "Son gün",
+    "time": "Zaman",
+    "kinds": {
+      "whole_day": "Tüm gün",
+      "morning": "Öğleden önce",
+      "afternoon": "Öğleden sonra",
+      "custom": "Özel saatler"
+    },
+    "start_time": "Başlangıç",
+    "end_time": "Bitiş",
+    "each_day": "Saatler bu günlerin her biri için geçerlidir.",
+    "hours": "{hours} çalışma saati",
+    "no_hours": "Bu sürede çalışma saati yok.",
+    "privacy": "Diğer kişiler yalnızca \"Yok\" ifadesini görür.",
+    "problems": {
+      "range_missing": "İlk ve son günü seçiniz.",
+      "range_too_long": "Bir seferde en fazla {days} gün giriniz.",
+      "time_invalid": "Bitiş, başlangıçtan sonra olmalıdır."
+    },
+    "saved": "Yokluk kaydedildi",
+    "save_error": "Yokluk kaydedilemedi",
+    "deleted": "Yokluk silindi",
+    "delete_error": "Yokluk silinemedi",
+    "delete_title": "Bu yokluk silinsin mi?",
+    "delete_description": "Kişi yeniden uygun sayılır.",
+    "collisions": {
+      "title": "Kaydedildi, ancak bu süre için iş planlanmış",
+      "description": "Planlanan saatler değişmez. Taşınmaları gerekiyorsa proje lideriyle görüşünüz."
+    },
+    "load_error": "Yokluklar yüklenemedi.",
+    "empty": "Girilmiş yokluk yok."
+  }
+}

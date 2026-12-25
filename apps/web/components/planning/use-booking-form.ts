@@ -13,30 +13,49 @@ import {
   getBookingProblems,
   getDefaultWeekdays,
   getScheduleProblems,
+  getSkippedDays,
+  isBookedOn,
+  isOnlyAbsence,
   isScheduleChanged,
+  isWithoutWorkingDay,
+  getDatesInRange,
 } from "@plane/services";
 import type {
+  TBookingConfirmation,
   TBookingConflictDay,
   TBookingSchedule,
   TIsoWeekday,
   TPlainDate,
+  TPlanningCalendar,
   TPlanningColumn,
   TResourceBooking,
+  TResourceBookingPayload,
 } from "@plane/types";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import useDebounce from "@/hooks/use-debounce";
 import {
   getBookingConflict,
+  getDaysOff,
   getPlanningErrorMessage,
+  isTooManyHours,
   planningService,
   useBookingAvailability,
   useRefreshPlanning,
 } from "@/hooks/use-planning";
+import { useWorkCalendar } from "@/hooks/use-work-calendar";
+// local imports
+import { useBookingUndo } from "./use-booking-undo";
 
 /** What the booking dialog is opened for. */
 export type TBookingTarget =
-  | { mode: "create"; projectId: string | null; memberId: string | null; range: TPlanningColumn }
+  | {
+      mode: "create";
+      projectId: string | null;
+      memberId: string | null;
+      range: TPlanningColumn;
+      calendar: TPlanningCalendar;
+    }
   /** `assign` only asks for the person. */
   | { mode: "edit" | "assign"; booking: TResourceBooking };
 
@@ -49,11 +68,21 @@ type TDraft = {
   weekdays: TIsoWeekday[];
   // as typed, so that a number can be incomplete in between
   hours: string;
+  isOvertime: boolean;
   note: string;
   count: string;
 };
 
-type TConflict = { conflicts: TBookingConflictDay[]; conflict_count: number };
+/** Why a booking cannot simply be saved, and what the user can agree to. */
+type TObstacle =
+  /** None of the days is worked. The booking can become overtime. */
+  | { type: "days_off"; daysOff: { date: TPlainDate; name: string }[] }
+  /** Too many hours, or too many only because the person is away, which everybody may accept. */
+  | { type: "limit" | "absence"; conflicts: TBookingConflictDay[]; conflict_count: number };
+
+export type TBookingAnswer = "overtime" | "absence" | "force";
+
+const MAX_DAYS_OFF = 31;
 
 const getInitialDraft = (target: TBookingTarget): TDraft => {
   if (target.mode === "create")
@@ -63,8 +92,10 @@ const getInitialDraft = (target: TBookingTarget): TDraft => {
       title: "",
       startDate: target.range.from,
       endDate: target.range.to,
-      weekdays: getDefaultWeekdays(target.range),
-      hours: "8",
+      weekdays: getDefaultWeekdays(target.range, target.calendar),
+      // a whole day, in the steps that can be planned
+      hours: String(Math.floor(target.calendar.daily_hours * 4) / 4),
+      isOvertime: false,
       note: "",
       count: "1",
     };
@@ -77,6 +108,7 @@ const getInitialDraft = (target: TBookingTarget): TDraft => {
     endDate: booking.end_date,
     weekdays: booking.weekdays,
     hours: String(booking.hours_per_day),
+    isOvertime: booking.is_overtime,
     note: booking.note,
     count: "1",
   };
@@ -96,7 +128,7 @@ export const useBookingForm = (params: Params) => {
   const booking = target.mode === "create" ? null : target.booking;
   // states
   const [draft, setDraft] = useState<TDraft>(() => getInitialDraft(target));
-  const [refused, setRefused] = useState<(TConflict & { key: string }) | null>(null);
+  const [refused, setRefused] = useState<{ key: string; obstacle: TObstacle } | null>(null);
   const [isAttempted, setIsAttempted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // plane hooks
@@ -105,6 +137,7 @@ export const useBookingForm = (params: Params) => {
   const { hasRight } = useUserPermissions();
   // hooks
   const refreshPlanning = useRefreshPlanning(workspaceSlug);
+  const announce = useBookingUndo(workspaceSlug);
   // derived values
   const schedule: TBookingSchedule = {
     start_date: draft.startDate,
@@ -112,84 +145,124 @@ export const useBookingForm = (params: Params) => {
     weekdays: draft.weekdays,
     hours_per_day: parseNumber(draft.hours),
   };
-  const payload = { ...schedule, member_id: draft.memberId, title: draft.title.trim(), note: draft.note.trim() };
+  const payload: TResourceBookingPayload = {
+    ...schedule,
+    is_overtime: draft.isOvertime,
+    member_id: draft.memberId,
+    title: draft.title.trim(),
+    note: draft.note.trim(),
+  };
   const problems = getBookingProblems({ ...payload, count: parseNumber(draft.count) });
   const isScheduleValid = getScheduleProblems(schedule).length === 0;
   const changes = booking ? getBookingChanges(booking, payload) : null;
   // a new title or note never takes more time, so it can be saved whatever else is planned
-  const isTimeChecked = draft.memberId !== null && (!changes || isScheduleChanged(changes));
+  const isTimeChecked = !changes || isScheduleChanged(changes);
 
   // who has time, asked for once the user stops typing
   const scheduleKey = JSON.stringify([draft.projectId, schedule]);
   const debouncedKey = useDebounce(scheduleKey, 300);
   const isSettled = scheduleKey === debouncedKey;
   const [askedProjectId, askedSchedule] = JSON.parse(debouncedKey) as [string | null, TBookingSchedule];
+  const isAskable = getScheduleProblems(askedSchedule).length === 0;
   const {
     data: people,
     error: peopleError,
     isLoading,
-  } = useBookingAvailability(
-    workspaceSlug,
-    askedProjectId,
-    getScheduleProblems(askedSchedule).length === 0 ? askedSchedule : null,
-    booking?.id
-  );
+  } = useBookingAvailability(workspaceSlug, askedProjectId, isAskable ? askedSchedule : null, booking?.id);
   const isChecking = isScheduleValid && Boolean(draft.projectId) && (!isSettled || isLoading);
   const isKnown = isSettled && !isLoading && people !== undefined;
   const selected = people?.find((person) => person.member_id === draft.memberId);
-  const refusedKey = `${scheduleKey}${draft.memberId}`;
+  const answerKey = `${scheduleKey}${draft.memberId}${draft.isOvertime}`;
 
-  const getConflict = (): TConflict | null => {
-    if (!isTimeChecked) return null;
-    if (refused?.key === refusedKey) return refused;
-    return isKnown && selected && !selected.is_available ? selected : null;
+  // which of the days are worked
+  const { data: loadedCalendar, isLoading: isCalendarLoading } = useWorkCalendar(
+    isAskable ? workspaceSlug : undefined,
+    { from: askedSchedule.start_date, to: askedSchedule.end_date }
+  );
+  const calendar = isSettled && isAskable && !isCalendarLoading ? loadedCalendar : undefined;
+
+  const getObstacle = (): TObstacle | null => {
+    if (!isTimeChecked || draft.isOvertime) return null;
+    if (refused?.key === answerKey) return refused.obstacle;
+    if (calendar && isWithoutWorkingDay(payload, calendar)) {
+      const names = new Map(calendar.days.map(({ date, name }) => [date, name]));
+      const dates = getDatesInRange(schedule.start_date, schedule.end_date).filter((date) =>
+        isBookedOn(schedule, date)
+      );
+      return {
+        type: "days_off",
+        daysOff: dates.slice(0, MAX_DAYS_OFF).map((date) => ({ date, name: names.get(date) ?? "" })),
+      };
+    }
+    if (draft.memberId === null || !isKnown || !selected || selected.is_available) return null;
+    const { conflicts, conflict_count } = selected;
+    return { type: isOnlyAbsence(conflicts) ? "absence" : "limit", conflicts, conflict_count };
   };
-  const conflict = getConflict();
+  const obstacle = getObstacle();
   /** Whether the list of people already explains the conflict, day by day. */
   const isConflictListed = isKnown && selected !== undefined && !selected.is_available;
   /** Not (or no longer) in the project, so nothing can be planned for the person there. */
-  const isStranger = isTimeChecked && isKnown && !selected;
+  const isStranger = draft.memberId !== null && isTimeChecked && isKnown && !selected;
   const isComplete = Boolean(draft.projectId) && problems.length === 0;
   const hasChanges = !changes || Object.keys(changes).length > 0;
 
   const update = (data: Partial<TDraft>) => setDraft((current) => ({ ...current, ...data }));
 
-  const save = async (force: boolean) => {
-    if (!draft.projectId) return;
+  /** Saves and tells what was done, in the words that taking it back needs. */
+  const save = async (values: TResourceBookingPayload, confirmation: TBookingConfirmation) => {
     if (booking) {
-      await planningService.updateBooking(workspaceSlug, booking.project_id, booking.id, {
-        ...changes,
-        ...(force && { force }),
-      });
+      const saved = getBookingChanges(booking, values);
+      await planningService.updateBooking(workspaceSlug, booking.project_id, booking.id, { ...saved, ...confirmation });
+      announce({ type: "changed", booking, changes: saved });
       return;
     }
-    await planningService.createBookings(workspaceSlug, draft.projectId, {
-      ...payload,
+    if (!draft.projectId) return;
+    const bookings = await planningService.createBookings(workspaceSlug, draft.projectId, {
+      ...values,
       ...(draft.memberId === null && { count: parseNumber(draft.count) }),
-      ...(force && { force }),
+      ...confirmation,
     });
+    announce({ type: "created", bookings });
   };
 
-  const submit = async (force = false) => {
+  /** Without an answer, nothing is saved that the user would have to agree to. */
+  const submit = async (answer?: TBookingAnswer) => {
     setIsAttempted(true);
-    if (!isComplete || !hasChanges || isStranger || isSubmitting || (conflict && !force)) return;
+    if (!isComplete || !hasChanges || isStranger || isSubmitting || (obstacle && !answer)) return;
+    // what was agreed to stays in the form, also when saving fails
+    if (answer === "overtime") update({ isOvertime: true });
     setIsSubmitting(true);
     try {
-      await save(force);
-      setToast({ type: "success", title: t("planning.toast.saved") });
+      await save(answer === "overtime" ? { ...payload, is_overtime: true } : payload, {
+        ...(answer === "force" && { force: true }),
+        // whoever books over the limit has also seen the days on which the person is away
+        ...((answer === "force" || answer === "absence") && { accept_absence: true }),
+      });
       void refreshPlanning();
       onClose();
     } catch (error) {
-      const found = getBookingConflict(error);
-      if (found) {
-        // somebody else was faster than the list of people
-        setRefused({ key: refusedKey, conflicts: found.conflicts, conflict_count: found.conflict_count });
+      const conflict = getBookingConflict(error);
+      const daysOff = getDaysOff(error);
+      if (conflict || daysOff) {
+        // somebody else was faster than the list of people, or changed the calendar
+        setRefused({
+          key: answerKey,
+          obstacle: conflict
+            ? {
+                type: conflict.code === "BOOKING_ABSENCE" ? "absence" : "limit",
+                conflicts: conflict.conflicts,
+                conflict_count: conflict.conflict_count,
+              }
+            : { type: "days_off", daysOff: daysOff ?? [] },
+        });
         void refreshPlanning();
       } else
         setToast({
           type: "error",
           title: t("planning.toast.save_error"),
-          message: getPlanningErrorMessage(error) ?? t("something_went_wrong_please_try_again"),
+          message: isTooManyHours(error)
+            ? t("planning.form.too_many_hours")
+            : (getPlanningErrorMessage(error) ?? t("something_went_wrong_please_try_again")),
         });
     } finally {
       setIsSubmitting(false);
@@ -201,6 +274,8 @@ export const useBookingForm = (params: Params) => {
     mode: target.mode,
     booking,
     draft,
+    payload,
+    changes,
     update,
     problems,
     /** Whether to point out what is missing, which would be rude before the first attempt to save. */
@@ -209,12 +284,17 @@ export const useBookingForm = (params: Params) => {
     people,
     peopleError,
     isChecking,
-    conflict,
+    calendar,
+    /** Days that the schedule seems to have, but that do not count. */
+    skipped: isScheduleValid && calendar ? getSkippedDays(payload, calendar) : null,
+    obstacle,
+    /** Whether the hours of the people matter: neither overtime nor days off take any of them. */
+    isTimeCompared: !draft.isOvertime && obstacle?.type !== "days_off",
     isConflictListed,
     isStranger,
     isSubmitting,
-    canSubmit: hasChanges && !conflict && !isStranger && !(target.mode === "assign" && draft.memberId === null),
-    canForce: Boolean(conflict) && hasRight(workspaceSlug, "bookings.manage"),
+    canSubmit: hasChanges && !obstacle && !isStranger && !(target.mode === "assign" && draft.memberId === null),
+    canForce: obstacle?.type === "limit" && hasRight(workspaceSlug, "bookings.manage"),
     submit,
   };
 };

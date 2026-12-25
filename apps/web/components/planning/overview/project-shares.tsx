@@ -30,7 +30,9 @@ export function ProjectShares(props: Props) {
   // hooks
   const format = usePlanningFormat();
   // derived values
-  const shares = getProjectShares(sumDays(member.days, range.from, range.to).by_project);
+  const sum = sumDays(member.days, range.from, range.to);
+  const shares = getProjectShares(sum.by_project);
+  const overtime = Object.entries(sum.overtime_by_project);
 
   return (
     <div className="flex flex-col items-start gap-4">
@@ -54,6 +56,22 @@ export function ProjectShares(props: Props) {
                 </li>
               );
             })}
+          </ul>
+        </div>
+      )}
+      {overtime.length > 0 && (
+        <div className="flex w-full flex-col gap-1">
+          <h3 className="text-body-xs-semibold text-secondary">{t("planning.overtime")}</h3>
+          <ul className="flex flex-col gap-1">
+            {overtime.map(([projectId, hours]) => (
+              <li
+                key={projectId}
+                className="flex items-baseline justify-between gap-3 text-body-sm-regular text-primary"
+              >
+                <span className="min-w-0 break-words">{getProject(projectId).name}</span>
+                <span className="shrink-0 tabular-nums">{format.hours(hours)}</span>
+              </li>
+            ))}
           </ul>
         </div>
       )}

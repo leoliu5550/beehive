@@ -23,7 +23,9 @@ import {
 import { useTranslation } from "@plane/i18n";
 import type { TPlanningProject } from "@plane/types";
 // local imports
+import { BookingChanges } from "./booking-changes";
 import { BookingFields } from "./booking-fields";
+import { ConflictDays } from "./conflict-days";
 import { DeleteBookingDialog } from "./delete-booking-dialog";
 import { BookingPeopleField } from "./people-field";
 import { usePersonName } from "./person-name";
@@ -31,49 +33,79 @@ import type { TBookingForm, TBookingTarget } from "./use-booking-form";
 import { useBookingForm } from "./use-booking-form";
 import { usePlanningFormat } from "./use-planning-format";
 
-const SHOWN_CONFLICTS = 5;
-
 const TITLES = {
   create: "planning.add",
   edit: "planning.form.edit_title",
   assign: "planning.assign",
 } as const;
 
-type ConflictProps = {
+/** What the user can agree to in order to save after all. */
+const QUESTIONS = {
+  days_off: { label: "planning.form.count_as_overtime", answer: "overtime" },
+  absence: { label: "planning.form.book_anyway", answer: "absence" },
+} as const;
+
+type ObstacleProps = {
   form: TBookingForm;
 };
 
-/** Why the booking cannot be saved for the chosen person. */
-const BookingConflict = observer(function BookingConflict(props: ConflictProps) {
+/** Why the booking cannot simply be saved, and what there is to agree to. */
+const BookingObstacle = observer(function BookingObstacle(props: ObstacleProps) {
   const { form } = props;
-  const { conflict, draft } = form;
+  const { obstacle, draft } = form;
   // plane hooks
   const { t } = useTranslation();
   // hooks
   const format = usePlanningFormat();
   const getPersonName = usePersonName();
 
+  if (form.isStranger && draft.memberId)
+    return (
+      <Banner
+        placement="inline"
+        variant="warning"
+        title={t("planning.form.not_member", { name: getPersonName(draft.memberId) })}
+      />
+    );
+  if (!obstacle) return null;
+  if (obstacle.type === "days_off")
+    return (
+      <Banner
+        placement="inline"
+        variant="warning"
+        title={t("planning.form.days_off_title")}
+        description={
+          <span className="flex flex-col gap-1">
+            <span>{format.list(format.namedDays(obstacle.daysOff))}</span>
+            <span>{t("planning.form.overtime_description")}</span>
+          </span>
+        }
+      />
+    );
   if (!draft.memberId) return null;
+
   const name = getPersonName(draft.memberId);
-  if (form.isStranger)
-    return <Banner placement="inline" variant="warning" title={t("planning.form.not_member", { name })} />;
-  if (!conflict) return null;
-
-  const shown = form.isConflictListed ? [] : conflict.conflicts.slice(0, SHOWN_CONFLICTS);
-  const hiddenCount = form.isConflictListed ? 0 : conflict.conflict_count - shown.length;
-
+  const isAbsence = obstacle.type === "absence";
   return (
     <Banner
       placement="inline"
-      variant="danger"
-      title={t("planning.form.conflict_title", { name })}
+      variant={isAbsence ? "warning" : "danger"}
+      title={t(isAbsence ? "planning.form.absence_title" : "planning.form.conflict_title", { name })}
       description={
         <span className="flex flex-col gap-1">
-          <span>{t("planning.form.conflict_description", { count: conflict.conflict_count })}</span>
-          {shown.map((day) => (
-            <span key={day.date}>{format.conflict(day)}</span>
-          ))}
-          {hiddenCount > 0 && <span>{t("planning.form.more_days", { count: hiddenCount })}</span>}
+          <span>
+            {isAbsence
+              ? t("planning.form.absence_description")
+              : t("planning.form.conflict_description", { count: obstacle.conflict_count })}
+          </span>
+          {!form.isConflictListed && (
+            <ConflictDays
+              conflicts={obstacle.conflicts}
+              count={obstacle.conflict_count}
+              schedule={form.payload}
+              calendar={form.calendar}
+            />
+          )}
           {form.canForce && <span>{t("planning.form.conflict_admin")}</span>}
         </span>
       }
@@ -102,6 +134,8 @@ export const BookingDialog = observer(function BookingDialog(props: Props) {
   // derived values
   const { booking } = form;
   const isAssigning = form.mode === "assign";
+  // what everybody may agree to takes the place of saving
+  const question = form.obstacle && form.obstacle.type !== "limit" && !form.isStranger ? form.obstacle.type : null;
   const projectName = projects?.find((project) => project.id === booking?.project_id)?.name;
 
   return (
@@ -136,8 +170,13 @@ export const BookingDialog = observer(function BookingDialog(props: Props) {
               </div>
             )}
           </DialogBody>
+          {booking && !isAssigning && form.changes && Object.keys(form.changes).length > 0 && (
+            <div className="max-h-40 shrink-0 overflow-y-auto">
+              <BookingChanges booking={booking} draft={form.payload} changes={form.changes} />
+            </div>
+          )}
           <div aria-live="polite" className="max-h-52 shrink-0 overflow-y-auto">
-            <BookingConflict form={form} />
+            <BookingObstacle form={form} />
           </div>
         </DialogMain>
         <DialogActions>
@@ -167,19 +206,30 @@ export const BookingDialog = observer(function BookingDialog(props: Props) {
               size="md"
               stretch="auto"
               label={t("planning.form.book_anyway")}
-              onClick={() => void form.submit(true)}
+              onClick={() => void form.submit("force")}
               disabled={form.isSubmitting}
             />
           )}
-          <Button
-            variant="primary"
-            size="md"
-            stretch="auto"
-            label={isAssigning ? t("planning.assign") : t("save")}
-            onClick={() => void form.submit()}
-            loading={form.isSubmitting}
-            disabled={!form.canSubmit}
-          />
+          {question ? (
+            <Button
+              variant="primary"
+              size="md"
+              stretch="auto"
+              label={t(QUESTIONS[question].label)}
+              onClick={() => void form.submit(QUESTIONS[question].answer)}
+              loading={form.isSubmitting}
+            />
+          ) : (
+            <Button
+              variant="primary"
+              size="md"
+              stretch="auto"
+              label={isAssigning ? t("planning.assign") : t("save")}
+              onClick={() => void form.submit()}
+              loading={form.isSubmitting}
+              disabled={!form.canSubmit}
+            />
+          )}
         </DialogActions>
         {booking && (
           <DeleteBookingDialog

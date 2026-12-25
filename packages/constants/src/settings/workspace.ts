@@ -57,6 +57,13 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     needsDirectory: true,
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/directory/`,
   },
+  calendar: {
+    key: "calendar",
+    i18n_label: "calendar.title",
+    href: `/settings/calendar`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/calendar/`,
+  },
   export: {
     key: "export",
     i18n_label: "workspace_settings.settings.exports.title",
@@ -79,6 +86,7 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["members"],
     WORKSPACE_SETTINGS["roles"],
     WORKSPACE_SETTINGS["directory"],
+    WORKSPACE_SETTINGS["calendar"],
     WORKSPACE_SETTINGS["export"],
   ],
   [WORKSPACE_SETTINGS_CATEGORY.FEATURES]: [],

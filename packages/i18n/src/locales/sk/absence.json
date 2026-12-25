@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Neprítomnosť",
+    "add": "Pridať neprítomnosť",
+    "edit": "Zmeniť neprítomnosť",
+    "first_day": "Prvý deň",
+    "last_day": "Posledný deň",
+    "time": "Čas",
+    "kinds": {
+      "whole_day": "Celý deň",
+      "morning": "Dopoludnia",
+      "afternoon": "Popoludní",
+      "custom": "Vlastné časy"
+    },
+    "start_time": "Od",
+    "end_time": "Do",
+    "each_day": "Časy platia pre každý z týchto dní.",
+    "hours": "Pracovné hodiny: {hours}",
+    "no_hours": "V tomto čase nie sú žiadne pracovné hodiny.",
+    "privacy": "Ostatní uvidia len „Neprítomnosť“.",
+    "problems": {
+      "range_missing": "Vyberte prvý a posledný deň.",
+      "range_too_long": "Naraz zadajte najviac {days} dní.",
+      "time_invalid": "Koniec musí byť po začiatku."
+    },
+    "saved": "Neprítomnosť uložená",
+    "save_error": "Neprítomnosť sa nepodarilo uložiť",
+    "deleted": "Neprítomnosť odstránená",
+    "delete_error": "Neprítomnosť sa nepodarilo odstrániť",
+    "delete_title": "Odstrániť túto neprítomnosť?",
+    "delete_description": "Osoba sa potom bude opäť počítať ako dostupná.",
+    "collisions": {
+      "title": "Uložené, ale na tento čas je naplánovaná práca",
+      "description": "Naplánované hodiny sa nemenia. Ak ich treba presunúť, porozprávajte sa s vedúcim projektu."
+    },
+    "load_error": "Neprítomnosti sa nepodarilo načítať.",
+    "empty": "Nie je zadaná žiadna neprítomnosť."
+  }
+}

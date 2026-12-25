@@ -12,9 +12,11 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
 import { ChevronLeftOutline, ChevronRightOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import type { TTimelineScale } from "@plane/services";
+import type { TOverviewScale, TTimelineScale } from "@plane/services";
 
-type Props<TScale extends TTimelineScale> = {
+type TScaleOption = TTimelineScale | TOverviewScale;
+
+type Props<TScale extends TScaleOption> = {
   scales: TScale[];
   scale: TScale;
   onScaleChange: (scale: TScale) => void;
@@ -27,13 +29,13 @@ type Props<TScale extends TTimelineScale> = {
 };
 
 /** Moves through time and chooses how much of it is visible. */
-export function PlanningToolbar<TScale extends TTimelineScale>(props: Props<TScale>) {
+export function PlanningToolbar<TScale extends TScaleOption>(props: Props<TScale>) {
   const { scales, scale, onScaleChange, label, onMove, onToday, children } = props;
   // plane hooks
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-subtle bg-surface-1 px-page-x py-2.5">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-subtle bg-surface-1 px-page-x py-2.5 print:hidden">
       <div className="flex items-center gap-1">
         <IconButton
           variant="ghost"

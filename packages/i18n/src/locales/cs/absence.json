@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "Nepřítomnost",
+    "add": "Přidat nepřítomnost",
+    "edit": "Změnit nepřítomnost",
+    "first_day": "První den",
+    "last_day": "Poslední den",
+    "time": "Čas",
+    "kinds": {
+      "whole_day": "Celý den",
+      "morning": "Dopoledne",
+      "afternoon": "Odpoledne",
+      "custom": "Vlastní časy"
+    },
+    "start_time": "Od",
+    "end_time": "Do",
+    "each_day": "Časy platí pro každý z těchto dnů.",
+    "hours": "Pracovní hodiny: {hours}",
+    "no_hours": "V této době nejsou žádné pracovní hodiny.",
+    "privacy": "Ostatní uvidí jen „Nepřítomnost“.",
+    "problems": {
+      "range_missing": "Vyberte první a poslední den.",
+      "range_too_long": "Najednou zadejte nejvýše {days} dnů.",
+      "time_invalid": "Konec musí být po začátku."
+    },
+    "saved": "Nepřítomnost uložena",
+    "save_error": "Nepřítomnost se nepodařilo uložit",
+    "deleted": "Nepřítomnost smazána",
+    "delete_error": "Nepřítomnost se nepodařilo smazat",
+    "delete_title": "Smazat tuto nepřítomnost?",
+    "delete_description": "Osoba se pak bude opět počítat jako dostupná.",
+    "collisions": {
+      "title": "Uloženo, ale na tuto dobu je naplánována práce",
+      "description": "Naplánované hodiny se nemění. Pokud je třeba je přesunout, promluvte si s vedoucím projektu."
+    },
+    "load_error": "Nepřítomnosti se nepodařilo načíst.",
+    "empty": "Není zadána žádná nepřítomnost."
+  }
+}

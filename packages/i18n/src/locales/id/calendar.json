@@ -1,0 +1,82 @@
+{
+  "calendar": {
+    "title": "Hari kerja dan hari libur",
+    "description": "Menentukan hari mana yang dihitung dalam perencanaan dan berapa jam yang dimiliki setiap orang.",
+    "load_error": "Hari kerja tidak dapat dimuat.",
+    "working_time": {
+      "title": "Jam kerja",
+      "description": "Yang berlaku dalam minggu biasa.",
+      "weekdays": "Hari kerja",
+      "start": "Mulai",
+      "end": "Selesai",
+      "lunch": "Istirahat siang",
+      "lunch_start": "Istirahat dari",
+      "lunch_end": "Istirahat sampai",
+      "daily_hours": "{hours} jam kerja per hari",
+      "saved": "Jam kerja disimpan",
+      "save_error": "Jam kerja tidak dapat disimpan"
+    },
+    "problems": {
+      "weekdays_missing": "Pilih setidaknya satu hari kerja.",
+      "end_before_start": "Waktu selesai harus setelah waktu mulai.",
+      "lunch_invalid": "Istirahat harus berada dalam jam kerja dan selesai setelah dimulai.",
+      "no_hours": "Tidak ada jam kerja yang tersisa selain istirahat."
+    },
+    "kinds": {
+      "off": "Hari libur",
+      "working": "Hari kerja"
+    },
+    "days": {
+      "title": "Hari libur dan hari kerja tambahan",
+      "description": "Diutamakan daripada hari kerja mingguan.",
+      "add": "Tambah hari",
+      "previous_year": "Tahun sebelumnya",
+      "next_year": "Tahun berikutnya",
+      "empty": "Belum ada hari yang dimasukkan untuk tahun ini.",
+      "kind": "Jenis",
+      "off_description": "Tidak ada yang bekerja pada hari ini. Jam yang direncanakan melewatinya.",
+      "working_description": "Hari ini tetap bekerja meskipun seharusnya libur, misalnya hari Sabtu.",
+      "replaces": "Ini menggantikan \"{name}\" yang sudah dimasukkan untuk tanggal ini.",
+      "saved": "Hari disimpan",
+      "save_error": "Hari tidak dapat disimpan",
+      "deleted": "Hari dihapus",
+      "delete_error": "Hari tidak dapat dihapus",
+      "delete_title": "Hapus {day}?",
+      "delete_description": "Hari kerja mingguan akan kembali berlaku untuk tanggal ini."
+    },
+    "import": {
+      "title": "Impor file",
+      "description": "Anda melihat apa yang akan berubah sebelum disimpan.",
+      "choose": "Pilih file",
+      "choose_other": "Pilih file lain",
+      "error": "File tidak dapat diimpor",
+      "problems": {
+        "type": "Pilih file .ics atau .csv.",
+        "size": "File lebih besar dari 1 MB.",
+        "unreadable": "File tidak dapat dibaca. Bandingkan dengan file yang dapat digunakan di bawah."
+      },
+      "nothing_new": "Tidak ada yang perlu disimpan: file tidak berisi hari baru atau yang berubah.",
+      "ready": "Hari baru atau yang berubah: {count}",
+      "confirm": "Simpan hari",
+      "saved": "Hari diimpor",
+      "new": "Baru",
+      "changed": "Berubah",
+      "same": "Sudah dimasukkan",
+      "skipped": "Dilewati",
+      "line": "Baris {line}",
+      "reasons": {
+        "repeating": "Acara berulang tidak didukung.",
+        "not_all_day": "Hanya acara sepanjang hari yang diimpor.",
+        "bad_date": "Tanggal tidak dapat dibaca.",
+        "bad_kind": "Jenis hari tidak dapat dibaca."
+      },
+      "help": {
+        "title": "File yang dapat digunakan",
+        "ics": "File kalender (.ics) dengan acara sepanjang hari, seperti kalender hari libur dari internet. Acara yang namanya mengandung 補班 atau 補行上班 dihitung sebagai hari kerja, yang lain sebagai hari libur.",
+        "csv": "Tabel (.csv) dengan kolom date, name, dan kind. Kolom kind berisi off (hari libur) atau working (hari kerja); jika tidak ada, off berlaku.",
+        "taiwan": "Kalender kantor yang diterbitkan pemerintah Taiwan sebagai file .csv, tanpa perubahan.",
+        "limits": "Paling banyak 1 MB dan 2.000 hari per file."
+      }
+    }
+  }
+}

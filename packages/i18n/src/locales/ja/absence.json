@@ -1,0 +1,39 @@
+{
+  "absence": {
+    "title": "不在",
+    "add": "不在を登録",
+    "edit": "不在を変更",
+    "first_day": "開始日",
+    "last_day": "終了日",
+    "time": "時間",
+    "kinds": {
+      "whole_day": "終日",
+      "morning": "午前",
+      "afternoon": "午後",
+      "custom": "時間を指定"
+    },
+    "start_time": "開始",
+    "end_time": "終了",
+    "each_day": "この時間は各日に適用されます。",
+    "hours": "{hours} 時間の勤務時間",
+    "no_hours": "この期間には勤務時間がありません。",
+    "privacy": "他の人には「不在」とだけ表示されます。",
+    "problems": {
+      "range_missing": "開始日と終了日を選択してください。",
+      "range_too_long": "一度に登録できるのは {days} 日までです。",
+      "time_invalid": "終了は開始より後にしてください。"
+    },
+    "saved": "不在を保存しました",
+    "save_error": "不在を保存できませんでした",
+    "deleted": "不在を削除しました",
+    "delete_error": "不在を削除できませんでした",
+    "delete_title": "この不在を削除しますか？",
+    "delete_description": "削除すると、この時間は再び予定を入れられるようになります。",
+    "collisions": {
+      "title": "保存しましたが、この期間には作業が計画されています",
+      "description": "計画済みの時間は変わりません。変更が必要な場合は、プロジェクトリーダーに相談してください。"
+    },
+    "load_error": "不在を読み込めませんでした。",
+    "empty": "登録された不在はありません。"
+  }
+}

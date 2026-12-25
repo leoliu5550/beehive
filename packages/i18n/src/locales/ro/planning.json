@@ -2,13 +2,18 @@
   "planning": {
     "hours": "{hours} h",
     "hours_per_day": "{hours} h pe zi",
+    "overtime": "Ore suplimentare",
+    "ordinary": "Ore obișnuite",
+    "day_off": "Zi liberă",
     "this_project": "acest proiect",
     "managed_by": "{project} (PM: {managers})",
     "scale": {
       "label": "Scară de timp",
       "day": "Zi",
       "week": "Săptămână",
-      "month": "Lună"
+      "month": "Lună",
+      "four_weeks": "4 săptămâni",
+      "eight_weeks": "8 săptămâni"
     },
     "previous": "Mai devreme",
     "next": "Mai târziu",
@@ -39,7 +44,13 @@
       "more": "Încă {count}",
       "shares": "Ponderea fiecărui proiect",
       "work_items": "Afișează activitățile",
-      "scope_joined": "Vedeți persoanele din proiectele pe care le conduceți sau în care sunteți inginer de sistem. Din celelalte proiecte ale lor se văd doar numele și orele."
+      "scope_joined": "Vedeți persoanele din proiectele pe care le conduceți sau în care sunteți inginer de sistem. Din celelalte proiecte ale lor se văd doar numele și orele.",
+      "none": "Absent sau zi liberă",
+      "order_name": "După nume",
+      "order_most_free": "Cei mai disponibili primii",
+      "hours_left": "{hours} h rămase",
+      "hours_over": "{hours} h în plus",
+      "week_from": "{date}"
     },
     "projects": {
       "load_error": "Prezentarea proiectelor nu a putut fi încărcată.",
@@ -64,6 +75,15 @@
       "items_load_error": "Activitățile nu au putut fi încărcate.",
       "no_items": "Momentan nu există astfel de activități.",
       "no_due_date": "Fără termen"
+    },
+    "export": {
+      "csv": "Exportați CSV",
+      "print": "Tipăriți",
+      "planned": "Ore planificate",
+      "available": "Ore disponibile",
+      "left": "Ore rămase",
+      "total": "Total elemente de lucru",
+      "week_open_hours": "Ore nealocate săptămâna aceasta"
     },
     "form": {
       "edit_title": "Editează orele planificate",
@@ -92,9 +112,19 @@
       "conflict_title": "{name} nu are suficient timp",
       "conflict_description": "Timpul nu ajunge în {count, plural, one {# zi} few {# zile} other {# de zile}}. Alegeți alte zile, mai puține ore sau altă persoană.",
       "conflict_admin": "Puteți totuși depăși limita zilnică.",
-      "conflict_day": "{day}: {taken} h ocupate de {projects}, {free} h rămase",
       "conflict_limit": "{day}: {requested} h solicitate, {free} h rămase",
-      "more_days": "{count, plural, one {încă # zi} few {încă # zile} other {încă # de zile}}"
+      "more_days": "{count, plural, one {încă # zi} few {încă # zile} other {încă # de zile}}",
+      "absence_title": "{name} este absent(ă)",
+      "absence_description": "Timpul ar ajunge dacă persoana nu ar fi absentă. Puteți totuși planifica orele.",
+      "days_off_title": "Acestea sunt zile libere. Se socotesc ca ore suplimentare?",
+      "count_as_overtime": "Socotiți ca ore suplimentare",
+      "overtime_description": "În plus față de programul de lucru, și în zilele libere. Nu ocupă ore disponibile.",
+      "skipped_days": "Nu se socotesc, fiind zile libere: {days}",
+      "skipped_weekdays": "Nu se socotesc, nefiind zile lucrătoare: {weekdays}. Alegeți ore suplimentare pentru a le socoti.",
+      "too_many_hours": "Persoana ar avea peste 24 de ore într-o zi.",
+      "changes": "Modificări",
+      "empty_value": "niciunul",
+      "note_changed": "Notă modificată"
     },
     "problems": {
       "project_missing": "Alegeți un proiect.",
@@ -108,8 +138,19 @@
     },
     "delete": {
       "title": "Ștergeți orele planificate?",
-      "description": "Timpul devine din nou liber. Această acțiune nu poate fi anulată.",
+      "description": "Timpul devine din nou liber.",
       "loading": "Se șterge"
+    },
+    "undo": {
+      "action": "Anulați acțiunea",
+      "done": "Acțiune anulată",
+      "partly": "{count} din {total} nu au putut fi anulate",
+      "failed": "Acțiunea nu a putut fi anulată",
+      "no_time": "Acest timp este ocupat între timp de altă planificare.",
+      "days_off": "Toate aceste zile sunt acum libere.",
+      "not_member": "Persoana nu mai este membru al acestui proiect.",
+      "not_allowed": "Nu mai puteți modifica planificarea acestui proiect.",
+      "gone": "Orele planificate nu mai există sau a trecut prea mult timp."
     },
     "toast": {
       "saved": "Orele planificate au fost salvate",
@@ -117,6 +158,7 @@
       "deleted": "Orele planificate au fost șterse",
       "delete_error": "Orele planificate nu au putut fi șterse"
     },
-    "other_project": "Nu participați la acest proiect, așa că se afișează doar orele."
+    "other_project": "Nu participați la acest proiect, așa că se afișează doar orele.",
+    "labelled": "{label}: {text}"
   }
 }
