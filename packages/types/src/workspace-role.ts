@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import type { TDirectoryChangeData } from "./directory";
 import type { TGitlabProjectSync } from "./gitlab";
 
 /** What a custom role can allow in a workspace. A platform admin has every right. */
@@ -38,7 +39,12 @@ type TProjectName = { id: string; name: string };
 type TPersonLite = { id: string; display_name: string; avatar_url?: string | null };
 
 /** The role of somebody in a workspace, as the log keeps it. `null` when the person is not in the workspace. */
-export type TMemberRoleSnapshot = { role: number; custom_role: TWorkspaceRoleName | null } | null;
+export type TMemberRoleSnapshot = {
+  role: number;
+  custom_role: TWorkspaceRoleName | null;
+  /** Only when there are several. */
+  custom_roles?: TWorkspaceRoleName[];
+} | null;
 
 export type TRoleChangeData = {
   role_created: TWorkspaceRoleName & { rights: TWorkspaceRight[] };
@@ -76,11 +82,12 @@ export type TGitlabChangeData = {
   };
 };
 
-type TChangeData = TRoleChangeData & TGitlabChangeData;
+type TChangeData = TRoleChangeData & TGitlabChangeData & TDirectoryChangeData;
 
 /** What happened, by its kind. */
 export type TWorkspaceChangeEvent = {
-  [K in keyof TChangeData]: { kind: K; data: TChangeData[K] };
+  /** `source` says that the sync with the Active Directory did it, not a person. */
+  [K in keyof TChangeData]: { kind: K; data: TChangeData[K] & { source?: "directory" } };
 }[keyof TChangeData];
 
 export type TWorkspaceChangeTopic = "roles" | "gitlab";

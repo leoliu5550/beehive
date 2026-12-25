@@ -210,6 +210,74 @@
         "fixed_description": "Deze zijn er altijd en kunnen niet worden gewijzigd.",
         "custom": "Rollen van uw bedrijf",
         "custom_description": "Ze mogen wat een lid mag, en ook wat hier staat."
+      },
+      "directory": {
+        "title": "AD-groepen",
+        "description": "De groepen van uw Active Directory (AD) bepalen wie toegang heeft en met welke rol.",
+        "load_error": "De AD-groepen konden niet worden geladen.",
+        "save_error": "De AD-groepen konden niet worden opgeslagen",
+        "saved": "De AD-groepen zijn opgeslagen",
+        "running": "Bezig met synchroniseren met AD",
+        "off_description": "Niet in gebruik. Mensen en rollen worden handmatig beheerd.",
+        "last_sync": "Laatste synchronisatie: {time}",
+        "never_synced": "Nog niet gesynchroniseerd",
+        "last_sync_failed": "De laatste synchronisatie is mislukt. Niemands toegang is gewijzigd.",
+        "groups_title": "Groepen per rol",
+        "groups_description": "Wie in meerdere groepen zit, krijgt de hoogste rol. Eigen rollen worden bij elkaar opgeteld.",
+        "preview_changes": "Wijzigingen bekijken",
+        "preview_enable": "Bekijken en inschakelen",
+        "save_only": "Opslaan zonder in te schakelen",
+        "add_group": "Groep toevoegen",
+        "search_groups": "Groep zoeken",
+        "group_gone": "Niet gevonden",
+        "no_groups": "Geen groepen",
+        "managed_by": "Beheerd door AD: {groups}",
+        "added_by_hand": "AD-groepen zijn in gebruik. Wie in geen enkele groep zit, heeft alleen toegang tot de volgende synchronisatie.",
+        "turn_off": {
+          "title": "Stoppen met AD-groepen?",
+          "description": "De gekozen groepen blijven bewaard en niemands toegang of rol verandert. Daarna kan iedereen weer handmatig worden beheerd.",
+          "button": "Uitschakelen"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "AD-groepen zijn niet in gebruik in deze werkruimte.",
+          "DIRECTORY_REFUSED": "AD heeft het serviceaccount geweigerd. Controleer de naam en het wachtwoord in de serverinstellingen.",
+          "DIRECTORY_UNREACHABLE": "AD was niet bereikbaar of gaf geen volledig antwoord. Probeer het later opnieuw.",
+          "FAILED": "De synchronisatie kon niet worden voltooid. Probeer het later opnieuw.",
+          "FROM_DIRECTORY": "AD-groepen beheren deze persoon. Wijzig het lidmaatschap in AD.",
+          "NO_ADMIN": "Er zit niemand in de groepen voor platformbeheerders, zodat niemand het platform zou kunnen beheren. Kies een groep met leden.",
+          "NO_LEAD_GROUP": "Kies minstens één groep voor de projectleider.",
+          "GROUP_NOT_FOUND": "Deze groepen zijn niet gevonden in AD: {groups}",
+          "role_has_groups": "Een AD-groep geeft deze rol. Verwijder eerst de groep bij de rol."
+        },
+        "skipped": {
+          "title": "Overgeslagen",
+          "NO_MAIL": "Geen e-mailadres in AD",
+          "ACCOUNT_TAKEN": "Het e-mailadres hoort bij een ander account"
+        },
+        "preview": {
+          "title": "Controleer wie toegang krijgt en wie die verliest",
+          "description": "Er is nog niets gewijzigd. Na uw bevestiging geldt dit meteen.",
+          "you_removed": "U zou zelf de toegang verliezen. Uw account zit in geen van de gekozen groepen.",
+          "nobody_removed": "Niemand verliest de toegang.",
+          "removed": "Verliezen de toegang tot de werkruimte",
+          "leads": "Leidt deze projecten: {projects}",
+          "project_removed": "Verlaten het project {project}",
+          "changed": "Krijgen een andere rol",
+          "from_to": "Van {from} naar {to}",
+          "added": "Krijgen toegang",
+          "roles": "Mensen per rol",
+          "confirm_change": "Wijzigingen toepassen",
+          "confirm_enable": "Inschakelen"
+        },
+        "project": {
+          "description": "Wie in deze groepen zit, zit in het project. Zonder groepen worden de leden handmatig beheerd.",
+          "confirm_title": "Wijzigen wie in het project zit?",
+          "confirm_description": "Na het opslaan verlaat iedereen die in geen van deze groepen zit het project. Dat geldt ook voor handmatig toegevoegde mensen en voor u.",
+          "remove_description": "Het project gebruikt geen AD-groepen meer. Alle leden blijven en worden voortaan handmatig beheerd.",
+          "step_description": "Optioneel. Als u groepen kiest, blijven alleen de mensen daaruit in het project. Dat geldt ook voor u.",
+          "added_by_hand": "AD-groepen beheren dit project. Wie in geen enkele groep zit, verlaat het bij de volgende synchronisatie.",
+          "no_access": "AD-groepen beheren wie in dit project zit. Vraag uw IT-afdeling om u aan een van de groepen toe te voegen."
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{actor} heeft {member} systeembeheerder van {project} gemaakt",
       "member_engineer_taken": "{member} is geen systeembeheerder van {project} meer, gewijzigd door {actor}",
       "your_engineer_given": "{actor} heeft u systeembeheerder van {project} gemaakt",
-      "your_engineer_taken": "U bent geen systeembeheerder van {project} meer, gewijzigd door {actor}"
+      "your_engineer_taken": "U bent geen systeembeheerder van {project} meer, gewijzigd door {actor}",
+      "directory_changed": "{actor} heeft de AD-groepen van de werkruimte gewijzigd",
+      "directory_on": "{actor} heeft de AD-groepen ingeschakeld",
+      "directory_off": "{actor} heeft de AD-groepen uitgeschakeld",
+      "directory_project_changed": "{actor} heeft de AD-groepen van {project} gewijzigd",
+      "groups_added": "Toegevoegde groepen: {groups}",
+      "groups_removed": "Verwijderde groepen: {groups}",
+      "role_group": "{role}: {group}",
+      "people_added": "{actor} heeft {people} toegevoegd",
+      "people_removed": "{actor} heeft {people} verwijderd",
+      "project_people_added": "{actor} heeft {people} toegevoegd aan {project}",
+      "project_people_removed": "{actor} heeft {people} verwijderd uit {project}",
+      "people_more": "{people} en nog {count}"
     },
     "title": "Werkruimte-instellingen"
   }

@@ -15,8 +15,16 @@ from plane.db.models import Project, ProjectMember, WorkspaceMember
 from plane.tests.factories import UserFactory
 
 ALLOWED = {"id", "member", "role"}
-NON_GUEST_WORKSPACE_FIELDS = ALLOWED | {"custom_role", "is_active", "created_at"}
+NON_GUEST_WORKSPACE_FIELDS = ALLOWED | {
+    "custom_role",
+    "custom_roles",
+    "is_from_directory",
+    "directory_groups",
+    "is_active",
+    "created_at",
+}
 PROJECT_LIST_FIELDS = ALLOWED | {"is_system_engineer", "original_role", "created_at"}
+NON_GUEST_PROJECT_FIELDS = PROJECT_LIST_FIELDS | {"is_from_directory", "directory_groups"}
 
 
 @pytest.fixture
@@ -89,4 +97,4 @@ class TestNonGuestMemberFields:
         assert response.status_code == 200
         assert response.data
         for row in response.data:
-            assert set(row) == PROJECT_LIST_FIELDS
+            assert set(row) == NON_GUEST_PROJECT_FIELDS

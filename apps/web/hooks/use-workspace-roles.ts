@@ -8,7 +8,7 @@ import useSWR from "swr";
 import useSWRInfinite from "swr/infinite";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import { getMemberRoleName, isLastLeadError } from "@plane/services";
+import { getDirectoryErrorText, getMemberRoleName, isLastLeadError } from "@plane/services";
 import type { TWorkspaceChangeTopic } from "@plane/types";
 import { EUserWorkspaceRoles } from "@plane/types";
 // hooks
@@ -81,8 +81,12 @@ export const usePermissionErrorMessage = () => {
         : t("project_settings.members.last_lead");
     if (error?.code === "LAST_ADMIN") return t("workspace_settings.settings.members.last_admin");
     if (error?.code === "ROLE_NAME_TAKEN") return t("workspace_settings.settings.roles.name_taken");
+    if (error?.code === "ROLE_IN_USE" && error.member_count === 0)
+      return t("workspace_settings.settings.directory.errors.role_has_groups");
     if (error?.code === "ROLE_IN_USE")
       return t("workspace_settings.settings.roles.in_use", { count: error.member_count ?? 1 });
+    const directoryError = getDirectoryErrorText(error, t);
+    if (directoryError) return directoryError;
     const message = Array.isArray(error?.error) ? error.error[0] : error?.error;
     return message || t("something_went_wrong_please_try_again");
   };

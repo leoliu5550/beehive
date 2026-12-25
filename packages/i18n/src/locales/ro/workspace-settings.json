@@ -210,6 +210,74 @@
         "fixed_description": "Există întotdeauna și nu pot fi modificate.",
         "custom": "Rolurile companiei dvs.",
         "custom_description": "Permit ce poate face un membru și, în plus, ce este listat aici."
+      },
+      "directory": {
+        "title": "Grupuri AD",
+        "description": "Grupurile din Active Directory (AD) stabilesc cine are acces și cu ce rol.",
+        "load_error": "Grupurile AD nu au putut fi încărcate.",
+        "save_error": "Grupurile AD nu au putut fi salvate",
+        "saved": "Grupurile AD au fost salvate",
+        "running": "Se sincronizează cu AD",
+        "off_description": "Nu sunt folosite. Persoanele și rolurile sunt gestionate manual.",
+        "last_sync": "Ultima sincronizare: {time}",
+        "never_synced": "Nicio sincronizare până acum",
+        "last_sync_failed": "Ultima sincronizare a eșuat. Accesul nimănui nu a fost modificat.",
+        "groups_title": "Grupuri pentru fiecare rol",
+        "groups_description": "Cine se află în mai multe grupuri primește cel mai înalt rol. Rolurile personalizate se adună.",
+        "preview_changes": "Previzualizați modificările",
+        "preview_enable": "Previzualizați și activați",
+        "save_only": "Salvați fără activare",
+        "add_group": "Adăugați un grup",
+        "search_groups": "Căutați un grup",
+        "group_gone": "Negăsit",
+        "no_groups": "Niciun grup",
+        "managed_by": "Gestionat de AD: {groups}",
+        "added_by_hand": "Grupurile AD sunt folosite. Cine nu se află în niciunul are acces doar până la următoarea sincronizare.",
+        "turn_off": {
+          "title": "Nu mai folosiți grupurile AD?",
+          "description": "Grupurile alese se păstrează, iar accesul și rolurile nu se schimbă pentru nimeni. După aceea, toți pot fi gestionați din nou manual.",
+          "button": "Dezactivați"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "Grupurile AD nu sunt folosite în acest spațiu de lucru.",
+          "DIRECTORY_REFUSED": "AD a refuzat contul de serviciu. Verificați numele și parola în setările serverului.",
+          "DIRECTORY_UNREACHABLE": "AD nu a putut fi contactat sau nu a răspuns complet. Încercați din nou mai târziu.",
+          "FAILED": "Sincronizarea nu a putut fi finalizată. Încercați din nou mai târziu.",
+          "FROM_DIRECTORY": "Această persoană este gestionată de grupuri AD. Modificați apartenența în AD.",
+          "NO_ADMIN": "În grupurile pentru administratorii platformei nu este nimeni, iar platforma nu ar putea fi gestionată. Alegeți un grup cu membri.",
+          "NO_LEAD_GROUP": "Alegeți cel puțin un grup pentru responsabilul de proiect.",
+          "GROUP_NOT_FOUND": "Aceste grupuri nu au fost găsite în AD: {groups}",
+          "role_has_groups": "Un grup AD atribuie acest rol. Eliminați mai întâi grupul de la rol."
+        },
+        "skipped": {
+          "title": "Persoane omise",
+          "NO_MAIL": "Nicio adresă de e-mail în AD",
+          "ACCOUNT_TAKEN": "Adresa de e-mail aparține altui cont"
+        },
+        "preview": {
+          "title": "Verificați cine primește și cine pierde accesul",
+          "description": "Nu s-a modificat încă nimic. După confirmare, totul se aplică imediat.",
+          "you_removed": "Și dumneavoastră ați pierde accesul. Contul dumneavoastră nu se află în niciunul dintre grupurile alese.",
+          "nobody_removed": "Nimeni nu pierde accesul.",
+          "removed": "Pierd accesul la spațiul de lucru",
+          "leads": "Responsabil de aceste proiecte: {projects}",
+          "project_removed": "Părăsesc proiectul {project}",
+          "changed": "Primesc alt rol",
+          "from_to": "De la {from} la {to}",
+          "added": "Primesc acces",
+          "roles": "Persoane pentru fiecare rol",
+          "confirm_change": "Aplicați modificările",
+          "confirm_enable": "Activați"
+        },
+        "project": {
+          "description": "Cine se află în aceste grupuri este în proiect. Fără grupuri, membrii sunt gestionați manual.",
+          "confirm_title": "Modificați cine este în proiect?",
+          "confirm_description": "După salvare, cine nu se află în niciunul dintre aceste grupuri părăsește proiectul. Acest lucru este valabil și pentru persoanele adăugate manual și pentru dumneavoastră.",
+          "remove_description": "Proiectul nu mai folosește grupuri AD. Toți membrii rămân și sunt gestionați manual de acum înainte.",
+          "step_description": "Opțional. Dacă alegeți grupuri, doar persoanele din ele rămân în proiect. Acest lucru este valabil și pentru dumneavoastră.",
+          "added_by_hand": "Grupurile AD gestionează acest proiect. Cine nu se află în niciunul îl părăsește la următoarea sincronizare.",
+          "no_access": "Grupurile AD stabilesc cine este în acest proiect. Cereți departamentului IT să vă adauge într-unul dintre ele."
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{actor} a desemnat pe {member} ca inginer de sistem în {project}",
       "member_engineer_taken": "{actor} a retras rolul de inginer de sistem în {project} pentru {member}",
       "your_engineer_given": "{actor} v-a desemnat ca inginer de sistem în {project}",
-      "your_engineer_taken": "{actor} v-a retras rolul de inginer de sistem în {project}"
+      "your_engineer_taken": "{actor} v-a retras rolul de inginer de sistem în {project}",
+      "directory_changed": "{actor} a modificat grupurile AD ale spațiului de lucru",
+      "directory_on": "{actor} a activat grupurile AD",
+      "directory_off": "{actor} a dezactivat grupurile AD",
+      "directory_project_changed": "{actor} a modificat grupurile AD ale proiectului {project}",
+      "groups_added": "Grupuri adăugate: {groups}",
+      "groups_removed": "Grupuri eliminate: {groups}",
+      "role_group": "{role}: {group}",
+      "people_added": "{actor} a adăugat: {people}",
+      "people_removed": "{actor} a eliminat: {people}",
+      "project_people_added": "{actor} a adăugat la {project}: {people}",
+      "project_people_removed": "{actor} a eliminat din {project}: {people}",
+      "people_more": "{people} și încă {count}"
     },
     "title": "Setările spațiului de lucru"
   }

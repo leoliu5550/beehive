@@ -55,6 +55,8 @@
         "no_available_time": "この日付に選択できる時間はありません"
       }
     },
-    "joined_project": "{actor} がプロジェクト {project} に参加しました"
+    "joined_project": "{actor} がプロジェクト {project} に参加しました",
+    "project_without_lead": "プロジェクト {project} にプロジェクトリーダーがいなくなりました。AD でプロジェクトリーダーのグループに人を追加してください。",
+    "last_admin_kept": "{member} はプラットフォーム管理者のままです。ほかに誰もいなくなるためです。プラットフォーム管理者の AD グループを確認してください。"
   }
 }

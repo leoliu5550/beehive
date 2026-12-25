@@ -39,8 +39,8 @@ class UserSerializer(BaseSerializer):
 
     class Meta:
         model = User
-        # Exclude password field from the serializer
-        fields = [field.name for field in User._meta.fields if field.name != "password"]
+        # Whoever could write directory_guid could take over the account of somebody else in the directory
+        fields = [field.name for field in User._meta.fields if field.name not in ("password", "directory_guid")]
         # Make all system fields and email read only
         read_only_fields = [
             "id",

@@ -120,6 +120,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     USER_TIMEZONE_CHOICES = tuple(zip(pytz.common_timezones, pytz.common_timezones))
     user_timezone = models.CharField(max_length=255, default="UTC", choices=USER_TIMEZONE_CHOICES)
 
+    # objectGUID of the Active Directory account it belongs to. Set by the sync of its groups.
+    directory_guid = models.UUIDField(null=True, blank=True, unique=True)
+
     # email validation
     is_email_valid = models.BooleanField(default=False)
 

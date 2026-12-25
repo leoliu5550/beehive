@@ -210,6 +210,74 @@
         "fixed_description": "常に存在し、変更できません。",
         "custom": "独自のロール",
         "custom_description": "メンバーができることに加えて、ここに記載されたことができます。"
+      },
+      "directory": {
+        "title": "AD グループ",
+        "description": "Active Directory（AD）のグループによって、利用できる人とそのロールが決まります。",
+        "load_error": "AD グループを読み込めませんでした。",
+        "save_error": "AD グループを保存できませんでした",
+        "saved": "AD グループを保存しました",
+        "running": "AD と同期中です",
+        "off_description": "使用していません。メンバーとロールは手動で管理されています。",
+        "last_sync": "前回の同期：{time}",
+        "never_synced": "まだ同期していません",
+        "last_sync_failed": "前回の同期に失敗しました。アクセス権は誰も変更されていません。",
+        "groups_title": "ロールごとのグループ",
+        "groups_description": "複数のグループに属する人には最も高いロールが付きます。カスタムロールはすべて付きます。",
+        "preview_changes": "変更をプレビュー",
+        "preview_enable": "プレビューして有効にする",
+        "save_only": "有効にせずに保存",
+        "add_group": "グループを追加",
+        "search_groups": "グループを検索",
+        "group_gone": "見つかりません",
+        "no_groups": "グループなし",
+        "managed_by": "AD で管理：{groups}",
+        "added_by_hand": "AD グループを使用中です。どのグループにも属さない人が利用できるのは、次回の同期までです。",
+        "turn_off": {
+          "title": "AD グループの使用を停止しますか？",
+          "description": "選択したグループは保持され、アクセス権とロールは誰も変わりません。停止後は、全員を再び手動で管理できます。",
+          "button": "停止"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "このワークスペースでは AD グループを使用していません。",
+          "DIRECTORY_REFUSED": "AD がサービスアカウントを拒否しました。サーバー設定のアカウント名とパスワードを確認してください。",
+          "DIRECTORY_UNREACHABLE": "AD に接続できないか、応答が不完全でした。後でもう一度お試しください。",
+          "FAILED": "同期を完了できませんでした。後でもう一度お試しください。",
+          "FROM_DIRECTORY": "この人は AD グループで管理されています。AD で変更してください。",
+          "NO_ADMIN": "プラットフォーム管理者のグループに誰もいないため、プラットフォームを管理できる人がいなくなります。メンバーのいるグループを選択してください。",
+          "NO_LEAD_GROUP": "プロジェクトリーダーのグループを 1 つ以上選択してください。",
+          "GROUP_NOT_FOUND": "AD で次のグループが見つかりません：{groups}",
+          "role_has_groups": "AD グループがこのロールを使用しています。先にロールからグループを削除してください。"
+        },
+        "skipped": {
+          "title": "対象外の人",
+          "NO_MAIL": "AD にメールアドレスがありません",
+          "ACCOUNT_TAKEN": "メールアドレスが別のアカウントで使用されています"
+        },
+        "preview": {
+          "title": "アクセス権を得る人と失う人を確認",
+          "description": "まだ何も変更されていません。確認すると、すぐに適用されます。",
+          "you_removed": "ご自身のアクセス権も失われます。あなたのアカウントは選択したどのグループにも属していません。",
+          "nobody_removed": "アクセス権を失う人はいません。",
+          "removed": "ワークスペースへのアクセス権を失う人",
+          "leads": "リーダーを務めるプロジェクト：{projects}",
+          "project_removed": "プロジェクト {project} から外れる人",
+          "changed": "ロールが変わる人",
+          "from_to": "「{from}」から「{to}」へ",
+          "added": "アクセス権を得る人",
+          "roles": "ロールごとの人",
+          "confirm_change": "変更を適用",
+          "confirm_enable": "有効にする"
+        },
+        "project": {
+          "description": "これらのグループに属する人がプロジェクトのメンバーになります。グループがない場合、メンバーは手動で管理されます。",
+          "confirm_title": "プロジェクトのメンバーを変更しますか？",
+          "confirm_description": "保存すると、これらのグループに属さない人はプロジェクトから外れます。手動で追加した人とご自身も対象です。",
+          "remove_description": "プロジェクトは AD グループを使用しなくなります。メンバーは全員残り、今後は手動で管理されます。",
+          "step_description": "任意です。グループを選択すると、そのグループの人だけがプロジェクトに残ります。ご自身も対象です。",
+          "added_by_hand": "このプロジェクトは AD グループで管理されています。どのグループにも属さない人は、次回の同期で外れます。",
+          "no_access": "このプロジェクトのメンバーは AD グループで管理されています。グループへの追加を IT 部門に依頼してください。"
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{actor} が {member} を {project} のシステムエンジニアに指定しました",
       "member_engineer_taken": "{actor} が {member} を {project} のシステムエンジニアから外しました",
       "your_engineer_given": "{actor} があなたを {project} のシステムエンジニアに指定しました",
-      "your_engineer_taken": "{actor} があなたを {project} のシステムエンジニアから外しました"
+      "your_engineer_taken": "{actor} があなたを {project} のシステムエンジニアから外しました",
+      "directory_changed": "{actor} がワークスペースの AD グループを変更しました",
+      "directory_on": "{actor} が AD グループを有効にしました",
+      "directory_off": "{actor} が AD グループを停止しました",
+      "directory_project_changed": "{actor} が {project} の AD グループを変更しました",
+      "groups_added": "追加したグループ：{groups}",
+      "groups_removed": "削除したグループ：{groups}",
+      "role_group": "{role}：{group}",
+      "people_added": "{actor} が {people} を追加しました",
+      "people_removed": "{actor} が {people} を削除しました",
+      "project_people_added": "{actor} が {people} を {project} に追加しました",
+      "project_people_removed": "{actor} が {people} を {project} から削除しました",
+      "people_more": "{people}、他 {count} 人"
     },
     "title": "ワークスペース設定"
   }

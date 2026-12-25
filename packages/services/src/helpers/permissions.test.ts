@@ -9,6 +9,7 @@ import { WORKSPACE_RIGHT_KEYS, WORKSPACE_SETTINGS } from "@plane/constants";
 import type { TWorkspaceRight } from "@plane/types";
 import {
   canJoinProject,
+  canManageDirectoryGroups,
   canOpenTeamOverview,
   canOpenWorkspaceSetting,
   getAssignableProjectRoles,
@@ -61,7 +62,11 @@ describe("canOpenWorkspaceSetting", () => {
       .map(({ key }) => key);
 
   it("shows every page to a platform admin", () => {
-    expect(opens(admin)).toHaveLength(Object.keys(WORKSPACE_SETTINGS).length);
+    expect(opens({ ...admin, directory_available: true })).toHaveLength(Object.keys(WORKSPACE_SETTINGS).length);
+  });
+
+  it("hides the groups of the Active Directory where nobody signs in with it", () => {
+    expect(opens(admin)).not.toContain("directory");
   });
 
   it("shows the pages of a right only to who has it", () => {
@@ -156,11 +161,18 @@ describe("getProjectAbilities", () => {
 
 describe("canJoinProject", () => {
   it("opens private projects only with the right", () => {
-    expect(canJoinProject(admin, 0)).toBe(true);
-    expect(canJoinProject(director, 0)).toBe(true);
-    expect(canJoinProject(holder(), 0)).toBe(false);
-    expect(canJoinProject(holder(), 2)).toBe(true);
-    expect(canJoinProject(guest, 2)).toBe(false);
+    expect(canJoinProject(admin, { network: 0 })).toBe(true);
+    expect(canJoinProject(director, { network: 0 })).toBe(true);
+    expect(canJoinProject(holder(), { network: 0 })).toBe(false);
+    expect(canJoinProject(holder(), { network: 2 })).toBe(true);
+    expect(canJoinProject(guest, { network: 2 })).toBe(false);
+  });
+
+  it("lets nobody join where groups of the Active Directory say who is in it, while they are used", () => {
+    const project = { network: 2, has_directory_groups: true };
+    expect(canJoinProject({ ...admin, directory_enabled: true }, project)).toBe(false);
+    expect(canJoinProject({ ...admin, directory_enabled: true }, { network: 2 })).toBe(true);
+    expect(canJoinProject(admin, project)).toBe(true);
   });
 });
 
@@ -199,5 +211,14 @@ describe("isLastLeadError", () => {
     expect(isLastLeadError({ code: "LAST_LEAD", error: "…" })).toBe(true);
     expect(isLastLeadError({ error: "…" })).toBe(false);
     expect(isLastLeadError(undefined)).toBe(false);
+  });
+});
+
+describe("canManageDirectoryGroups", () => {
+  it("needs the sync, and the right to create projects", () => {
+    expect(canManageDirectoryGroups({ ...admin, directory_enabled: true })).toBe(true);
+    expect(canManageDirectoryGroups({ ...director, directory_enabled: true })).toBe(true);
+    expect(canManageDirectoryGroups({ ...watcher, directory_enabled: true })).toBe(false);
+    expect(canManageDirectoryGroups(admin)).toBe(false);
   });
 });

@@ -55,6 +55,8 @@
         "no_available_time": "이 날짜에 사용 가능한 시간이 없습니다"
       }
     },
-    "joined_project": "{actor}님이 프로젝트 {project}에 참여했습니다"
+    "joined_project": "{actor}님이 프로젝트 {project}에 참여했습니다",
+    "project_without_lead": "프로젝트 {project}에 프로젝트 리더가 없습니다. AD에서 프로젝트 리더 그룹에 사람을 추가하세요.",
+    "last_admin_kept": "다른 플랫폼 관리자가 없게 되므로 {member}님이 플랫폼 관리자로 유지됩니다. 플랫폼 관리자의 AD 그룹을 확인하세요."
   }
 }

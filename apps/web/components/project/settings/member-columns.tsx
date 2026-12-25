@@ -23,12 +23,17 @@ import { getAssignableProjectRoles } from "@plane/services";
 import type { IUser, IWorkspaceMember, TProjectMembership } from "@plane/types";
 import { EUserProjectRoles } from "@plane/types";
 import { getFileURL } from "@plane/utils";
+// components
+import { DirectoryManagedRole } from "@/components/directory/managed-role";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { usePermissionErrorMessage } from "@/hooks/use-workspace-roles";
 
-export interface RowData extends Pick<TProjectMembership, "original_role" | "is_system_engineer"> {
+export interface RowData extends Pick<
+  TProjectMembership,
+  "original_role" | "is_system_engineer" | "is_from_directory" | "directory_groups"
+> {
   member: IWorkspaceMember;
 }
 
@@ -72,7 +77,7 @@ export function NameColumn(props: NameProps) {
             {first_name} {last_name}
           </span>
         </div>
-        {(canRemove || id === currentUser?.id) && (
+        {!rowData.is_from_directory && (canRemove || id === currentUser?.id) && (
           <Menu>
             <div className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-[[data-popup-open]]:opacity-100">
               <MenuTrigger
@@ -146,6 +151,8 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
     .filter((role) => !isWorkspaceGuest || Number(role) === EUserPermissions.GUEST)
     .map((role) => ({ key: String(role), label: t(PROJECT_ROLE_DETAILS[role].i18n_title) }));
 
+  if (rowData.is_from_directory) return <DirectoryManagedRole role={roleLabel} groups={rowData.directory_groups} />;
+
   return (
     <>
       {isRoleEditable ? (
@@ -154,7 +161,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
           control={control}
           rules={{ required: "Role is required." }}
           render={() => (
-            <div className="w-32">
+            <div className="w-40">
               <Select<TRoleOption>
                 getValues={() => roleOptions}
                 value={roleOptions.find((option) => option.key === String(rowData.original_role)) ?? null}
@@ -190,7 +197,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
           )}
         />
       ) : (
-        <div className="flex w-32">
+        <div className="flex w-40">
           <span>{roleLabel}</span>
         </div>
       )}
@@ -230,7 +237,7 @@ export const SystemEngineerColumn = observer(function SystemEngineerColumn(props
     }
   };
 
-  if (canManageLeads && canBeEngineer)
+  if (canManageLeads && canBeEngineer && !rowData.is_from_directory)
     return (
       <Checkbox
         aria-label={`${title}: ${rowData.member.display_name}`}

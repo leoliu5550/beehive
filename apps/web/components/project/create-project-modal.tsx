@@ -20,6 +20,7 @@ import type { TProject } from "@plane/types";
 // services
 import { FileService } from "@/services/file.service";
 const fileService = new FileService();
+import { ProjectDirectoryStep } from "./directory-groups";
 import { ProjectFeatureUpdate } from "./project-feature-update";
 import { ProjectGitlabConnect } from "./project-gitlab-connect";
 import { ProjectGitlabLink } from "./project-gitlab-link";
@@ -38,6 +39,7 @@ enum EProjectCreationSteps {
   GITLAB_CONNECT = "GITLAB_CONNECT",
   GITLAB_LINK = "GITLAB_LINK",
   FEATURE_SELECTION = "FEATURE_SELECTION",
+  DIRECTORY_GROUPS = "DIRECTORY_GROUPS",
 }
 
 export const CreateProjectModal = observer(function CreateProjectModal(props: Props) {
@@ -47,7 +49,7 @@ export const CreateProjectModal = observer(function CreateProjectModal(props: Pr
   const [currentStep, setCurrentStep] = useState<EProjectCreationSteps>(EProjectCreationSteps.CREATE_PROJECT);
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
   // store hooks
-  const { getProjectAbilities } = useUserPermissions();
+  const { canManageDirectoryGroups, getProjectAbilities } = useUserPermissions();
   // derived values
   // nobody is system engineer of a new project yet, so this is for platform admins
   const { canManageGitlab } = getProjectAbilities(workspaceSlug, createdProjectId);
@@ -115,8 +117,16 @@ export const CreateProjectModal = observer(function CreateProjectModal(props: Pr
             projectId={createdProjectId}
             workspaceSlug={workspaceSlug}
             onClose={onClose}
+            onNext={
+              canManageDirectoryGroups(workspaceSlug)
+                ? () => setCurrentStep(EProjectCreationSteps.DIRECTORY_GROUPS)
+                : undefined
+            }
             note={canManageGitlab ? undefined : t("project_settings.gitlab.create_step.name_engineer")}
           />
+        )}
+        {currentStep === EProjectCreationSteps.DIRECTORY_GROUPS && createdProjectId && (
+          <ProjectDirectoryStep workspaceSlug={workspaceSlug} projectId={createdProjectId} onNext={onClose} />
         )}
       </DialogContent>
     </Dialog>

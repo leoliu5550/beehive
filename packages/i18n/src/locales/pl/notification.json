@@ -55,6 +55,8 @@
         "no_available_time": "Brak dostępnych godzin dla tej daty"
       }
     },
-    "joined_project": "{actor}: dołączenie do projektu {project}"
+    "joined_project": "{actor}: dołączenie do projektu {project}",
+    "project_without_lead": "Projekt {project} nie ma już kierownika. Dodaj kogoś do jego grupy AD dla kierowników projektu.",
+    "last_admin_kept": "{member} pozostaje administratorem platformy, bo inaczej nie byłoby żadnego. Sprawdź grupę AD dla administratorów platformy."
   }
 }

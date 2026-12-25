@@ -14,6 +14,7 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectDirectory } from "@/hooks/use-directory";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -27,18 +28,24 @@ export const ProjectSettingsSidebarHeader = observer(function ProjectSettingsSid
   // router
   const router = useAppRouter();
   // store hooks
-  const { getProjectRoleByWorkspaceSlugAndProjectId } = useUserPermissions();
+  const { canManageDirectoryGroups, getProjectRoleByWorkspaceSlugAndProjectId } = useUserPermissions();
   const { currentWorkspace } = useWorkspace();
   const { getPartialProjectById } = useProject();
   // derived values
-  const projectDetails = getPartialProjectById(projectId);
   const currentProjectRole = currentWorkspace?.slug
     ? getProjectRoleByWorkspaceSlugAndProjectId(currentWorkspace.slug, projectId)
     : undefined;
+  const canManageGroups = canManageDirectoryGroups(currentWorkspace?.slug);
+  // data
+  const { data: directory } = useProjectDirectory(
+    currentWorkspace?.slug,
+    !currentProjectRole && canManageGroups ? projectId : null
+  );
+  const projectDetails = getPartialProjectById(projectId) ?? directory?.project;
   // translation
   const { t } = useTranslation();
 
-  if (!currentProjectRole) return null;
+  if (!currentProjectRole && !canManageGroups) return null;
 
   return (
     <div className="sticky top-0 z-[1] shrink-0 bg-surface-1 pb-1.5">
@@ -48,7 +55,9 @@ export const ProjectSettingsSidebarHeader = observer(function ProjectSettingsSid
           size="sm"
           icon={<Icon icon={ArrowNarrowLeftOutline} size="sm" />}
           aria-label={t("project_settings.back")}
-          onClick={() => router.push(`/${currentWorkspace?.slug}/projects/${projectId}/issues/`)}
+          onClick={() =>
+            router.push(`/${currentWorkspace?.slug}/projects/${currentProjectRole ? `${projectId}/issues/` : ""}`)
+          }
         />
         <p className="truncate">{t("project_settings.title")}</p>
       </div>
@@ -58,7 +67,9 @@ export const ProjectSettingsSidebarHeader = observer(function ProjectSettingsSid
         </div>
         <div className="min-w-0 truncate">
           <p className="truncate text-body-sm-medium">{projectDetails?.name}</p>
-          <p className="truncate text-caption-md-regular">{t(PROJECT_ROLE_DETAILS[currentProjectRole].i18n_title)}</p>
+          {currentProjectRole && (
+            <p className="truncate text-caption-md-regular">{t(PROJECT_ROLE_DETAILS[currentProjectRole].i18n_title)}</p>
+          )}
         </div>
       </div>
     </div>

@@ -55,6 +55,8 @@
         "no_available_time": "Nicio oră disponibilă pentru această dată"
       }
     },
-    "joined_project": "{actor} s-a alăturat proiectului {project}"
+    "joined_project": "{actor} s-a alăturat proiectului {project}",
+    "project_without_lead": "Proiectul {project} nu mai are un responsabil. Adăugați pe cineva în grupul AD pentru responsabilii de proiect.",
+    "last_admin_kept": "{member} rămâne administrator al platformei, deoarece altfel nu ar mai fi nimeni. Verificați grupul AD pentru administratorii platformei."
   }
 }

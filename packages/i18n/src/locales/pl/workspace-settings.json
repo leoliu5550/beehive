@@ -210,6 +210,74 @@
         "fixed_description": "Istnieją zawsze i nie można ich zmienić.",
         "custom": "Role w Państwa firmie",
         "custom_description": "Umożliwiają to samo co rola członka oraz to, co wymieniono tutaj."
+      },
+      "directory": {
+        "title": "Grupy AD",
+        "description": "Grupy w Active Directory (AD) decydują, kto ma dostęp i jaką ma rolę.",
+        "load_error": "Nie udało się wczytać grup AD.",
+        "save_error": "Nie udało się zapisać grup AD",
+        "saved": "Zapisano grupy AD",
+        "running": "Trwa synchronizacja z AD",
+        "off_description": "Nieużywane. Osobami i rolami zarządza się ręcznie.",
+        "last_sync": "Ostatnia synchronizacja: {time}",
+        "never_synced": "Nie było jeszcze synchronizacji",
+        "last_sync_failed": "Ostatnia synchronizacja nie powiodła się. Niczyj dostęp się nie zmienił.",
+        "groups_title": "Grupy dla każdej roli",
+        "groups_description": "Osoba w kilku grupach otrzymuje najwyższą rolę. Role niestandardowe sumują się.",
+        "preview_changes": "Podgląd zmian",
+        "preview_enable": "Podgląd i włączenie",
+        "save_only": "Zapisz bez włączania",
+        "add_group": "Dodaj grupę",
+        "search_groups": "Wyszukaj grupę",
+        "group_gone": "Nie znaleziono",
+        "no_groups": "Brak grup",
+        "managed_by": "Zarządzane przez AD: {groups}",
+        "added_by_hand": "Grupy AD są używane. Kto nie należy do żadnej z nich, ma dostęp tylko do następnej synchronizacji.",
+        "turn_off": {
+          "title": "Przestać używać grup AD?",
+          "description": "Wybrane grupy pozostaną zapisane, a niczyj dostęp ani rola się nie zmieni. Potem wszystkimi można znów zarządzać ręcznie.",
+          "button": "Wyłącz"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "Grupy AD nie są używane w tej przestrzeni roboczej.",
+          "DIRECTORY_REFUSED": "AD odrzuciło konto usługi. Sprawdź jego nazwę i hasło w ustawieniach serwera.",
+          "DIRECTORY_UNREACHABLE": "Nie można połączyć się z AD lub odpowiedź była niepełna. Spróbuj ponownie później.",
+          "FAILED": "Nie udało się ukończyć synchronizacji. Spróbuj ponownie później.",
+          "FROM_DIRECTORY": "Tą osobą zarządzają grupy AD. Zmień jej członkostwo w AD.",
+          "NO_ADMIN": "W grupach administratorów platformy nie ma nikogo, więc nikt nie mógłby zarządzać platformą. Wybierz grupę, która ma członków.",
+          "NO_LEAD_GROUP": "Wybierz co najmniej jedną grupę dla kierownika projektu.",
+          "GROUP_NOT_FOUND": "Nie znaleziono w AD tych grup: {groups}",
+          "role_has_groups": "Grupa AD nadaje tę rolę. Najpierw usuń grupę z roli."
+        },
+        "skipped": {
+          "title": "Pominięte osoby",
+          "NO_MAIL": "Brak adresu e-mail w AD",
+          "ACCOUNT_TAKEN": "Adres e-mail należy do innego konta"
+        },
+        "preview": {
+          "title": "Sprawdź, kto uzyska, a kto straci dostęp",
+          "description": "Nic jeszcze nie zmieniono. Po potwierdzeniu zmiany zadziałają od razu.",
+          "you_removed": "Również Ty stracisz dostęp. Twoje konto nie należy do żadnej z wybranych grup.",
+          "nobody_removed": "Nikt nie straci dostępu.",
+          "removed": "Stracą dostęp do przestrzeni roboczej",
+          "leads": "Kieruje projektami: {projects}",
+          "project_removed": "Opuszczą projekt {project}",
+          "changed": "Otrzymają inną rolę",
+          "from_to": "Z {from} na {to}",
+          "added": "Uzyskają dostęp",
+          "roles": "Osoby dla każdej roli",
+          "confirm_change": "Zastosuj zmiany",
+          "confirm_enable": "Włącz"
+        },
+        "project": {
+          "description": "Osoby z tych grup należą do projektu. Bez grup członkami zarządza się ręcznie.",
+          "confirm_title": "Zmienić skład projektu?",
+          "confirm_description": "Po zapisaniu projekt opuści każdy, kto nie należy do żadnej z tych grup. Dotyczy to także osób dodanych ręcznie i Ciebie.",
+          "remove_description": "Projekt nie będzie już używać grup AD. Wszyscy członkowie zostaną i odtąd będą zarządzani ręcznie.",
+          "step_description": "Opcjonalnie. Jeśli wybierzesz grupy, w projekcie pozostaną tylko osoby z nich. Dotyczy to także Ciebie.",
+          "added_by_hand": "Tym projektem zarządzają grupy AD. Kto nie należy do żadnej z nich, opuści go przy następnej synchronizacji.",
+          "no_access": "O składzie tego projektu decydują grupy AD. Poproś dział IT o dodanie Cię do jednej z nich."
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{member}: przyznano rolę inżyniera systemów w projekcie {project} ({actor})",
       "member_engineer_taken": "{member}: odebrano rolę inżyniera systemów w projekcie {project} ({actor})",
       "your_engineer_given": "Przyznano Ci rolę inżyniera systemów w projekcie {project} ({actor})",
-      "your_engineer_taken": "Odebrano Ci rolę inżyniera systemów w projekcie {project} ({actor})"
+      "your_engineer_taken": "Odebrano Ci rolę inżyniera systemów w projekcie {project} ({actor})",
+      "directory_changed": "Zmieniono grupy AD przestrzeni roboczej ({actor})",
+      "directory_on": "Włączono grupy AD ({actor})",
+      "directory_off": "Wyłączono grupy AD ({actor})",
+      "directory_project_changed": "Zmieniono grupy AD projektu {project} ({actor})",
+      "groups_added": "Dodane grupy: {groups}",
+      "groups_removed": "Usunięte grupy: {groups}",
+      "role_group": "{role}: {group}",
+      "people_added": "Dodano: {people} ({actor})",
+      "people_removed": "Usunięto: {people} ({actor})",
+      "project_people_added": "Dodano do projektu {project}: {people} ({actor})",
+      "project_people_removed": "Usunięto z projektu {project}: {people} ({actor})",
+      "people_more": "{people} i jeszcze {count}"
     },
     "title": "Ustawienia przestrzeni roboczej"
   }

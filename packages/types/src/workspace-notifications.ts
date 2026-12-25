@@ -47,6 +47,11 @@ export type TProjectMemberNotificationData = {
   project: { id: string; name: string };
 };
 
+/** The sync with the Active Directory left a project without a lead, or kept the last platform admin. */
+export type TDirectoryNotificationData =
+  | { kind: "project_without_lead"; project: { id: string; name: string } }
+  | { kind: "last_admin_kept"; member: { id: string; display_name: string } };
+
 /** `data` of a notification that is not about a work item: the entity is a `workspace_role` or `project_member`. */
 export type TNotificationEventData =
   | (TWorkspaceChangeEvent extends infer E
@@ -54,7 +59,8 @@ export type TNotificationEventData =
         ? { kind: K } & D
         : never
       : never)
-  | TProjectMemberNotificationData;
+  | TProjectMemberNotificationData
+  | (TDirectoryNotificationData & { source?: "directory" });
 
 export type TNotification = {
   id: string;

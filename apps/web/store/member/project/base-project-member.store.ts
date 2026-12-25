@@ -229,6 +229,8 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
       role: projectMember.role,
       original_role: projectMember.original_role,
       is_system_engineer: projectMember.is_system_engineer,
+      is_from_directory: projectMember.is_from_directory,
+      directory_groups: projectMember.directory_groups,
       member: {
         ...userDetails,
         joining_date: projectMember.created_at ?? undefined,
@@ -283,6 +285,8 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
       role: projectMember.role,
       original_role: projectMember.original_role,
       is_system_engineer: projectMember.is_system_engineer,
+      is_from_directory: projectMember.is_from_directory,
+      directory_groups: projectMember.directory_groups,
       member: {
         ...userDetails,
         joining_date: projectMember.created_at ?? undefined,

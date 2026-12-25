@@ -55,6 +55,8 @@
         "no_available_time": "Bu tarih için uygun saat yok"
       }
     },
-    "joined_project": "{actor}, {project} projesine katıldı"
+    "joined_project": "{actor}, {project} projesine katıldı",
+    "project_without_lead": "{project} projesinin artık bir lideri yok. Proje liderleri için olan AD grubuna birini ekleyin.",
+    "last_admin_kept": "Başka kimse kalmayacağı için {member} platform yöneticisi olarak kaldı. Platform yöneticileri için olan AD grubunu kontrol edin."
   }
 }

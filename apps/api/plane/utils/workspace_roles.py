@@ -4,16 +4,21 @@
 
 """Changes of who may do what: the memberships of a workspace, its custom roles, and the log of them."""
 
+# Python imports
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 # Django imports
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 # Third party imports
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework import status
+from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 
 # Module imports
-from plane.app.permissions.rights import Right, can_name_leads, is_platform_admin
+from plane.app.permissions.rights import Right, can_name_leads, custom_roles_of, is_platform_admin
 from plane.db.models import (
     Notification,
     Project,
@@ -59,9 +64,27 @@ def lock_memberships(**workspace):
 
 # ---- The log
 
+_by_directory = ContextVar("by_directory", default=False)
+
+
+@contextmanager
+def changes_by_directory():
+    """What changes in here is said to come from Active Directory. The actor is None."""
+    token = _by_directory.set(True)
+    try:
+        yield
+    finally:
+        _by_directory.reset(token)
+
+
+def _sourced(data):
+    return {**data, "source": "directory"} if _by_directory.get() else data
+
 
 def user_name(user):
-    return user.display_name if user else "Somebody"
+    if user:
+        return user.display_name
+    return "Active Directory" if _by_directory.get() else "Somebody"
 
 
 def role_name(role):
@@ -80,7 +103,7 @@ def notify(workspace_id, actor, receiver_ids, **values):
             triggered_by=actor,
             created_by=actor,
             sender=f"in_app:{values['entity_name']}",
-            **values,
+            **{**values, "data": _sourced(values["data"])},
         )
         for receiver_id in receivers
         if actor is None or receiver_id != actor.id
@@ -88,19 +111,19 @@ def notify(workspace_id, actor, receiver_ids, **values):
 
 
 def record_change(workspace_id, actor, kind, data):
-    return WorkspaceChange.objects.create(workspace_id=workspace_id, actor=actor, kind=kind, data=data)
+    return WorkspaceChange.objects.create(workspace_id=workspace_id, actor=actor, kind=kind, data=_sourced(data))
 
 
 def role_watchers(workspace_id):
     """The ids of who is told of changed roles"""
+    watching = WorkspaceRole.objects.filter(
+        workspace_id=workspace_id, rights__contains=[Right.ROLES_WATCH.value]
+    ).values("id")
     return set(
         WorkspaceMember.objects.filter(
             Q(role=ROLE.ADMIN.value)
-            | Q(
-                role=ROLE.MEMBER.value,
-                custom_role__deleted_at__isnull=True,
-                custom_role__rights__contains=[Right.ROLES_WATCH.value],
-            ),
+            | Q(role=ROLE.MEMBER.value, custom_role__in=watching)
+            | Q(role=ROLE.MEMBER.value, directory_roles__in=watching),
             workspace_id=workspace_id,
             is_active=True,
         ).values_list("member_id", flat=True)
@@ -128,8 +151,13 @@ def _standing(member):
     """What the log says about a member, None for who is not in the workspace"""
     if member is None or not member.is_active:
         return None
-    role = member.custom_role
-    return {"role": member.role, "custom_role": {"key": role.key, "name": role.name} if role else None}
+    return role_data(member.role, custom_roles_of(member))
+
+
+def role_data(role, custom_roles):
+    names = [{"key": custom_role.key, "name": custom_role.name} for custom_role in custom_roles]
+    data = {"role": role, "custom_role": names[0] if names else None}
+    return {**data, "custom_roles": names} if len(names) > 1 else data
 
 
 def _record_standing(member, actor, before, role_id):
@@ -155,16 +183,35 @@ def _record_standing(member, actor, before, role_id):
     )
 
 
-def change_member(member, actor, **values):
-    """Set role, custom_role or is_active of a WorkspaceMember. Call it after lock_memberships."""
+def change_member(member, actor, directory=None, **values):
+    """Set role, custom_role or is_active of a WorkspaceMember. Call it after lock_memberships.
+
+    directory is (names of groups, custom roles) for somebody from there, whose custom_role follows from it.
+    """
     before, old_role_id = _standing(member), member.custom_role_id
     for field, value in values.items():
         setattr(member, field, value)
+    groups, roles = directory or ([], [])
+    if directory:
+        member.custom_role = roles[0] if roles else None
     if member.role != ROLE.MEMBER.value or not member.is_active:
         # Or it would be back with the person
-        member.custom_role = None
+        member.custom_role, roles = None, []
+    member.is_from_directory, member.directory_groups = directory is not None, groups
     # Only these columns, so that nothing saved meanwhile is reverted
-    member.save(update_fields=["role", "custom_role", "is_active", "updated_at", "updated_by"])
+    member.save(
+        update_fields=[
+            "role",
+            "custom_role",
+            "is_active",
+            "is_from_directory",
+            "directory_groups",
+            "updated_at",
+            "updated_by",
+        ]
+    )
+    if old_role_id or roles:
+        member.directory_roles.set(roles)
     _record_standing(member, actor, before, member.custom_role_id or old_role_id)
 
 
@@ -194,23 +241,51 @@ def admit_to_workspace(workspace_id, user, role, invited_by_id=None, reactivate=
 
 
 def remove_from_workspace(member, actor):
-    """Call it after lock_memberships"""
+    """By hand. Call it after lock_memberships."""
+    refuse_from_directory(member)
     refuse_last_admin(member)
     refuse_last_lead(member.workspace, member.member_id, actor)
+    end_membership(member, actor)
+
+
+def end_membership(member, actor):
+    """Of the workspace and all its projects, whoever is needed there. Call it after lock_memberships."""
     clear_project_lead(member.member_id, workspace_id=member.workspace_id)
     end_engineering(actor, member_id=member.member_id, workspace_id=member.workspace_id)
     ProjectMember.objects.filter(workspace_id=member.workspace_id, member_id=member.member_id, is_active=True).update(
-        is_active=False, updated_at=timezone.now()
+        is_active=False, is_from_directory=False, directory_groups=[], updated_at=timezone.now()
     )
     change_member(member, actor, is_active=False)
+
+
+def lower_in_projects(member, actor):
+    """A guest of the workspace can't hold any other project role. Call it after lock_memberships."""
+    clear_project_lead(member.member_id, workspace_id=member.workspace_id)
+    end_engineering(actor, member_id=member.member_id, workspace_id=member.workspace_id)
+    ProjectMember.objects.filter(workspace_id=member.workspace_id, member_id=member.member_id).update(
+        role=ROLE.GUEST.value, updated_at=timezone.now()
+    )
 
 
 # ---- Those who may not go
 
 
-def refuse_last_admin(member):
-    """Refuse to lower or remove the last platform admin"""
-    if (
+class FromDirectory(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = {
+        "code": "FROM_DIRECTORY",
+        "error": "The role comes from a group in Active Directory and can only be changed there",
+    }
+
+
+def refuse_from_directory(member):
+    """Refuse to change by hand what a group decides. member is of a workspace or a project, or None."""
+    if member and member.is_from_directory:
+        raise FromDirectory()
+
+
+def is_last_admin(member):
+    return (
         member.role == ROLE.ADMIN.value
         and not WorkspaceMember.objects.filter(
             workspace_id=member.workspace_id,
@@ -221,7 +296,12 @@ def refuse_last_admin(member):
         )
         .exclude(pk=member.pk)
         .exists()
-    ):
+    )
+
+
+def refuse_last_admin(member):
+    """Refuse to lower or remove the last platform admin"""
+    if is_last_admin(member):
         raise ValidationError(
             {"code": "LAST_ADMIN", "error": "The workspace needs a platform admin. Name another one first."}
         )
@@ -276,6 +356,8 @@ def check_lead_change(actor, workspace, project_id, user_id, old_role, new_role)
     project_lead no longer names who stops leading, and who is no longer a member is no system engineer.
     """
     lead = ROLE.ADMIN.value
+    if old_role != new_role:
+        refuse_from_directory(ProjectMember.objects.filter(project_id=project_id, member_id=user_id).first())
     if new_role is None:
         clear_project_lead(user_id, id=project_id)
     if new_role is None or new_role < ROLE.MEMBER.value:
@@ -313,6 +395,7 @@ def make_lead(project, is_new=False):
     if member is None:
         ProjectMember.objects.create(project=project, member=user, role=ROLE.ADMIN.value)
     elif member.role != ROLE.ADMIN.value:
+        refuse_from_directory(member)
         member.role = ROLE.ADMIN.value
         member.save(update_fields=["role", "updated_at", "updated_by"])
 
@@ -322,11 +405,15 @@ def clear_project_lead(user_id, **projects):
     Project.objects.filter(project_lead_id=user_id, **projects).update(project_lead=None, updated_at=timezone.now())
 
 
-def check_engineer_change(actor, slug, project_id, old, new, role):
+def check_engineer_change(actor, slug, project_id, member, old, new, role):
     """Refuse to make somebody with this project role a system engineer, or to end it, for who may not decide it.
+
+    member is the ProjectMember, None for who is new.
 
     Call it after lock_memberships.
     """
+    if member and new != old:
+        refuse_from_directory(member)
     if new and role < ROLE.MEMBER.value:
         raise ValidationError({"code": "ROLE_MISMATCH", "error": "A guest cannot be system engineer"})
     if new != old and not can_name_leads(actor, slug, project_id):
@@ -370,6 +457,8 @@ def leave_project(project_member, actor):
     """Everybody may leave, unless they are the last lead"""
     with transaction.atomic():
         workspace = lock_memberships(id=project_member.workspace_id)
+        project_member.refresh_from_db(fields=["is_from_directory", "directory_groups"])
+        refuse_from_directory(project_member)
         refuse_last_lead(workspace, project_member.member_id, actor, project_member.project_id)
         clear_project_lead(project_member.member_id, id=project_member.project_id)
         end_engineering(actor, member_id=project_member.member_id, project_id=project_member.project_id)

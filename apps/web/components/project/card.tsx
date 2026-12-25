@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   DeleteOutline,
+  GroupSyncOutline,
   LeadOutline,
   LinkOutline,
   LockOutline,
@@ -20,7 +21,7 @@ import {
   UserPlusOutline,
 } from "@makeplane/propel/icons";
 // plane imports
-import { EUserPermissions, EUserPermissionsLevel, IS_FAVORITE_MENU_OPEN } from "@plane/constants";
+import { EUserPermissions, EUserPermissionsLevel, IS_FAVORITE_MENU_OPEN, PROJECT_SETTINGS } from "@plane/constants";
 import { useLocalStorage } from "@plane/hooks";
 import { useTranslation } from "@plane/i18n";
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -83,7 +84,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   // store hooks
   const { getUserDetails } = useMember();
   const { addProjectToFavorites, removeProjectFromFavorites } = useProject();
-  const { allowPermissions, canJoinProject, getProjectAbilities } = useUserPermissions();
+  const { allowPermissions, canJoinProject, canManageDirectoryGroups, getProjectAbilities } = useUserPermissions();
   // hooks
   const { isMobile } = usePlatformOS();
   // derived values
@@ -104,7 +105,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   const { canArchive, canDelete } = getProjectAbilities(workspaceSlug?.toString(), project.id);
   // archive
   const isArchived = !!project.archived_at;
-  const canJoin = !isMemberOfProject && !isArchived && canJoinProject(workspaceSlug?.toString(), project.network);
+  const canJoin = !isMemberOfProject && !isArchived && canJoinProject(workspaceSlug?.toString(), project);
   // local storage
   const { setValue: toggleFavoriteMenu, storedValue: isFavoriteMenuOpen } = useLocalStorage<boolean>(
     IS_FAVORITE_MENU_OPEN,
@@ -168,6 +169,14 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
       title: t("settings"),
       icon: SettingsOutline,
       shouldRender: !isArchived && (hasAdminRole || hasMemberRole),
+    },
+    {
+      key: "directory",
+      action: () => router.push(`/${workspaceSlug}/settings/projects/${project.id}${PROJECT_SETTINGS.members.href}`),
+      title: t("workspace_settings.settings.directory.title"),
+      icon: GroupSyncOutline,
+      // who is in the project finds them in the settings
+      shouldRender: !isArchived && !isMemberOfProject && canManageDirectoryGroups(workspaceSlug?.toString()),
     },
     {
       key: "join",

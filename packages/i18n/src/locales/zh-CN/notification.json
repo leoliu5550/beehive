@@ -55,6 +55,8 @@
         "no_available_time": "此日期没有可用时间"
       }
     },
-    "joined_project": "{actor} 加入了项目 {project}"
+    "joined_project": "{actor} 加入了项目 {project}",
+    "project_without_lead": "项目 {project} 已没有项目负责人，请在 AD 中将人员加入该项目的项目负责人群组。",
+    "last_admin_kept": "{member} 仍保留平台管理员，否则将没有任何平台管理员。请检查平台管理员的 AD 群组。"
   }
 }

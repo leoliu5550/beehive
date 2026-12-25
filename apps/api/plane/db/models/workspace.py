@@ -265,6 +265,11 @@ class WorkspaceMember(BaseModel):
     custom_role = models.ForeignKey(
         WorkspaceRole, on_delete=models.SET_NULL, null=True, blank=True, related_name="members"
     )
+    # The role is given by groups in Active Directory, not by hand
+    is_from_directory = models.BooleanField(default=False)
+    directory_groups = models.JSONField(default=list)
+    # All custom roles of somebody from there; custom_role is the first
+    directory_roles = models.ManyToManyField(WorkspaceRole, blank=True, related_name="directory_members")
     company_role = models.TextField(null=True, blank=True)
     view_props = models.JSONField(default=get_default_props)
     default_props = models.JSONField(default=get_default_props)
@@ -286,6 +291,10 @@ class WorkspaceMember(BaseModel):
             models.CheckConstraint(
                 condition=models.Q(custom_role__isnull=True) | models.Q(role=15, is_active=True),
                 name="workspace_member_custom_role_only_as_active_member",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(is_from_directory=False) | models.Q(is_active=True),
+                name="workspace_member_from_directory_only_while_active",
             ),
         ]
         verbose_name = "Workspace Member"

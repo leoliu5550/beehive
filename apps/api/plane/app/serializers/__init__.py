@@ -43,6 +43,8 @@ from .project import (
     DeployBoardSerializer,
     ProjectMemberAdminSerializer,
     ProjectPublicMemberSerializer,
+    PROJECT_DIRECTORY_FIELDS,
+    PROJECT_MEMBER_FIELDS,
     ProjectMemberRoleSerializer,
     ProjectMemberPreferenceSerializer,
 )

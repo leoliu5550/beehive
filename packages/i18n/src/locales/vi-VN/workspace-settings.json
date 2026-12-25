@@ -210,6 +210,74 @@
         "fixed_description": "Các vai trò này luôn tồn tại và không thể thay đổi.",
         "custom": "Vai trò của công ty bạn",
         "custom_description": "Họ làm được những gì thành viên làm được, cùng những gì liệt kê ở đây."
+      },
+      "directory": {
+        "title": "Nhóm AD",
+        "description": "Các nhóm trong Active Directory (AD) quyết định ai có quyền truy cập và với vai trò nào.",
+        "load_error": "Không thể tải các nhóm AD.",
+        "save_error": "Không thể lưu các nhóm AD",
+        "saved": "Đã lưu các nhóm AD",
+        "running": "Đang đồng bộ với AD",
+        "off_description": "Chưa sử dụng. Người dùng và vai trò được quản lý thủ công.",
+        "last_sync": "Lần đồng bộ gần nhất: {time}",
+        "never_synced": "Chưa đồng bộ lần nào",
+        "last_sync_failed": "Lần đồng bộ gần nhất thất bại. Quyền truy cập của mọi người không thay đổi.",
+        "groups_title": "Nhóm cho từng vai trò",
+        "groups_description": "Người thuộc nhiều nhóm nhận vai trò cao nhất. Các vai trò tùy chỉnh được cộng dồn.",
+        "preview_changes": "Xem trước thay đổi",
+        "preview_enable": "Xem trước và bật",
+        "save_only": "Lưu mà không bật",
+        "add_group": "Thêm nhóm",
+        "search_groups": "Tìm nhóm",
+        "group_gone": "Không tìm thấy",
+        "no_groups": "Không có nhóm",
+        "managed_by": "Do AD quản lý: {groups}",
+        "added_by_hand": "Đang sử dụng nhóm AD. Người không thuộc nhóm nào chỉ có quyền truy cập đến lần đồng bộ tiếp theo.",
+        "turn_off": {
+          "title": "Ngừng sử dụng nhóm AD?",
+          "description": "Các nhóm đã chọn được giữ lại, quyền truy cập và vai trò của mọi người không thay đổi. Sau đó, mọi người lại có thể được quản lý thủ công.",
+          "button": "Tắt"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "Không gian làm việc này không sử dụng nhóm AD.",
+          "DIRECTORY_REFUSED": "AD đã từ chối tài khoản dịch vụ. Hãy kiểm tra tên và mật khẩu trong cài đặt máy chủ.",
+          "DIRECTORY_UNREACHABLE": "Không thể kết nối với AD hoặc AD trả lời không đầy đủ. Hãy thử lại sau.",
+          "FAILED": "Không thể hoàn tất đồng bộ. Hãy thử lại sau.",
+          "FROM_DIRECTORY": "Người này do nhóm AD quản lý. Hãy thay đổi tư cách thành viên trong AD.",
+          "NO_ADMIN": "Không có ai trong các nhóm quản trị viên nền tảng, nên sẽ không ai quản lý được nền tảng. Hãy chọn một nhóm có thành viên.",
+          "NO_LEAD_GROUP": "Hãy chọn ít nhất một nhóm cho trưởng dự án.",
+          "GROUP_NOT_FOUND": "Không tìm thấy các nhóm sau trong AD: {groups}",
+          "role_has_groups": "Một nhóm AD đang cấp vai trò này. Hãy gỡ nhóm khỏi vai trò trước."
+        },
+        "skipped": {
+          "title": "Những người bị bỏ qua",
+          "NO_MAIL": "Không có địa chỉ email trong AD",
+          "ACCOUNT_TAKEN": "Địa chỉ email thuộc về tài khoản khác"
+        },
+        "preview": {
+          "title": "Kiểm tra ai có và ai mất quyền truy cập",
+          "description": "Chưa có gì thay đổi. Sau khi bạn xác nhận, thay đổi được áp dụng ngay.",
+          "you_removed": "Chính bạn cũng sẽ mất quyền truy cập. Tài khoản của bạn không thuộc nhóm nào đã chọn.",
+          "nobody_removed": "Không ai mất quyền truy cập.",
+          "removed": "Mất quyền truy cập không gian làm việc",
+          "leads": "Đang dẫn dắt các dự án: {projects}",
+          "project_removed": "Rời khỏi dự án {project}",
+          "changed": "Nhận vai trò khác",
+          "from_to": "Từ {from} thành {to}",
+          "added": "Có quyền truy cập",
+          "roles": "Người cho từng vai trò",
+          "confirm_change": "Áp dụng thay đổi",
+          "confirm_enable": "Bật"
+        },
+        "project": {
+          "description": "Người thuộc các nhóm này sẽ ở trong dự án. Khi không có nhóm, thành viên được quản lý thủ công.",
+          "confirm_title": "Thay đổi những người trong dự án?",
+          "confirm_description": "Sau khi lưu, người không thuộc nhóm nào trong số này sẽ rời dự án. Điều này cũng áp dụng cho người được thêm thủ công và cho bạn.",
+          "remove_description": "Dự án không còn sử dụng nhóm AD. Tất cả thành viên vẫn ở lại và từ nay được quản lý thủ công.",
+          "step_description": "Không bắt buộc. Nếu bạn chọn nhóm, chỉ những người trong nhóm ở lại dự án. Điều này cũng áp dụng cho bạn.",
+          "added_by_hand": "Dự án này do nhóm AD quản lý. Người không thuộc nhóm nào sẽ rời dự án ở lần đồng bộ tiếp theo.",
+          "no_access": "Nhóm AD quyết định ai ở trong dự án này. Hãy đề nghị bộ phận CNTT thêm bạn vào một nhóm."
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{actor} đã chỉ định {member} làm kỹ sư hệ thống của {project}",
       "member_engineer_taken": "{actor} đã gỡ vai trò kỹ sư hệ thống của {member} trong {project}",
       "your_engineer_given": "{actor} đã chỉ định bạn làm kỹ sư hệ thống của {project}",
-      "your_engineer_taken": "{actor} đã gỡ vai trò kỹ sư hệ thống của bạn trong {project}"
+      "your_engineer_taken": "{actor} đã gỡ vai trò kỹ sư hệ thống của bạn trong {project}",
+      "directory_changed": "{actor} đã thay đổi các nhóm AD của không gian làm việc",
+      "directory_on": "{actor} đã bật nhóm AD",
+      "directory_off": "{actor} đã tắt nhóm AD",
+      "directory_project_changed": "{actor} đã thay đổi các nhóm AD của {project}",
+      "groups_added": "Nhóm đã thêm: {groups}",
+      "groups_removed": "Nhóm đã gỡ: {groups}",
+      "role_group": "{role}: {group}",
+      "people_added": "{actor} đã thêm {people}",
+      "people_removed": "{actor} đã xóa {people}",
+      "project_people_added": "{actor} đã thêm {people} vào {project}",
+      "project_people_removed": "{actor} đã xóa {people} khỏi {project}",
+      "people_more": "{people} và {count} người khác"
     },
     "title": "Cài đặt không gian làm việc"
   }

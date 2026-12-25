@@ -28,7 +28,8 @@ from plane.db.models import (
     Sticky,
     WorkspaceUserPreference,
 )
-from plane.app.permissions import rights_of_member
+from plane.app.permissions import custom_roles_of, rights_of_member
+from plane.authentication.provider.credentials.ldap import is_ldap_enabled
 from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
 from plane.utils.url import contains_url
 from plane.utils.content_validator import (
@@ -107,12 +108,19 @@ class WorkspaceLiteSerializer(BaseSerializer):
 
 class WorkSpaceMemberSerializer(DynamicBaseSerializer):
     member = UserLiteSerializer(read_only=True)
+    custom_roles = serializers.SerializerMethodField()
+
+    def get_custom_roles(self, obj):
+        return [role.id for role in custom_roles_of(obj)]
 
     class Meta:
         model = WorkspaceMember
-        fields = "__all__"
+        # As custom_roles
+        exclude = ["directory_roles"]
         read_only_fields = [
             "id",
+            "is_from_directory",
+            "directory_groups",
             "workspace",
             "is_active",
             "created_by",
@@ -125,14 +133,24 @@ class WorkSpaceMemberSerializer(DynamicBaseSerializer):
 
 class WorkspaceMemberMeSerializer(BaseSerializer):
     draft_issue_count = serializers.IntegerField(read_only=True)
+    custom_roles = serializers.SerializerMethodField()
     rights = serializers.SerializerMethodField()
+    # Whether the members come from groups in Active Directory, and whether they could
+    directory_enabled = serializers.BooleanField(read_only=True)
+    directory_available = serializers.SerializerMethodField()
+
+    def get_custom_roles(self, obj):
+        return [role.id for role in custom_roles_of(obj)] if obj else []
+
+    def get_directory_available(self, obj):
+        return is_ldap_enabled()
 
     def get_rights(self, obj):
         return rights_of_member(obj)
 
     class Meta:
         model = WorkspaceMember
-        fields = "__all__"
+        exclude = ["directory_roles"]
 
 
 class WorkspaceMemberAdminSerializer(WorkSpaceMemberSerializer):

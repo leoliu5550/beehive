@@ -55,6 +55,8 @@
         "no_available_time": "Pro toto datum není k dispozici žádný čas"
       }
     },
-    "joined_project": "{actor}: připojení k projektu {project}"
+    "joined_project": "{actor}: připojení k projektu {project}",
+    "project_without_lead": "Projekt {project} už nemá vedoucího. Přidejte někoho do jeho skupiny AD pro vedoucí projektu.",
+    "last_admin_kept": "{member} zůstává správcem platformy, protože jinak by nikdo nezbyl. Zkontrolujte skupinu AD pro správce platformy."
   }
 }

@@ -210,6 +210,74 @@
         "fixed_description": "Peran ini selalu ada dan tidak dapat diubah.",
         "custom": "Peran perusahaan Anda",
         "custom_description": "Mereka dapat melakukan yang dapat dilakukan anggota, ditambah yang tercantum di sini."
+      },
+      "directory": {
+        "title": "Grup AD",
+        "description": "Grup di Active Directory (AD) menentukan siapa yang memiliki akses dan dengan peran apa.",
+        "load_error": "Grup AD tidak dapat dimuat.",
+        "save_error": "Grup AD tidak dapat disimpan",
+        "saved": "Grup AD telah disimpan",
+        "running": "Menyinkronkan dengan AD",
+        "off_description": "Tidak digunakan. Orang dan peran dikelola secara manual.",
+        "last_sync": "Sinkronisasi terakhir: {time}",
+        "never_synced": "Belum pernah disinkronkan",
+        "last_sync_failed": "Sinkronisasi terakhir gagal. Akses semua orang tidak berubah.",
+        "groups_title": "Grup untuk setiap peran",
+        "groups_description": "Orang yang ada di beberapa grup mendapat peran tertinggi. Peran khusus dijumlahkan.",
+        "preview_changes": "Pratinjau perubahan",
+        "preview_enable": "Pratinjau dan aktifkan",
+        "save_only": "Simpan tanpa mengaktifkan",
+        "add_group": "Tambah grup",
+        "search_groups": "Cari grup",
+        "group_gone": "Tidak ditemukan",
+        "no_groups": "Tidak ada grup",
+        "managed_by": "Dikelola oleh AD: {groups}",
+        "added_by_hand": "Grup AD sedang digunakan. Orang yang tidak ada di grup mana pun hanya memiliki akses hingga sinkronisasi berikutnya.",
+        "turn_off": {
+          "title": "Berhenti menggunakan grup AD?",
+          "description": "Grup yang dipilih tetap disimpan, dan akses maupun peran semua orang tidak berubah. Setelah itu, semua orang dapat dikelola secara manual lagi.",
+          "button": "Nonaktifkan"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "Grup AD tidak digunakan di ruang kerja ini.",
+          "DIRECTORY_REFUSED": "AD menolak akun layanan. Periksa nama dan kata sandinya di pengaturan server.",
+          "DIRECTORY_UNREACHABLE": "AD tidak dapat dihubungi atau jawabannya tidak lengkap. Coba lagi nanti.",
+          "FAILED": "Sinkronisasi tidak dapat diselesaikan. Coba lagi nanti.",
+          "FROM_DIRECTORY": "Orang ini dikelola oleh grup AD. Ubah keanggotaannya di AD.",
+          "NO_ADMIN": "Tidak ada orang di grup admin platform, sehingga tidak ada yang dapat mengelola platform. Pilih grup yang memiliki anggota.",
+          "NO_LEAD_GROUP": "Pilih setidaknya satu grup untuk pemimpin proyek.",
+          "GROUP_NOT_FOUND": "Grup berikut tidak ditemukan di AD: {groups}",
+          "role_has_groups": "Sebuah grup AD memberikan peran ini. Hapus dahulu grup itu dari peran."
+        },
+        "skipped": {
+          "title": "Orang yang dilewati",
+          "NO_MAIL": "Tidak ada alamat email di AD",
+          "ACCOUNT_TAKEN": "Alamat email milik akun lain"
+        },
+        "preview": {
+          "title": "Periksa siapa yang mendapat dan kehilangan akses",
+          "description": "Belum ada yang diubah. Setelah Anda mengonfirmasi, ini langsung berlaku.",
+          "you_removed": "Anda sendiri akan kehilangan akses. Akun Anda tidak ada di grup mana pun yang dipilih.",
+          "nobody_removed": "Tidak ada yang kehilangan akses.",
+          "removed": "Kehilangan akses ke ruang kerja",
+          "leads": "Memimpin proyek berikut: {projects}",
+          "project_removed": "Keluar dari proyek {project}",
+          "changed": "Mendapat peran lain",
+          "from_to": "Dari {from} menjadi {to}",
+          "added": "Mendapat akses",
+          "roles": "Orang untuk setiap peran",
+          "confirm_change": "Terapkan perubahan",
+          "confirm_enable": "Aktifkan"
+        },
+        "project": {
+          "description": "Orang di grup ini ada di dalam proyek. Tanpa grup, anggota dikelola secara manual.",
+          "confirm_title": "Ubah siapa yang ada di proyek?",
+          "confirm_description": "Setelah disimpan, orang yang tidak ada di grup ini akan keluar dari proyek. Ini juga berlaku untuk orang yang ditambahkan secara manual dan untuk Anda.",
+          "remove_description": "Proyek tidak lagi menggunakan grup AD. Semua anggota tetap ada dan mulai sekarang dikelola secara manual.",
+          "step_description": "Opsional. Jika Anda memilih grup, hanya orang di dalamnya yang tetap di proyek. Ini juga berlaku untuk Anda.",
+          "added_by_hand": "Grup AD mengelola proyek ini. Orang yang tidak ada di grup mana pun akan keluar pada sinkronisasi berikutnya.",
+          "no_access": "Grup AD menentukan siapa yang ada di proyek ini. Minta departemen TI untuk menambahkan Anda ke salah satunya."
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{actor} menunjuk {member} sebagai teknisi sistem {project}",
       "member_engineer_taken": "{actor} mencabut peran teknisi sistem {member} di {project}",
       "your_engineer_given": "{actor} menunjuk Anda sebagai teknisi sistem {project}",
-      "your_engineer_taken": "{actor} mencabut peran teknisi sistem Anda di {project}"
+      "your_engineer_taken": "{actor} mencabut peran teknisi sistem Anda di {project}",
+      "directory_changed": "{actor} mengubah grup AD ruang kerja",
+      "directory_on": "{actor} mengaktifkan grup AD",
+      "directory_off": "{actor} menonaktifkan grup AD",
+      "directory_project_changed": "{actor} mengubah grup AD {project}",
+      "groups_added": "Grup yang ditambahkan: {groups}",
+      "groups_removed": "Grup yang dihapus: {groups}",
+      "role_group": "{role}: {group}",
+      "people_added": "{actor} menambahkan {people}",
+      "people_removed": "{actor} mengeluarkan {people}",
+      "project_people_added": "{actor} menambahkan {people} ke {project}",
+      "project_people_removed": "{actor} mengeluarkan {people} dari {project}",
+      "people_more": "{people} dan {count} lainnya"
     },
     "title": "Pengaturan ruang kerja"
   }

@@ -156,6 +156,7 @@ class ProjectListSerializer(DynamicBaseSerializer):
     member_role = serializers.IntegerField(read_only=True)
     anchor = serializers.CharField(read_only=True)
     is_system_engineer = serializers.BooleanField(read_only=True)
+    has_directory_groups = serializers.BooleanField(read_only=True)
     members = serializers.SerializerMethodField()
     lead_ids = serializers.SerializerMethodField()
     cover_image_url = serializers.CharField(read_only=True)
@@ -216,7 +217,7 @@ class ProjectMemberSerializer(BaseSerializer):
     class Meta:
         model = ProjectMember
         fields = "__all__"
-        read_only_fields = ["deleted_at", "created_by", "updated_by"]
+        read_only_fields = ["deleted_at", "created_by", "updated_by", "is_from_directory", "directory_groups"]
 
 
 class ProjectMemberPreferenceSerializer(BaseSerializer):
@@ -241,13 +242,19 @@ class ProjectMemberAdminSerializer(BaseSerializer):
         fields = "__all__"
 
 
+# Of the people of a project, for everybody in it
+PROJECT_MEMBER_FIELDS = ("id", "member", "role", "is_system_engineer", "original_role", "created_at")
+# Not for guests
+PROJECT_DIRECTORY_FIELDS = ("is_from_directory", "directory_groups")
+
+
 class ProjectMemberRoleSerializer(DynamicBaseSerializer):
     original_role = serializers.IntegerField(source="role", read_only=True)
 
     class Meta:
         model = ProjectMember
-        fields = ("id", "role", "is_system_engineer", "member", "project", "original_role", "created_at")
-        read_only_fields = ["original_role", "created_at"]
+        fields = (*PROJECT_MEMBER_FIELDS, "project", *PROJECT_DIRECTORY_FIELDS)
+        read_only_fields = ["original_role", "created_at", *PROJECT_DIRECTORY_FIELDS]
 
 
 class ProjectMemberInviteSerializer(BaseSerializer):

@@ -210,6 +210,74 @@
         "fixed_description": "These are always there and cannot be changed.",
         "custom": "Roles of your company",
         "custom_description": "They can do what a member can, and also what is listed here."
+      },
+      "directory": {
+        "title": "AD groups",
+        "description": "The groups of your Active Directory (AD) decide who has access and with which role.",
+        "load_error": "The AD groups could not be loaded.",
+        "save_error": "The AD groups could not be saved",
+        "saved": "The AD groups were saved",
+        "running": "Syncing with AD",
+        "off_description": "Not in use. People and roles are managed by hand.",
+        "last_sync": "Last sync: {time}",
+        "never_synced": "No sync yet",
+        "last_sync_failed": "The last sync failed. Nobody's access was changed.",
+        "groups_title": "Groups for each role",
+        "groups_description": "Whoever is in several groups gets the highest role. Custom roles add up.",
+        "preview_changes": "Preview changes",
+        "preview_enable": "Preview and turn on",
+        "save_only": "Save without turning on",
+        "add_group": "Add group",
+        "search_groups": "Search for a group",
+        "group_gone": "Not found",
+        "no_groups": "No groups",
+        "managed_by": "Managed by AD: {groups}",
+        "added_by_hand": "AD groups are in use. Whoever is in none of them only has access until the next sync.",
+        "turn_off": {
+          "title": "Stop using AD groups?",
+          "description": "The chosen groups are kept, and nobody's access or role changes. From then on, everybody can be managed by hand again.",
+          "button": "Turn off"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "AD groups are not in use in this workspace.",
+          "DIRECTORY_REFUSED": "AD refused the service account. Check its name and password in the server settings.",
+          "DIRECTORY_UNREACHABLE": "AD could not be reached, or did not answer completely. Try again later.",
+          "FAILED": "The sync could not be completed. Try again later.",
+          "FROM_DIRECTORY": "AD groups manage this person. Change the membership in AD.",
+          "NO_ADMIN": "Without anybody in the groups for platform admins, nobody could manage the platform. Choose a group with people in it.",
+          "NO_LEAD_GROUP": "Choose at least one group for the project lead.",
+          "GROUP_NOT_FOUND": "These groups were not found in AD: {groups}",
+          "role_has_groups": "An AD group gives this role. Remove the group from the role first."
+        },
+        "skipped": {
+          "title": "Left out",
+          "NO_MAIL": "No email address in AD",
+          "ACCOUNT_TAKEN": "The email address belongs to another account"
+        },
+        "preview": {
+          "title": "Check who gets and who loses access",
+          "description": "Nothing has been changed yet. After you confirm, this applies at once.",
+          "you_removed": "You would lose access yourself. Your account is in none of the chosen groups.",
+          "nobody_removed": "Nobody loses access.",
+          "removed": "Lose access to the workspace",
+          "leads": "Leads these projects: {projects}",
+          "project_removed": "Leave the project {project}",
+          "changed": "Get another role",
+          "from_to": "From {from} to {to}",
+          "added": "Get access",
+          "roles": "People for each role",
+          "confirm_change": "Apply changes",
+          "confirm_enable": "Turn on"
+        },
+        "project": {
+          "description": "Whoever is in these groups is in the project. Without groups, the members are managed by hand.",
+          "confirm_title": "Change who is in the project?",
+          "confirm_description": "After saving, whoever is in none of these groups leaves the project. This also applies to people added by hand, and to you.",
+          "remove_description": "The project no longer uses AD groups. All members stay, and are managed by hand from now on.",
+          "step_description": "Optional. If you choose groups, only the people in them stay in the project. This also applies to you.",
+          "added_by_hand": "AD groups manage this project. Whoever is in none of them leaves it at the next sync.",
+          "no_access": "AD groups manage who is in this project. Ask your IT department to add you to one of them."
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{actor} made {member} system engineer of {project}",
       "member_engineer_taken": "{member} is no longer system engineer of {project}, changed by {actor}",
       "your_engineer_given": "{actor} made you system engineer of {project}",
-      "your_engineer_taken": "You are no longer system engineer of {project}, changed by {actor}"
+      "your_engineer_taken": "You are no longer system engineer of {project}, changed by {actor}",
+      "directory_changed": "{actor} changed the AD groups of the workspace",
+      "directory_on": "{actor} turned on the use of AD groups",
+      "directory_off": "{actor} turned off the use of AD groups",
+      "directory_project_changed": "{actor} changed the AD groups of {project}",
+      "groups_added": "Added groups: {groups}",
+      "groups_removed": "Removed groups: {groups}",
+      "role_group": "{role}: {group}",
+      "people_added": "{actor} added {people}",
+      "people_removed": "{actor} removed {people}",
+      "project_people_added": "{actor} added {people} to {project}",
+      "project_people_removed": "{actor} removed {people} from {project}",
+      "people_more": "{people} and {count} more"
     },
     "title": "Workspace settings"
   }

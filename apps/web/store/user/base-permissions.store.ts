@@ -14,13 +14,15 @@ import {
   EUserPermissionsLevel,
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS,
 } from "@plane/constants";
-import type { TOwnProjectMembership, TProjectAbilities } from "@plane/services";
+import type { TJoinableProject, TOwnProjectMembership, TProjectAbilities } from "@plane/services";
 import {
   canJoinProject,
+  canManageDirectoryGroups,
   canOpenTeamOverview,
   canOpenWorkspaceSetting,
   getProjectAbilities,
   hasRight,
+  isDirectoryProject,
 } from "@plane/services";
 import type {
   EUserProjectRoles,
@@ -68,10 +70,13 @@ export interface IBaseUserPermissionStore {
   ) => boolean;
   hasRight: (workspaceSlug: string | undefined, right: TWorkspaceRight) => boolean;
   getProjectAbilities: (workspaceSlug: string | undefined, projectId: string | null | undefined) => TProjectAbilities;
-  canJoinProject: (workspaceSlug: string | undefined, network: number | undefined) => boolean;
+  canJoinProject: (workspaceSlug: string | undefined, project: TJoinableProject) => boolean;
+  /** Whether groups of the Active Directory say who is in the project. */
+  isDirectoryProject: (workspaceSlug: string | undefined, projectId: string | null | undefined) => boolean;
+  canManageDirectoryGroups: (workspaceSlug: string | undefined) => boolean;
   canOpenWorkspaceSetting: (
     workspaceSlug: string | undefined,
-    setting: Pick<TWorkspaceSettingsItem, "access" | "right">
+    setting: Pick<TWorkspaceSettingsItem, "access" | "right" | "needsDirectory">
   ) => boolean;
   canOpenProjectSetting: (
     workspaceSlug: string | undefined,
@@ -235,13 +240,26 @@ export class BaseUserPermissionStore implements IBaseUserPermissionStore {
       )
   );
 
-  canJoinProject = computedFn((workspaceSlug: string | undefined, network: number | undefined): boolean =>
-    canJoinProject(this.workspaceInfoBySlug(workspaceSlug ?? ""), network)
+  canJoinProject = computedFn((workspaceSlug: string | undefined, project: TJoinableProject): boolean =>
+    canJoinProject(this.workspaceInfoBySlug(workspaceSlug ?? ""), project)
+  );
+
+  isDirectoryProject = computedFn((workspaceSlug: string | undefined, projectId: string | null | undefined): boolean =>
+    isDirectoryProject(
+      this.workspaceInfoBySlug(workspaceSlug ?? ""),
+      this.store.projectRoot.project.getPartialProjectById(projectId)
+    )
+  );
+
+  canManageDirectoryGroups = computedFn((workspaceSlug: string | undefined): boolean =>
+    canManageDirectoryGroups(this.workspaceInfoBySlug(workspaceSlug ?? ""))
   );
 
   canOpenWorkspaceSetting = computedFn(
-    (workspaceSlug: string | undefined, setting: Pick<TWorkspaceSettingsItem, "access" | "right">): boolean =>
-      canOpenWorkspaceSetting(this.workspaceInfoBySlug(workspaceSlug ?? ""), setting)
+    (
+      workspaceSlug: string | undefined,
+      setting: Pick<TWorkspaceSettingsItem, "access" | "right" | "needsDirectory">
+    ): boolean => canOpenWorkspaceSetting(this.workspaceInfoBySlug(workspaceSlug ?? ""), setting)
   );
 
   canOpenProjectSetting = computedFn(
@@ -251,8 +269,12 @@ export class BaseUserPermissionStore implements IBaseUserPermissionStore {
       setting: Pick<TProjectSettingsItem, "key" | "access">
     ): boolean =>
       setting.key === "gitlab"
-        ? this.getProjectAbilities(workspaceSlug, projectId).canRunGitlabSync
-        : this.allowPermissions(setting.access, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId)
+        ? // the pages of a project only open for who is in it, also for a platform admin
+          !!this.getProjectRole(workspaceSlug ?? "", projectId) &&
+          this.getProjectAbilities(workspaceSlug, projectId).canRunGitlabSync
+        : this.allowPermissions(setting.access, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId) ||
+          // the groups are chosen there, also by those who are not in the project
+          (setting.key === "members" && this.canManageDirectoryGroups(workspaceSlug))
   );
 
   canOpenTeamOverview = computedFn((workspaceSlug: string | undefined): boolean =>

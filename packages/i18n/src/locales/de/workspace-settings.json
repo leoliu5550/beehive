@@ -210,6 +210,74 @@
         "fixed_description": "Diese Rollen gibt es immer, sie können nicht geändert werden.",
         "custom": "Rollen Ihres Unternehmens",
         "custom_description": "Sie dürfen alles, was ein Mitglied darf, und zusätzlich das hier Aufgeführte."
+      },
+      "directory": {
+        "title": "AD-Gruppen",
+        "description": "Die Gruppen Ihres Active Directory (AD) bestimmen, wer Zugriff hat und mit welcher Rolle.",
+        "load_error": "Die AD-Gruppen konnten nicht geladen werden.",
+        "save_error": "Die AD-Gruppen konnten nicht gespeichert werden",
+        "saved": "Die AD-Gruppen wurden gespeichert",
+        "running": "Synchronisierung mit AD läuft",
+        "off_description": "Nicht in Verwendung. Personen und Rollen werden von Hand verwaltet.",
+        "last_sync": "Letzte Synchronisierung: {time}",
+        "never_synced": "Noch keine Synchronisierung",
+        "last_sync_failed": "Die letzte Synchronisierung ist fehlgeschlagen. Der Zugriff hat sich für niemanden geändert.",
+        "groups_title": "Gruppen für jede Rolle",
+        "groups_description": "Wer in mehreren Gruppen ist, erhält die höchste Rolle. Eigene Rollen werden addiert.",
+        "preview_changes": "Änderungen prüfen",
+        "preview_enable": "Prüfen und einschalten",
+        "save_only": "Speichern, ohne einzuschalten",
+        "add_group": "Gruppe hinzufügen",
+        "search_groups": "Gruppe suchen",
+        "group_gone": "Nicht gefunden",
+        "no_groups": "Keine Gruppen",
+        "managed_by": "Von AD verwaltet: {groups}",
+        "added_by_hand": "AD-Gruppen sind in Verwendung. Wer in keiner davon ist, hat nur bis zur nächsten Synchronisierung Zugriff.",
+        "turn_off": {
+          "title": "AD-Gruppen nicht mehr verwenden?",
+          "description": "Die gewählten Gruppen bleiben erhalten, und Zugriff und Rollen ändern sich für niemanden. Danach können alle wieder von Hand verwaltet werden.",
+          "button": "Ausschalten"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "AD-Gruppen sind in diesem Arbeitsbereich nicht in Verwendung.",
+          "DIRECTORY_REFUSED": "AD hat das Dienstkonto abgelehnt. Prüfen Sie Name und Passwort in den Servereinstellungen.",
+          "DIRECTORY_UNREACHABLE": "AD war nicht erreichbar oder hat unvollständig geantwortet. Versuchen Sie es später erneut.",
+          "FAILED": "Die Synchronisierung konnte nicht abgeschlossen werden. Versuchen Sie es später erneut.",
+          "FROM_DIRECTORY": "Diese Person wird von AD-Gruppen verwaltet. Ändern Sie die Mitgliedschaft in AD.",
+          "NO_ADMIN": "In den Gruppen für Plattform-Admins ist niemand, sodass niemand die Plattform verwalten könnte. Wählen Sie eine Gruppe mit Mitgliedern.",
+          "NO_LEAD_GROUP": "Wählen Sie mindestens eine Gruppe für die Projektleitung.",
+          "GROUP_NOT_FOUND": "Diese Gruppen wurden in AD nicht gefunden: {groups}",
+          "role_has_groups": "Eine AD-Gruppe vergibt diese Rolle. Entfernen Sie zuerst die Gruppe von der Rolle."
+        },
+        "skipped": {
+          "title": "Nicht berücksichtigt",
+          "NO_MAIL": "Keine E-Mail-Adresse in AD",
+          "ACCOUNT_TAKEN": "Die E-Mail-Adresse gehört zu einem anderen Konto"
+        },
+        "preview": {
+          "title": "Prüfen, wer Zugriff erhält und wer ihn verliert",
+          "description": "Bisher wurde nichts geändert. Nach Ihrer Bestätigung gilt dies sofort.",
+          "you_removed": "Sie würden selbst den Zugriff verlieren. Ihr Konto ist in keiner der gewählten Gruppen.",
+          "nobody_removed": "Niemand verliert den Zugriff.",
+          "removed": "Verlieren den Zugriff auf den Arbeitsbereich",
+          "leads": "Leitet diese Projekte: {projects}",
+          "project_removed": "Verlassen das Projekt {project}",
+          "changed": "Erhalten eine andere Rolle",
+          "from_to": "Von {from} zu {to}",
+          "added": "Erhalten Zugriff",
+          "roles": "Personen für jede Rolle",
+          "confirm_change": "Änderungen anwenden",
+          "confirm_enable": "Einschalten"
+        },
+        "project": {
+          "description": "Wer in diesen Gruppen ist, ist im Projekt. Ohne Gruppen werden die Mitglieder von Hand verwaltet.",
+          "confirm_title": "Ändern, wer im Projekt ist?",
+          "confirm_description": "Nach dem Speichern verlässt das Projekt, wer in keiner dieser Gruppen ist. Das gilt auch für von Hand hinzugefügte Personen und für Sie.",
+          "remove_description": "Das Projekt verwendet keine AD-Gruppen mehr. Alle Mitglieder bleiben und werden ab jetzt von Hand verwaltet.",
+          "step_description": "Optional. Wenn Sie Gruppen wählen, bleiben nur deren Personen im Projekt. Das gilt auch für Sie.",
+          "added_by_hand": "AD-Gruppen verwalten dieses Projekt. Wer in keiner davon ist, verlässt es bei der nächsten Synchronisierung.",
+          "no_access": "AD-Gruppen verwalten, wer in diesem Projekt ist. Bitten Sie Ihre IT-Abteilung, Sie in eine davon aufzunehmen."
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{actor} hat {member} die Systemtechnik von {project} übertragen",
       "member_engineer_taken": "{actor} hat {member} die Systemtechnik von {project} entzogen",
       "your_engineer_given": "{actor} hat Ihnen die Systemtechnik von {project} übertragen",
-      "your_engineer_taken": "{actor} hat Ihnen die Systemtechnik von {project} entzogen"
+      "your_engineer_taken": "{actor} hat Ihnen die Systemtechnik von {project} entzogen",
+      "directory_changed": "{actor} hat die AD-Gruppen des Arbeitsbereichs geändert",
+      "directory_on": "{actor} hat die AD-Gruppen eingeschaltet",
+      "directory_off": "{actor} hat die AD-Gruppen ausgeschaltet",
+      "directory_project_changed": "{actor} hat die AD-Gruppen von {project} geändert",
+      "groups_added": "Hinzugefügte Gruppen: {groups}",
+      "groups_removed": "Entfernte Gruppen: {groups}",
+      "role_group": "{role}: {group}",
+      "people_added": "{actor} hat hinzugefügt: {people}",
+      "people_removed": "{actor} hat entfernt: {people}",
+      "project_people_added": "{actor} hat zu {project} hinzugefügt: {people}",
+      "project_people_removed": "{actor} hat aus {project} entfernt: {people}",
+      "people_more": "{people} und {count} weitere"
     },
     "title": "Einstellungen des Arbeitsbereichs"
   }

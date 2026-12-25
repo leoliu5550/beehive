@@ -4,6 +4,7 @@
 
 # Python imports
 import json
+from dataclasses import replace
 
 
 # Django imports
@@ -49,11 +50,14 @@ from plane.db.models import (
     ProjectUserProperty,
     State,
     DEFAULT_STATES,
+    Workspace,
     WorkspaceMember,
 )
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.app.views.workspace.directory import look_up, parse_project, refuse_if_off, save_project_groups
+from plane.utils.directory_groups import has_directory_groups
 from plane.utils.workspace_roles import check_project_values, lock_memberships, make_lead
 
 
@@ -89,6 +93,7 @@ class ProjectViewSet(BaseViewSet):
                     engineer_memberships(self.request.user, self.kwargs.get("slug")).filter(project_id=OuterRef("pk"))
                 )
             )
+            .annotate(has_directory_groups=has_directory_groups("pk"))
             .annotate(
                 member_role=ProjectMember.objects.filter(
                     project_id=OuterRef("pk"),
@@ -185,6 +190,7 @@ class ProjectViewSet(BaseViewSet):
                     engineer_memberships(self.request.user, self.kwargs.get("slug")).filter(project_id=OuterRef("pk"))
                 )
             )
+            .annotate(has_directory_groups=has_directory_groups("pk"))
             .annotate(
                 member_role=ProjectMember.objects.filter(
                     project_id=OuterRef("pk"),
@@ -212,6 +218,7 @@ class ProjectViewSet(BaseViewSet):
             "logo_props",
             "member_role",
             "is_system_engineer",
+            "has_directory_groups",
             "intake_count",
             "archived_at",
             "workspace",
@@ -289,6 +296,11 @@ class ProjectViewSet(BaseViewSet):
 
     @allow_permission([], level="WORKSPACE", right=Right.PROJECTS_CREATE)
     def create(self, request, slug):
+        rows, groups = parse_project(request.data.get("directory_mappings") or []), {}
+        if rows:
+            workspace = Workspace.objects.get(slug=slug)
+            refuse_if_off(workspace)
+            groups = look_up(workspace, rows)
         # The members it starts with must not be removed from the workspace meanwhile
         with transaction.atomic():
             workspace = lock_memberships(slug=slug)
@@ -300,6 +312,11 @@ class ProjectViewSet(BaseViewSet):
             # Whoever creates it leads it, and so does the lead
             ProjectMember.objects.create(project=project, member=request.user, role=ROLE.ADMIN.value)
             make_lead(project, is_new=True)
+            if rows:
+                refuse_if_off(workspace)
+                # Whoever created it leads it until the sync, unless one of the groups has them
+                own = {replace(row, project_id=project.id) for row in rows}
+                save_project_groups(workspace, project, own, groups, request.user)
 
         State.objects.bulk_create(
             [

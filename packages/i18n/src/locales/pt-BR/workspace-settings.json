@@ -210,6 +210,74 @@
         "fixed_description": "Elas sempre existem e não podem ser alteradas.",
         "custom": "Funções da sua empresa",
         "custom_description": "Permitem o que um membro pode fazer e também o que está listado aqui."
+      },
+      "directory": {
+        "title": "Grupos do AD",
+        "description": "Os grupos do seu Active Directory (AD) definem quem tem acesso e com qual função.",
+        "load_error": "Não foi possível carregar os grupos do AD.",
+        "save_error": "Não foi possível salvar os grupos do AD",
+        "saved": "Os grupos do AD foram salvos",
+        "running": "Sincronizando com o AD",
+        "off_description": "Não estão em uso. Pessoas e funções são gerenciadas manualmente.",
+        "last_sync": "Última sincronização: {time}",
+        "never_synced": "Ainda não houve sincronização",
+        "last_sync_failed": "A última sincronização falhou. O acesso de ninguém foi alterado.",
+        "groups_title": "Grupos para cada função",
+        "groups_description": "Quem está em vários grupos recebe a função mais alta. Funções personalizadas se somam.",
+        "preview_changes": "Ver as alterações",
+        "preview_enable": "Ver e ativar",
+        "save_only": "Salvar sem ativar",
+        "add_group": "Adicionar grupo",
+        "search_groups": "Buscar um grupo",
+        "group_gone": "Não encontrado",
+        "no_groups": "Sem grupos",
+        "managed_by": "Gerenciado pelo AD: {groups}",
+        "added_by_hand": "Os grupos do AD estão em uso. Quem não está em nenhum deles só tem acesso até a próxima sincronização.",
+        "turn_off": {
+          "title": "Parar de usar os grupos do AD?",
+          "description": "Os grupos escolhidos são mantidos, e o acesso e a função de ninguém mudam. Depois disso, todos podem voltar a ser gerenciados manualmente.",
+          "button": "Desativar"
+        },
+        "errors": {
+          "DIRECTORY_OFF": "Os grupos do AD não estão em uso neste espaço de trabalho.",
+          "DIRECTORY_REFUSED": "O AD recusou a conta de serviço. Verifique o nome e a senha nas configurações do servidor.",
+          "DIRECTORY_UNREACHABLE": "Não foi possível acessar o AD ou a resposta não foi completa. Tente novamente mais tarde.",
+          "FAILED": "Não foi possível concluir a sincronização. Tente novamente mais tarde.",
+          "FROM_DIRECTORY": "Grupos do AD gerenciam esta pessoa. Altere a participação no AD.",
+          "NO_ADMIN": "Não há ninguém nos grupos de administradores da plataforma, e ninguém poderia gerenciá-la. Escolha um grupo com membros.",
+          "NO_LEAD_GROUP": "Escolha pelo menos um grupo para o líder do projeto.",
+          "GROUP_NOT_FOUND": "Estes grupos não foram encontrados no AD: {groups}",
+          "role_has_groups": "Um grupo do AD atribui esta função. Remova antes o grupo da função."
+        },
+        "skipped": {
+          "title": "Pessoas ignoradas",
+          "NO_MAIL": "Sem endereço de e-mail no AD",
+          "ACCOUNT_TAKEN": "O endereço de e-mail pertence a outra conta"
+        },
+        "preview": {
+          "title": "Confira quem ganha e quem perde o acesso",
+          "description": "Nada foi alterado ainda. Após a confirmação, tudo é aplicado imediatamente.",
+          "you_removed": "Você também perderia o acesso. Sua conta não está em nenhum dos grupos escolhidos.",
+          "nobody_removed": "Ninguém perde o acesso.",
+          "removed": "Perdem o acesso ao espaço de trabalho",
+          "leads": "Lidera estes projetos: {projects}",
+          "project_removed": "Saem do projeto {project}",
+          "changed": "Recebem outra função",
+          "from_to": "De {from} para {to}",
+          "added": "Ganham acesso",
+          "roles": "Pessoas para cada função",
+          "confirm_change": "Aplicar alterações",
+          "confirm_enable": "Ativar"
+        },
+        "project": {
+          "description": "Quem está nestes grupos está no projeto. Sem grupos, os membros são gerenciados manualmente.",
+          "confirm_title": "Alterar quem está no projeto?",
+          "confirm_description": "Depois de salvar, quem não está em nenhum destes grupos sai do projeto. Isso vale também para pessoas adicionadas manualmente e para você.",
+          "remove_description": "O projeto não usa mais grupos do AD. Todos os membros permanecem e passam a ser gerenciados manualmente.",
+          "step_description": "Opcional. Se você escolher grupos, somente as pessoas deles ficam no projeto. Isso também vale para você.",
+          "added_by_hand": "Grupos do AD gerenciam este projeto. Quem não está em nenhum deles sai na próxima sincronização.",
+          "no_access": "Grupos do AD definem quem está neste projeto. Peça ao departamento de TI para adicionar você a um deles."
+        }
       }
     },
     "changes": {
@@ -249,7 +317,19 @@
       "member_engineer_given": "{actor} definiu {member} como engenheiro de sistemas de {project}",
       "member_engineer_taken": "{actor} retirou de {member} a função de engenheiro de sistemas de {project}",
       "your_engineer_given": "{actor} definiu você como engenheiro de sistemas de {project}",
-      "your_engineer_taken": "{actor} retirou de você a função de engenheiro de sistemas de {project}"
+      "your_engineer_taken": "{actor} retirou de você a função de engenheiro de sistemas de {project}",
+      "directory_changed": "{actor} alterou os grupos do AD do espaço de trabalho",
+      "directory_on": "{actor} ativou os grupos do AD",
+      "directory_off": "{actor} desativou os grupos do AD",
+      "directory_project_changed": "{actor} alterou os grupos do AD de {project}",
+      "groups_added": "Grupos adicionados: {groups}",
+      "groups_removed": "Grupos removidos: {groups}",
+      "role_group": "{role}: {group}",
+      "people_added": "{actor} adicionou {people}",
+      "people_removed": "{actor} removeu {people}",
+      "project_people_added": "{actor} adicionou a {project}: {people}",
+      "project_people_removed": "{actor} removeu de {project}: {people}",
+      "people_more": "{people} e mais {count}"
     },
     "title": "Configurações do espaço de trabalho"
   }

@@ -49,6 +49,14 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     right: "roles.watch",
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/roles/`,
   },
+  directory: {
+    key: "directory",
+    i18n_label: "workspace_settings.settings.directory.title",
+    href: `/settings/directory`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    needsDirectory: true,
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/directory/`,
+  },
   export: {
     key: "export",
     i18n_label: "workspace_settings.settings.exports.title",
@@ -70,6 +78,7 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["general"],
     WORKSPACE_SETTINGS["members"],
     WORKSPACE_SETTINGS["roles"],
+    WORKSPACE_SETTINGS["directory"],
     WORKSPACE_SETTINGS["export"],
   ],
   [WORKSPACE_SETTINGS_CATEGORY.FEATURES]: [],

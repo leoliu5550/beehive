@@ -4,8 +4,7 @@
 
 # Django imports
 from django.db import transaction
-from django.db.models import Count, OuterRef, Subquery, IntegerField
-from django.utils import timezone
+from django.db.models import Count, Exists, OuterRef, Subquery, IntegerField
 from django.db.models.functions import Coalesce
 
 # Third party modules
@@ -16,20 +15,21 @@ from plane.app.permissions import WorkspaceEntityPermission, allow_permission, i
 
 # Module imports
 from plane.app.serializers import (
+    PROJECT_MEMBER_FIELDS,
     ProjectMemberRoleSerializer,
     WorkspaceMemberAdminSerializer,
     WorkspaceMemberMeSerializer,
     WorkSpaceMemberSerializer,
 )
 from plane.app.views.base import BaseAPIView
-from plane.db.models import ProjectMember, WorkspaceMember, WorkspaceRole, DraftIssue
+from plane.db.models import DirectorySync, ProjectMember, WorkspaceMember, WorkspaceRole, DraftIssue
 from plane.utils.cache import invalidate_cache
 from plane.utils.workspace_roles import (
     change_member,
     denied,
-    clear_project_lead,
-    end_engineering,
     lock_memberships,
+    lower_in_projects,
+    refuse_from_directory,
     refuse_last_admin,
     refuse_last_lead,
     remove_from_workspace,
@@ -39,7 +39,17 @@ from .. import BaseViewSet
 
 
 # Guests only get id/member/role; the web app also reads is_active (suspended state) and created_at (join date).
-NON_GUEST_FIELDS = ("id", "member", "role", "custom_role", "is_active", "created_at")
+NON_GUEST_FIELDS = (
+    "id",
+    "member",
+    "role",
+    "custom_role",
+    "custom_roles",
+    "is_from_directory",
+    "directory_groups",
+    "is_active",
+    "created_at",
+)
 
 
 class WorkSpaceMemberViewSet(BaseViewSet):
@@ -54,7 +64,8 @@ class WorkSpaceMemberViewSet(BaseViewSet):
             super()
             .get_queryset()
             .filter(workspace__slug=self.kwargs.get("slug"))
-            .select_related("member", "member__avatar_asset")
+            .select_related("member", "member__avatar_asset", "custom_role")
+            .prefetch_related("directory_roles")
         )
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
@@ -108,6 +119,8 @@ class WorkSpaceMemberViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        refuse_from_directory(workspace_member)
+
         # SECURITY: only the roles are writable here. Passing other keys through let an
         # admin move a member row into another workspace via ``workspace``.
         if not isinstance(request.data, dict) or not request.data or not set(request.data) <= {"role", "custom_role"}:
@@ -137,13 +150,8 @@ class WorkSpaceMemberViewSet(BaseViewSet):
         if role != ROLE.ADMIN.value:
             refuse_last_admin(workspace_member)
         if role == ROLE.GUEST.value:
-            # A guest can't hold any other project role, so demoting downgrades every project membership.
             refuse_last_lead(workspace, workspace_member.member_id, request.user)
-            clear_project_lead(workspace_member.member_id, workspace=workspace)
-            end_engineering(request.user, member_id=workspace_member.member_id, workspace=workspace)
-            ProjectMember.objects.filter(workspace=workspace, member_id=workspace_member.member_id).update(
-                role=ROLE.GUEST.value, updated_at=timezone.now()
-            )
+            lower_in_projects(workspace_member, request.user)
         change_member(workspace_member, request.user, role=role, custom_role=custom_role)
 
         return Response(WorkSpaceMemberSerializer(workspace_member).data, status=status.HTTP_200_OK)
@@ -208,6 +216,11 @@ class WorkspaceMemberUserEndpoint(BaseAPIView):
         workspace_member = (
             WorkspaceMember.objects.filter(member=request.user, workspace__slug=slug, is_active=True)
             .select_related("custom_role")
+            .annotate(
+                directory_enabled=Exists(
+                    DirectorySync.objects.filter(workspace_id=OuterRef("workspace_id"), enabled=True)
+                )
+            )
             .annotate(draft_issue_count=Coalesce(Subquery(draft_issue_count, output_field=IntegerField()), 0))
             .first()
         )
@@ -233,7 +246,9 @@ class WorkspaceProjectMemberEndpoint(BaseAPIView):
         project_members = ProjectMember.objects.filter(
             workspace__slug=slug, project_id__in=project_ids, is_active=True
         ).select_related("project", "member", "workspace")
-        project_members = ProjectMemberRoleSerializer(project_members, many=True).data
+        project_members = ProjectMemberRoleSerializer(
+            project_members, fields=(*PROJECT_MEMBER_FIELDS, "project"), many=True
+        ).data
 
         project_members_dict = dict()
 

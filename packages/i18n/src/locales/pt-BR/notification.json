@@ -55,6 +55,8 @@
         "no_available_time": "Nenhum horário disponível para esta data"
       }
     },
-    "joined_project": "{actor} entrou no projeto {project}"
+    "joined_project": "{actor} entrou no projeto {project}",
+    "project_without_lead": "O projeto {project} não tem mais um líder. Adicione alguém ao grupo do AD para líderes do projeto.",
+    "last_admin_kept": "{member} continua como administrador da plataforma, porque não haveria mais ninguém. Verifique o grupo do AD de administradores da plataforma."
   }
 }

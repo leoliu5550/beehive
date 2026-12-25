@@ -14,6 +14,7 @@ from django.db import transaction
 from django.utils import timezone
 
 # Third Party imports
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -34,6 +35,7 @@ from plane.db.models import (
     ProjectUserProperty,
 )
 from plane.db.models.project import ProjectNetwork
+from plane.utils.directory_groups import is_managed_by_directory
 from plane.utils.host import base_host
 from plane.utils.workspace_roles import admit_to_workspace, lock_memberships, tell_leads_of_join
 
@@ -154,6 +156,10 @@ class UserProjectInvitationsViewset(BaseViewSet):
 
         # Get all the projects
         projects = Project.objects.filter(id__in=project_ids, workspace__slug=slug).only("id", "network")
+        if projects.filter(is_managed_by_directory("id")).exists():
+            raise PermissionDenied(
+                {"code": "FROM_DIRECTORY", "error": "Groups in Active Directory decide who is in this project"}
+            )
         # Check if user has permission to join each project
         may_join_private = has_right(request.user, slug, Right.PROJECTS_JOIN)
         for project in projects:

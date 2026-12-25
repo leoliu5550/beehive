@@ -10,6 +10,8 @@ import { useTranslation } from "@plane/i18n";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 
 type TProps = {
+  /** Groups of the Active Directory say who is in the project, so that nobody joins by oneself. */
+  isDirectoryProject: boolean;
   canJoinPrivateProjects: boolean;
   handleJoinProject: () => void;
   isJoinButtonDisabled: boolean;
@@ -17,9 +19,22 @@ type TProps = {
 };
 
 export const ProjectAccessRestriction = observer(function ProjectAccessRestriction(props: TProps) {
-  const { canJoinPrivateProjects, handleJoinProject, isJoinButtonDisabled, errorStatusCode } = props;
+  const { isDirectoryProject, canJoinPrivateProjects, handleJoinProject, isJoinButtonDisabled, errorStatusCode } =
+    props;
   // plane hooks
   const { t } = useTranslation();
+
+  if (isDirectoryProject && (errorStatusCode === 409 || errorStatusCode === 403))
+    return (
+      <div className="grid h-full w-full place-items-center bg-surface-1">
+        <EmptyStateDetailed
+          title={t("project_empty_state.no_access.title")}
+          description={t("workspace_settings.settings.directory.project.no_access")}
+          assetKey="no-access"
+          assetClassName="size-40"
+        />
+      </div>
+    );
 
   // Show join project screen if:
   // - User lacks project membership (409 Conflict)

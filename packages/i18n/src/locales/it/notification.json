@@ -55,6 +55,8 @@
         "no_available_time": "Nessun orario disponibile per questa data"
       }
     },
-    "joined_project": "{actor} partecipa ora al progetto {project}"
+    "joined_project": "{actor} partecipa ora al progetto {project}",
+    "project_without_lead": "Il progetto {project} non ha più un responsabile. Aggiunga qualcuno al suo gruppo AD per i responsabili di progetto.",
+    "last_admin_kept": "{member} resta amministratore della piattaforma, perché non ce ne sarebbero altri. Controlli il gruppo AD degli amministratori della piattaforma."
   }
 }
