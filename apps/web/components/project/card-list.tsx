@@ -13,13 +13,11 @@ import { ContentWrapper } from "@plane/blocks/layout";
 import { calculateTotalFilters } from "@plane/utils";
 import { ProjectsLoader } from "@/components/ui/loader/projects-loader";
 // hooks
-import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectFilter } from "@/hooks/store/use-project-filter";
-import { useUserPermissions } from "@/hooks/store/user";
-import { useWorkspace } from "@/hooks/store/use-workspace";
 // local imports
 import { ProjectCard } from "./card";
+import { NoJoinedProjectsEmptyState } from "./no-joined-projects";
 
 type TProjectCardListProps = {
   totalProjectIds?: string[];
@@ -31,7 +29,6 @@ export const ProjectCardList = observer(function ProjectCardList(props: TProject
   // plane hooks
   const { t } = useTranslation();
   // store hooks
-  const { toggleCreateProjectModal } = useCommandPalette();
   const {
     loader,
     fetchStatus,
@@ -40,41 +37,16 @@ export const ProjectCardList = observer(function ProjectCardList(props: TProject
     getProjectById,
   } = useProject();
   const { currentWorkspaceDisplayFilters, currentWorkspaceFilters } = useProjectFilter();
-  const { hasRight } = useUserPermissions();
-  const { currentWorkspace } = useWorkspace();
 
   // derived values
   const workspaceProjectIds = totalProjectIdsProps ?? storeWorkspaceProjectIds;
   const filteredProjectIds = filteredProjectIdsProps ?? storeFilteredProjectIds;
 
-  // permissions
-  const canCreateProject = hasRight(currentWorkspace?.slug, "projects.create");
-
   if (!filteredProjectIds || !workspaceProjectIds || loader === "init-loader" || fetchStatus !== "complete")
     return <ProjectsLoader />;
 
   if (workspaceProjectIds?.length === 0 && !currentWorkspaceDisplayFilters?.archived_projects)
-    return (
-      <EmptyStateDetailed
-        title={t("workspace_projects.empty_state.general.title")}
-        description={t("workspace_projects.empty_state.general.description")}
-        assetKey="project"
-        assetClassName="size-40"
-        actions={
-          canCreateProject
-            ? [
-                {
-                  label: t("workspace_projects.empty_state.general.primary_button.text"),
-                  onClick: () => {
-                    toggleCreateProjectModal(true);
-                  },
-                  variant: "primary",
-                },
-              ]
-            : undefined
-        }
-      />
-    );
+    return <NoJoinedProjectsEmptyState />;
 
   if (filteredProjectIds.length === 0)
     return (

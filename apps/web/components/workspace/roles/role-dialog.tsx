@@ -37,6 +37,8 @@ import { usePermissionErrorMessage, workspaceRoleService } from "@/hooks/use-wor
 
 type Props = {
   workspaceSlug: string;
+  /** Whether groups of the Active Directory say who is where, so that the right to join has limits. */
+  isDirectoryEnabled: boolean;
   /** The role to change, `null` for a new one. */
   role: TWorkspaceRole | null;
   onSaved: () => void;
@@ -45,7 +47,7 @@ type Props = {
 
 /** Names a role and chooses what it allows. */
 export function WorkspaceRoleDialog(props: Props) {
-  const { workspaceSlug, role, onSaved, onClose } = props;
+  const { workspaceSlug, isDirectoryEnabled, role, onSaved, onClose } = props;
   // plane hooks
   const { t } = useTranslation();
   // hooks
@@ -156,6 +158,11 @@ export function WorkspaceRoleDialog(props: Props) {
                         description={
                           <>
                             {t(WORKSPACE_RIGHTS[right].i18n_description)}
+                            {right === "projects.join" && isDirectoryEnabled && (
+                              <span className="mt-1 block text-secondary">
+                                {t("workspace_settings.settings.directory.groups_decide_projects")}
+                              </span>
+                            )}
                             {hint && <span className="mt-1 block text-secondary">{hint}</span>}
                           </>
                         }

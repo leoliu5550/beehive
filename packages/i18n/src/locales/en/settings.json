@@ -38,7 +38,8 @@
         "states": {
           "sending": "Sending"
         }
-      }
+      },
+      "name_from_company_account": "Your name comes from your company account and can't be changed here."
     },
     "preferences": {
       "heading": "Preferences",
@@ -114,6 +115,11 @@
         "title": "No work items yet",
         "description": "Subscribe to work items you are interested in, track all of them here."
       }
+    },
+    "others": {
+      "scope": "Only includes projects that you are in, too.",
+      "no_projects": "You are not in any of this person's projects, so you can't see any work items.",
+      "nothing": "In the projects you are in, there are no work items of this person."
     }
   }
 }

@@ -16,7 +16,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { LogOutOutline } from "@makeplane/propel/icons";
 import { AuthService } from "@plane/services";
-import { getFileURL } from "@plane/utils";
+import { getFileURL, getFullName } from "@plane/utils";
 // helpers
 import { queryParamGenerator } from "@/helpers/query-param-generator";
 // hooks
@@ -52,11 +52,7 @@ export const UserAvatar = observer(function UserAvatar() {
 
   // derived values
   const { queryParam } = queryParamGenerator({ peekId, board, state, priority, labels });
-  const displayName =
-    currentUser?.display_name ||
-    `${currentUser?.first_name} ${currentUser?.first_name}` ||
-    currentUser?.email ||
-    "User";
+  const displayName = currentUser?.display_name || getFullName(currentUser) || currentUser?.email || "User";
 
   return (
     <div className="relative mr-2">

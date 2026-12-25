@@ -62,7 +62,8 @@
       "pages": {
         "title": "Sayfalarla belgeleyin",
         "description": "Bir toplantıda veya güne başlarken hızlıca not almak için sayfaları kullanın."
-      }
+      },
+      "welcome_description_member": "Burada projelerinizi takip edebilir ve iş öğelerinizi güncel tutabilirsiniz."
     }
   }
 }

@@ -150,7 +150,7 @@
     "assignee_count": "{count, plural, one {# 位负责人} other {# 位负责人}}",
     "relation": {
       "relates_to": "关联到",
-      "duplicate": "重复于",
+      "duplicate": "重复的工作项",
       "blocked_by": "被阻止于",
       "blocking": "阻止"
     },
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "开启了 GitLab 同步。",
       "gitlab_sync_off": "关闭了 GitLab 同步。",
       "gitlab_sync_on_for": "开启了 {item} 的 GitLab 同步。",
-      "gitlab_sync_off_for": "关闭了 {item} 的 GitLab 同步。"
+      "gitlab_sync_off_for": "关闭了 {item} 的 GitLab 同步。",
+      "relation": {
+        "blocked_by": {
+          "added": "设置需先完成 {other}，才能进行{issue}。",
+          "removed": "设置不必等 {other} 完成，就能进行{issue}。"
+        },
+        "blocking": {
+          "added": "设置需先完成{issue}，才能进行 {other}。",
+          "removed": "设置不必等{issue}完成，就能进行 {other}。"
+        },
+        "relates_to": {
+          "added": "将{issue}与 {other} 设为相关。",
+          "removed": "取消了{issue}与 {other} 的关联。"
+        },
+        "duplicate": {
+          "added": "将{issue}与 {other} 标记为重复。",
+          "removed": "取消了{issue}与 {other} 的重复标记。"
+        },
+        "this_item": "此工作项"
+      }
     }
   },
   "sub_work_item": {

@@ -126,6 +126,13 @@
       "filter": {
         "title": "Nessun progetto corrispondente",
         "description": "Nessun progetto rilevato con i criteri di ricerca corrispondenti.\n Crea un nuovo progetto invece."
+      },
+      "not_joined": {
+        "title": "Non partecipa ancora a nessun progetto",
+        "directory": "I gruppi AD dell'azienda stabiliscono a quali progetti partecipa. Contatti il reparto IT.",
+        "ask": "Chieda a un responsabile di progetto di aggiungerLa a un progetto.",
+        "create_or_ask": "Crei un progetto o chieda a un responsabile di progetto di aggiungerLa.",
+        "open_overview": "Apri la panoramica dei progetti"
       }
     },
     "card": {

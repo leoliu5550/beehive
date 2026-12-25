@@ -126,6 +126,13 @@
       "filter": {
         "title": "Eşleşen proje yok",
         "description": "Eşleşen kriterlerle proje bulunamadı.\n Bunun yerine yeni bir proje oluşturun."
+      },
+      "not_joined": {
+        "title": "Henüz hiçbir projede yer almıyorsunuz",
+        "directory": "Hangi projelerde yer aldığınızı şirketinizin AD grupları belirler. BT bölümüne başvurun.",
+        "ask": "Bir proje liderinden sizi projeye eklemesini isteyin.",
+        "create_or_ask": "Bir proje oluşturun veya bir proje liderinden sizi eklemesini isteyin.",
+        "open_overview": "Projelere genel bakışı aç"
       }
     },
     "card": {

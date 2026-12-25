@@ -150,7 +150,7 @@
     "assignee_count": "{count, plural, one {# მინიჭებული} other {# მინიჭებული}}",
     "relation": {
       "relates_to": "დაკავშირებულია",
-      "duplicate": "დუბლიკატია",
+      "duplicate": "დუბლიკატები",
       "blocked_by": "დაბლოკილია",
       "blocking": "ბლოკავს"
     },
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "— GitLab-თან სინქრონიზაცია ჩაირთო.",
       "gitlab_sync_off": "— GitLab-თან სინქრონიზაცია გამოირთო.",
       "gitlab_sync_on_for": "— {item}, GitLab-თან სინქრონიზაცია ჩაირთო.",
-      "gitlab_sync_off_for": "— {item}, GitLab-თან სინქრონიზაცია გამოირთო."
+      "gitlab_sync_off_for": "— {item}, GitLab-თან სინქრონიზაცია გამოირთო.",
+      "relation": {
+        "blocked_by": {
+          "added": "— მითითებულია: {issue} დაბლოკილია, მბლოკავი ელემენტი: {other}.",
+          "removed": "— მითითებულია: {issue} აღარ არის დაბლოკილი, ყოფილი მბლოკავი ელემენტი: {other}."
+        },
+        "blocking": {
+          "added": "— მითითებულია: {issue} ბლოკავს ელემენტს {other}.",
+          "removed": "— მითითებულია: {issue} აღარ ბლოკავს ელემენტს {other}."
+        },
+        "relates_to": {
+          "added": "— მითითებულია: {issue} და {other} დაკავშირებულია.",
+          "removed": "— მითითებულია: {issue} და {other} აღარ არის დაკავშირებული."
+        },
+        "duplicate": {
+          "added": "— მითითებულია: {issue} და {other} დუბლიკატებია.",
+          "removed": "— მითითებულია: {issue} და {other} აღარ არის დუბლიკატები."
+        },
+        "this_item": "ეს სამუშაო ელემენტი"
+      }
     }
   },
   "sub_work_item": {

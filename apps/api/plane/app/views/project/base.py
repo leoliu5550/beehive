@@ -57,7 +57,7 @@ from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.app.views.workspace.directory import look_up, parse_project, refuse_if_off, save_project_groups
-from plane.utils.directory_groups import has_directory_groups
+from plane.utils.directory_groups import has_directory_groups, is_managed_by_directory
 from plane.utils.workspace_roles import check_project_values, lock_memberships, make_lead
 
 
@@ -272,14 +272,16 @@ class ProjectViewSet(BaseViewSet):
         member_ids = [str(project_member.member_id) for project_member in project.members_list]
 
         if str(request.user.id) not in member_ids:
+            # So that nobody is offered to join where groups decide
+            managed = {"has_directory_groups": Project.objects.filter(is_managed_by_directory("id"), pk=pk).exists()}
             if project.network == ProjectNetwork.SECRET.value:
                 return Response(
-                    {"error": "You do not have permission"},
+                    {"error": "You do not have permission", **managed},
                     status=status.HTTP_403_FORBIDDEN,
                 )
             else:
                 return Response(
-                    {"error": "You are not a member of this project"},
+                    {"error": "You are not a member of this project", **managed},
                     status=status.HTTP_409_CONFLICT,
                 )
 

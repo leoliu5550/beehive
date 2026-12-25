@@ -126,6 +126,13 @@
       "filter": {
         "title": "No hay proyectos coincidentes",
         "description": "No se detectaron proyectos con los criterios coincidentes.\n Crea un nuevo proyecto en su lugar."
+      },
+      "not_joined": {
+        "title": "Todavía no participa en ningún proyecto",
+        "directory": "Los grupos de AD de su empresa deciden en qué proyectos participa. Póngase en contacto con el departamento de informática.",
+        "ask": "Pida al responsable de un proyecto que le añada.",
+        "create_or_ask": "Cree un proyecto o pida al responsable de uno que le añada.",
+        "open_overview": "Abrir el resumen de proyectos"
       }
     },
     "card": {

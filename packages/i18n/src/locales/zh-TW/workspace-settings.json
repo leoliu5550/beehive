@@ -90,7 +90,9 @@
               "message": "匯出未成功。請再試一次。"
             }
           }
-        }
+        },
+        "scope": "只會匯出您參加的專案，這不是 Beehive 的備份。",
+        "no_projects": "您沒有參加任何專案，沒有可以匯出的資料。"
       },
       "webhooks": {
         "description": "當專案事件發生時，自動向外部服務傳送通知。",
@@ -247,7 +249,8 @@
           "NO_ADMIN": "平台管理的群組中沒有任何人，這樣就沒有人能管理平台。請選擇有成員的群組。",
           "NO_LEAD_GROUP": "請至少為專案主持選擇一個群組。",
           "GROUP_NOT_FOUND": "在 AD 中找不到這些群組：{groups}",
-          "role_has_groups": "有 AD 群組使用此角色，請先從該角色移除群組。"
+          "role_has_groups": "有 AD 群組使用此角色，請先從該角色移除群組。",
+          "NO_LEAD_PERSON": "這些群組裡沒有人，專案會沒有主持人。請先在 AD 把人加進群組。"
         },
         "skipped": {
           "title": "未納入的人員",
@@ -267,7 +270,9 @@
           "added": "將取得存取權",
           "roles": "各角色的人員",
           "confirm_change": "套用變更",
-          "confirm_enable": "啟用"
+          "confirm_enable": "啟用",
+          "staying": "不在以上群組，但會留下",
+          "staying_projects": "因為專案：{projects}"
         },
         "project": {
           "description": "在這些群組中的人就是專案成員。沒有設定群組時，成員由手動管理。",
@@ -276,8 +281,10 @@
           "remove_description": "專案將不再使用 AD 群組。所有成員都會保留，之後由手動管理。",
           "step_description": "可略過。如果選擇了群組，只有群組中的人會留在專案，您自己也一樣。",
           "added_by_hand": "此專案由 AD 群組管理。不在任何群組中的人，下次同步時會被移除。",
-          "no_access": "此專案的成員由 AD 群組管理。請聯絡 MIS 將您加入對應的群組。"
-        }
+          "no_access": "此專案的成員由 AD 群組管理。請聯絡 MIS 將您加入對應的群組。",
+          "created_without_groups": "專案已建立，但群組尚未設定。請重新選擇群組。"
+        },
+        "groups_decide_projects": "已設定 AD 群組的專案，由群組決定誰參加。"
       }
     },
     "changes": {

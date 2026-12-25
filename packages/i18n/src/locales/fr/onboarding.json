@@ -62,7 +62,8 @@
       "pages": {
         "title": "Documentez avec les pages",
         "description": "Utilisez les pages pour prendre rapidement des notes en réunion ou en début de journée."
-      }
+      },
+      "welcome_description_member": "Ici, vous pouvez suivre vos projets et tenir à jour vos éléments de travail."
     }
   }
 }

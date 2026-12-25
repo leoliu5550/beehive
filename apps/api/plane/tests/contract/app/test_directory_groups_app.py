@@ -115,6 +115,10 @@ def run(firm):
     return DirectorySync.objects.get(workspace=firm.workspace)
 
 
+def rows(firm):
+    return set(DirectoryGroupRole.objects.values_list("group__object_guid", "kind", "project_id"))
+
+
 def company_people(firm):
     members = WorkspaceMember.objects.filter(workspace=firm.workspace, is_active=True)
     return {member.member.display_name: member.role for member in members}
@@ -843,6 +847,29 @@ class TestSignIn:
         firm.ad.put("Staff", "new")
         assert sign_in("new@example.com") == str(User.objects.get(email="new@example.com").id)
         assert company_people(firm)["new"] == 15
+
+        # The names are those of the directory at once, for new accounts and for those there are
+        def names(user):
+            user = User.objects.get(id=user.id)
+            return user.display_name, user.first_name, user.last_name
+
+        firm.ad.person("wang", mail="wang@example.com", displayName="王小明", givenName="小明", sn="王")
+        firm.ad.put("Staff", "wang")
+        sign_in("wang@example.com")
+        wang = User.objects.get(email="wang@example.com")
+        assert names(wang) == ("王小明", "小明", "王") and wang.directory_guid
+        firm.ad.set("wang", displayName="王大明", givenName="大明")
+        # Also while the groups cannot be read
+        firm.ad.searches.clear()
+        firm.ad.trouble = {1: "cut"}
+        sign_in("wang@example.com")
+        assert names(wang) == ("王大明", "大明", "王")
+        firm.ad.trouble = {}
+        # And while the sync is off
+        assert put(firm, enabled=False).status_code == 200
+        firm.ad.set("wang", displayName="David Wang", givenName="", sn="")
+        sign_in("wang@example.com")
+        assert names(wang) == ("David Wang", "大明", "王")
         cache.delete_pattern("throttle_authentication_*")
 
 
@@ -890,6 +917,50 @@ class TestByHand:
         response = running.app("ada").post(url, {"project_ids": [str(running.project.id)]}, format="json")
         assert response.status_code == 403 and response.data["code"] == "FROM_DIRECTORY"
         assert "ada" not in project_people(running)
+
+    @pytest.mark.parametrize(
+        "network, status, error",
+        [
+            (0, 403, "You do not have permission"),
+            (2, 409, "You are not a member of this project"),
+        ],
+    )
+    def test_who_is_not_in_a_project_is_told_whether_groups_decide(self, running, network, status, error):
+        other = Project.objects.create(name="Case B", identifier="BBB", workspace=running.workspace)
+        Project.objects.update(network=network)
+
+        def answer(project):
+            response = running.app("dora").get(f"{running.root}/projects/{project.id}/")
+            assert response.status_code == status
+            return response.data
+
+        # And nothing else of the project
+        assert answer(running.project) == {"error": error, "has_directory_groups": True}
+        assert answer(other) == {"error": error, "has_directory_groups": False}
+        # The groups stay chosen while it is off, but decide nothing
+        assert put(running, enabled=False).status_code == 200
+        assert answer(running.project) == {"error": error, "has_directory_groups": False}
+
+    def test_projects_without_groups_are_joined_as_before(self, running):
+        """The sync leaves them alone, so only their people decide who is in them"""
+        project = Project.objects.create(name="Case B", identifier="BBB", workspace=running.workspace, network=0)
+        url = f"/api/users/me/workspaces/{running.slug}/projects/invitations/"
+        body = {"project_ids": [str(project.id)]}
+        found = {
+            one["name"]: one["can_join"]
+            for one in running.app("ada").get(f"{running.root}/projects-overview/").data["projects"]
+        }
+        assert found == {"Case A": False, "Case B": True}
+        # Private, so it takes the right
+        assert running.app("max").post(url, body, format="json").status_code == 403
+        assert running.app("ada").post(url, body, format="json").status_code == 201
+        run(running)
+        assert ProjectMember.objects.get(project=project, member=running.ada).is_active
+        # Not together with one that has groups
+        both = {"project_ids": [str(project.id), str(running.project.id)]}
+        response = running.app("dora").post(url, both, format="json")
+        assert response.status_code == 403 and response.data["code"] == "FROM_DIRECTORY"
+        assert not ProjectMember.objects.filter(project=project, member=running.dora).exists()
 
     def test_off_again(self, running):
         before = company_people(running), project_people(running)
@@ -1056,6 +1127,78 @@ class TestApi:
         people = company_people(firm)
         assert "new" in people and people["finn"] == 20 and not {"lea", "otto"} & set(people)
 
+    def preview(self, firm):
+        response = firm.app("ada").post(f"{firm.directory}preview/", {"mappings": firm.mappings}, format="json")
+        assert response.status_code == 200, response.data
+        return response.data
+
+    def test_the_preview_names_who_stays_for_a_project(self, firm):
+        assert self.preview(firm)["staying"] == []
+        turn_on(firm)
+        run(firm)
+        other = Project.objects.create(name="Case B", identifier="BBB", workspace=firm.workspace)
+        assert put_project(firm, project=other, lead=[firm.ids.leads], member=[firm.ids.team]).status_code == 200
+        run(firm)
+        # Only in groups of projects: sue and max in both, a guest, and somebody who has no account yet
+        firm.ad.take("Staff", "sue", "max")
+        firm.ad.person("visitor", mail="visitor@example.com")
+        firm.ad.person("new", mail="new@example.com")
+        firm.ad.put("A Team", "new")
+        visitors = firm.ad.group("Visitors", "visitor")
+        assert put_project(firm, project=other, lead=[firm.ids.leads], guest=[visitors]).status_code == 200
+        before = everything(firm)
+        answer = self.preview(firm)
+        assert everything(firm) == before
+        case_a = {"id": str(firm.project.id), "name": "Case A"}
+        case_b = {"id": str(other.id), "name": "Case B"}
+        member, guest = {"role": 15, "custom_roles": []}, {"role": 5, "custom_roles": []}
+        assert answer["staying"] == [
+            {"name": "max", "email": "max@example.com", "role": member, "projects": [case_a]},
+            {"name": "new", "email": "new@example.com", "role": member, "projects": [case_a]},
+            {"name": "sue", "email": "sue@example.com", "role": member, "projects": [case_a]},
+            {"name": "visitor", "email": "visitor@example.com", "role": guest, "projects": [case_b]},
+        ]
+        assert answer["removed"] == []
+
+        # With those in the groups of the company, it is everybody the run leaves
+        listed = {person["name"] for role in answer["roles"] for person in role["people"]}
+        run(firm)
+        assert set(company_people(firm)) == listed | {"max", "new", "sue", "visitor"}
+
+    def test_the_preview_names_several_projects_in_order(self, firm):
+        turn_on(firm)
+        other = Project.objects.create(name="Another", identifier="BBB", workspace=firm.workspace)
+        assert put_project(firm, project=other, lead=[firm.ids.leads], member=[firm.ids.team]).status_code == 200
+        firm.ad.take("Staff", "max")
+        [staying] = self.preview(firm)["staying"]
+        assert [project["name"] for project in staying["projects"]] == ["Another", "Case A"]
+
+    def test_the_preview_names_who_a_missing_group_keeps(self, firm):
+        turn_on(firm)
+        run(firm)
+        firm.ad.remove("A Team")
+        firm.ad.take("Staff", "max")
+        [staying] = self.preview(firm)["staying"]
+        assert (staying["name"], staying["role"]["role"]) == ("max", 15)
+        assert [project["name"] for project in staying["projects"]] == ["Case A"]
+
+        # One of the company keeps everybody, with the role they have, and also who is in no group at all
+        WorkspaceMember.objects.filter(member=firm.otto).update(is_active=True)
+        firm.ad.remove("Directors")
+        answer = self.preview(firm)
+        found = {
+            one["name"]: (one["role"], [project["name"] for project in one["projects"]]) for one in answer["staying"]
+        }
+        director = {"role": 15, "custom_roles": [{"key": firm.director.key, "name": firm.director.name}]}
+        member = {"role": 15, "custom_roles": []}
+        assert found == {
+            "dora": (director, []),
+            "finn": (director, []),
+            "max": (member, ["Case A"]),
+            "otto": (member, []),
+        }
+        assert answer["removed"] == []
+
     def test_a_new_project_with_groups(self, firm):
         turn_on(firm, project=False)
         run(firm)
@@ -1093,6 +1236,180 @@ class TestApi:
                 assert ("directory_groups" in member) is visible
         member = next(one for one in firm.app("max").get(f"{firm.url}/members/").data if one["member"] == firm.lea.id)
         assert (member["is_from_directory"], member["directory_groups"]) == (True, ["A Leads"])
+
+
+class TestLeadsOfAProject:
+    @pytest.fixture
+    def running(self, firm):
+        turn_on(firm)
+        run(firm)
+        return firm
+
+    def refused(self, response):
+        assert response.status_code == 400 and response.data["code"] == "NO_LEAD_PERSON", response.data
+        assert response.data["error"]
+
+    def test_somebody_must_be_able_to_lead(self, running):
+        ad = running.ad
+        UserFactory(email="taken@example.com", username="taken", is_active=False)
+        ad.person("disabled", mail="disabled@example.com", userAccountControl="514")
+        ad.person("no mail")
+        ad.person("taken", mail="taken@example.com")
+        empty = ad.group("Empty")
+        nobody = ad.group("Nobody", "disabled", "no mail", "taken")
+        before = everything(running), rows(running)
+        self.refused(put_project(running, lead=[empty], member=[running.ids.team]))
+        self.refused(put_project(running, lead=[empty, nobody]))
+        assert (everything(running), rows(running)) == before
+        # One person in one of them is enough, also within another group or without an account
+        ad.person("new", mail="new@example.com")
+        ad.group("Inner", "new")
+        ad.put("Nobody", "Inner")
+        assert put_project(running, lead=[empty, nobody]).status_code == 200
+
+    def test_a_group_that_became_empty_later(self, running):
+        running.ad.take("A Leads", "lea")
+        assert run(running).error is None
+        assert "lea" not in project_people(running)
+        # The other groups can still be changed
+        assert put_project(running, lead=[running.ids.leads], member=[running.ids.staff]).status_code == 200
+        # But not to other leads who are nobody
+        self.refused(put_project(running, lead=[running.ids.leads, running.ad.group("Empty")]))
+        assert put_project(running, lead=[running.ids.engineers]).status_code == 200
+
+    def test_a_missing_group_of_leads_is_not_an_empty_one(self, running):
+        running.ad.remove("A Leads")
+        empty = running.ad.group("Empty")
+        assert put_project(running, lead=[running.ids.leads, empty]).status_code == 200
+        self.refused(put_project(running, lead=[empty]))
+
+    def test_without_the_directory(self, running):
+        before = rows(running)
+        running.ad.error = LDAPSocketOpenError("down")
+        assert put_project(running, lead=[running.ids.staff]).data["code"] == "DIRECTORY_UNREACHABLE"
+        # Groups that are chosen already are nothing to ask for
+        both = {"lead": [running.ids.leads], "engineer": [running.ids.engineers]}
+        assert rows(running) == before
+        assert put_project(running, **both).status_code == 200
+        response = running.app("ada").put(running.of_project, {"mappings": []}, format="json")
+        assert response.status_code == 200 and response.data["mappings"] == []
+
+    @pytest.mark.parametrize("trouble", ["size", "cut", "no_control"])
+    def test_an_answer_in_part(self, running, trouble):
+        before = rows(running)
+        running.ad.searches.clear()
+        assert put_project(running, lead=[running.ids.staff]).status_code == 200
+        searches = len(running.ad.searches)
+        assert put_project(running).status_code == 200
+        for number in range(searches):
+            running.ad.searches.clear()
+            running.ad.trouble = {number: trouble}
+            response = put_project(running, lead=[running.ids.staff])
+            assert response.data["code"] == "DIRECTORY_UNREACHABLE", number
+            assert rows(running) == before, number
+
+    def test_a_new_project(self, running):
+        empty = running.ad.group("Empty")
+        body = {
+            "name": "Case C",
+            "identifier": "CCC",
+            "directory_mappings": [{"role": "lead", "group_ids": [str(empty)]}],
+        }
+        self.refused(running.app("dora").post(f"{running.root}/projects/", body, format="json"))
+        assert not Project.objects.filter(name="Case C").exists()
+
+
+class TestNames:
+    def names(self, email):
+        user = User.objects.get(email=email)
+        return user.display_name, user.first_name, user.last_name
+
+    def test_which_name(self, firm):
+        people = {
+            "given": ({"displayName": "王小明 (IT)", "givenName": "小明", "sn": "王"}, "王小明 (IT)"),
+            "cjk": ({"displayName": None, "givenName": "小明", "sn": "王"}, "王小明"),
+            "mixed": ({"displayName": None, "givenName": "Ming", "sn": "王"}, "王Ming"),
+            "latin": ({"displayName": " ", "givenName": "Ann", "sn": "Lee"}, "Ann Lee"),
+            "family": ({"displayName": None, "givenName": None, "sn": "Lee"}, "Lee"),
+            "mail.only": ({"displayName": None, "givenName": None}, "mail.only"),
+        }
+        for name, (names, _) in people.items():
+            firm.ad.person(name, mail=f"{name}@example.com", **names)
+            firm.ad.put("Staff", name)
+        turn_on(firm)
+        run(firm)
+        for name, (_, expected) in people.items():
+            assert self.names(f"{name}@example.com")[0] == expected, name
+
+    def test_the_sync_brings_them_up_to_date(self, firm):
+        firm.ad.set("max", displayName="王大明", givenName="大明", sn="王")
+        firm.ad.set("gus", displayName="G" * 300)
+        turn_on(firm)
+        run(firm)
+        assert self.names("max@example.com") == ("王大明", "大明", "王")
+        assert self.names("gus@example.com")[0] == "G" * 255
+        firm.ad.set("max", displayName="Max Wang", givenName="Max", sn="Wang")
+        before = User.objects.get(id=firm.max.id)
+        run(firm)
+        assert self.names("max@example.com") == ("Max Wang", "Max", "Wang")
+        after = User.objects.get(id=firm.max.id)
+        assert after.updated_at > before.updated_at and after.token == before.token
+
+        # Nothing there wipes nothing, also not with the mail
+        for key in ("displayName", "givenName", "sn"):
+            del firm.ad.entries[firm.ad.dn("max")][key]
+        written = everything(firm)
+        run(firm)
+        assert everything(firm) == written
+
+    def test_who_is_skipped_or_in_no_group_keeps_theirs(self, firm):
+        firm.ad.person("otto", mail=firm.otto.email, displayName="Otto of the directory")
+        firm.ad.person("twin", mail=firm.max.email, displayName="Twin")
+        firm.ad.set("max", displayName="Not sure who")
+        before = self.names(firm.otto.email), self.names(firm.max.email)
+        turn_on(firm)
+        run(firm)
+        assert (self.names(firm.otto.email), self.names(firm.max.email)) == before
+
+    def test_for_many_people_it_is_one_query(self, firm):
+        turn_on(firm)
+        run(firm)
+        for name in ("sam", "sue", "lea", "max"):
+            firm.ad.set(name, displayName=f"{name} new")
+        with CaptureQueriesContext(connection) as queries:
+            run(firm)
+        assert len([one for one in queries if one["sql"].startswith('UPDATE "users"')]) == 1
+        assert self.names("lea@example.com")[0] == "lea new"
+
+    def test_people_cannot_change_them(self, firm, monkeypatch):
+        firm.ad.set("max", displayName="王大明", givenName="大明", sn="王")
+        turn_on(firm)
+        run(firm)
+
+        def as_(name):
+            client = firm.app(name)
+            client.force_authenticate(user=User.objects.get(id=getattr(firm, name).id))
+            return client
+
+        url, before = "/api/users/me/", self.names("max@example.com")
+        assert as_("max").get(url).data["is_from_directory"] is True
+        for field in ("first_name", "last_name", "display_name"):
+            for value in ("Other", "", None):
+                response = as_("max").patch(url, {field: value, "user_timezone": "Asia/Taipei"}, format="json")
+                assert response.status_code == 400 and response.data["code"] == "FROM_DIRECTORY", (field, value)
+        assert self.names("max@example.com") == before
+        assert User.objects.get(id=firm.max.id).user_timezone == "UTC"
+        same = dict(zip(("display_name", "first_name", "last_name"), before))
+        response = as_("max").patch(url, {**same, "user_timezone": "Asia/Taipei"}, format="json")
+        assert response.status_code == 200, response.data
+        assert User.objects.get(id=firm.max.id).user_timezone == "Asia/Taipei"
+
+        # Who is not from the directory, and everybody without it
+        assert as_("otto").get(url).data["is_from_directory"] is False
+        assert as_("otto").patch(url, {"first_name": "Otto"}, format="json").status_code == 200
+        monkeypatch.setenv("IS_LDAP_ENABLED", "0")
+        assert as_("max").get(url).data["is_from_directory"] is False
+        assert as_("max").patch(url, {"first_name": "Max"}, format="json").status_code == 200
 
 
 class TestReading:

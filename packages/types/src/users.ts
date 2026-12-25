@@ -42,6 +42,8 @@ export interface IUser extends IUserLite {
   email: string;
   is_active: boolean;
   is_email_verified: boolean;
+  /** Whether the company directory gives the name, so that it cannot be changed here. */
+  is_from_directory?: boolean;
   is_password_autoset: boolean;
   is_tour_completed: boolean;
   mobile_number: string | null;

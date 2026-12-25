@@ -38,7 +38,8 @@
         "states": {
           "sending": "Enviando…"
         }
-      }
+      },
+      "name_from_company_account": "Su nombre proviene de su cuenta de empresa y no se puede cambiar aquí."
     },
     "preferences": {
       "heading": "Preferencias",
@@ -114,6 +115,11 @@
         "title": "Aún no hay elementos de trabajo",
         "description": "Suscríbete a los elementos de trabajo que te interesen, rastréalos todos aquí."
       }
+    },
+    "others": {
+      "scope": "Solo incluye proyectos en los que usted también participa.",
+      "no_projects": "No participa en los proyectos de esta persona, por eso no puede ver elementos de trabajo.",
+      "nothing": "En los proyectos en los que participa no hay elementos de trabajo de esta persona."
     }
   }
 }

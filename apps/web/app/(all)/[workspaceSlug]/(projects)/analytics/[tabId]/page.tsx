@@ -7,17 +7,15 @@
 import { observer } from "mobx-react";
 // plane package imports
 import { useTranslation } from "@plane/i18n";
-import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tabs";
 // components
 import AnalyticsFilterActions from "@/components/analytics/analytics-filter-actions";
 import { PageHead } from "@/components/core/page-title";
 import { UnderlineTabLink } from "@/components/navigation/underline-tab-link";
+import { NoJoinedProjectsEmptyState, useIsInNoProject } from "@/components/project/no-joined-projects";
 // hooks
-import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
-import { useUserPermissions } from "@/hooks/store/user";
 import { useAnalyticsTabs } from "@/components/analytics/use-analytics-tabs";
 import type { Route } from "./+types/page";
 
@@ -28,17 +26,14 @@ function AnalyticsPage({ params }: Route.ComponentProps) {
   const { t } = useTranslation();
 
   // store hooks
-  const { toggleCreateProjectModal } = useCommandPalette();
-  const { workspaceProjectIds, loader } = useProject();
+  const { workspaceProjectIds } = useProject();
+  // hooks
+  const isInNoProject = useIsInNoProject();
   const { currentWorkspace } = useWorkspace();
-  const { hasRight } = useUserPermissions();
 
   const pageTitle = currentWorkspace?.name
     ? t(`workspace_analytics.page_label`, { workspace: currentWorkspace?.name })
     : undefined;
-
-  // permissions
-  const canCreateProject = hasRight(params.workspaceSlug, "projects.create");
 
   const workspaceSlug = params.workspaceSlug;
   const ANALYTICS_TABS = useAnalyticsTabs(workspaceSlug.toString());
@@ -51,7 +46,7 @@ function AnalyticsPage({ params }: Route.ComponentProps) {
       <PageHead title={pageTitle} />
       {workspaceProjectIds && (
         <>
-          {workspaceProjectIds.length > 0 || loader === "init-loader" ? (
+          {!isInNoProject ? (
             <div className="flex h-full overflow-hidden">
               <Tabs variant="underline" layout="fill" value={selectedTab}>
                 <div className="flex h-full w-full flex-col">
@@ -88,23 +83,7 @@ function AnalyticsPage({ params }: Route.ComponentProps) {
               </Tabs>
             </div>
           ) : (
-            <EmptyStateDetailed
-              assetKey="project"
-              title={t("workspace_projects.empty_state.no_projects.title")}
-              description={t("workspace_projects.empty_state.no_projects.description")}
-              actions={
-                canCreateProject
-                  ? [
-                      {
-                        label: t("create_project"),
-                        onClick: () => {
-                          toggleCreateProjectModal(true);
-                        },
-                      },
-                    ]
-                  : undefined
-              }
-            />
+            <NoJoinedProjectsEmptyState />
           )}
         </>
       )}

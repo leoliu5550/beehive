@@ -90,7 +90,9 @@
               "message": "A exportação não foi bem-sucedida. Tente novamente."
             }
           }
-        }
+        },
+        "scope": "Somente os projetos de que você participa são exportados. Isto não é um backup do Beehive.",
+        "no_projects": "Você não participa de nenhum projeto, então não há nada para exportar."
       },
       "webhooks": {
         "description": "Automatize notificações para serviços externos quando ocorrerem eventos do projeto.",
@@ -247,7 +249,8 @@
           "NO_ADMIN": "Não há ninguém nos grupos de administradores da plataforma, e ninguém poderia gerenciá-la. Escolha um grupo com membros.",
           "NO_LEAD_GROUP": "Escolha pelo menos um grupo para o líder do projeto.",
           "GROUP_NOT_FOUND": "Estes grupos não foram encontrados no AD: {groups}",
-          "role_has_groups": "Um grupo do AD atribui esta função. Remova antes o grupo da função."
+          "role_has_groups": "Um grupo do AD atribui esta função. Remova antes o grupo da função.",
+          "NO_LEAD_PERSON": "Não há ninguém nestes grupos, então o projeto ficaria sem líder. Primeiro adicione pessoas ao grupo no AD."
         },
         "skipped": {
           "title": "Pessoas ignoradas",
@@ -267,7 +270,9 @@
           "added": "Ganham acesso",
           "roles": "Pessoas para cada função",
           "confirm_change": "Aplicar alterações",
-          "confirm_enable": "Ativar"
+          "confirm_enable": "Ativar",
+          "staying": "Em nenhum destes grupos, mas permanecem",
+          "staying_projects": "Por causa dos projetos: {projects}"
         },
         "project": {
           "description": "Quem está nestes grupos está no projeto. Sem grupos, os membros são gerenciados manualmente.",
@@ -276,8 +281,10 @@
           "remove_description": "O projeto não usa mais grupos do AD. Todos os membros permanecem e passam a ser gerenciados manualmente.",
           "step_description": "Opcional. Se você escolher grupos, somente as pessoas deles ficam no projeto. Isso também vale para você.",
           "added_by_hand": "Grupos do AD gerenciam este projeto. Quem não está em nenhum deles sai na próxima sincronização.",
-          "no_access": "Grupos do AD definem quem está neste projeto. Peça ao departamento de TI para adicionar você a um deles."
-        }
+          "no_access": "Grupos do AD definem quem está neste projeto. Peça ao departamento de TI para adicionar você a um deles.",
+          "created_without_groups": "O projeto foi criado, mas os grupos ainda não foram definidos. Escolha os grupos novamente."
+        },
+        "groups_decide_projects": "Nos projetos com grupos do AD, os grupos definem quem participa."
       }
     },
     "changes": {

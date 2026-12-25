@@ -38,7 +38,8 @@
         "states": {
           "sending": "Gönderiliyor…"
         }
-      }
+      },
+      "name_from_company_account": "Adınız şirket hesabınızdan gelir ve buradan değiştirilemez."
     },
     "preferences": {
       "heading": "Tercihler",
@@ -114,6 +115,11 @@
         "title": "Henüz iş öğesi yok",
         "description": "İlgilendiğiniz iş öğelerine abone olun, hepsini buradan takip edin."
       }
+    },
+    "others": {
+      "scope": "Yalnızca sizin de yer aldığınız projeleri içerir.",
+      "no_projects": "Bu kişinin projelerinde yer almıyorsunuz, bu yüzden iş öğelerini göremezsiniz.",
+      "nothing": "Yer aldığınız projelerde bu kişiye ait iş öğesi yok."
     }
   }
 }

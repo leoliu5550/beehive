@@ -6,6 +6,7 @@
 from rest_framework import serializers
 
 # Module import
+from plane.authentication.provider.credentials.ldap import is_ldap_enabled
 from plane.db.models import Account, FileAsset, Profile, User, Workspace, WorkspaceMemberInvite
 from plane.utils.url import contains_url
 
@@ -76,7 +77,17 @@ class UserSerializer(BaseSerializer):
             return bool(obj.first_name) or bool(obj.last_name)
 
 
+def is_from_directory(user):
+    """Whether the account belongs to somebody in the directory, which then gives its names"""
+    return user.directory_guid is not None and is_ldap_enabled()
+
+
 class UserMeSerializer(BaseSerializer):
+    is_from_directory = serializers.SerializerMethodField()
+
+    def get_is_from_directory(self, obj):
+        return is_from_directory(obj)
+
     class Meta:
         model = User
         fields = [
@@ -99,6 +110,7 @@ class UserMeSerializer(BaseSerializer):
             "is_email_verified",
             "last_login_medium",
             "last_login_time",
+            "is_from_directory",
         ]
         read_only_fields = fields
 

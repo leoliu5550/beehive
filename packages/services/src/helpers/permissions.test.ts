@@ -13,6 +13,7 @@ import {
   canOpenTeamOverview,
   canOpenWorkspaceSetting,
   getAssignableProjectRoles,
+  getNoProjectHint,
   getProjectAbilities,
   getRightsThatNeed,
   hasRight,
@@ -173,6 +174,20 @@ describe("canJoinProject", () => {
     expect(canJoinProject({ ...admin, directory_enabled: true }, project)).toBe(false);
     expect(canJoinProject({ ...admin, directory_enabled: true }, { network: 2 })).toBe(true);
     expect(canJoinProject(admin, project)).toBe(true);
+  });
+});
+
+describe("getNoProjectHint", () => {
+  it("only speaks of creating a project to who may do it", () => {
+    expect(getNoProjectHint(admin)).toBe("create_or_ask");
+    expect(getNoProjectHint(holder())).toBe("ask");
+    expect(getNoProjectHint(guest)).toBe("ask");
+    expect(getNoProjectHint(undefined)).toBe("ask");
+  });
+
+  it("names the groups while they are used, whatever the rights are", () => {
+    expect(getNoProjectHint({ ...admin, directory_enabled: true })).toBe("directory");
+    expect(getNoProjectHint({ ...holder(), directory_enabled: true })).toBe("directory");
   });
 });
 

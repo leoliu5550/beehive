@@ -150,7 +150,7 @@
     "assignee_count": "{count, plural, one {# acteur} many {# acteurs} other {# acteurs}}",
     "relation": {
       "relates_to": "En relation avec",
-      "duplicate": "Doublon de",
+      "duplicate": "Doublons",
       "blocked_by": "Bloqué par",
       "blocking": "Bloque"
     },
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "a activé la synchronisation GitLab.",
       "gitlab_sync_off": "a désactivé la synchronisation GitLab.",
       "gitlab_sync_on_for": "a activé la synchronisation GitLab de {item}.",
-      "gitlab_sync_off_for": "a désactivé la synchronisation GitLab de {item}."
+      "gitlab_sync_off_for": "a désactivé la synchronisation GitLab de {item}.",
+      "relation": {
+        "blocked_by": {
+          "added": "a indiqué que {issue} est bloqué par {other}.",
+          "removed": "a indiqué que {issue} n’est plus bloqué par {other}."
+        },
+        "blocking": {
+          "added": "a indiqué que {issue} bloque {other}.",
+          "removed": "a indiqué que {issue} ne bloque plus {other}."
+        },
+        "relates_to": {
+          "added": "a indiqué que {issue} est lié à {other}.",
+          "removed": "a indiqué que {issue} n’est plus lié à {other}."
+        },
+        "duplicate": {
+          "added": "a marqué {issue} et {other} comme doublons.",
+          "removed": "a indiqué que {issue} et {other} ne sont plus des doublons."
+        },
+        "this_item": "cet élément de travail"
+      }
     }
   },
   "sub_work_item": {

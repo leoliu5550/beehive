@@ -38,7 +38,8 @@
         "states": {
           "sending": "Enviando…"
         }
-      }
+      },
+      "name_from_company_account": "Seu nome vem da sua conta da empresa e não pode ser alterado aqui."
     },
     "preferences": {
       "heading": "Preferências",
@@ -114,6 +115,11 @@
         "title": "Nenhum item de trabalho ainda",
         "description": "Inscreva-se nos itens de trabalho nos quais você está interessado, rastreie todos eles aqui."
       }
+    },
+    "others": {
+      "scope": "Inclui somente projetos de que você também participa.",
+      "no_projects": "Você não participa dos projetos desta pessoa, por isso não vê itens de trabalho.",
+      "nothing": "Nos projetos de que você participa, não há itens de trabalho desta pessoa."
     }
   }
 }

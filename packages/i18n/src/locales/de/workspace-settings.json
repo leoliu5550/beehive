@@ -90,7 +90,9 @@
               "message": "Bitte versuchen Sie es erneut."
             }
           }
-        }
+        },
+        "scope": "Es werden nur Projekte exportiert, in denen Sie sind. Dies ist keine Sicherung von Beehive.",
+        "no_projects": "Sie sind in keinem Projekt, daher gibt es nichts zu exportieren."
       },
       "webhooks": {
         "description": "Automatisieren Sie Benachrichtigungen an externe Dienste, wenn Projektereignisse auftreten.",
@@ -247,7 +249,8 @@
           "NO_ADMIN": "In den Gruppen für Plattform-Admins ist niemand, sodass niemand die Plattform verwalten könnte. Wählen Sie eine Gruppe mit Mitgliedern.",
           "NO_LEAD_GROUP": "Wählen Sie mindestens eine Gruppe für die Projektleitung.",
           "GROUP_NOT_FOUND": "Diese Gruppen wurden in AD nicht gefunden: {groups}",
-          "role_has_groups": "Eine AD-Gruppe vergibt diese Rolle. Entfernen Sie zuerst die Gruppe von der Rolle."
+          "role_has_groups": "Eine AD-Gruppe vergibt diese Rolle. Entfernen Sie zuerst die Gruppe von der Rolle.",
+          "NO_LEAD_PERSON": "In diesen Gruppen ist niemand, das Projekt hätte also keine Leitung. Fügen Sie der Gruppe zuerst in AD Personen hinzu."
         },
         "skipped": {
           "title": "Nicht berücksichtigt",
@@ -267,7 +270,9 @@
           "added": "Erhalten Zugriff",
           "roles": "Personen für jede Rolle",
           "confirm_change": "Änderungen anwenden",
-          "confirm_enable": "Einschalten"
+          "confirm_enable": "Einschalten",
+          "staying": "In keiner dieser Gruppen, bleiben aber",
+          "staying_projects": "Wegen der Projekte: {projects}"
         },
         "project": {
           "description": "Wer in diesen Gruppen ist, ist im Projekt. Ohne Gruppen werden die Mitglieder von Hand verwaltet.",
@@ -276,8 +281,10 @@
           "remove_description": "Das Projekt verwendet keine AD-Gruppen mehr. Alle Mitglieder bleiben und werden ab jetzt von Hand verwaltet.",
           "step_description": "Optional. Wenn Sie Gruppen wählen, bleiben nur deren Personen im Projekt. Das gilt auch für Sie.",
           "added_by_hand": "AD-Gruppen verwalten dieses Projekt. Wer in keiner davon ist, verlässt es bei der nächsten Synchronisierung.",
-          "no_access": "AD-Gruppen verwalten, wer in diesem Projekt ist. Bitten Sie Ihre IT-Abteilung, Sie in eine davon aufzunehmen."
-        }
+          "no_access": "AD-Gruppen verwalten, wer in diesem Projekt ist. Bitten Sie Ihre IT-Abteilung, Sie in eine davon aufzunehmen.",
+          "created_without_groups": "Das Projekt wurde erstellt, aber die Gruppen sind noch nicht festgelegt. Wählen Sie die Gruppen erneut aus."
+        },
+        "groups_decide_projects": "Bei Projekten mit AD-Gruppen bestimmen die Gruppen, wer dabei ist."
       }
     },
     "changes": {

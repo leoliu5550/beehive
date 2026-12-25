@@ -10,6 +10,7 @@ import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { isDirectoryProject as isDirectoryManaged } from "@plane/services";
 import { GANTT_TIMELINE_TYPE } from "@plane/types";
 // components
 import { ProjectAccessRestriction } from "@/components/auth-screens/project/project-access-restriction";
@@ -56,6 +57,7 @@ export const ProjectAuthWrapper = observer(function ProjectAuthWrapper(props: IP
     hasRight,
     getProjectRoleByWorkspaceSlugAndProjectId,
     isDirectoryProject,
+    workspaceInfoBySlug,
   } = useUserPermissions();
   const { fetchProjectDetails } = useProject();
   const { joinProject } = useUserPermissions();
@@ -152,10 +154,12 @@ export const ProjectAuthWrapper = observer(function ProjectAuthWrapper(props: IP
   if (isProjectLoading) return null;
 
   if (!isProjectLoading && hasPermissionToCurrentProject === false) {
+    // The list leaves out private projects that one is not in, so for them only the refusal tells of the groups.
+    const isRefusedByDirectory = isDirectoryManaged(workspaceInfoBySlug(workspaceSlug), projectDetailsError?.data);
     return (
       <ProjectAccessRestriction
         errorStatusCode={projectDetailsError?.status}
-        isDirectoryProject={isDirectoryProject(workspaceSlug, projectId)}
+        isDirectoryProject={isDirectoryProject(workspaceSlug, projectId) || isRefusedByDirectory}
         canJoinPrivateProjects={hasRight(workspaceSlug, "projects.join")}
         handleJoinProject={handleJoinProject}
         isJoinButtonDisabled={isJoiningProject}

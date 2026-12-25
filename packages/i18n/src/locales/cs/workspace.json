@@ -126,6 +126,13 @@
       "filter": {
         "title": "Žádné odpovídající projekty",
         "description": "Nenalezeny projekty odpovídající kritériím.\n Vytvořte nový."
+      },
+      "not_joined": {
+        "title": "Zatím nejste v žádném projektu",
+        "directory": "Ve kterých projektech jste, určují skupiny AD vaší firmy. Obraťte se na oddělení IT.",
+        "ask": "Požádejte vedoucího projektu, aby vás do projektu přidal.",
+        "create_or_ask": "Vytvořte projekt, nebo požádejte vedoucího projektu, aby vás přidal.",
+        "open_overview": "Otevřít přehled projektů"
       }
     },
     "card": {

@@ -220,7 +220,26 @@
       "gitlab_sync_on": "— синхронізацію з GitLab увімкнено.",
       "gitlab_sync_off": "— синхронізацію з GitLab вимкнено.",
       "gitlab_sync_on_for": "— синхронізацію {item} з GitLab увімкнено.",
-      "gitlab_sync_off_for": "— синхронізацію {item} з GitLab вимкнено."
+      "gitlab_sync_off_for": "— синхронізацію {item} з GitLab вимкнено.",
+      "relation": {
+        "blocked_by": {
+          "added": "— вказано: {issue} блокується елементом {other}.",
+          "removed": "— вказано: {issue} більше не блокується елементом {other}."
+        },
+        "blocking": {
+          "added": "— вказано: {issue} блокує {other}.",
+          "removed": "— вказано: {issue} більше не блокує {other}."
+        },
+        "relates_to": {
+          "added": "— вказано: {issue} має зв’язок із {other}.",
+          "removed": "— вказано: {issue} більше не має зв’язку з {other}."
+        },
+        "duplicate": {
+          "added": "— вказано: {issue} і {other} — дублікати.",
+          "removed": "— вказано: {issue} і {other} більше не дублікати."
+        },
+        "this_item": "цей робочий елемент"
+      }
     }
   },
   "sub_work_item": {

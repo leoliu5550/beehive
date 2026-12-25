@@ -62,7 +62,8 @@
       "pages": {
         "title": "Documenteer met pagina's",
         "description": "Gebruik pagina's om snel aantekeningen te maken tijdens een vergadering of aan het begin van de dag."
-      }
+      },
+      "welcome_description_member": "Hier kunt u uw projecten volgen en uw werkitems bijwerken."
     }
   }
 }

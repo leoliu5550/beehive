@@ -90,7 +90,9 @@
               "message": "Xuất không thành công. Vui lòng thử lại."
             }
           }
-        }
+        },
+        "scope": "Chỉ xuất các dự án mà bạn tham gia. Đây không phải là bản sao lưu của Beehive.",
+        "no_projects": "Bạn không tham gia dự án nào nên không có gì để xuất."
       },
       "webhooks": {
         "description": "Tự động hóa thông báo đến các dịch vụ bên ngoài khi các sự kiện dự án xảy ra.",
@@ -247,7 +249,8 @@
           "NO_ADMIN": "Không có ai trong các nhóm quản trị viên nền tảng, nên sẽ không ai quản lý được nền tảng. Hãy chọn một nhóm có thành viên.",
           "NO_LEAD_GROUP": "Hãy chọn ít nhất một nhóm cho trưởng dự án.",
           "GROUP_NOT_FOUND": "Không tìm thấy các nhóm sau trong AD: {groups}",
-          "role_has_groups": "Một nhóm AD đang cấp vai trò này. Hãy gỡ nhóm khỏi vai trò trước."
+          "role_has_groups": "Một nhóm AD đang cấp vai trò này. Hãy gỡ nhóm khỏi vai trò trước.",
+          "NO_LEAD_PERSON": "Không có ai trong các nhóm này nên dự án sẽ không có trưởng dự án. Trước tiên, hãy thêm người vào nhóm trong AD."
         },
         "skipped": {
           "title": "Những người bị bỏ qua",
@@ -267,7 +270,9 @@
           "added": "Có quyền truy cập",
           "roles": "Người cho từng vai trò",
           "confirm_change": "Áp dụng thay đổi",
-          "confirm_enable": "Bật"
+          "confirm_enable": "Bật",
+          "staying": "Không thuộc các nhóm này nhưng vẫn ở lại",
+          "staying_projects": "Vì các dự án: {projects}"
         },
         "project": {
           "description": "Người thuộc các nhóm này sẽ ở trong dự án. Khi không có nhóm, thành viên được quản lý thủ công.",
@@ -276,8 +281,10 @@
           "remove_description": "Dự án không còn sử dụng nhóm AD. Tất cả thành viên vẫn ở lại và từ nay được quản lý thủ công.",
           "step_description": "Không bắt buộc. Nếu bạn chọn nhóm, chỉ những người trong nhóm ở lại dự án. Điều này cũng áp dụng cho bạn.",
           "added_by_hand": "Dự án này do nhóm AD quản lý. Người không thuộc nhóm nào sẽ rời dự án ở lần đồng bộ tiếp theo.",
-          "no_access": "Nhóm AD quyết định ai ở trong dự án này. Hãy đề nghị bộ phận CNTT thêm bạn vào một nhóm."
-        }
+          "no_access": "Nhóm AD quyết định ai ở trong dự án này. Hãy đề nghị bộ phận CNTT thêm bạn vào một nhóm.",
+          "created_without_groups": "Dự án đã được tạo nhưng chưa thiết lập nhóm. Hãy chọn lại các nhóm."
+        },
+        "groups_decide_projects": "Với dự án có nhóm AD, nhóm quyết định ai tham gia."
       }
     },
     "changes": {

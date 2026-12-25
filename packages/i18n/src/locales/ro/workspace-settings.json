@@ -90,7 +90,9 @@
               "message": "Exportul a eșuat. Te rugăm să încerci din nou."
             }
           }
-        }
+        },
+        "scope": "Se exportă doar proiectele din care faceți parte. Aceasta nu este o copie de rezervă a Beehive.",
+        "no_projects": "Nu faceți parte din niciun proiect, deci nu este nimic de exportat."
       },
       "webhooks": {
         "description": "Automatizează notificările către servicii externe când se produc evenimente ale proiectului.",
@@ -247,7 +249,8 @@
           "NO_ADMIN": "În grupurile pentru administratorii platformei nu este nimeni, iar platforma nu ar putea fi gestionată. Alegeți un grup cu membri.",
           "NO_LEAD_GROUP": "Alegeți cel puțin un grup pentru responsabilul de proiect.",
           "GROUP_NOT_FOUND": "Aceste grupuri nu au fost găsite în AD: {groups}",
-          "role_has_groups": "Un grup AD atribuie acest rol. Eliminați mai întâi grupul de la rol."
+          "role_has_groups": "Un grup AD atribuie acest rol. Eliminați mai întâi grupul de la rol.",
+          "NO_LEAD_PERSON": "Nu este nimeni în aceste grupuri, deci proiectul ar rămâne fără responsabil. Adăugați mai întâi persoane în grup, în AD."
         },
         "skipped": {
           "title": "Persoane omise",
@@ -267,7 +270,9 @@
           "added": "Primesc acces",
           "roles": "Persoane pentru fiecare rol",
           "confirm_change": "Aplicați modificările",
-          "confirm_enable": "Activați"
+          "confirm_enable": "Activați",
+          "staying": "În niciunul dintre aceste grupuri, dar rămân",
+          "staying_projects": "Datorită proiectelor: {projects}"
         },
         "project": {
           "description": "Cine se află în aceste grupuri este în proiect. Fără grupuri, membrii sunt gestionați manual.",
@@ -276,8 +281,10 @@
           "remove_description": "Proiectul nu mai folosește grupuri AD. Toți membrii rămân și sunt gestionați manual de acum înainte.",
           "step_description": "Opțional. Dacă alegeți grupuri, doar persoanele din ele rămân în proiect. Acest lucru este valabil și pentru dumneavoastră.",
           "added_by_hand": "Grupurile AD gestionează acest proiect. Cine nu se află în niciunul îl părăsește la următoarea sincronizare.",
-          "no_access": "Grupurile AD stabilesc cine este în acest proiect. Cereți departamentului IT să vă adauge într-unul dintre ele."
-        }
+          "no_access": "Grupurile AD stabilesc cine este în acest proiect. Cereți departamentului IT să vă adauge într-unul dintre ele.",
+          "created_without_groups": "Proiectul a fost creat, dar grupurile nu sunt încă stabilite. Alegeți din nou grupurile."
+        },
+        "groups_decide_projects": "În proiectele cu grupuri AD, grupurile stabilesc cine face parte."
       }
     },
     "changes": {

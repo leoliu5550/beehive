@@ -150,7 +150,7 @@
     "assignee_count": "{count, plural, one {# toegewezene} other {# toegewezenen}}",
     "relation": {
       "relates_to": "Gerelateerd aan",
-      "duplicate": "Duplicaat van",
+      "duplicate": "Duplicaten",
       "blocked_by": "Geblokkeerd door",
       "blocking": "Blokkeert"
     },
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "heeft GitLab-synchronisatie ingeschakeld.",
       "gitlab_sync_off": "heeft GitLab-synchronisatie uitgeschakeld.",
       "gitlab_sync_on_for": "heeft GitLab-synchronisatie ingeschakeld voor {item}.",
-      "gitlab_sync_off_for": "heeft GitLab-synchronisatie uitgeschakeld voor {item}."
+      "gitlab_sync_off_for": "heeft GitLab-synchronisatie uitgeschakeld voor {item}.",
+      "relation": {
+        "blocked_by": {
+          "added": "heeft aangegeven dat {issue} wordt geblokkeerd door {other}.",
+          "removed": "heeft aangegeven dat {issue} niet meer wordt geblokkeerd door {other}."
+        },
+        "blocking": {
+          "added": "heeft aangegeven dat {issue} {other} blokkeert.",
+          "removed": "heeft aangegeven dat {issue} {other} niet meer blokkeert."
+        },
+        "relates_to": {
+          "added": "heeft aangegeven dat {issue} gerelateerd is aan {other}.",
+          "removed": "heeft aangegeven dat {issue} niet meer gerelateerd is aan {other}."
+        },
+        "duplicate": {
+          "added": "heeft {issue} en {other} als duplicaten gemarkeerd.",
+          "removed": "heeft aangegeven dat {issue} en {other} geen duplicaten meer zijn."
+        },
+        "this_item": "dit werkitem"
+      }
     }
   },
   "sub_work_item": {

@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
-import { getFileURL } from "@plane/utils";
+import { getFileURL, getFullName } from "@plane/utils";
 // hooks
 import { useUser } from "@/hooks/store/user";
 // components
@@ -27,7 +27,7 @@ export const SwitchAccountDropdown = observer(function SwitchAccountDropdown(pro
   const { data: user } = useUser();
 
   const displayName = user?.first_name
-    ? `${user?.first_name} ${user?.last_name ?? ""}`
+    ? getFullName(user)
     : fullName && fullName.trim().length > 0
       ? fullName
       : user?.email;

@@ -62,7 +62,8 @@
       "pages": {
         "title": "Documente con páginas",
         "description": "Use las páginas para tomar notas rápidas en una reunión o al empezar el día."
-      }
+      },
+      "welcome_description_member": "Aquí puede seguir sus proyectos y mantener al día sus elementos de trabajo."
     }
   }
 }

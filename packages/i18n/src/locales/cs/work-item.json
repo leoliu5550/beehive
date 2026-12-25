@@ -220,7 +220,26 @@
       "gitlab_sync_on": "– synchronizace s GitLabem zapnuta.",
       "gitlab_sync_off": "– synchronizace s GitLabem vypnuta.",
       "gitlab_sync_on_for": "– synchronizace {item} s GitLabem zapnuta.",
-      "gitlab_sync_off_for": "– synchronizace {item} s GitLabem vypnuta."
+      "gitlab_sync_off_for": "– synchronizace {item} s GitLabem vypnuta.",
+      "relation": {
+        "blocked_by": {
+          "added": "– nastaveno: {issue} je blokována položkou {other}.",
+          "removed": "– nastaveno: {issue} už není blokována položkou {other}."
+        },
+        "blocking": {
+          "added": "– nastaveno: {issue} blokuje {other}.",
+          "removed": "– nastaveno: {issue} už neblokuje {other}."
+        },
+        "relates_to": {
+          "added": "– nastaveno: {issue} souvisí s {other}.",
+          "removed": "– nastaveno: {issue} už nesouvisí s {other}."
+        },
+        "duplicate": {
+          "added": "– nastaveno: {issue} a {other} jsou duplikáty.",
+          "removed": "– nastaveno: {issue} a {other} už nejsou duplikáty."
+        },
+        "this_item": "tato pracovní položka"
+      }
     }
   },
   "sub_work_item": {

@@ -18,7 +18,7 @@ import { InputField } from "@makeplane/propel/components/input-field";
 import { setToast } from "@plane/blocks/toast";
 import type { IUser } from "@plane/types";
 import { EOnboardingSteps } from "@plane/types";
-import { getFileURL, getPasswordStrength, validatePersonName } from "@plane/utils";
+import { getFileURL, getFullName, getPasswordStrength, validatePersonName } from "@plane/utils";
 // components
 import { UserImageUploadModal } from "@/components/core/modals/user-image-upload-modal";
 // hooks
@@ -82,6 +82,8 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
   });
   // derived values
   const userAvatar = watch("avatar_url");
+  // the company directory gives the name, so that nobody is asked for it
+  const isNameFromDirectory = !!user?.is_from_directory;
 
   const handleSetPassword = async (password: string) => {
     const token = await authService.requestCSRFToken().then((data) => data?.csrf_token);
@@ -90,8 +92,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
 
   const handleSubmitUserDetail = async (formData: TProfileSetupFormValues) => {
     const userDetailsPayload: Partial<IUser> = {
-      first_name: formData.first_name,
-      last_name: formData.last_name,
+      ...(!isNameFromDirectory && { first_name: formData.first_name, last_name: formData.last_name }),
       avatar_url: formData.avatar_url ?? undefined,
     };
     try {
@@ -180,7 +181,9 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
               size="2xl"
               src={userAvatar ? getFileURL(userAvatar) : undefined}
               alt={user?.display_name}
-              fallback={watch("first_name")?.[0]?.toUpperCase() || undefined}
+              fallback={
+                (isNameFromDirectory ? getFullName(user) : watch("first_name"))?.[0]?.toUpperCase() || undefined
+              }
             />
           </button>
           <input type="file" className="hidden" id="profile-image-input" />
@@ -197,37 +200,46 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
         </div>
         <div className="flex w-full flex-col gap-6">
           {/* Name Input */}
-          <Controller
-            control={control}
-            name="first_name"
-            rules={{
-              required: t("name_is_required"),
-              validate: validatePersonName,
-              maxLength: {
-                value: 50,
-                message: "Name must be within 50 characters.",
-              },
-            }}
-            render={({ field: { value, onChange, ref } }) => (
-              <InputField
-                ref={ref}
-                id="first_name"
-                name="first_name"
-                size="xl"
-                orientation="vertical"
-                type="text"
-                label={t("project_members.full_name")}
-                required
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                // oxlint-disable-next-line jsx-a11y/no-autofocus -- the first field of a step that people just moved to
-                autoFocus
-                placeholder={t("onboarding.profile.name_placeholder")}
-                autoComplete="on"
-                error={errors.first_name?.message}
-              />
-            )}
-          />
+          {isNameFromDirectory ? (
+            <div className="flex flex-col gap-1">
+              <p className="text-body-md-medium break-words text-primary">{getFullName(user)}</p>
+              <p className="text-body-xs-regular text-secondary">
+                {t("account_settings.profile.name_from_company_account")}
+              </p>
+            </div>
+          ) : (
+            <Controller
+              control={control}
+              name="first_name"
+              rules={{
+                required: t("name_is_required"),
+                validate: validatePersonName,
+                maxLength: {
+                  value: 50,
+                  message: "Name must be within 50 characters.",
+                },
+              }}
+              render={({ field: { value, onChange, ref } }) => (
+                <InputField
+                  ref={ref}
+                  id="first_name"
+                  name="first_name"
+                  size="xl"
+                  orientation="vertical"
+                  type="text"
+                  label={t("project_members.full_name")}
+                  required
+                  value={value}
+                  onChange={(e) => onChange(e.target.value)}
+                  // oxlint-disable-next-line jsx-a11y/no-autofocus -- the first field of a step that people just moved to
+                  autoFocus
+                  placeholder={t("onboarding.profile.name_placeholder")}
+                  autoComplete="on"
+                  error={errors.first_name?.message}
+                />
+              )}
+            />
+          )}
 
           {/* setting up password for the first time */}
           {!isPasswordAlreadySetup && (

@@ -4,14 +4,17 @@
  * See the LICENSE file for details.
  */
 
+import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
 import { GROUP_CHOICES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { IUserStateDistribution, TStateGroups } from "@plane/types";
+import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { ContentWrapper } from "@plane/blocks/layout";
 // components
 import { PageHead } from "@/components/core/page-title";
+import { useOtherPerson } from "@/components/profile/other-person";
 import { ProfileActivity } from "@/components/profile/overview/activity";
 import { ProfilePriorityDistribution } from "@/components/profile/overview/priority-distribution";
 import { ProfileStateDistribution } from "@/components/profile/overview/state-distribution";
@@ -24,10 +27,12 @@ import { UserService } from "@/services/user.service";
 import type { Route } from "./+types/page";
 const userService = new UserService();
 
-export default function ProfileOverviewPage({ params }: Route.ComponentProps) {
+function ProfileOverviewPage({ params }: Route.ComponentProps) {
   const { workspaceSlug, userId } = params;
 
   const { t } = useTranslation();
+  // hooks
+  const { isOtherPerson, isInNoProject, nothingToShow } = useOtherPerson();
   const { data: userProfile } = useSWR(USER_PROFILE_DATA(workspaceSlug, userId), () =>
     userService.getUserProfileData(workspaceSlug, userId)
   );
@@ -38,6 +43,23 @@ export default function ProfileOverviewPage({ params }: Route.ComponentProps) {
     if (group) return group;
     else return { state_group: key as TStateGroups, state_count: 0 };
   });
+
+  // Zeros would say that this person has no work, but others only see what is in their own projects.
+  const hasNothingToShow =
+    isOtherPerson &&
+    !!userProfile &&
+    userProfile.created_issues + userProfile.assigned_issues + userProfile.subscribed_issues === 0;
+
+  if (hasNothingToShow)
+    return (
+      <>
+        <PageHead title={t("profile.page_label")} />
+        <ContentWrapper className="space-y-7">
+          <EmptyStateDetailed assetKey="work-item" assetClassName="size-40" title={nothingToShow} />
+          {!isInNoProject && <ProfileActivity />}
+        </ContentWrapper>
+      </>
+    );
 
   return (
     <>
@@ -54,3 +76,5 @@ export default function ProfileOverviewPage({ params }: Route.ComponentProps) {
     </>
   );
 }
+
+export default observer(ProfileOverviewPage);

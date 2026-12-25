@@ -62,7 +62,8 @@
       "pages": {
         "title": "Mit Seiten dokumentieren",
         "description": "Halten Sie in einer Besprechung oder zu Beginn des Tages schnell Notizen auf Seiten fest."
-      }
+      },
+      "welcome_description_member": "Hier können Sie Ihre Projekte verfolgen und Ihre Arbeitselemente aktuell halten."
     }
   }
 }

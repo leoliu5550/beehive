@@ -6,6 +6,7 @@
 
 import type { ReactNode } from "react";
 // plane imports
+import { isRelationActivity } from "@plane/services";
 import type { TNotification } from "@plane/types";
 import {
   cn,
@@ -16,6 +17,7 @@ import {
 } from "@plane/utils";
 // components
 import { LiteTextEditor } from "@/components/editor/lite-text";
+import { RelationActivityText } from "@/components/relations/activity-text";
 import {
   ADDITIONAL_NOTIFICATION_CONTENT_MAP,
   renderAdditionalAction,
@@ -45,14 +47,6 @@ export type TNotificationContentMap = {
 
 // Base notification content map for core fields
 export const BASE_NOTIFICATION_CONTENT_MAP: TNotificationContentMap = {
-  duplicate: ({ verb }) => ({
-    action:
-      verb === "created"
-        ? "marked that this work item is a duplicate of"
-        : "marked that this work item is not a duplicate",
-    value: null,
-    showConnector: false,
-  }),
   assignees: ({ newValue, oldValue }) => ({
     action: newValue !== "" ? "added assignee" : "removed assignee",
     value: newValue !== "" ? newValue : oldValue,
@@ -77,11 +71,6 @@ export const BASE_NOTIFICATION_CONTENT_MAP: TNotificationContentMap = {
     action: newValue !== "" ? "added parent" : "removed parent",
     value: newValue !== "" ? newValue : oldValue,
     showConnector: false,
-  }),
-  relates_to: () => ({
-    action: "marked that this work item is related to",
-    value: null,
-    showConnector: true,
   }),
   comment: ({ newValue }, renderCommentBox?: boolean) => ({
     action: "commented",
@@ -206,6 +195,17 @@ export function NotificationContent({
   // Determine if connector should be shown - prefer map value, fallback to function
   const showConnector =
     contentDetails?.showConnector !== undefined ? contentDetails.showConnector : shouldShowConnector(notificationField);
+
+  const relation = { field: notificationField, old_value: oldValue, new_value: newValue };
+  if (isRelationActivity(relation))
+    return (
+      <>
+        {renderTriggerName()}
+        <span className="text-tertiary">
+          <RelationActivityText activity={relation} />
+        </span>
+      </>
+    );
 
   return (
     <>

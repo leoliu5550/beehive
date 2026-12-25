@@ -16,7 +16,7 @@ import { setPromiseToast, setToast } from "@plane/blocks/toast";
 import { EFileAssetType } from "@plane/types";
 import type { IUser, TUserProfile } from "@plane/types";
 
-import { getFileURL } from "@plane/utils";
+import { getFileURL, getFullName } from "@plane/utils";
 // components
 import { DeactivateAccountModal } from "@/components/account/deactivate-account-modal";
 import { ImagePickerPopover } from "@/components/core/image-picker-popover";
@@ -93,6 +93,12 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
   // with LDAP the address belongs to the company directory
   const isLdapEnabled = !!config?.is_ldap_enabled;
 
+  // the company directory also gives the name, which cannot be changed here then
+  const isNameFromDirectory = !!user.is_from_directory;
+  const nameHint = isNameFromDirectory ? t("account_settings.profile.name_from_company_account") : undefined;
+  const [firstName, lastName, displayName] = watch(["first_name", "last_name", "display_name"]);
+  const fullName = getFullName({ first_name: firstName, last_name: lastName, display_name: displayName });
+
   const handleProfilePictureDelete = async (url: string | null | undefined) => {
     if (!url) return;
     await updateCurrentUser({
@@ -122,11 +128,14 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
   const onSubmit = async (formData: TUserProfileForm) => {
     setIsLoading(true);
     const userPayload: Partial<IUser> = {
-      first_name: formData.first_name,
-      last_name: formData.last_name,
       avatar_url: formData.avatar_url,
-      display_name: formData?.display_name,
     };
+    if (!isNameFromDirectory)
+      Object.assign(userPayload, {
+        first_name: formData.first_name,
+        last_name: formData.last_name,
+        display_name: formData.display_name,
+      });
 
     try {
       const coverImagePayload = await handleCoverImageChange(user.cover_image_url, formData.cover_image_url, {
@@ -236,7 +245,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   />
                 </button>
                 <div className="flex min-w-0 flex-col text-on-color">
-                  <span className="truncate text-body-sm-medium">{`${watch("first_name")} ${watch("last_name")}`}</span>
+                  <span className="truncate text-body-sm-medium">{fullName}</span>
                   <span className="truncate text-body-xs-regular">{watch("email")}</span>
                 </div>
               </div>
@@ -259,10 +268,14 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
             <Controller
               control={control}
               name="first_name"
-              rules={{
-                required: "Please enter first name",
-                validate: validatePersonName,
-              }}
+              rules={
+                isNameFromDirectory
+                  ? undefined
+                  : {
+                      required: "Please enter first name",
+                      validate: validatePersonName,
+                    }
+              }
               render={({ field: { value, onChange, ref } }) => (
                 <InputField
                   size="lg"
@@ -278,6 +291,8 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   error={errors.first_name?.message}
                   placeholder="Enter your first name"
                   maxLength={50}
+                  disabled={isNameFromDirectory}
+                  hint={nameHint}
                   autoComplete="on"
                 />
               )}
@@ -285,9 +300,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
             <Controller
               control={control}
               name="last_name"
-              rules={{
-                validate: validateOptionalPersonName,
-              }}
+              rules={isNameFromDirectory ? undefined : { validate: validateOptionalPersonName }}
               render={({ field: { value, onChange, ref } }) => (
                 <InputField
                   size="lg"
@@ -302,6 +315,8 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   error={errors.last_name?.message}
                   placeholder="Enter your last name"
                   maxLength={50}
+                  disabled={isNameFromDirectory}
+                  hint={nameHint}
                   autoComplete="on"
                 />
               )}
@@ -309,10 +324,14 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
             <Controller
               control={control}
               name="display_name"
-              rules={{
-                required: "Display name is required.",
-                validate: validateDisplayName,
-              }}
+              rules={
+                isNameFromDirectory
+                  ? undefined
+                  : {
+                      required: "Display name is required.",
+                      validate: validateDisplayName,
+                    }
+              }
               render={({ field: { value, onChange, ref } }) => (
                 <InputField
                   size="lg"
@@ -328,6 +347,8 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   error={errors?.display_name?.message}
                   placeholder="Enter your display name"
                   maxLength={50}
+                  disabled={isNameFromDirectory}
+                  hint={nameHint}
                 />
               )}
             />

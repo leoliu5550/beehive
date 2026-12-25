@@ -37,6 +37,7 @@ export * from "./tab-indices";
 export * from "./theme";
 export { resolveGeneralTheme } from "./theme-legacy";
 export * from "./url";
+export * from "./user";
 export * from "./validation";
 export * from "./work-item-filters";
 export * from "./work-item";

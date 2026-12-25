@@ -126,6 +126,13 @@
       "filter": {
         "title": "Tidak ada proyek yang cocok",
         "description": "Tidak ada proyek yang terdeteksi dengan kriteria yang cocok.\n Buat proyek baru sebagai gantinya."
+      },
+      "not_joined": {
+        "title": "Anda belum mengikuti proyek apa pun",
+        "directory": "Grup AD perusahaan menentukan proyek yang Anda ikuti. Hubungi departemen TI.",
+        "ask": "Minta pemimpin proyek untuk menambahkan Anda ke proyek.",
+        "create_or_ask": "Buat proyek, atau minta pemimpin proyek untuk menambahkan Anda.",
+        "open_overview": "Buka ikhtisar proyek"
       }
     },
     "card": {

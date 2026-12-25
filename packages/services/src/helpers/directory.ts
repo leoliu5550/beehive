@@ -108,6 +108,7 @@ const ERROR_CODES = new Set([
   "FROM_DIRECTORY",
   "NO_ADMIN",
   "NO_LEAD_GROUP",
+  "NO_LEAD_PERSON",
 ]);
 
 /** What went wrong with the Active Directory, in words. `undefined` when it is another error. */

@@ -62,7 +62,8 @@
       "pages": {
         "title": "Documentați cu pagini",
         "description": "Folosiți paginile pentru a lua notițe rapide la o ședință sau la începutul zilei."
-      }
+      },
+      "welcome_description_member": "Aici vă puteți urmări proiectele și vă puteți actualiza activitățile."
     }
   }
 }

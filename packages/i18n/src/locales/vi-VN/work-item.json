@@ -150,7 +150,7 @@
     "assignee_count": "{count, plural, one {# người phụ trách} other {# người phụ trách}}",
     "relation": {
       "relates_to": "Liên quan đến",
-      "duplicate": "Trùng lặp với",
+      "duplicate": "Mục trùng lặp",
       "blocked_by": "Bị chặn bởi",
       "blocking": "Đang chặn"
     },
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "đã bật đồng bộ GitLab.",
       "gitlab_sync_off": "đã tắt đồng bộ GitLab.",
       "gitlab_sync_on_for": "đã bật đồng bộ GitLab cho {item}.",
-      "gitlab_sync_off_for": "đã tắt đồng bộ GitLab cho {item}."
+      "gitlab_sync_off_for": "đã tắt đồng bộ GitLab cho {item}.",
+      "relation": {
+        "blocked_by": {
+          "added": "đã đánh dấu {issue} bị chặn bởi {other}.",
+          "removed": "đã đánh dấu {issue} không còn bị chặn bởi {other}."
+        },
+        "blocking": {
+          "added": "đã đánh dấu {issue} đang chặn {other}.",
+          "removed": "đã đánh dấu {issue} không còn chặn {other}."
+        },
+        "relates_to": {
+          "added": "đã đánh dấu {issue} có liên quan đến {other}.",
+          "removed": "đã đánh dấu {issue} không còn liên quan đến {other}."
+        },
+        "duplicate": {
+          "added": "đã đánh dấu {issue} và {other} là trùng lặp.",
+          "removed": "đã đánh dấu {issue} và {other} không còn trùng lặp."
+        },
+        "this_item": "mục công việc này"
+      }
     }
   },
   "sub_work_item": {

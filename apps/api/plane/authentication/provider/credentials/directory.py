@@ -22,12 +22,15 @@ from ldap3.utils.conv import escape_filter_chars
 # Module imports
 from .ldap import (
     LDAP_TIMEOUT_SECONDS,
+    NAME_ATTRIBUTES,
     LDAPConfigurationError,
+    Names,
     attribute_of,
     connect_service_account,
     get_server,
     guid_of,
     is_ldap_enabled,
+    names_of,
     search_base,
 )
 
@@ -50,9 +53,7 @@ PERSON_ATTRIBUTES = [
     "objectGUID",
     "mail",
     "userPrincipalName",
-    "givenName",
-    "sn",
-    "displayName",
+    *NAME_ATTRIBUTES,
     "cn",
     "userAccountControl",
 ]
@@ -88,11 +89,11 @@ class Group:
 @dataclass(frozen=True)
 class Person:
     guid: uuid.UUID
+    # What to call them, also if they have none of the names
     name: str
     # Lower case, and empty if there is none
     email: str
-    first_name: str
-    last_name: str
+    names: Names
     is_enabled: bool
 
 
@@ -126,13 +127,14 @@ def _person(entry):
     if guid is None or not flags:
         # Somebody who was disabled would keep their roles
         raise incomplete("a person whose objectGUID or userAccountControl the service account may not read")
+    names = names_of(entry)
+    # The one people sign in with
+    email = (attribute_of(entry, "mail") or attribute_of(entry, "userPrincipalName")).strip().lower()
     return Person(
         guid=guid,
-        name=attribute_of(entry, "displayName") or attribute_of(entry, "cn"),
-        # The one people sign in with
-        email=(attribute_of(entry, "mail") or attribute_of(entry, "userPrincipalName")).strip().lower(),
-        first_name=attribute_of(entry, "givenName"),
-        last_name=attribute_of(entry, "sn"),
+        name=names.full or email.split("@")[0] or attribute_of(entry, "cn"),
+        email=email,
+        names=names,
         is_enabled=not int(flags) & DISABLED,
     )
 

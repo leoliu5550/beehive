@@ -5,56 +5,32 @@
  */
 
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
 // plane imports
 import { EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { EIssuesStoreType, EUserWorkspaceRoles } from "@plane/types";
+// components
+import { NoJoinedProjectsEmptyState, useIsInNoProject } from "@/components/project/no-joined-projects";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
-import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 
 export const GlobalViewEmptyState = observer(function GlobalViewEmptyState() {
   // plane imports
   const { t } = useTranslation();
-  // router
-  const { workspaceSlug } = useParams();
   // store hooks
-  const { workspaceProjectIds } = useProject();
-  const { toggleCreateIssueModal, toggleCreateProjectModal } = useCommandPalette();
-  const { allowPermissions, hasRight } = useUserPermissions();
+  const { toggleCreateIssueModal } = useCommandPalette();
+  const { allowPermissions } = useUserPermissions();
+  // hooks
+  const isInNoProject = useIsInNoProject();
   // derived values
   const hasMemberLevelPermission = allowPermissions(
     [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     EUserPermissionsLevel.WORKSPACE
   );
-  const canCreateProject = hasRight(workspaceSlug?.toString(), "projects.create");
 
-  if (workspaceProjectIds?.length === 0) {
-    return (
-      <EmptyStateDetailed
-        title={t("workspace_projects.empty_state.no_projects.title")}
-        description={t("workspace_projects.empty_state.no_projects.description")}
-        assetKey="project"
-        assetClassName="size-40"
-        actions={
-          canCreateProject
-            ? [
-                {
-                  label: t("workspace_projects.empty_state.no_projects.primary_button.text"),
-                  onClick: () => {
-                    toggleCreateProjectModal(true);
-                  },
-                  variant: "primary",
-                },
-              ]
-            : undefined
-        }
-      />
-    );
-  }
+  if (isInNoProject) return <NoJoinedProjectsEmptyState />;
 
   return (
     <EmptyStateDetailed

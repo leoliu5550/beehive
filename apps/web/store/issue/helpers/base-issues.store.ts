@@ -759,7 +759,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     projectId?: string
   ) {
     if (!projectId) return;
-    const issueDatesBeforeChange: { id: string; start_date?: string; target_date?: string }[] = [];
+    const issueDatesBeforeChange: { id: string; start_date?: string; target_date?: string; updated_at: string }[] = [];
     try {
       const getIssueById = this.rootIssueStore.issues.getIssueById;
       runInAction(() => {
@@ -776,6 +776,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
               id: update.id,
               start_date: currIssue.start_date ?? undefined,
               target_date: currIssue.target_date ?? undefined,
+              updated_at: currIssue.updated_at,
             });
           }
 
@@ -788,7 +789,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       runInAction(() => {
         // oxlint-disable-next-line no-shadow
         for (const update of issueDatesBeforeChange) {
-          const dates: Partial<TIssue> = {};
+          const dates: Partial<TIssue> = { updated_at: update.updated_at };
           if (update.start_date) dates.start_date = update.start_date;
           if (update.target_date) dates.target_date = update.target_date;
 

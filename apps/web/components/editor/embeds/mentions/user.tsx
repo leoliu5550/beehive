@@ -12,7 +12,7 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { PROJECT_ROLE_DETAILS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
-import { cn, getFileURL } from "@plane/utils";
+import { cn, getFileURL, getFullName } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
@@ -79,7 +79,7 @@ export const EditorUserMention = observer(function EditorUserMention(props: Prop
                 to={profileLink}
                 className="not-prose block truncate text-body-xs-medium text-primary hover:underline"
               >
-                {userDetails?.first_name} {userDetails?.last_name}
+                {getFullName(userDetails)}
               </Link>
               {roleDetails && (
                 <p className="truncate text-caption-sm-regular text-secondary">

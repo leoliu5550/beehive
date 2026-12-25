@@ -5,6 +5,7 @@
  */
 
 import { useEffect } from "react";
+import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 // plane imports
@@ -14,6 +15,7 @@ import { useTranslation } from "@plane/i18n";
 // services
 import { UserService } from "@/services/user.service";
 // components
+import { useOtherPerson } from "../other-person";
 import { ActivityList } from "./activity-list";
 // fetch-keys
 
@@ -28,12 +30,15 @@ type Props = {
   updateTotalPages: (count: number) => void;
 };
 
-export function WorkspaceActivityListPage(props: Props) {
+export const WorkspaceActivityListPage = observer(function WorkspaceActivityListPage(props: Props) {
   const { cursor, perPage, isFirstPage, updateResultsCount, updateTotalPages } = props;
   // router
   const { workspaceSlug, userId } = useParams();
   // plane hooks
   const { t } = useTranslation();
+
+  // hooks
+  const { isOtherPerson, isInNoProject, nothingToShow } = useOtherPerson();
 
   const { data: userProfileActivity } = useSWR(
     workspaceSlug && userId
@@ -61,11 +66,11 @@ export function WorkspaceActivityListPage(props: Props) {
     return (
       <EmptyStateCompact
         assetKey="activity"
-        title={t("activity_empty_state.no_activity")}
+        title={isOtherPerson && isInNoProject ? nothingToShow : t("activity_empty_state.no_activity")}
         assetClassName="size-20"
         rootClassName="py-10"
       />
     );
 
   return <ActivityList activity={userProfileActivity} />;
-}
+});
