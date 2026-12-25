@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+export * from "./company-sign-in/company-sign-in";
 export * from "./oauth/oauth-options";
 export * from "./password/indicator";
 export * from "./password/helper";

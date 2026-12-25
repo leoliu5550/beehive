@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "이메일은 회사 계정에서 가져오므로 여기에서 변경할 수 없습니다.",
       "change_email_modal": {
         "title": "이메일 변경",
         "description": "확인 링크를 받으려면 새 이메일 주소를 입력하세요.",

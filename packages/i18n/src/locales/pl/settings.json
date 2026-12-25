@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "Adres e-mail pochodzi z konta firmowego i nie można go tutaj zmienić.",
       "change_email_modal": {
         "title": "Zmień e-mail",
         "description": "Wpisz nowy adres e-mail, aby otrzymać link weryfikacyjny.",

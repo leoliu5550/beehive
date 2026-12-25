@@ -90,6 +90,8 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
   const { config } = useInstance();
 
   const isSMTPConfigured = config?.is_smtp_configured || false;
+  // with LDAP the address belongs to the company directory
+  const isLdapEnabled = !!config?.is_ldap_enabled;
 
   const handleProfilePictureDelete = async (url: string | null | undefined) => {
     if (!url) return;
@@ -351,10 +353,11 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                     placeholder="Enter your email"
                     autoComplete="on"
                     disabled
+                    hint={isLdapEnabled ? t("account_settings.profile.email_from_company_account") : undefined}
                   />
                 )}
               />
-              {isSMTPConfigured && (
+              {isSMTPConfigured && !isLdapEnabled && (
                 <button
                   type="button"
                   className="btn w-fit text-caption-sm-regular text-secondary underline"

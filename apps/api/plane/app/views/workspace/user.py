@@ -46,9 +46,9 @@ from plane.db.models import (
     FileAsset,
     IssueLink,
     IssueSubscriber,
+    Profile,
     Project,
     ProjectMember,
-    User,
     Workspace,
     WorkspaceMember,
     WorkspaceUserProperties,
@@ -84,21 +84,24 @@ def _visible_issues_q(user, prefix=""):
 
 class UserLastProjectWithWorkspaceEndpoint(BaseAPIView):
     def get(self, request):
-        user = User.objects.get(pk=request.user.id)
+        profile = Profile.objects.filter(user=request.user).first()
+        # The id may be of a workspace that is gone or that the user left
+        workspace = Workspace.objects.filter(
+            pk=profile.last_workspace_id if profile else None,
+            workspace_member__member=request.user,
+            workspace_member__is_active=True,
+        ).first()
 
-        last_workspace_id = user.last_workspace_id
-
-        if last_workspace_id is None:
+        if workspace is None:
             return Response(
                 {"project_details": [], "workspace_details": {}},
                 status=status.HTTP_200_OK,
             )
 
-        workspace = Workspace.objects.get(pk=last_workspace_id)
         workspace_serializer = WorkSpaceSerializer(workspace)
 
         project_member = ProjectMember.objects.filter(
-            workspace_id=last_workspace_id, member=request.user
+            workspace=workspace, member=request.user, is_active=True
         ).select_related("workspace", "project", "member", "workspace__owner")
 
         project_member_serializer = ProjectMemberSerializer(project_member, many=True)

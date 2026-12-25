@@ -25,10 +25,11 @@ type TSidebarWrapperProps = {
   title: string;
   children: React.ReactNode;
   quickActions?: React.ReactNode;
+  canCustomizeNavigation?: boolean;
 };
 
 export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWrapperProps) {
-  const { title, children, quickActions } = props;
+  const { title, children, quickActions, canCustomizeNavigation = false } = props;
   // translation
   const { t } = useTranslation();
   // state
@@ -60,7 +61,7 @@ export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWr
           <div className="flex items-center justify-between gap-2 px-1">
             <span className="text-body-md-medium text-primary">{title}</span>
             <div className="flex items-center gap-2">
-              {title === "Projects" && (
+              {canCustomizeNavigation && (
                 <IconButton
                   size="md"
                   variant="ghost"

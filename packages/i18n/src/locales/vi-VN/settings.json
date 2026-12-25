@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "Email được lấy từ tài khoản công ty và không thể thay đổi tại đây.",
       "change_email_modal": {
         "title": "Đổi email",
         "description": "Nhập địa chỉ email mới để nhận liên kết xác minh.",

@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "ელფოსტა კომპანიის ანგარიშიდან არის აღებული და აქ მისი შეცვლა შეუძლებელია.",
       "change_email_modal": {
         "title": "Change email",
         "description": "Enter a new email address to receive a verification link.",

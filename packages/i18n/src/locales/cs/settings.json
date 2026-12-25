@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "E-mail pochází z firemního účtu a nelze ho zde změnit.",
       "change_email_modal": {
         "title": "Změnit e-mail",
         "description": "Zadejte novou e-mailovou adresu a obdržíte ověřovací odkaz.",

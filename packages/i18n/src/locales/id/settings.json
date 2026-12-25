@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "Email Anda berasal dari akun perusahaan dan tidak dapat diubah di sini.",
       "change_email_modal": {
         "title": "Ubah email",
         "description": "Masukkan alamat email baru untuk menerima tautan verifikasi.",

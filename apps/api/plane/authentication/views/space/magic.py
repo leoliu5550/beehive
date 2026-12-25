@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 
 # Module imports
 from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
+from plane.authentication.utils.local_sign_in_guard import closed_by_directory
 from plane.authentication.utils.login import user_login
 from plane.bgtasks.magic_link_code_task import magic_link
 from plane.license.models import Instance
@@ -37,6 +38,7 @@ class MagicGenerateSpaceEndpoint(APIView):
 
     throttle_classes = [AuthenticationThrottle]
 
+    @closed_by_directory()
     def post(self, request):
         # Check if instance is configured
         instance = Instance.objects.first()
@@ -61,6 +63,7 @@ class MagicGenerateSpaceEndpoint(APIView):
 
 class MagicSignInSpaceEndpoint(View):
     @throttle_auth_redirect(is_space=True)
+    @closed_by_directory(is_space=True)
     def post(self, request):
         # set the referer as session to redirect after login
         code = request.POST.get("code", "").strip()
@@ -121,6 +124,7 @@ class MagicSignInSpaceEndpoint(View):
 
 class MagicSignUpSpaceEndpoint(View):
     @throttle_auth_redirect(is_space=True)
+    @closed_by_directory(is_space=True)
     def post(self, request):
         # set the referer as session to redirect after login
         code = request.POST.get("code", "").strip()

@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "Seu e-mail vem da sua conta da empresa e não pode ser alterado aqui.",
       "change_email_modal": {
         "title": "Alterar e-mail",
         "description": "Digite um novo endereço de e-mail para receber um link de verificação.",

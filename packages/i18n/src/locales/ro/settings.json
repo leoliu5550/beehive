@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "Adresa de e-mail provine din contul companiei și nu poate fi modificată aici.",
       "change_email_modal": {
         "title": "Schimbă e-mailul",
         "description": "Introduceți o nouă adresă de e-mail pentru a primi un link de verificare.",

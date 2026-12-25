@@ -212,7 +212,7 @@ class TestLocalPasswords:
     def test_sign_up_is_closed_with_ldap(self, client, directory, sign_up):
         response = _post(client, sign_up, email="new@example.test", password=LOCAL_PASSWORD)
 
-        assert _error(response) == "EMAIL_PASSWORD_AUTHENTICATION_DISABLED"
+        assert _error(response) == "DIRECTORY_SIGN_IN_ONLY"
         assert not User.objects.filter(email="new@example.test").exists()
 
     # Both routes share the name "email-check", so they are told apart by path

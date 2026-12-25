@@ -9,7 +9,8 @@ import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
 // plane imports
 import { Banner } from "@makeplane/propel/components/banner";
-import { OAuthOptions } from "@plane/blocks/auth";
+import { CompanySignIn, OAuthOptions } from "@plane/blocks/auth";
+import { API_BASE_URL } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // helpers
 import type { TAuthErrorInfo } from "@/helpers/authentication.helper";
@@ -23,6 +24,8 @@ import {
 // hooks
 import { useOAuthConfig } from "@/hooks/oauth";
 import { useInstance } from "@/hooks/store/use-instance";
+// services
+import { AuthService } from "@/services/auth.service";
 // local imports
 import { AuthHeader, AuthHeaderBase } from "./auth-header";
 import { AuthFormRoot } from "./form-root";
@@ -30,6 +33,8 @@ import { AuthFormRoot } from "./form-root";
 type TAuthRoot = {
   authMode: EAuthModes;
 };
+
+const authService = new AuthService();
 
 export const AuthRoot = observer(function AuthRoot(props: TAuthRoot) {
   //router
@@ -104,6 +109,22 @@ export const AuthRoot = observer(function AuthRoot(props: TAuthRoot) {
 
   if (!authMode) return <></>;
 
+  if (config?.is_ldap_enabled) {
+    return (
+      <AuthContainer>
+        <CompanySignIn
+          action={`${API_BASE_URL}/auth/sign-in/`}
+          defaultEmail={emailParam || undefined}
+          errorCode={error_code || undefined}
+          nextPath={searchParams.get("next_path") || undefined}
+          requestCSRFToken={() => authService.requestCSRFToken()}
+        >
+          {isOAuthEnabled && <OAuthOptions options={oAuthOptions} />}
+        </CompanySignIn>
+      </AuthContainer>
+    );
+  }
+
   if (noAuthMethodsAvailable) {
     return (
       <AuthContainer>
@@ -146,10 +167,10 @@ export const AuthRoot = observer(function AuthRoot(props: TAuthRoot) {
           authStep={authStep}
           authMode={authMode}
           email={email}
-          setEmail={(email) => setEmail(email)}
-          setAuthMode={(authMode) => setAuthMode(authMode)}
-          setAuthStep={(authStep) => setAuthStep(authStep)}
-          setErrorInfo={(errorInfo) => setErrorInfo(errorInfo)}
+          setEmail={setEmail}
+          setAuthMode={setAuthMode}
+          setAuthStep={setAuthStep}
+          setErrorInfo={setErrorInfo}
           currentAuthMode={currentAuthMode}
         />
       )}

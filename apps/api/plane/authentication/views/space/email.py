@@ -12,6 +12,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 # Module imports
 from plane.authentication.provider.credentials.email import EmailProvider
 from plane.authentication.provider.credentials.ldap import LDAPProvider, is_ldap_enabled
+from plane.authentication.utils.local_sign_in_guard import closed_by_directory
 from plane.authentication.utils.login import user_login
 from plane.authentication.rate_limit import throttle_auth_redirect
 from plane.license.models import Instance
@@ -117,6 +118,7 @@ class SignInAuthSpaceEndpoint(View):
 
 class SignUpAuthSpaceEndpoint(View):
     @throttle_auth_redirect(is_space=True)
+    @closed_by_directory(is_space=True)
     def post(self, request):
         next_path = request.POST.get("next_path")
         # Check instance configuration

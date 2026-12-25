@@ -5,4 +5,5 @@
  */
 
 export { i18nInstance, initPromise } from "./instance";
-export { setLanguage } from "./set-language";
+export { getBrowserLanguage } from "./browser-language";
+export { followBrowserLanguage, setLanguage } from "./set-language";

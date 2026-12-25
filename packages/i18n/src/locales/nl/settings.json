@@ -1,6 +1,7 @@
 {
   "account_settings": {
     "profile": {
+      "email_from_company_account": "Uw e-mailadres komt uit uw bedrijfsaccount en kan hier niet worden gewijzigd.",
       "change_email_modal": {
         "title": "E-mail wijzigen",
         "description": "Voer een nieuw e-mailadres in om een verificatielink te ontvangen.",

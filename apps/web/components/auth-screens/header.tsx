@@ -16,13 +16,13 @@ import { useInstance } from "@/hooks/store/use-instance";
 
 const authContentMap = {
   [EAuthModes.SIGN_IN]: {
-    pageTitle: "Sign up",
+    pageTitle: "Sign in",
     text: "auth.common.new_to_plane",
     linkText: "Sign up",
     linkHref: "/sign-up",
   },
   [EAuthModes.SIGN_UP]: {
-    pageTitle: "Sign in",
+    pageTitle: "Sign up",
     text: "auth.common.already_have_an_account",
     linkText: "Sign in",
     linkHref: "/sign-in",
@@ -38,11 +38,12 @@ export const AuthHeader = observer(function AuthHeader({ type }: AuthHeaderProps
   // store
   const { config } = useInstance();
   // derived values
-  const enableSignUpConfig = config?.enable_signup ?? false;
+  const isLdapEnabled = config?.is_ldap_enabled ?? false;
+  const enableSignUpConfig = !isLdapEnabled && (config?.enable_signup ?? false);
 
   return (
     <AuthHeaderBase
-      pageTitle={t(authContentMap[type].pageTitle)}
+      pageTitle={t(isLdapEnabled ? "auth.company_sign_in.submit" : authContentMap[type].pageTitle)}
       additionalAction={
         enableSignUpConfig && (
           <div className="flex flex-col items-end text-center text-body-xs-medium text-tertiary sm:flex-row sm:items-center sm:gap-2">

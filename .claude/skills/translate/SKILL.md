@@ -237,7 +237,7 @@ Punctuation: ru/ua primary quotes `«…»`, nested `„…"`. bg primary quotes
 
 **Plural forms — critical**: both ru and ua require `one / few / many / other`. **bg is not like ru/ua**: CLDR gives it only `one / other`, and it has no noun cases. Masculine nouns take the count form after a number (`{count, plural, one {# цикъл} other {# цикъла}}`, `# работни елемента`, `# проекта`); feminine and neuter nouns use the ordinary plural (`# страници`). Never copy ru/ua case endings or few/many blocks into bg. See CLDR section below.
 
-Bulgarian UI convention: buttons and menu actions use the singular imperative (`Добави`, `Изтрий`); dialog titles use verbal nouns (`Изтриване на …`); instructional copy and placeholders use formal plural verbs (`Добавете`, `Изберете`). The home greeting is assembled from `good` and the time-of-day key: use `Добре дошли` with `тази сутрин`, `този следобед`, or `тази вечер` so all three combinations are grammatical.
+Bulgarian UI convention: buttons and menu actions use the singular imperative (`Добави`, `Изтрий`); dialog titles use verbal nouns (`Изтриване на …`); instructional copy and placeholders use formal plural verbs (`Добавете`, `Изберете`). The home greeting has one whole key per time of day (`good_morning`, `good_afternoon`, `good_evening`): `Добро утро, {name}`, `Добър ден, {name}`, `Добър вечер, {name}`.
 
 ## CLDR Plural Rules
 

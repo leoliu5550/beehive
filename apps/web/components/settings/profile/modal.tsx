@@ -13,10 +13,12 @@ import { Dialog, DialogClose, DialogCloseGroup, DialogContent, DialogTitle } fro
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { SelectField } from "@makeplane/propel/components/select-field";
-import { GROUPED_PROFILE_SETTINGS, PROFILE_SETTINGS_CATEGORIES } from "@plane/constants";
+import { PROFILE_SETTINGS_CATEGORIES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import { getAvailableProfileSettings } from "@plane/services";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
+import { useInstance } from "@/hooks/store/use-instance";
 // local imports
 import { ProfileSettingsContent } from "./content";
 import { ProfileSettingsSidebarRoot } from "./sidebar";
@@ -28,6 +30,7 @@ export const ProfileSettingsModal = observer(function ProfileSettingsModal() {
   const { profileTabId } = useParams();
   // store hooks
   const { profileSettingsModal, toggleProfileSettingsModal } = useCommandPalette();
+  const { config } = useInstance();
   // derived values
   const activeTab = profileSettingsModal.activeTab ?? "general";
 
@@ -76,12 +79,12 @@ export const ProfileSettingsModal = observer(function ProfileSettingsModal() {
               onValueChange={(tab) => {
                 if (tab !== null) toggleProfileSettingsModal({ activeTab: tab });
               }}
-              options={PROFILE_SETTINGS_CATEGORIES.flatMap((category) => GROUPED_PROFILE_SETTINGS[category]).map(
-                (tab) => ({
-                  value: tab.key,
-                  label: t(tab.i18n_label),
-                })
-              )}
+              options={PROFILE_SETTINGS_CATEGORIES.flatMap((category) =>
+                getAvailableProfileSettings(category, config)
+              ).map((tab) => ({
+                value: tab.key,
+                label: t(tab.i18n_label),
+              }))}
             />
             {profileTabId && (
               <div className="vertical-scrollbar mt-3 scrollbar-sm max-h-36 overflow-y-auto">

@@ -11,14 +11,13 @@ import { observer } from "mobx-react";
 import { useParams } from "react-router";
 // plane imports
 import { List } from "@makeplane/propel/components/list";
-import {
-  GROUPED_PROFILE_SETTINGS,
-  PROFILE_SETTINGS_CATEGORIES,
-  PROFILE_SETTINGS_CATEGORY_LABELS,
-} from "@plane/constants";
+import { PROFILE_SETTINGS_CATEGORIES, PROFILE_SETTINGS_CATEGORY_LABELS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { ISvgIcons } from "@plane/blocks/icons";
+import { getAvailableProfileSettings } from "@plane/services";
 import type { TProfileSettingsTabs } from "@plane/types";
+// hooks
+import { useInstance } from "@/hooks/store/use-instance";
 // local imports
 import { SettingsSidebarItem } from "../../sidebar/item";
 import { SettingsSidebarSectionHeading } from "../../sidebar/section-heading";
@@ -43,13 +42,15 @@ export const ProfileSettingsSidebarItemCategories = observer(function ProfileSet
   const { activeTab, updateActiveTab } = props;
   // params
   const { profileTabId } = useParams();
+  // store hooks
+  const { config } = useInstance();
   // translation
   const { t } = useTranslation();
 
   return (
     <div className="mt-4 flex flex-col gap-y-4">
       {PROFILE_SETTINGS_CATEGORIES.map((category) => {
-        const categoryItems = GROUPED_PROFILE_SETTINGS[category];
+        const categoryItems = getAvailableProfileSettings(category, config);
 
         if (categoryItems.length === 0) return null;
 

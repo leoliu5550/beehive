@@ -7,8 +7,9 @@
 import { cloneDeep, set } from "lodash-es";
 import { action, makeObservable, observable, runInAction } from "mobx";
 // plane imports
-import { setLanguage } from "@plane/i18n";
+import { followBrowserLanguage, getBrowserLanguage, setLanguage } from "@plane/i18n";
 import type { TLanguage } from "@plane/i18n";
+import { getTimezoneToSave, isLanguageChosen } from "@plane/services";
 // types
 import type { IUserTheme, TUserProfile } from "@plane/types";
 import { EStartOfTheWeek } from "@plane/types";
@@ -98,6 +99,30 @@ export class ProfileStore implements IUserProfileStore {
     });
   };
 
+  private applyLanguage = async (profile: TUserProfile): Promise<void> => {
+    try {
+      if (!isLanguageChosen(profile)) await followBrowserLanguage();
+      else if (profile.language) await setLanguage(profile.language as TLanguage);
+    } catch (error) {
+      console.error("Failed to change language:", error);
+    }
+  };
+
+  /**
+   * @description a new account has the time zone of the server; save the one of the browser instead
+   */
+  private saveBrowserTimezone = async (): Promise<void> => {
+    const user = this.store.user;
+    const timezone = getTimezoneToSave(user.data?.user_timezone, Intl.DateTimeFormat().resolvedOptions().timeZone);
+    if (!timezone) return;
+    try {
+      await user.updateCurrentUser({ user_timezone: timezone });
+    } catch (error) {
+      // the onboarding goes on: the time zone can be set in the preferences
+      console.error("Failed to save the time zone:", error);
+    }
+  };
+
   // actions
   /**
    * @description fetches user profile information
@@ -118,9 +143,8 @@ export class ProfileStore implements IUserProfileStore {
           set(this.data, key, this.unsavedFields[key]?.update[key])
         );
       });
-      if (userProfile.language) {
-        void setLanguage(userProfile.language as TLanguage);
-      }
+      // wait for it, so that nothing is shown in another language first
+      await this.applyLanguage(userProfile);
       return userProfile;
     } catch (error) {
       runInAction(() => {
@@ -196,6 +220,8 @@ export class ProfileStore implements IUserProfileStore {
           workspace_invite: true,
         },
         last_workspace_id: firstWorkspace?.id,
+        // nobody asked for the language so far, so later devices get the one of this browser
+        ...(!isLanguageChosen(this.data) && { language: getBrowserLanguage() }),
       };
 
       // a step save that is still pending must not overwrite the final steps
@@ -203,6 +229,8 @@ export class ProfileStore implements IUserProfileStore {
 
       // update user onboarding steps
       await this.userService.updateCurrentUserProfile(dataToUpdate);
+
+      await this.saveBrowserTimezone();
 
       // update user onboarding status
       await this.userService.updateUserOnBoard();
