@@ -19,9 +19,9 @@
     },
     "errors": {
       "creation_disabled": {
-        "title": "Only your instance admin can create workspaces",
-        "description": "If you know your instance admin's email address, click the button below to get in touch with them.",
-        "request_button": "Request instance admin"
+        "title": "Only a platform admin can create workspaces",
+        "description": "If you know a platform admin's email address, click the button below to get in touch with them.",
+        "request_button": "Contact a platform admin"
       },
       "validation": {
         "name_length": "Limit your name to 80 characters.",
@@ -32,7 +32,7 @@
     },
     "request_email": {
       "subject": "Requesting a new workspace",
-      "body": "Hi instance admin(s),\n\nPlease create a new workspace with the URL [/workspace-name] for [purpose of creating the workspace].\n\nThanks,\n{firstName} {lastName}\n{email}"
+      "body": "Hi platform admin(s),\n\nPlease create a new workspace with the URL [/workspace-name] for [purpose of creating the workspace].\n\nThanks,\n{firstName} {lastName}\n{email}"
     },
     "button": {
       "default": "Create workspace",
@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "You have not joined any project yet",
-        "directory": "The AD groups of your company decide which projects you are in. Please contact your IT department.",
+        "directory": "The AD groups of your company decide which projects you are in. Please contact a platform admin.",
         "ask": "Ask a project lead to add you to a project.",
         "create_or_ask": "Create a project, or ask a project lead to add you to one.",
         "open_overview": "Open the project overview"
@@ -184,5 +184,11 @@
     "continue_home": "Continue to home",
     "sign_in": "Sign in to continue",
     "empty_project": "Start with an empty project"
+  },
+  "workspace_access": {
+    "title": "Not authorized",
+    "not_a_member": "You are not a member of this workspace. Ask a platform admin to invite you, or check your pending invites.",
+    "check_invites": "Check pending invites",
+    "creation_disabled": "You have no invites to a workspace, and only platform admins can create one. Ask a platform admin to invite you, then come back here to join."
   }
 }

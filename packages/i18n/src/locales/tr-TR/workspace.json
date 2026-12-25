@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "Henüz hiçbir projede yer almıyorsunuz",
-        "directory": "Hangi projelerde yer aldığınızı şirketinizin AD grupları belirler. BT bölümüne başvurun.",
+        "directory": "Hangi projelerde yer aldığınızı şirketinizin AD grupları belirler. Platform yöneticisine başvurun.",
         "ask": "Bir proje liderinden sizi projeye eklemesini isteyin.",
         "create_or_ask": "Bir proje oluşturun veya bir proje liderinden sizi eklemesini isteyin.",
         "open_overview": "Projelere genel bakışı aç"
@@ -184,5 +184,11 @@
     "continue_home": "Ana sayfaya devam et",
     "sign_in": "Devam etmek için oturum açın",
     "empty_project": "Boş bir projeyle başla"
+  },
+  "workspace_access": {
+    "title": "Erişim yetkiniz yok",
+    "not_a_member": "Bu çalışma alanının üyesi değilsiniz. Platform yöneticisinden davet isteyin veya bekleyen davetlerinizi kontrol edin.",
+    "check_invites": "Bekleyen davetleri kontrol et",
+    "creation_disabled": "Bir çalışma alanına davetiniz yok ve çalışma alanlarını yalnızca platform yöneticileri oluşturabilir. Platform yöneticisinden davet isteyin, ardından katılmak için buraya dönün."
   }
 }

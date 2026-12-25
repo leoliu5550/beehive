@@ -281,7 +281,7 @@
           "remove_description": "Das Projekt verwendet keine AD-Gruppen mehr. Alle Mitglieder bleiben und werden ab jetzt von Hand verwaltet.",
           "step_description": "Optional. Wenn Sie Gruppen wählen, bleiben nur deren Personen im Projekt. Das gilt auch für Sie.",
           "added_by_hand": "AD-Gruppen verwalten dieses Projekt. Wer in keiner davon ist, verlässt es bei der nächsten Synchronisierung.",
-          "no_access": "AD-Gruppen verwalten, wer in diesem Projekt ist. Bitten Sie Ihre IT-Abteilung, Sie in eine davon aufzunehmen.",
+          "no_access": "AD-Gruppen verwalten, wer in diesem Projekt ist. Bitten Sie einen Plattform-Admin, Sie in eine davon aufzunehmen.",
           "created_without_groups": "Das Projekt wurde erstellt, aber die Gruppen sind noch nicht festgelegt. Wählen Sie die Gruppen erneut aus."
         },
         "groups_decide_projects": "Bei Projekten mit AD-Gruppen bestimmen die Gruppen, wer dabei ist.",

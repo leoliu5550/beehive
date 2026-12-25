@@ -36,7 +36,7 @@ export const getPasswordStrength = (password: string): E_PASSWORD_STRENGTH => {
   const hasUpperCase = /[A-Z]/.test(password);
   const hasLowerCase = /[a-z]/.test(password);
   const hasDigit = /[0-9]/.test(password);
-  const hasSpecialChar = /[!@#$%^&*()\-_+=\[\]{}|;:'",.<>?/]/.test(password);
+  const hasSpecialChar = /[!@#$%^&*()\-_+=[\]{}|;:'",.<>?/]/.test(password);
 
   if (hasUpperCase && hasLowerCase && hasDigit && hasSpecialChar) {
     return E_PASSWORD_STRENGTH.STRENGTH_VALID;
@@ -78,7 +78,7 @@ export const getPasswordCriteria = (password: string): PasswordCriteria[] => [
   {
     key: "special",
     label: "Min 1 special character",
-    isValid: /[!@#$%^&*()\-_+=\[\]{}|;:'",.<>?/]/.test(password),
+    isValid: /[!@#$%^&*()\-_+=[\]{}|;:'",.<>?/]/.test(password),
   },
 ];
 
@@ -89,11 +89,11 @@ const errorCodeMessages: {
   // global
   [EAuthErrorCodes.INSTANCE_NOT_CONFIGURED]: {
     title: `Instance not configured`,
-    message: () => `Instance not configured. Please contact your administrator.`,
+    message: () => `Instance not configured. Please contact a platform admin.`,
   },
   [EAuthErrorCodes.SIGNUP_DISABLED]: {
     title: `Sign up disabled`,
-    message: () => `Sign up disabled. Please contact your administrator.`,
+    message: () => `Sign up disabled. Please contact a platform admin.`,
   },
   [EAuthErrorCodes.INVALID_PASSWORD]: {
     title: `Invalid password`,
@@ -105,7 +105,7 @@ const errorCodeMessages: {
   },
   [EAuthErrorCodes.SMTP_NOT_CONFIGURED]: {
     title: `SMTP not configured`,
-    message: () => `SMTP not configured. Please contact your administrator.`,
+    message: () => `SMTP not configured. Please contact a platform admin.`,
   },
   // email check in both sign up and sign in
   [EAuthErrorCodes.INVALID_EMAIL]: {
@@ -148,7 +148,7 @@ const errorCodeMessages: {
   },
   [EAuthErrorCodes.USER_ACCOUNT_DEACTIVATED]: {
     title: `User account deactivated`,
-    message: () => `User account deactivated. Please contact administrator.`,
+    message: () => `User account deactivated. Please contact a platform admin.`,
   },
   [EAuthErrorCodes.USER_DOES_NOT_EXIST]: {
     title: `User does not exist`,
@@ -202,19 +202,19 @@ const errorCodeMessages: {
   // Oauth
   [EAuthErrorCodes.OAUTH_NOT_CONFIGURED]: {
     title: `OAuth not configured`,
-    message: () => `OAuth not configured. Please contact your administrator.`,
+    message: () => `OAuth not configured. Please contact a platform admin.`,
   },
   [EAuthErrorCodes.GOOGLE_NOT_CONFIGURED]: {
     title: `Google not configured`,
-    message: () => `Google not configured. Please contact your administrator.`,
+    message: () => `Google not configured. Please contact a platform admin.`,
   },
   [EAuthErrorCodes.GITHUB_NOT_CONFIGURED]: {
     title: `GitHub not configured`,
-    message: () => `GitHub not configured. Please contact your administrator.`,
+    message: () => `GitHub not configured. Please contact a platform admin.`,
   },
   [EAuthErrorCodes.GITLAB_NOT_CONFIGURED]: {
     title: `GitLab not configured`,
-    message: () => `GitLab not configured. Please contact your administrator.`,
+    message: () => `GitLab not configured. Please contact a platform admin.`,
   },
   [EAuthErrorCodes.GOOGLE_OAUTH_PROVIDER_ERROR]: {
     title: `Google OAuth provider error`,
@@ -298,7 +298,7 @@ const errorCodeMessages: {
   },
   [EAuthErrorCodes.ADMIN_USER_DEACTIVATED]: {
     title: `Admin user deactivated`,
-    message: () => `Admin user account has been deactivated. Please contact administrator.`,
+    message: () => `Admin user account has been deactivated. Please contact a platform admin.`,
   },
   [EAuthErrorCodes.RATE_LIMIT_EXCEEDED]: {
     title: `Rate limit exceeded`,

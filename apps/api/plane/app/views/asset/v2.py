@@ -492,7 +492,7 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
             ).first()
             if not workspace_member or workspace_member.role != ROLE.ADMIN.value:
                 return Response(
-                    {"error": "Only workspace admins can upload a workspace logo."},
+                    {"error": "Only platform admins can upload a workspace logo."},
                     status=status.HTTP_403_FORBIDDEN,
                 )
 

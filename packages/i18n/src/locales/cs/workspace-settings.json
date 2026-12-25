@@ -281,7 +281,7 @@
           "remove_description": "Projekt už nebude používat skupiny AD. Všichni členové zůstanou a dále se budou spravovat ručně.",
           "step_description": "Volitelné. Pokud vyberete skupiny, v projektu zůstanou jen osoby z nich. Platí to i pro vás.",
           "added_by_hand": "Tento projekt spravují skupiny AD. Kdo není v žádné z nich, při příští synchronizaci jej opustí.",
-          "no_access": "Kdo je v tomto projektu, určují skupiny AD. Požádejte oddělení IT, aby vás do některé z nich přidalo.",
+          "no_access": "Kdo je v tomto projektu, určují skupiny AD. Požádejte správce platformy, aby vás do některé z nich přidal.",
           "created_without_groups": "Projekt byl vytvořen, ale skupiny ještě nejsou nastaveny. Vyberte skupiny znovu."
         },
         "groups_decide_projects": "U projektů se skupinami AD určují skupiny, kdo v nich je.",

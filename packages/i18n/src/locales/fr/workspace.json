@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "Vous ne participez encore à aucun projet",
-        "directory": "Les groupes AD de votre entreprise déterminent les projets auxquels vous participez. Contactez votre service informatique.",
+        "directory": "Les groupes AD de votre entreprise déterminent les projets auxquels vous participez. Contactez un administrateur de la plateforme.",
         "ask": "Demandez à un responsable de projet de vous ajouter à un projet.",
         "create_or_ask": "Créez un projet ou demandez à un responsable de projet de vous ajouter.",
         "open_overview": "Ouvrir la vue d’ensemble des projets"
@@ -184,5 +184,11 @@
     "continue_home": "Continuer vers l’accueil",
     "sign_in": "Se connecter pour continuer",
     "empty_project": "Commencer avec un projet vide"
+  },
+  "workspace_access": {
+    "title": "Accès non autorisé",
+    "not_a_member": "Vous n’êtes pas membre de cet espace de travail. Demandez une invitation à un administrateur de la plateforme ou consultez vos invitations en attente.",
+    "check_invites": "Voir les invitations en attente",
+    "creation_disabled": "Vous n’avez aucune invitation à un espace de travail, et seuls les administrateurs de la plateforme peuvent en créer un. Demandez une invitation à un administrateur de la plateforme, puis revenez ici pour le rejoindre."
   }
 }

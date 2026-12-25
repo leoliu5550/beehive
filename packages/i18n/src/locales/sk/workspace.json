@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "Zatiaľ nie ste v žiadnom projekte",
-        "directory": "V ktorých projektoch ste, určujú skupiny AD vašej firmy. Obráťte sa na oddelenie IT.",
+        "directory": "V ktorých projektoch ste, určujú skupiny AD vašej firmy. Obráťte sa na správcu platformy.",
         "ask": "Požiadajte vedúceho projektu, aby vás do projektu pridal.",
         "create_or_ask": "Vytvorte projekt alebo požiadajte vedúceho projektu, aby vás pridal.",
         "open_overview": "Otvoriť prehľad projektov"
@@ -184,5 +184,11 @@
     "continue_home": "Pokračovať na domovskú stránku",
     "sign_in": "Ak chcete pokračovať, prihláste sa",
     "empty_project": "Začať s prázdnym projektom"
+  },
+  "workspace_access": {
+    "title": "Prístup zamietnutý",
+    "not_a_member": "Nie ste členom tohto pracovného priestoru. Požiadajte správcu platformy o pozvánku alebo skontrolujte svoje čakajúce pozvánky.",
+    "check_invites": "Skontrolovať čakajúce pozvánky",
+    "creation_disabled": "Nemáte žiadnu pozvánku do pracovného priestoru a vytvoriť ho môžu len správcovia platformy. Požiadajte správcu platformy o pozvánku a potom sa sem vráťte a pripojte sa."
   }
 }

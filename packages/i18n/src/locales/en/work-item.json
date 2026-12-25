@@ -124,7 +124,7 @@
       },
       "no_access": {
         "title": "You don't have access to this work item",
-        "description": "Contact a project admin to request access."
+        "description": "Contact a project lead to request access."
       }
     },
     "sibling": {

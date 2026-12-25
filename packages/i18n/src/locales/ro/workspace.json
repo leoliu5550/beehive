@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "Nu faceți încă parte din niciun proiect",
-        "directory": "Grupurile AD ale companiei stabilesc din ce proiecte faceți parte. Contactați departamentul IT.",
+        "directory": "Grupurile AD ale companiei stabilesc din ce proiecte faceți parte. Contactați un administrator al platformei.",
         "ask": "Cereți unui responsabil de proiect să vă adauge într-un proiect.",
         "create_or_ask": "Creați un proiect sau cereți unui responsabil de proiect să vă adauge.",
         "open_overview": "Deschideți prezentarea generală a proiectelor"
@@ -184,5 +184,11 @@
     "continue_home": "Continuă la pagina principală",
     "sign_in": "Conectați-vă pentru a continua",
     "empty_project": "Începeți cu un proiect gol"
+  },
+  "workspace_access": {
+    "title": "Acces neautorizat",
+    "not_a_member": "Nu sunteți membru al acestui spațiu de lucru. Cereți o invitație unui administrator al platformei sau verificați invitațiile în așteptare.",
+    "check_invites": "Verificați invitațiile în așteptare",
+    "creation_disabled": "Nu aveți invitații într-un spațiu de lucru și doar administratorii platformei pot crea unul. Cereți o invitație unui administrator al platformei, apoi reveniți aici pentru a vă alătura."
   }
 }

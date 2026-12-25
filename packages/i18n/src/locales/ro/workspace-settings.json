@@ -281,7 +281,7 @@
           "remove_description": "Proiectul nu mai folosește grupuri AD. Toți membrii rămân și sunt gestionați manual de acum înainte.",
           "step_description": "Opțional. Dacă alegeți grupuri, doar persoanele din ele rămân în proiect. Acest lucru este valabil și pentru dumneavoastră.",
           "added_by_hand": "Grupurile AD gestionează acest proiect. Cine nu se află în niciunul îl părăsește la următoarea sincronizare.",
-          "no_access": "Grupurile AD stabilesc cine este în acest proiect. Cereți departamentului IT să vă adauge într-unul dintre ele.",
+          "no_access": "Grupurile AD stabilesc cine este în acest proiect. Cereți unui administrator al platformei să vă adauge într-unul dintre ele.",
           "created_without_groups": "Proiectul a fost creat, dar grupurile nu sunt încă stabilite. Alegeți din nou grupurile."
         },
         "groups_decide_projects": "În proiectele cu grupuri AD, grupurile stabilesc cine face parte.",

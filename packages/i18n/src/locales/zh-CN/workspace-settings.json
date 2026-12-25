@@ -281,7 +281,7 @@
           "remove_description": "项目将不再使用 AD 群组。所有成员都会保留，之后由手动管理。",
           "step_description": "可跳过。如果选择了群组，只有群组中的人会留在项目，您自己也一样。",
           "added_by_hand": "此项目由 AD 群组管理。不在任何群组中的人，下次同步时会被移除。",
-          "no_access": "此项目的成员由 AD 群组管理。请联系 IT 部门将您加入对应的群组。",
+          "no_access": "此项目的成员由 AD 群组管理。请联系平台管理员将您加入对应的群组。",
           "created_without_groups": "项目已创建，但群组尚未设置。请重新选择群组。"
         },
         "groups_decide_projects": "已设置 AD 群组的项目，由群组决定谁参加。",

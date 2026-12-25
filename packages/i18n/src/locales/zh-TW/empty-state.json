@@ -8,7 +8,7 @@
   "project_empty_state": {
     "no_access": {
       "title": "您似乎無權存取此專案",
-      "restricted_description": "請聯絡管理員以申請存取權，核准後即可在此繼續。",
+      "restricted_description": "請聯絡專案經理以申請存取權，核准後即可在此繼續。",
       "join_description": "點擊下方按鈕加入專案。",
       "cta_primary": "加入專案",
       "cta_loading": "正在加入專案"

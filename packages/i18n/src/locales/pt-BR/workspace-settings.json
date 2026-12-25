@@ -281,7 +281,7 @@
           "remove_description": "O projeto não usa mais grupos do AD. Todos os membros permanecem e passam a ser gerenciados manualmente.",
           "step_description": "Opcional. Se você escolher grupos, somente as pessoas deles ficam no projeto. Isso também vale para você.",
           "added_by_hand": "Grupos do AD gerenciam este projeto. Quem não está em nenhum deles sai na próxima sincronização.",
-          "no_access": "Grupos do AD definem quem está neste projeto. Peça ao departamento de TI para adicionar você a um deles.",
+          "no_access": "Grupos do AD definem quem está neste projeto. Peça a um administrador da plataforma para adicionar você a um deles.",
           "created_without_groups": "O projeto foi criado, mas os grupos ainda não foram definidos. Escolha os grupos novamente."
         },
         "groups_decide_projects": "Nos projetos com grupos do AD, os grupos definem quem participa.",

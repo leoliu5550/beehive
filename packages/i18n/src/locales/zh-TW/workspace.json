@@ -19,9 +19,9 @@
     },
     "errors": {
       "creation_disabled": {
-        "title": "只有您的執行個體管理員可以建立工作區",
-        "description": "如果您知道您的執行個體管理員的電子郵件地址，請點選下方按鈕與他們聯絡。",
-        "request_button": "請求執行個體管理員"
+        "title": "只有平台管理員可以建立工作區",
+        "description": "如果您知道平台管理員的電子郵件地址，請點選下方按鈕與平台管理員聯絡。",
+        "request_button": "聯絡平台管理員"
       },
       "validation": {
         "name_length": "名稱請限制在 80 個字元以內。",
@@ -32,7 +32,7 @@
     },
     "request_email": {
       "subject": "請求新工作區",
-      "body": "您好，執行個體管理員：\n\n請以網址 [/workspace-name] 建立一個新工作區，用於 [建立工作區的目的]。\n\n謝謝，\n{firstName} {lastName}\n{email}"
+      "body": "平台管理員您好：\n\n請以網址 [/workspace-name] 建立一個新工作區，用於 [建立工作區的目的]。\n\n謝謝，\n{firstName} {lastName}\n{email}"
     },
     "button": {
       "default": "建立工作區",
@@ -129,16 +129,16 @@
       },
       "not_joined": {
         "title": "您還沒有加入任何專案",
-        "directory": "加入哪些專案由公司的 AD 群組決定，請聯絡 MIS。",
-        "ask": "請專案主持將您加入專案。",
-        "create_or_ask": "您可以建立專案，或請專案主持將您加入專案。",
+        "directory": "加入哪些專案由公司的 AD 群組決定，請聯絡平台管理員。",
+        "ask": "請專案經理將您加入專案。",
+        "create_or_ask": "您可以建立專案，或請專案經理將您加入專案。",
         "open_overview": "前往專案總覽"
       }
     },
     "card": {
       "joined": "已加入",
       "archived": "已封存",
-      "no_lead": "無專案主持"
+      "no_lead": "沒有專案經理"
     },
     "join": {
       "description": "您要加入專案「{name}」嗎？",
@@ -184,5 +184,11 @@
     "continue_home": "繼續前往首頁",
     "sign_in": "登入以繼續",
     "empty_project": "從空白專案開始"
+  },
+  "workspace_access": {
+    "title": "沒有存取權",
+    "not_a_member": "您不是此工作區的成員。請聯絡平台管理員邀請您加入，或查看待處理的邀請。",
+    "check_invites": "查看待處理的邀請",
+    "creation_disabled": "您目前沒有工作區的邀請，而且只有平台管理員可以建立工作區。請先聯絡平台管理員邀請您，再回到這裡加入。"
   }
 }

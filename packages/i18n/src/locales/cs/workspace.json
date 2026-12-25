@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "Zatím nejste v žádném projektu",
-        "directory": "Ve kterých projektech jste, určují skupiny AD vaší firmy. Obraťte se na oddělení IT.",
+        "directory": "Ve kterých projektech jste, určují skupiny AD vaší firmy. Obraťte se na správce platformy.",
         "ask": "Požádejte vedoucího projektu, aby vás do projektu přidal.",
         "create_or_ask": "Vytvořte projekt, nebo požádejte vedoucího projektu, aby vás přidal.",
         "open_overview": "Otevřít přehled projektů"
@@ -184,5 +184,11 @@
     "continue_home": "Pokračovat na domovskou stránku",
     "sign_in": "Pro pokračování se přihlaste",
     "empty_project": "Začít s prázdným projektem"
+  },
+  "workspace_access": {
+    "title": "Přístup odepřen",
+    "not_a_member": "Nejste členem tohoto pracovního prostoru. Požádejte správce platformy o pozvánku nebo zkontrolujte své čekající pozvánky.",
+    "check_invites": "Zkontrolovat čekající pozvánky",
+    "creation_disabled": "Nemáte žádnou pozvánku do pracovního prostoru a vytvořit ho mohou jen správci platformy. Požádejte správce platformy o pozvánku a pak se sem vraťte a připojte se."
   }
 }

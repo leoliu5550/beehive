@@ -19,7 +19,7 @@
       "archive_project": {
         "description": "專案會從側邊欄移除，但仍可在專案頁面的已封存專案中找到，並可隨時還原。",
         "title": "要封存 {project} 嗎？",
-        "content": "專案及其工作事項、週期、模組和頁面都會封存，搜尋時也不會再出現其中的工作事項。專案主持可以還原專案。",
+        "content": "專案及其工作事項、週期、模組和頁面都會封存，搜尋時也不會再出現其中的工作事項。專案經理可以還原專案。",
         "success": "已封存 {project}。",
         "error": "無法封存專案"
       },
@@ -35,10 +35,10 @@
         "title": "邀請成員",
         "sub_heading": "邀請成員參與您的專案。"
       },
-      "last_lead": "專案至少要有一位專案主持。請先指定其他人為專案主持。",
-      "last_lead_of": "少了這個人，下列專案就沒有專案主持：{projects}。請先在這些專案指定其他人為專案主持。",
+      "last_lead": "專案至少要有一位專案經理。請先指定其他人為專案經理。",
+      "last_lead_of": "少了這個人，下列專案就沒有專案經理：{projects}。請先在這些專案指定其他人為專案經理。",
       "defaults": {
-        "lead_description": "選擇的人會成為專案主持，可以管理成員和專案設定。",
+        "lead_description": "選擇的人會成為專案經理，可以管理成員和專案設定。",
         "assignee": "預設指派對象",
         "assignee_description": "沒有指派對象的新工作事項會指派給此人。",
         "guest_access": "訪客可查看所有工作事項",
@@ -219,7 +219,7 @@
       "description": "讓此專案的工作事項與 GitLab 議題保持雙向同步。",
       "no_connection": {
         "title": "尚未連接 GitLab",
-        "description": "由此專案的系統工程師在這裡連接 GitLab。若專案還沒有系統工程師，請聯絡平台管理或總監，在成員頁面指定一位。"
+        "description": "由此專案的系統工程師在這裡連接 GitLab。若專案還沒有系統工程師，請聯絡平台管理員或總監，在成員頁面指定一位。"
       },
       "not_linked": {
         "title": "此專案尚未連結到 GitLab",
@@ -310,7 +310,7 @@
         "connect_description": "連接您的 GitLab 伺服器，讓 {project} 的工作事項與 GitLab 議題保持同步。您也可以稍後在專案設定中連接。",
         "name_engineer": "若要讓此專案與 GitLab 同步，請在專案設定的成員頁面指定系統工程師。"
       },
-      "who_can_change": "只有平台管理或此專案的系統工程師可以變更這些設定。",
+      "who_can_change": "只有平台管理員或此專案的系統工程師可以變更這些設定。",
       "on": "開啟",
       "off": "關閉",
       "connection": {

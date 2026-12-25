@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "Anda belum mengikuti proyek apa pun",
-        "directory": "Grup AD perusahaan menentukan proyek yang Anda ikuti. Hubungi departemen TI.",
+        "directory": "Grup AD perusahaan menentukan proyek yang Anda ikuti. Hubungi admin platform.",
         "ask": "Minta pemimpin proyek untuk menambahkan Anda ke proyek.",
         "create_or_ask": "Buat proyek, atau minta pemimpin proyek untuk menambahkan Anda.",
         "open_overview": "Buka ikhtisar proyek"
@@ -184,5 +184,11 @@
     "continue_home": "Lanjutkan ke beranda",
     "sign_in": "Masuk untuk melanjutkan",
     "empty_project": "Mulai dengan proyek kosong"
+  },
+  "workspace_access": {
+    "title": "Tidak memiliki akses",
+    "not_a_member": "Anda bukan anggota ruang kerja ini. Minta admin platform untuk mengundang Anda, atau periksa undangan Anda yang tertunda.",
+    "check_invites": "Periksa undangan tertunda",
+    "creation_disabled": "Anda tidak memiliki undangan ke ruang kerja, dan hanya admin platform yang dapat membuatnya. Minta admin platform untuk mengundang Anda, lalu kembali ke sini untuk bergabung."
   }
 }

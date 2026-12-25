@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "Sie sind noch in keinem Projekt",
-        "directory": "Die AD-Gruppen Ihrer Firma bestimmen, in welchen Projekten Sie sind. Wenden Sie sich an Ihre IT-Abteilung.",
+        "directory": "Die AD-Gruppen Ihrer Firma bestimmen, in welchen Projekten Sie sind. Wenden Sie sich an einen Plattform-Admin.",
         "ask": "Bitten Sie eine Projektleitung, Sie zu einem Projekt hinzuzufügen.",
         "create_or_ask": "Erstellen Sie ein Projekt oder bitten Sie eine Projektleitung, Sie hinzuzufügen.",
         "open_overview": "Projektübersicht öffnen"
@@ -184,5 +184,11 @@
     "continue_home": "Weiter zur Startseite",
     "sign_in": "Anmelden, um fortzufahren",
     "empty_project": "Mit einem leeren Projekt beginnen"
+  },
+  "workspace_access": {
+    "title": "Kein Zugriff",
+    "not_a_member": "Sie sind kein Mitglied dieses Arbeitsbereichs. Bitten Sie einen Plattform-Admin um eine Einladung oder prüfen Sie Ihre ausstehenden Einladungen.",
+    "check_invites": "Ausstehende Einladungen prüfen",
+    "creation_disabled": "Sie haben keine Einladung zu einem Arbeitsbereich, und nur Plattform-Admins können einen erstellen. Bitten Sie einen Plattform-Admin um eine Einladung und kommen Sie dann hierher zurück, um beizutreten."
   }
 }
