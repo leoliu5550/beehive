@@ -12,6 +12,7 @@ import useSWR from "swr";
 // ui
 import { LogOutOutline } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { BeehiveLogo } from "@plane/blocks/brand";
@@ -48,6 +49,8 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
   const { children, isLoading: isParentLoading = false } = props;
   // router params
   const { workspaceSlug } = useParams();
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { signOut, data: currentUser } = useUser();
   const { fetchPartialProjects } = useProject();
@@ -225,18 +228,15 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
         <div className="grid h-full place-items-center p-4">
           <div className="space-y-8 text-center">
             <div className="space-y-2">
-              <h3 className="text-h6-semibold">Not Authorized!</h3>
-              <p className="mx-auto w-1/2 text-body-xs-regular text-secondary">
-                You{"'"}re not a member of this workspace. Please contact the workspace admin to get an invitation or
-                check your pending invitations.
-              </p>
+              <h3 className="text-h6-semibold">{t("workspace_access.title")}</h3>
+              <p className="mx-auto w-1/2 text-body-xs-regular text-secondary">{t("workspace_access.not_a_member")}</p>
             </div>
             <div className="flex items-center justify-center gap-2">
               <Button
                 variant="secondary"
                 size="sm"
                 stretch="auto"
-                label="Check pending invites"
+                label={t("workspace_access.check_invites")}
                 nativeButton={false}
                 render={<Link href="/invitations" />}
               />
@@ -244,7 +244,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
                 variant="primary"
                 size="sm"
                 stretch="auto"
-                label="Create new workspace"
+                label={t("create_workspace")}
                 nativeButton={false}
                 render={<Link href="/create-workspace" />}
               />

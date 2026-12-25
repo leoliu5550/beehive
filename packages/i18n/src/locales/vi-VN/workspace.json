@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "Bạn chưa tham gia dự án nào",
-        "directory": "Các nhóm AD của công ty quyết định bạn tham gia dự án nào. Vui lòng liên hệ bộ phận CNTT.",
+        "directory": "Các nhóm AD của công ty quyết định bạn tham gia dự án nào. Vui lòng liên hệ quản trị viên nền tảng.",
         "ask": "Hãy đề nghị trưởng dự án thêm bạn vào một dự án.",
         "create_or_ask": "Hãy tạo một dự án hoặc đề nghị trưởng dự án thêm bạn vào.",
         "open_overview": "Mở tổng quan dự án"
@@ -184,5 +184,11 @@
     "continue_home": "Tiếp tục đến trang chủ",
     "sign_in": "Đăng nhập để tiếp tục",
     "empty_project": "Bắt đầu với một dự án trống"
+  },
+  "workspace_access": {
+    "title": "Không có quyền truy cập",
+    "not_a_member": "Bạn không phải là thành viên của không gian làm việc này. Hãy đề nghị quản trị viên nền tảng mời bạn hoặc kiểm tra các lời mời đang chờ.",
+    "check_invites": "Kiểm tra lời mời đang chờ",
+    "creation_disabled": "Bạn chưa có lời mời nào vào không gian làm việc, và chỉ quản trị viên nền tảng mới có thể tạo không gian làm việc. Hãy đề nghị quản trị viên nền tảng mời bạn, rồi quay lại đây để tham gia."
   }
 }

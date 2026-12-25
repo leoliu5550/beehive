@@ -100,11 +100,11 @@ const errorCodeMessages: {
   // global
   [EAuthenticationErrorCodes.INSTANCE_NOT_CONFIGURED]: {
     title: `Instance not configured`,
-    message: () => `Instance not configured. Please contact your administrator.`,
+    message: () => `Instance not configured. Please contact a platform admin.`,
   },
   [EAuthenticationErrorCodes.SIGNUP_DISABLED]: {
     title: `Sign up disabled`,
-    message: () => `Sign up disabled. Please contact your administrator.`,
+    message: () => `Sign up disabled. Please contact a platform admin.`,
   },
   [EAuthenticationErrorCodes.INVALID_PASSWORD]: {
     title: `Invalid password`,
@@ -112,7 +112,7 @@ const errorCodeMessages: {
   },
   [EAuthenticationErrorCodes.SMTP_NOT_CONFIGURED]: {
     title: `SMTP not configured`,
-    message: () => `SMTP not configured. Please contact your administrator.`,
+    message: () => `SMTP not configured. Please contact a platform admin.`,
   },
 
   // email check in both sign up and sign in
@@ -169,7 +169,7 @@ const errorCodeMessages: {
   },
   [EAuthenticationErrorCodes.USER_ACCOUNT_DEACTIVATED]: {
     title: `User account deactivated`,
-    message: () => `User account deactivated. Please contact ${SUPPORT_EMAIL ? SUPPORT_EMAIL : "administrator"}.`,
+    message: () => `User account deactivated. Please contact ${SUPPORT_EMAIL ? SUPPORT_EMAIL : "a platform admin"}.`,
   },
 
   [EAuthenticationErrorCodes.USER_DOES_NOT_EXIST]: {
@@ -237,19 +237,19 @@ const errorCodeMessages: {
   // Oauth
   [EAuthenticationErrorCodes.OAUTH_NOT_CONFIGURED]: {
     title: `OAuth not configured`,
-    message: () => `OAuth not configured. Please contact your administrator.`,
+    message: () => `OAuth not configured. Please contact a platform admin.`,
   },
   [EAuthenticationErrorCodes.GOOGLE_NOT_CONFIGURED]: {
     title: `Google not configured`,
-    message: () => `Google not configured. Please contact your administrator.`,
+    message: () => `Google not configured. Please contact a platform admin.`,
   },
   [EAuthenticationErrorCodes.GITHUB_NOT_CONFIGURED]: {
     title: `GitHub not configured`,
-    message: () => `GitHub not configured. Please contact your administrator.`,
+    message: () => `GitHub not configured. Please contact a platform admin.`,
   },
   [EAuthenticationErrorCodes.GITLAB_NOT_CONFIGURED]: {
     title: `GitLab not configured`,
-    message: () => `GitLab not configured. Please contact your administrator.`,
+    message: () => `GitLab not configured. Please contact a platform admin.`,
   },
   [EAuthenticationErrorCodes.GOOGLE_OAUTH_PROVIDER_ERROR]: {
     title: `Google OAuth provider error`,

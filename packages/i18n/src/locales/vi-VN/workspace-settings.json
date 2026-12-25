@@ -281,7 +281,7 @@
           "remove_description": "Dự án không còn sử dụng nhóm AD. Tất cả thành viên vẫn ở lại và từ nay được quản lý thủ công.",
           "step_description": "Không bắt buộc. Nếu bạn chọn nhóm, chỉ những người trong nhóm ở lại dự án. Điều này cũng áp dụng cho bạn.",
           "added_by_hand": "Dự án này do nhóm AD quản lý. Người không thuộc nhóm nào sẽ rời dự án ở lần đồng bộ tiếp theo.",
-          "no_access": "Nhóm AD quyết định ai ở trong dự án này. Hãy đề nghị bộ phận CNTT thêm bạn vào một nhóm.",
+          "no_access": "Nhóm AD quyết định ai ở trong dự án này. Hãy đề nghị quản trị viên nền tảng thêm bạn vào một nhóm.",
           "created_without_groups": "Dự án đã được tạo nhưng chưa thiết lập nhóm. Hãy chọn lại các nhóm."
         },
         "groups_decide_projects": "Với dự án có nhóm AD, nhóm quyết định ai tham gia.",

@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "Non partecipa ancora a nessun progetto",
-        "directory": "I gruppi AD dell'azienda stabiliscono a quali progetti partecipa. Contatti il reparto IT.",
+        "directory": "I gruppi AD dell'azienda stabiliscono a quali progetti partecipa. Contatti un amministratore della piattaforma.",
         "ask": "Chieda a un responsabile di progetto di aggiungerLa a un progetto.",
         "create_or_ask": "Crei un progetto o chieda a un responsabile di progetto di aggiungerLa.",
         "open_overview": "Apri la panoramica dei progetti"
@@ -184,5 +184,11 @@
     "continue_home": "Continua alla home",
     "sign_in": "Acceda per continuare",
     "empty_project": "Inizi con un progetto vuoto"
+  },
+  "workspace_access": {
+    "title": "Accesso non autorizzato",
+    "not_a_member": "Lei non è membro di questo spazio di lavoro. Chieda un invito a un amministratore della piattaforma o controlli i Suoi inviti in sospeso.",
+    "check_invites": "Controlla gli inviti in sospeso",
+    "creation_disabled": "Non ha inviti a uno spazio di lavoro e solo gli amministratori della piattaforma possono crearne uno. Chieda un invito a un amministratore della piattaforma, poi torni qui per partecipare."
   }
 }

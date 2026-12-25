@@ -57,6 +57,6 @@
     },
     "joined_project": "{actor} 加入了專案 {project}",
     "project_without_lead": "專案 {project} 已沒有專案主持，請在 AD 中將人員加入該專案的專案主持群組。",
-    "last_admin_kept": "{member} 仍保留平台管理，否則將沒有任何平台管理。請檢查平台管理的 AD 群組。"
+    "last_admin_kept": "{member} 仍保留平台管理員身分，否則將沒有任何平台管理員。請檢查平台管理員的 AD 群組。"
   }
 }

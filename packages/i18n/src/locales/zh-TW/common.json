@@ -68,11 +68,11 @@
   "mentions_description": "僅在有人在留言或描述中提及我時通知我",
   "old_password": "舊密碼",
   "general_settings": "一般設定",
-  "general_settings_description": "變更執行個體名稱並查看其管理員的電子郵件地址。",
+  "general_settings_description": "變更執行個體名稱並查看其平台管理員的電子郵件地址。",
   "sign_out": "登出",
   "analytics": "分析",
   "workspace_invites": "工作區邀請",
-  "enter_god_mode": "進入管理員模式",
+  "enter_god_mode": "開啟平台管理後台",
   "your_work": "您的工作",
   "drafts": "草稿",
   "projects": "專案",
@@ -302,7 +302,7 @@
     "modules": "模組",
     "labels": "標籤",
     "label": "標籤",
-    "admins": "管理員",
+    "admins": "平台管理員",
     "users": "使用者",
     "guests": "訪客",
     "assignees": "指派對象",
@@ -602,7 +602,7 @@
       "description": "在自己參加的專案中工作。"
     },
     "admin": {
-      "title": "平台管理",
+      "title": "平台管理員",
       "description": "負責系統設定、人員和角色，可以加入任何專案。"
     },
     "director": {

@@ -281,7 +281,7 @@
           "remove_description": "Proje artık AD gruplarını kullanmayacak. Tüm üyeler kalır ve bundan sonra elle yönetilir.",
           "step_description": "İsteğe bağlı. Grup seçerseniz projede yalnızca o gruplardaki kişiler kalır. Bu sizin için de geçerlidir.",
           "added_by_hand": "Bu projeyi AD grupları yönetiyor. Hiçbir grupta olmayan kişiler bir sonraki eşitlemede projeden ayrılır.",
-          "no_access": "Bu projede kimlerin olduğunu AD grupları belirler. Sizi bir gruba eklemesini BT bölümünden isteyin.",
+          "no_access": "Bu projede kimlerin olduğunu AD grupları belirler. Sizi bir gruba eklemesini platform yöneticisinden isteyin.",
           "created_without_groups": "Proje oluşturuldu ancak grupları henüz ayarlanmadı. Grupları yeniden seçin."
         },
         "groups_decide_projects": "AD grupları olan projelerde kimin yer aldığını gruplar belirler.",

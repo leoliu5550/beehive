@@ -59,13 +59,13 @@
         "description": "管理此工作區的存取權限。",
         "leave_title": "離開工作區？",
         "role_error": "無法變更角色",
-        "last_admin": "至少要有一位平台管理。請先將其他人設為平台管理。",
+        "last_admin": "至少要有一位平台管理員。請先將其他人設為平台管理員。",
         "make_admin": {
-          "title": "要將 {name} 設為平台管理嗎？",
-          "description": "平台管理負責系統設定、人員和角色，可以加入任何專案，也可以刪除專案。"
+          "title": "要將 {name} 設為平台管理員嗎？",
+          "description": "平台管理員負責系統設定、人員和角色，可以加入任何專案，也可以刪除專案。"
         },
         "remove_admin": {
-          "title": "要取消 {name} 的平台管理嗎？",
+          "title": "要取消 {name} 的平台管理員身分嗎？",
           "description": "{name} 將改為{role}，無法再管理平台。"
         }
       },
@@ -246,7 +246,7 @@
           "DIRECTORY_UNREACHABLE": "無法連線到 AD，或 AD 的回應不完整，請稍後再試。",
           "FAILED": "無法完成同步，請稍後再試。",
           "FROM_DIRECTORY": "此人員由 AD 群組管理，請在 AD 中變更。",
-          "NO_ADMIN": "平台管理的群組中沒有任何人，這樣就沒有人能管理平台。請選擇有成員的群組。",
+          "NO_ADMIN": "平台管理員的群組中沒有任何人，這樣就沒有人能管理平台。請選擇有成員的群組。",
           "NO_LEAD_GROUP": "請至少為專案主持選擇一個群組。",
           "GROUP_NOT_FOUND": "在 AD 中找不到這些群組：{groups}",
           "role_has_groups": "有 AD 群組使用此角色，請先從該角色移除群組。",
@@ -281,7 +281,7 @@
           "remove_description": "專案將不再使用 AD 群組。所有成員都會保留，之後由手動管理。",
           "step_description": "可略過。如果選擇了群組，只有群組中的人會留在專案，您自己也一樣。",
           "added_by_hand": "此專案由 AD 群組管理。不在任何群組中的人，下次同步時會被移除。",
-          "no_access": "此專案的成員由 AD 群組管理。請聯絡 MIS 將您加入對應的群組。",
+          "no_access": "此專案的成員由 AD 群組管理。請聯絡平台管理員將您加入對應的群組。",
           "created_without_groups": "專案已建立，但群組尚未設定。請重新選擇群組。"
         },
         "groups_decide_projects": "已設定 AD 群組的專案，由群組決定誰參加。",

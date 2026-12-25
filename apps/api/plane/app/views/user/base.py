@@ -311,7 +311,7 @@ class UserEndpoint(BaseViewSet):
         # Instance admin check
         if InstanceAdmin.objects.filter(user=user).exists():
             return Response(
-                {"error": "You cannot deactivate your account since you are an instance admin"},
+                {"error": "You cannot deactivate your account since you are a platform admin"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

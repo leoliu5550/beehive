@@ -219,7 +219,7 @@
       "description": "讓此專案的工作事項與 GitLab 議題保持雙向同步。",
       "no_connection": {
         "title": "尚未連接 GitLab",
-        "description": "由此專案的系統工程師在這裡連接 GitLab。若專案還沒有系統工程師，請聯絡平台管理或總監，在成員頁面指定一位。"
+        "description": "由此專案的系統工程師在這裡連接 GitLab。若專案還沒有系統工程師，請聯絡平台管理員或總監，在成員頁面指定一位。"
       },
       "not_linked": {
         "title": "此專案尚未連結到 GitLab",
@@ -310,7 +310,7 @@
         "connect_description": "連接您的 GitLab 伺服器，讓 {project} 的工作事項與 GitLab 議題保持同步。您也可以稍後在專案設定中連接。",
         "name_engineer": "若要讓此專案與 GitLab 同步，請在專案設定的成員頁面指定系統工程師。"
       },
-      "who_can_change": "只有平台管理或此專案的系統工程師可以變更這些設定。",
+      "who_can_change": "只有平台管理員或此專案的系統工程師可以變更這些設定。",
       "on": "開啟",
       "off": "關閉",
       "connection": {

@@ -281,7 +281,7 @@
           "remove_description": "Proyek tidak lagi menggunakan grup AD. Semua anggota tetap ada dan mulai sekarang dikelola secara manual.",
           "step_description": "Opsional. Jika Anda memilih grup, hanya orang di dalamnya yang tetap di proyek. Ini juga berlaku untuk Anda.",
           "added_by_hand": "Grup AD mengelola proyek ini. Orang yang tidak ada di grup mana pun akan keluar pada sinkronisasi berikutnya.",
-          "no_access": "Grup AD menentukan siapa yang ada di proyek ini. Minta departemen TI untuk menambahkan Anda ke salah satunya.",
+          "no_access": "Grup AD menentukan siapa yang ada di proyek ini. Minta admin platform untuk menambahkan Anda ke salah satunya.",
           "created_without_groups": "Proyek telah dibuat, tetapi grupnya belum diatur. Pilih kembali grupnya."
         },
         "groups_decide_projects": "Pada proyek yang memiliki grup AD, grup menentukan siapa yang ikut serta.",

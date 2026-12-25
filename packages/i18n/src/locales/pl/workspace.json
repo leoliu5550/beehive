@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "Nie uczestniczy Pan/Pani jeszcze w żadnym projekcie",
-        "directory": "O tym, w których projektach się uczestniczy, decydują grupy AD firmy. Prosimy o kontakt z działem IT.",
+        "directory": "O tym, w których projektach się uczestniczy, decydują grupy AD firmy. Prosimy o kontakt z administratorem platformy.",
         "ask": "O dodanie do projektu należy poprosić kierownika projektu.",
         "create_or_ask": "Można utworzyć projekt lub poprosić kierownika projektu o dodanie.",
         "open_overview": "Otwórz przegląd projektów"
@@ -184,5 +184,11 @@
     "continue_home": "Przejdź do strony głównej",
     "sign_in": "Zaloguj się, aby kontynuować",
     "empty_project": "Zacznij od pustego projektu"
+  },
+  "workspace_access": {
+    "title": "Brak dostępu",
+    "not_a_member": "Nie należysz do tej przestrzeni roboczej. Poproś administratora platformy o zaproszenie lub sprawdź oczekujące zaproszenia.",
+    "check_invites": "Sprawdź oczekujące zaproszenia",
+    "creation_disabled": "Nie masz zaproszeń do przestrzeni roboczej, a tworzyć je mogą tylko administratorzy platformy. Poproś administratora platformy o zaproszenie, a potem wróć tutaj, aby dołączyć."
   }
 }

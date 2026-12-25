@@ -281,7 +281,7 @@
           "remove_description": "The project no longer uses AD groups. All members stay, and are managed by hand from now on.",
           "step_description": "Optional. If you choose groups, only the people in them stay in the project. This also applies to you.",
           "added_by_hand": "AD groups manage this project. Whoever is in none of them leaves it at the next sync.",
-          "no_access": "AD groups manage who is in this project. Ask your IT department to add you to one of them.",
+          "no_access": "AD groups manage who is in this project. Ask a platform admin to add you to one of them.",
           "created_without_groups": "The project was created, but its groups are not set yet. Choose the groups again."
         },
         "groups_decide_projects": "Groups decide who is in a project that has AD groups.",

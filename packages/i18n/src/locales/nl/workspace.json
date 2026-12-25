@@ -129,7 +129,7 @@
       },
       "not_joined": {
         "title": "U zit nog in geen enkel project",
-        "directory": "De AD-groepen van uw bedrijf bepalen in welke projecten u zit. Neem contact op met uw IT-afdeling.",
+        "directory": "De AD-groepen van uw bedrijf bepalen in welke projecten u zit. Neem contact op met een platformbeheerder.",
         "ask": "Vraag een projectleider om u aan een project toe te voegen.",
         "create_or_ask": "Maak een project aan of vraag een projectleider om u toe te voegen.",
         "open_overview": "Projectoverzicht openen"
@@ -184,5 +184,11 @@
     "continue_home": "Doorgaan naar home",
     "sign_in": "Log in om door te gaan",
     "empty_project": "Begin met een leeg project"
+  },
+  "workspace_access": {
+    "title": "Geen toegang",
+    "not_a_member": "U bent geen lid van deze werkruimte. Vraag een platformbeheerder om een uitnodiging of bekijk uw openstaande uitnodigingen.",
+    "check_invites": "Openstaande uitnodigingen bekijken",
+    "creation_disabled": "U hebt geen uitnodigingen voor een werkruimte en alleen platformbeheerders kunnen er een aanmaken. Vraag een platformbeheerder om een uitnodiging en kom daarna hier terug om deel te nemen."
   }
 }

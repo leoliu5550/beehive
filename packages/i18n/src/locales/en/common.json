@@ -68,7 +68,7 @@
   "mentions_description": "Notify me only when someone mentions me in the comments or description",
   "old_password": "Old password",
   "general_settings": "General settings",
-  "general_settings_description": "Change the name of your instance and see the email address of its admin.",
+  "general_settings_description": "Change the name of your instance and see the email address of its platform admin.",
   "sign_out": "Sign out",
   "analytics": "Analytics",
   "workspace_invites": "Workspace invites",

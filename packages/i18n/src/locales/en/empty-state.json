@@ -8,7 +8,7 @@
   "project_empty_state": {
     "no_access": {
       "title": "Seems like you don’t have access to this Project",
-      "restricted_description": "Contact admin to request for access and you can continue here.",
+      "restricted_description": "Contact a project lead to request access, then you can continue here.",
       "join_description": "Click the button below to join it.",
       "cta_primary": "Join project",
       "cta_loading": "Joining project"

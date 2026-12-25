@@ -281,7 +281,7 @@
           "remove_description": "Het project gebruikt geen AD-groepen meer. Alle leden blijven en worden voortaan handmatig beheerd.",
           "step_description": "Optioneel. Als u groepen kiest, blijven alleen de mensen daaruit in het project. Dat geldt ook voor u.",
           "added_by_hand": "AD-groepen beheren dit project. Wie in geen enkele groep zit, verlaat het bij de volgende synchronisatie.",
-          "no_access": "AD-groepen beheren wie in dit project zit. Vraag uw IT-afdeling om u aan een van de groepen toe te voegen.",
+          "no_access": "AD-groepen beheren wie in dit project zit. Vraag een platformbeheerder om u aan een van de groepen toe te voegen.",
           "created_without_groups": "Het project is aangemaakt, maar de groepen zijn nog niet ingesteld. Kies de groepen opnieuw."
         },
         "groups_decide_projects": "Bij projecten met AD-groepen bepalen de groepen wie erin zit.",
