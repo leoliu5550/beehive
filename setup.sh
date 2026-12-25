@@ -51,7 +51,8 @@ copy_env_file() {
         return 1
     fi
 
-    if cp "$source" "$destination"; then
+    # Only for the owner, as the file will hold secrets
+    if (umask 077 && cp "$source" "$destination"); then
         created_files="$created_files$destination "
         echo -e "${GREEN}✓${NC} Created $destination"
     else
@@ -116,6 +117,12 @@ done
 if [ ! -f "$ROOT_ENV" ] || [ ! -f "$API_ENV" ] || [ ! -f "$LIVE_ENV" ]; then
     echo -e "${RED}✗${NC} $ROOT_ENV, $API_ENV or $LIVE_ENV is missing, so no secrets were generated."
     exit 1
+fi
+
+# Files of before are not changed: whoever runs docker compose may not be their owner, but has to read them
+open_files=$(find .env apps/*/.env -perm -004 2>/dev/null | tr '\n' ' ')
+if [ -n "$open_files" ]; then
+    echo -e "${YELLOW}!${NC} Every user of this machine can read ${open_files% }, which may hold secrets. If you also run docker compose with this account: chmod 600 ${open_files% }"
 fi
 
 # The public address, which docker-compose.yml reads from the root .env. Older files do not have it.
@@ -227,7 +234,7 @@ echo -e "\n${YELLOW}Setup status:${NC}"
 if [ "$success" = true ]; then
     echo -e "${GREEN}✓${NC} Environment setup completed successfully!\n"
     echo -e "${BOLD}To run Beehive with Docker:${NC}"
-    echo -e "1. On a server, set WEB_URL in .env to its public address (see README.md)"
+    echo -e "1. On a server, set WEB_URL in .env to its public address (see docs/install.md)"
     echo -e "2. Build and start it: ${BOLD}docker compose up --build -d${NC}"
     echo -e "3. Create the first admin at <your address>/god-mode/, by default http://localhost/god-mode/"
     echo -e "\n${BOLD}To develop Beehive:${NC}"
