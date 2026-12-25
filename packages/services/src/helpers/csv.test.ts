@@ -50,4 +50,13 @@ describe("getCsvFileName", () => {
       "Team-overview_2027-01-04_2027-01-31.csv"
     );
   });
+
+  it("has no repeated dashes and none at the ends", () => {
+    expect(getCsvFileName("--Team -- overview--", "2027-01-04", "2027-01-31")).toBe(
+      "Team-overview_2027-01-04_2027-01-31.csv"
+    );
+    expect(getCsvFileName(`a${"-".repeat(100_000)}b`, "2027-01-04", "2027-01-31")).toBe(
+      "a-b_2027-01-04_2027-01-31.csv"
+    );
+  });
 });

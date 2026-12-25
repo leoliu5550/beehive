@@ -23,6 +23,7 @@ export const toCsv = (rows: TCsvCell[][]): string =>
 
 /** A file name with the period, without characters that a file system refuses. */
 export const getCsvFileName = (title: string, from: string, to: string): string => {
-  const name = title.replaceAll(/[\\/:*?"<>|\s]+/g, "-").replaceAll(/^[-.]+|-+$/g, "");
+  // every run becomes one dash, so a single one can be left at the end
+  const name = title.replaceAll(/[-\\/:*?"<>|\s]+/g, "-").replaceAll(/^[-.]+|-$/g, "");
   return `${[name, from, to].filter(Boolean).join("_")}.csv`;
 };
