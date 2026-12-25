@@ -284,7 +284,63 @@
           "no_access": "I gruppi AD stabiliscono chi è in questo progetto. Chieda al reparto IT di aggiungerLa a uno di essi.",
           "created_without_groups": "Il progetto è stato creato, ma i gruppi non sono ancora impostati. Scelga di nuovo i gruppi."
         },
-        "groups_decide_projects": "Nei progetti con gruppi AD sono i gruppi a stabilire chi partecipa."
+        "groups_decide_projects": "Nei progetti con gruppi AD sono i gruppi a stabilire chi partecipa.",
+        "people": {
+          "show": "Mostra persone",
+          "group_title": "Persone in {group}",
+          "role_title": "Persone con il ruolo {role}",
+          "group_description": "Letto ora da AD, con le persone dei gruppi nidificati.",
+          "group_empty": "In questo gruppo non c’è nessuno.",
+          "role_empty": "Nessuno ha questo ruolo.",
+          "load_error": "Impossibile caricare le persone.",
+          "no_account": "Ancora nessun account",
+          "disabled": "Account disattivato in AD",
+          "unlisted": "{count, plural, one {Un’altra persona (#) non è in elenco.} many {Altri # di persone non sono in elenco.} other {Altre # persone non sono in elenco.}}",
+          "with_disabled": "{people}, più {disabled} con account disattivato in AD",
+          "including_disabled": "{people}, compresi gli account disattivati in AD"
+        },
+        "access": {
+          "action": "Progetti e gruppi",
+          "title": "Progetti e gruppi di {name}",
+          "description": "Dove questa persona ha accesso, con quale ruolo e grazie a quali gruppi AD.",
+          "by_hand": "Aggiunta manuale",
+          "no_projects": "In nessun progetto.",
+          "load_error": "Impossibile caricare i progetti e i gruppi."
+        },
+        "runs": {
+          "title": "Cronologia delle sincronizzazioni",
+          "description": "Che cosa ha cambiato ogni sincronizzazione. Quelle pianificate senza modifiche non sono in elenco.",
+          "dialog_title": "Che cosa ha cambiato la sincronizzazione",
+          "last": "Ultima sincronizzazione registrata ({time}): {summary}",
+          "empty": "Ancora nessuna sincronizzazione registrata.",
+          "load_error": "Impossibile caricare la cronologia delle sincronizzazioni.",
+          "show": "Mostra modifiche",
+          "nothing": "Nessuna modifica",
+          "failed": "Non riuscita",
+          "counts": {
+            "joined": "{count, plural, one {# persona entrata} many {# di persone entrate} other {# persone entrate}}",
+            "left": "{count, plural, one {# persona uscita} many {# di persone uscite} other {# persone uscite}}",
+            "role_changed": "{count, plural, one {# persona con un nuovo ruolo} many {# di persone con un nuovo ruolo} other {# persone con un nuovo ruolo}}",
+            "renamed": "{count, plural, one {# persona rinominata} many {# di persone rinominate} other {# persone rinominate}}"
+          },
+          "triggers": {
+            "schedule": "Pianificata",
+            "manual": "Avviata a mano",
+            "settings": "Dopo il salvataggio delle impostazioni",
+            "sign_in": "All’accesso di qualcuno"
+          },
+          "joined_workspace": "{person} è ora nello spazio di lavoro come {to}",
+          "joined_project": "{person} è ora nel progetto {project} come {to}",
+          "left_workspace": "{person} ha lasciato lo spazio di lavoro",
+          "left_project": "{person} ha lasciato il progetto {project}",
+          "role_changed_workspace": "{person}: il ruolo nello spazio di lavoro è passato da {from} a {to}",
+          "role_changed_project": "{person}: il ruolo nel progetto {project} è passato da {from} a {to}",
+          "renamed": "{from} ora si chiama {to}",
+          "unknown_role": "Ruolo sconosciuto",
+          "with_groups": "{sentence} ({count, plural, one {gruppo} many {gruppi} other {gruppi}} {groups})",
+          "unlisted": "{count, plural, one {Un’altra modifica (#) non è in elenco.} many {Altri # di modifiche non sono in elenco.} other {Altre # modifiche non sono in elenco.}}",
+          "turned_off": "I gruppi AD sono stati disattivati durante la sincronizzazione, che quindi si è interrotta."
+        }
       }
     },
     "changes": {

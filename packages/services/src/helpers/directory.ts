@@ -4,8 +4,10 @@
  * See the LICENSE file for details.
  */
 
-import { ROLE_DETAILS } from "@plane/constants";
+import { PROJECT_ROLE_DETAILS, ROLE_DETAILS } from "@plane/constants";
 import type {
+  TDirectoryGroupPeople,
+  TDirectoryGroupPerson,
   TDirectoryLogEntry,
   TDirectoryMapping,
   TDirectoryMappingPayload,
@@ -13,6 +15,8 @@ import type {
   TDirectoryRole,
   TDirectoryRoleName,
   TDirectoryRoleSnapshot,
+  TDirectoryRoleSource,
+  TMemberAccess,
   TWorkspaceRoleName,
 } from "@plane/types";
 import { EUserWorkspaceRoles } from "@plane/types";
@@ -65,6 +69,71 @@ export const getRoleSnapshotName = ({ role, custom_roles }: TDirectoryRoleSnapsh
   const details = ROLE_DETAILS[role as keyof typeof ROLE_DETAILS];
   return details ? t(details.i18n_title) : "";
 };
+
+/** Names all that somebody is in a project: a system engineer is also a member or lead. */
+export function getProjectAccessName(
+  { role, is_system_engineer }: Pick<TMemberAccess["projects"][number], "role" | "is_system_engineer">,
+  t: TTranslate
+): string {
+  const details = PROJECT_ROLE_DETAILS[role as keyof typeof PROJECT_ROLE_DETAILS];
+  return [
+    ...(details ? [t(details.i18n_title)] : []),
+    ...(is_system_engineer ? [getDirectoryProjectRoleName("engineer", t)] : []),
+  ].join(t(SEPARATOR));
+}
+
+/** Says which groups gave a role, or that somebody gave it by hand. */
+export const getRoleSourceText = (
+  { is_from_directory, directory_groups }: TDirectoryRoleSource,
+  t: TTranslate
+): string =>
+  is_from_directory
+    ? t("workspace_settings.settings.directory.managed_by", { groups: directory_groups.join(t(SEPARATOR)) })
+    : t("workspace_settings.settings.directory.access.by_hand");
+
+/** What else is worth knowing about somebody of a group: why this person has no access. */
+export function getGroupPersonNotes(
+  { user_id, is_disabled, reason }: Pick<TDirectoryGroupPerson, "user_id" | "is_disabled" | "reason">,
+  t: TTranslate
+): string[] {
+  const key = "workspace_settings.settings.directory";
+  const notes: string[] = [];
+  if (is_disabled) notes.push(t(`${key}.people.disabled`));
+  if (reason) notes.push(t(`${key}.skipped.${reason}`));
+  return notes.length === 0 && !user_id ? [t(`${key}.people.no_account`)] : notes;
+}
+
+/** Those who are disabled go last, since the sync leaves them out. */
+export const sortGroupPeople = (people: TDirectoryGroupPerson[]): TDirectoryGroupPerson[] => [
+  ...people.filter(({ is_disabled }) => !is_disabled),
+  ...people.filter(({ is_disabled }) => is_disabled),
+];
+
+/** How many people are in a group. Those who are disabled are told apart, as the number of the group leaves them out. */
+export function getGroupPeopleSummary(
+  { people, count }: Pick<TDirectoryGroupPeople, "people" | "count">,
+  t: (key: string, values?: Record<string, string | number>) => string
+): string {
+  const key = "workspace_settings.settings.directory.people";
+  const countPeople = (number: number) => t("workspace_settings.settings.roles.people", { count: number });
+  // nobody knows how many of those who are not listed are disabled
+  if (count > people.length) return t(`${key}.including_disabled`, { people: countPeople(count) });
+  const disabled = people.filter(({ is_disabled }) => is_disabled).length;
+  const enabled = countPeople(count - disabled);
+  return disabled > 0 ? t(`${key}.with_disabled`, { people: enabled, disabled }) : enabled;
+}
+
+type TRoleHolder = {
+  is_active?: boolean;
+  custom_role?: string | null;
+  custom_roles?: string[];
+  is_from_directory?: boolean;
+};
+
+/** Whether somebody in the workspace has a custom role. Only groups can give several. */
+export const hasCustomRole = (member: TRoleHolder, roleId: string): boolean =>
+  member.is_active !== false &&
+  (member.custom_role === roleId || (!!member.is_from_directory && !!member.custom_roles?.includes(roleId)));
 
 /** "Role: group" for every group that was added or taken away. */
 export const listDirectoryEntries = <TRole>(

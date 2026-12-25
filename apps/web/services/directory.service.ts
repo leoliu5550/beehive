@@ -8,13 +8,16 @@
 import { API_BASE_URL } from "@plane/constants";
 import type {
   TDirectoryGroupLite,
+  TDirectoryGroupPeople,
   TDirectoryMapping,
   TDirectoryMappingPayload,
   TDirectoryPreview,
   TDirectoryProjectRole,
   TDirectoryRole,
+  TDirectoryRunsPage,
   TDirectoryStatus,
   TLogoProps,
+  TMemberAccess,
 } from "@plane/types";
 import { APIService } from "@/services/api.service";
 
@@ -70,6 +73,33 @@ export class DirectoryService extends APIService {
 
   async searchGroups(workspaceSlug: string, search: string): Promise<TDirectoryGroupLite[]> {
     return this.get(`/api/workspaces/${workspaceSlug}/directory/groups/`, { params: { search } })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  /** `projectId` is for those who may only see the groups of a project. */
+  async listGroupPeople(workspaceSlug: string, groupId: string, projectId?: string): Promise<TDirectoryGroupPeople> {
+    return this.get(`/api/workspaces/${workspaceSlug}/directory/groups/${groupId}/people/`, {
+      params: { project_id: projectId },
+    })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async listRuns(workspaceSlug: string, cursor: string | undefined): Promise<TDirectoryRunsPage> {
+    return this.get(`/api/workspaces/${workspaceSlug}/directory/runs/`, { params: { cursor } })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async retrieveMemberAccess(workspaceSlug: string, userId: string): Promise<TMemberAccess> {
+    return this.get(`/api/workspaces/${workspaceSlug}/members/${userId}/access/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;

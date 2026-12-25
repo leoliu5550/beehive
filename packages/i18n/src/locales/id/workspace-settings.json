@@ -284,7 +284,63 @@
           "no_access": "Grup AD menentukan siapa yang ada di proyek ini. Minta departemen TI untuk menambahkan Anda ke salah satunya.",
           "created_without_groups": "Proyek telah dibuat, tetapi grupnya belum diatur. Pilih kembali grupnya."
         },
-        "groups_decide_projects": "Pada proyek yang memiliki grup AD, grup menentukan siapa yang ikut serta."
+        "groups_decide_projects": "Pada proyek yang memiliki grup AD, grup menentukan siapa yang ikut serta.",
+        "people": {
+          "show": "Tampilkan orang",
+          "group_title": "Orang di {group}",
+          "role_title": "Orang dengan peran {role}",
+          "group_description": "Baru saja dibaca dari AD, termasuk orang di grup bertingkat.",
+          "group_empty": "Tidak ada orang di grup ini.",
+          "role_empty": "Tidak ada yang memiliki peran ini.",
+          "load_error": "Daftar orang tidak dapat dimuat.",
+          "no_account": "Belum memiliki akun",
+          "disabled": "Dinonaktifkan di AD",
+          "unlisted": "{count, plural, one {# orang lainnya tidak ditampilkan.} other {# orang lainnya tidak ditampilkan.}}",
+          "with_disabled": "{people}, dan {disabled} dinonaktifkan di AD",
+          "including_disabled": "{people}, termasuk yang dinonaktifkan di AD"
+        },
+        "access": {
+          "action": "Proyek dan grup",
+          "title": "Proyek dan grup {name}",
+          "description": "Tempat orang ini memiliki akses, dengan peran apa, dan dari grup AD mana.",
+          "by_hand": "Ditambahkan secara manual",
+          "no_projects": "Tidak ada di proyek mana pun.",
+          "load_error": "Proyek dan grup tidak dapat dimuat."
+        },
+        "runs": {
+          "title": "Riwayat sinkronisasi",
+          "description": "Apa yang diubah setiap sinkronisasi. Sinkronisasi terjadwal tanpa perubahan tidak ditampilkan.",
+          "dialog_title": "Perubahan dari sinkronisasi ini",
+          "last": "Sinkronisasi terakhir yang tercatat ({time}): {summary}",
+          "empty": "Belum ada sinkronisasi yang tercatat.",
+          "load_error": "Riwayat sinkronisasi tidak dapat dimuat.",
+          "show": "Tampilkan perubahan",
+          "nothing": "Tidak ada perubahan",
+          "failed": "Gagal",
+          "counts": {
+            "joined": "{count, plural, one {# orang bergabung} other {# orang bergabung}}",
+            "left": "{count, plural, one {# orang keluar} other {# orang keluar}}",
+            "role_changed": "{count, plural, one {# orang berganti peran} other {# orang berganti peran}}",
+            "renamed": "{count, plural, one {# orang berganti nama} other {# orang berganti nama}}"
+          },
+          "triggers": {
+            "schedule": "Terjadwal",
+            "manual": "Dimulai secara manual",
+            "settings": "Setelah pengaturan disimpan",
+            "sign_in": "Saat seseorang masuk"
+          },
+          "joined_workspace": "{person} bergabung dengan ruang kerja sebagai {to}",
+          "joined_project": "{person} bergabung dengan proyek {project} sebagai {to}",
+          "left_workspace": "{person} keluar dari ruang kerja",
+          "left_project": "{person} keluar dari proyek {project}",
+          "role_changed_workspace": "Peran {person} di ruang kerja berubah dari {from} menjadi {to}",
+          "role_changed_project": "Peran {person} di proyek {project} berubah dari {from} menjadi {to}",
+          "renamed": "{from} sekarang bernama {to}",
+          "unknown_role": "Peran tidak dikenal",
+          "with_groups": "{sentence} (grup {groups})",
+          "unlisted": "{count, plural, one {# perubahan lainnya tidak ditampilkan.} other {# perubahan lainnya tidak ditampilkan.}}",
+          "turned_off": "Grup AD dinonaktifkan saat sinkronisasi berjalan, sehingga sinkronisasi berhenti."
+        }
       }
     },
     "changes": {

@@ -284,7 +284,63 @@
           "no_access": "Grupurile AD stabilesc cine este în acest proiect. Cereți departamentului IT să vă adauge într-unul dintre ele.",
           "created_without_groups": "Proiectul a fost creat, dar grupurile nu sunt încă stabilite. Alegeți din nou grupurile."
         },
-        "groups_decide_projects": "În proiectele cu grupuri AD, grupurile stabilesc cine face parte."
+        "groups_decide_projects": "În proiectele cu grupuri AD, grupurile stabilesc cine face parte.",
+        "people": {
+          "show": "Afișează persoanele",
+          "group_title": "Persoane din {group}",
+          "role_title": "Persoane cu rolul {role}",
+          "group_description": "Citit chiar acum din AD, împreună cu persoanele din grupurile imbricate.",
+          "group_empty": "Nu este nimeni în acest grup.",
+          "role_empty": "Nimeni nu are acest rol.",
+          "load_error": "Persoanele nu au putut fi încărcate.",
+          "no_account": "Încă fără cont",
+          "disabled": "Cont dezactivat în AD",
+          "unlisted": "{count, plural, one {Încă # persoană nu apare în listă.} few {Încă # persoane nu apar în listă.} other {Încă # de persoane nu apar în listă.}}",
+          "with_disabled": "{people}, plus {disabled} cu contul dezactivat în AD",
+          "including_disabled": "{people}, inclusiv cele cu contul dezactivat în AD"
+        },
+        "access": {
+          "action": "Proiecte și grupuri",
+          "title": "Proiecte și grupuri: {name}",
+          "description": "Unde are acces această persoană, cu ce rol și prin ce grupuri AD.",
+          "by_hand": "Adăugare manuală",
+          "no_projects": "Nu este în niciun proiect.",
+          "load_error": "Proiectele și grupurile nu au putut fi încărcate."
+        },
+        "runs": {
+          "title": "Istoricul sincronizărilor",
+          "description": "Ce a modificat fiecare sincronizare. Sincronizările programate care nu au modificat nimic nu apar.",
+          "dialog_title": "Ce a modificat sincronizarea",
+          "last": "Ultima sincronizare înregistrată ({time}): {summary}",
+          "empty": "Nicio sincronizare înregistrată încă.",
+          "load_error": "Istoricul sincronizărilor nu a putut fi încărcat.",
+          "show": "Afișează modificările",
+          "nothing": "Nicio modificare",
+          "failed": "Eșuată",
+          "counts": {
+            "joined": "{count, plural, one {# persoană adăugată} few {# persoane adăugate} other {# de persoane adăugate}}",
+            "left": "{count, plural, one {# persoană plecată} few {# persoane plecate} other {# de persoane plecate}}",
+            "role_changed": "{count, plural, one {# persoană cu alt rol} few {# persoane cu alt rol} other {# de persoane cu alt rol}}",
+            "renamed": "{count, plural, one {# persoană redenumită} few {# persoane redenumite} other {# de persoane redenumite}}"
+          },
+          "triggers": {
+            "schedule": "Programată",
+            "manual": "Pornită manual",
+            "settings": "După salvarea setărilor",
+            "sign_in": "La autentificarea cuiva"
+          },
+          "joined_workspace": "{person} este acum în spațiul de lucru, cu rolul {to}",
+          "joined_project": "{person} este acum în proiectul {project}, cu rolul {to}",
+          "left_workspace": "{person} a părăsit spațiul de lucru",
+          "left_project": "{person} a părăsit proiectul {project}",
+          "role_changed_workspace": "{person}: rolul din spațiul de lucru s-a schimbat din {from} în {to}",
+          "role_changed_project": "{person}: rolul din proiectul {project} s-a schimbat din {from} în {to}",
+          "renamed": "{from} se numește acum {to}",
+          "unknown_role": "Rol necunoscut",
+          "with_groups": "{sentence} ({count, plural, one {grupul} few {grupurile} other {grupurile}} {groups})",
+          "unlisted": "{count, plural, one {Încă # modificare nu apare în listă.} few {Încă # modificări nu apar în listă.} other {Încă # de modificări nu apar în listă.}}",
+          "turned_off": "Grupurile AD au fost dezactivate în timpul sincronizării, așa că aceasta s-a oprit."
+        }
       }
     },
     "changes": {

@@ -5,13 +5,19 @@
 # Django imports
 from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Subquery, IntegerField
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, Lower
 
 # Third party modules
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import WorkspaceEntityPermission, allow_permission, is_platform_admin, ROLE
+from plane.app.permissions import (
+    WorkspaceEntityPermission,
+    allow_permission,
+    custom_roles_of,
+    is_platform_admin,
+    ROLE,
+)
 
 # Module imports
 from plane.app.serializers import (
@@ -190,6 +196,56 @@ class WorkSpaceMemberViewSet(BaseViewSet):
         )
         remove_from_workspace(workspace_member, request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class WorkspaceMemberAccessEndpoint(BaseAPIView):
+    """What somebody is in the workspace and in which projects, and which groups of Active Directory gave it"""
+
+    @allow_permission(allowed_roles=[ROLE.ADMIN], level="WORKSPACE")
+    def get(self, request, slug, user_id):
+        member = (
+            WorkspaceMember.objects.filter(workspace__slug=slug, member_id=user_id, is_active=True)
+            .select_related("custom_role")
+            .prefetch_related("directory_roles")
+            .first()
+        )
+        if member is None:
+            return Response({"error": "Workspace member not found"}, status=status.HTTP_404_NOT_FOUND)
+        in_projects = (
+            ProjectMember.objects.filter(
+                workspace__slug=slug, member_id=user_id, is_active=True, project__deleted_at__isnull=True
+            )
+            .select_related("project")
+            .order_by(Lower("project__name"), "project_id")
+        )
+        return Response(
+            {
+                "user_id": str(user_id),
+                "workspace": {
+                    "role": member.role,
+                    "custom_roles": [
+                        {"id": str(role.id), "key": role.key, "name": role.name} for role in custom_roles_of(member)
+                    ],
+                    "is_from_directory": member.is_from_directory,
+                    "directory_groups": member.directory_groups,
+                },
+                "projects": [
+                    {
+                        "id": str(one.project_id),
+                        "name": one.project.name,
+                        "identifier": one.project.identifier,
+                        "logo_props": one.project.logo_props,
+                        "is_archived": one.project.archived_at is not None,
+                        "role": one.role,
+                        "is_system_engineer": one.is_system_engineer,
+                        "is_from_directory": one.is_from_directory,
+                        "directory_groups": one.directory_groups,
+                    }
+                    for one in in_projects
+                ],
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class WorkspaceMemberUserViewsEndpoint(BaseAPIView):

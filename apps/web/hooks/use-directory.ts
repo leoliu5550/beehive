@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import useSWR from "swr";
+import useSWRInfinite from "swr/infinite";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
@@ -16,7 +17,7 @@ import {
   getDirectoryProjectRoleName,
   isLeadGroupMissing,
 } from "@plane/services";
-import type { TDirectoryGroup, TDirectoryMapping, TDirectoryProjectRole } from "@plane/types";
+import type { TDirectoryGroup, TDirectoryMapping, TDirectoryProjectRole, TDirectoryRunsPage } from "@plane/types";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
@@ -32,6 +33,32 @@ export const useDirectory = (workspaceSlug: string) =>
   useSWR(["DIRECTORY", workspaceSlug], () => directoryService.retrieve(workspaceSlug), {
     shouldRetryOnError: false,
     refreshInterval: (directory) => (directory?.status === "running" ? 2000 : 30000),
+  });
+
+/** The history of the sync, newest first, one page after the other. A new `lastRunId` loads it again. */
+export const useDirectoryRuns = (workspaceSlug: string, lastRunId: string | undefined) =>
+  useSWRInfinite(
+    (index, previous: TDirectoryRunsPage | null) => {
+      if (previous && !previous.next_page_results) return null;
+      return ["DIRECTORY_RUNS", workspaceSlug, lastRunId, index === 0 ? undefined : previous?.next_cursor] as const;
+    },
+    ([, slug, , cursor]) => directoryService.listRuns(slug, cursor),
+    { shouldRetryOnError: false, keepPreviousData: true }
+  );
+
+/** The people of a group, which the Active Directory is asked for. */
+export const useDirectoryGroupPeople = (workspaceSlug: string, groupId: string, projectId: string | undefined) =>
+  useSWR(
+    ["DIRECTORY_GROUP_PEOPLE", workspaceSlug, groupId, projectId],
+    () => directoryService.listGroupPeople(workspaceSlug, groupId, projectId),
+    { revalidateOnFocus: false, shouldRetryOnError: false }
+  );
+
+/** What somebody is in the workspace and its projects, and which groups gave it. */
+export const useMemberAccess = (workspaceSlug: string, userId: string) =>
+  useSWR(["MEMBER_ACCESS", workspaceSlug, userId], () => directoryService.retrieveMemberAccess(workspaceSlug, userId), {
+    revalidateOnFocus: false,
+    shouldRetryOnError: false,
   });
 
 /** The groups of a project, and its name. Nothing is requested without a project. */

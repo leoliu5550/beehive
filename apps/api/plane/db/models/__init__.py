@@ -8,7 +8,7 @@ from .asset import FileAsset
 from .base import BaseModel
 from .cycle import Cycle, CycleIssue, CycleUserProperties
 from .deploy_board import DeployBoard
-from .directory import DirectoryGroup, DirectoryGroupRole, DirectorySync
+from .directory import DirectoryGroup, DirectoryGroupRole, DirectoryRun, DirectorySync
 from .draft import (
     DraftIssue,
     DraftIssueAssignee,

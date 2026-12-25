@@ -284,7 +284,63 @@
           "no_access": "Bu projede kimlerin olduğunu AD grupları belirler. Sizi bir gruba eklemesini BT bölümünden isteyin.",
           "created_without_groups": "Proje oluşturuldu ancak grupları henüz ayarlanmadı. Grupları yeniden seçin."
         },
-        "groups_decide_projects": "AD grupları olan projelerde kimin yer aldığını gruplar belirler."
+        "groups_decide_projects": "AD grupları olan projelerde kimin yer aldığını gruplar belirler.",
+        "people": {
+          "show": "Kişileri göster",
+          "group_title": "{group} grubundaki kişiler",
+          "role_title": "{role} rolündeki kişiler",
+          "group_description": "İç içe gruplardaki kişilerle birlikte az önce AD’den okundu.",
+          "group_empty": "Bu grupta kimse yok.",
+          "role_empty": "Bu rolde kimse yok.",
+          "load_error": "Kişiler yüklenemedi.",
+          "no_account": "Henüz hesabı yok",
+          "disabled": "AD’de devre dışı",
+          "unlisted": "{count, plural, one {# kişi daha listelenmiyor.} other {# kişi daha listelenmiyor.}}",
+          "with_disabled": "{people}, ayrıca AD’de devre dışı {disabled} kişi",
+          "including_disabled": "{people}, AD’de devre dışı olanlar dahil"
+        },
+        "access": {
+          "action": "Projeler ve gruplar",
+          "title": "{name}: projeler ve gruplar",
+          "description": "Bu kişinin nerelere, hangi rolle ve hangi AD grupları sayesinde eriştiği.",
+          "by_hand": "Elle eklendi",
+          "no_projects": "Hiçbir projede değil.",
+          "load_error": "Projeler ve gruplar yüklenemedi."
+        },
+        "runs": {
+          "title": "Eşitleme geçmişi",
+          "description": "Her eşitlemenin neyi değiştirdiği. Hiçbir şeyi değiştirmeyen zamanlanmış eşitlemeler listelenmez.",
+          "dialog_title": "Eşitlemenin değiştirdikleri",
+          "last": "Kaydedilen son eşitleme ({time}): {summary}",
+          "empty": "Henüz kaydedilmiş eşitleme yok.",
+          "load_error": "Eşitleme geçmişi yüklenemedi.",
+          "show": "Değişiklikleri göster",
+          "nothing": "Değişiklik yok",
+          "failed": "Başarısız",
+          "counts": {
+            "joined": "{count, plural, one {# kişi katıldı} other {# kişi katıldı}}",
+            "left": "{count, plural, one {# kişi ayrıldı} other {# kişi ayrıldı}}",
+            "role_changed": "{count, plural, one {# kişinin rolü değişti} other {# kişinin rolü değişti}}",
+            "renamed": "{count, plural, one {# kişinin adı değişti} other {# kişinin adı değişti}}"
+          },
+          "triggers": {
+            "schedule": "Zamanlanmış",
+            "manual": "Elle başlatıldı",
+            "settings": "Ayarlar kaydedildikten sonra",
+            "sign_in": "Biri oturum açtığında"
+          },
+          "joined_workspace": "{person}, {to} rolüyle çalışma alanına katıldı",
+          "joined_project": "{person}, {to} rolüyle {project} projesine katıldı",
+          "left_workspace": "{person} çalışma alanından ayrıldı",
+          "left_project": "{person}, {project} projesinden ayrıldı",
+          "role_changed_workspace": "{person}: çalışma alanındaki rolü değişti, {from} → {to}",
+          "role_changed_project": "{person}: {project} projesindeki rolü değişti, {from} → {to}",
+          "renamed": "{from} adı {to} olarak değişti",
+          "unknown_role": "Bilinmeyen rol",
+          "with_groups": "{sentence} ({count, plural, one {grup} other {gruplar}}: {groups})",
+          "unlisted": "{count, plural, one {# değişiklik daha listelenmiyor.} other {# değişiklik daha listelenmiyor.}}",
+          "turned_off": "Eşitleme sırasında AD grupları kapatıldı, bu yüzden eşitleme durdu."
+        }
       }
     },
     "changes": {

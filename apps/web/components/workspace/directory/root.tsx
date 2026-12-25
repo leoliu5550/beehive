@@ -21,6 +21,7 @@ import {
   getDirectoryPayload,
   getDirectoryRoleKey,
   getDirectoryRoleName,
+  getRunSummary,
 } from "@plane/services";
 import type {
   TDirectoryGroup,
@@ -41,6 +42,7 @@ import { directoryService, useDirectory } from "@/hooks/use-directory";
 import { usePermissionErrorMessage, useWorkspaceChanges, useWorkspaceRoles } from "@/hooks/use-workspace-roles";
 // local imports
 import { DirectoryPreviewDialog } from "./preview-dialog";
+import { DirectoryRunsSection } from "./runs-section";
 import { DirectorySkippedList } from "./skipped-list";
 
 const KEY = "workspace_settings.settings.directory";
@@ -114,7 +116,7 @@ export const WorkspaceDirectoryRoot = observer(function WorkspaceDirectoryRoot(p
       </Loader>
     );
 
-  const { enabled, status, last_run_at, last_success_at, skipped } = directory;
+  const { enabled, status, last_run_at, last_success_at, last_run, skipped } = directory;
   const isRunning = status === "running";
   const mappings = draft ?? directory.mappings;
   const roles: TDirectoryRole[] = [
@@ -216,7 +218,20 @@ export const WorkspaceDirectoryRoot = observer(function WorkspaceDirectoryRoot(p
               label={enabled ? t("project_settings.gitlab.on") : t("project_settings.gitlab.off")}
             />
           }
-          description={getStatusText()}
+          description={
+            <>
+              {getStatusText()}
+              {/* what went wrong is said below, and in the history */}
+              {last_run?.status === "done" && (
+                <span className="block">
+                  {t(`${KEY}.runs.last`, {
+                    time: formatDateTime(last_run.started_at),
+                    summary: getRunSummary(last_run.counts, t),
+                  })}
+                </span>
+              )}
+            </>
+          }
           control={
             enabled ? (
               <div className="flex flex-wrap items-center gap-2">
@@ -289,6 +304,7 @@ export const WorkspaceDirectoryRoot = observer(function WorkspaceDirectoryRoot(p
           )}
         </div>
       </section>
+      <DirectoryRunsSection workspaceSlug={workspaceSlug} lastRunId={last_run?.id} />
     </>
   );
 });

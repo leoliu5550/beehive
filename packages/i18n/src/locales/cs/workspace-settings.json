@@ -284,7 +284,63 @@
           "no_access": "Kdo je v tomto projektu, určují skupiny AD. Požádejte oddělení IT, aby vás do některé z nich přidalo.",
           "created_without_groups": "Projekt byl vytvořen, ale skupiny ještě nejsou nastaveny. Vyberte skupiny znovu."
         },
-        "groups_decide_projects": "U projektů se skupinami AD určují skupiny, kdo v nich je."
+        "groups_decide_projects": "U projektů se skupinami AD určují skupiny, kdo v nich je.",
+        "people": {
+          "show": "Zobrazit osoby",
+          "group_title": "Osoby ve skupině {group}",
+          "role_title": "Osoby s rolí {role}",
+          "group_description": "Právě načteno z AD, včetně osob z vnořených skupin.",
+          "group_empty": "V této skupině nikdo není.",
+          "role_empty": "Tuto roli nikdo nemá.",
+          "load_error": "Osoby se nepodařilo načíst.",
+          "no_account": "Zatím bez účtu",
+          "disabled": "Účet zakázaný v AD",
+          "unlisted": "{count, plural, one {V seznamu chybí ještě # osoba.} few {V seznamu chybí ještě # osoby.} many {V seznamu chybí ještě # osoby.} other {V seznamu chybí ještě # osob.}}",
+          "with_disabled": "{people}, navíc s účtem zakázaným v AD: {disabled}",
+          "including_disabled": "{people}, včetně účtů zakázaných v AD"
+        },
+        "access": {
+          "action": "Projekty a skupiny",
+          "title": "Projekty a skupiny: {name}",
+          "description": "Kam má tato osoba přístup, s jakou rolí a díky kterým skupinám AD.",
+          "by_hand": "Přidáno ručně",
+          "no_projects": "V žádném projektu.",
+          "load_error": "Projekty a skupiny se nepodařilo načíst."
+        },
+        "runs": {
+          "title": "Historie synchronizací",
+          "description": "Co která synchronizace změnila. Plánované synchronizace beze změn se neuvádějí.",
+          "dialog_title": "Co synchronizace změnila",
+          "last": "Poslední zaznamenaná synchronizace ({time}): {summary}",
+          "empty": "Zatím není zaznamenaná žádná synchronizace.",
+          "load_error": "Historii synchronizací se nepodařilo načíst.",
+          "show": "Zobrazit změny",
+          "nothing": "Beze změn",
+          "failed": "Nezdařilo se",
+          "counts": {
+            "joined": "{count, plural, one {# osoba přibyla} few {# osoby přibyly} many {# osoby přibylo} other {# osob přibylo}}",
+            "left": "{count, plural, one {# osoba odešla} few {# osoby odešly} many {# osoby odešlo} other {# osob odešlo}}",
+            "role_changed": "{count, plural, one {# osoba změnila roli} few {# osoby změnily roli} many {# osoby změnilo roli} other {# osob změnilo roli}}",
+            "renamed": "{count, plural, one {# osoba změnila jméno} few {# osoby změnily jméno} many {# osoby změnilo jméno} other {# osob změnilo jméno}}"
+          },
+          "triggers": {
+            "schedule": "Plánovaná",
+            "manual": "Spuštěná ručně",
+            "settings": "Po uložení nastavení",
+            "sign_in": "Při přihlášení"
+          },
+          "joined_workspace": "{person}: nově v pracovním prostoru s rolí {to}",
+          "joined_project": "{person}: nově v projektu {project} s rolí {to}",
+          "left_workspace": "{person}: už není v pracovním prostoru",
+          "left_project": "{person}: už není v projektu {project}",
+          "role_changed_workspace": "{person}: role v pracovním prostoru změněna z {from} na {to}",
+          "role_changed_project": "{person}: role v projektu {project} změněna z {from} na {to}",
+          "renamed": "{from} se nyní jmenuje {to}",
+          "unknown_role": "Neznámá role",
+          "with_groups": "{sentence} ({count, plural, one {skupina} few {skupiny} many {skupiny} other {skupiny}} {groups})",
+          "unlisted": "{count, plural, one {V seznamu chybí ještě # změna.} few {V seznamu chybí ještě # změny.} many {V seznamu chybí ještě # změny.} other {V seznamu chybí ještě # změn.}}",
+          "turned_off": "Skupiny AD byly během synchronizace vypnuty, proto se zastavila."
+        }
       }
     },
     "changes": {

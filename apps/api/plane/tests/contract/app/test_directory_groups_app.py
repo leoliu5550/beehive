@@ -1026,12 +1026,13 @@ class TestApi:
             "last_success_at": None,
             "error": None,
             "skipped": [],
+            "last_run": None,
             "mappings": [],
         }
         with django_capture_on_commit_callbacks(execute=True):
             answer = put(firm).data
         assert (answer["enabled"], answer["status"]) == (True, "running")
-        firm.queued.assert_called_once_with(str(firm.workspace.id))
+        firm.queued.assert_called_once_with(str(firm.workspace.id), "settings")
         assert [one["role"]["kind"] for one in answer["mappings"]] == ["admin", "custom", "member", "guest"]
         assert answer["mappings"][0]["groups"] == [
             {

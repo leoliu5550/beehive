@@ -26,6 +26,7 @@ from plane.app.permissions import (
     allow_permission,
     can_map_directory_groups,
     can_read_directory_groups,
+    is_platform_admin,
 )
 from plane.app.views.base import BaseAPIView
 from plane.authentication.provider.credentials.directory import Directory, DirectoryError
@@ -34,6 +35,7 @@ from plane.bgtasks.directory_sync_task import queue_directory_sync
 from plane.db.models import (
     DirectoryGroup,
     DirectoryGroupRole,
+    DirectoryRun,
     DirectorySync,
     Project,
     ProjectMember,
@@ -46,19 +48,22 @@ from plane.utils.directory_sync import (
     find_groups,
     has_admin,
     is_enabled,
+    is_failure,
     make_plan,
+    people_of,
     preview,
     read,
     role_of,
     rows_of,
 )
-from plane.utils.workspace_roles import lock_memberships, record_change
+from plane.utils.workspace_roles import denied, lock_memberships, record_change
 
 Kind = DirectoryGroupRole.Kind
 COMPANY_KINDS = (Kind.ADMIN, Kind.CUSTOM, Kind.MEMBER, Kind.GUEST)
 PROJECT_KINDS = (Kind.LEAD, Kind.ENGINEER, Kind.MEMBER, Kind.GUEST)
 # A sync whose worker was stopped is not running for ever
 RUNNING_AT_MOST = timedelta(minutes=30)
+RUNS_PER_PAGE = 20
 
 
 # ---- What is sent
@@ -211,7 +216,7 @@ def save_project_groups(workspace, project, rows, groups, actor):
         "directory_project_changed",
         {"project": {"id": str(project.id), "name": project.name}, **changes},
     )
-    queue_directory_sync(workspace.id)
+    queue_directory_sync(workspace.id, DirectoryRun.Trigger.SETTINGS)
 
 
 def refuse_if_off(workspace):
@@ -243,12 +248,25 @@ def _mappings(role, **lookup):
     ]
 
 
+def _run(run):
+    """Without its changes"""
+    return {
+        "id": str(run.id),
+        "started_at": run.started_at,
+        "finished_at": run.created_at,
+        "trigger": run.trigger,
+        "status": "failed" if is_failure(run.error) else "done",
+        "error": run.error,
+        "counts": run.counts,
+    }
+
+
 class WorkspaceDirectoryEndpoint(BaseAPIView):
     @staticmethod
     def _answer(slug):
         sync = DirectorySync.objects.filter(workspace__slug=slug).first() or DirectorySync()
-        # With a missing group the rest was done
-        state = "failed" if sync.error and sync.error["code"] != "GROUP_NOT_FOUND" else "idle"
+        last_run = DirectoryRun.objects.filter(workspace__slug=slug).defer("changes").order_by("-created_at").first()
+        state = "failed" if is_failure(sync.error) else "idle"
         if sync.enabled and sync.running_since and sync.running_since > timezone.now() - RUNNING_AT_MOST:
             state = "running"
         return Response(
@@ -260,6 +278,7 @@ class WorkspaceDirectoryEndpoint(BaseAPIView):
                 "last_success_at": sync.last_success_at,
                 "error": sync.error,
                 "skipped": sync.skipped,
+                "last_run": last_run and _run(last_run),
                 "mappings": _mappings(role_of, workspace__slug=slug, project__isnull=True),
             },
             status=status.HTTP_200_OK,
@@ -326,7 +345,7 @@ class WorkspaceDirectoryEndpoint(BaseAPIView):
                     {"enabled": {"from": was_enabled, "to": enabled}, **changes},
                 )
             if enabled:
-                queue_directory_sync(workspace.id)
+                queue_directory_sync(workspace.id, DirectoryRun.Trigger.SETTINGS)
         return self._answer(slug)
 
 
@@ -335,8 +354,23 @@ class WorkspaceDirectorySyncEndpoint(BaseAPIView):
     def post(self, request, slug):
         workspace = Workspace.objects.get(slug=slug)
         refuse_if_off(workspace)
-        queue_directory_sync(workspace.id)
+        queue_directory_sync(workspace.id, DirectoryRun.Trigger.MANUAL)
         return Response(status=status.HTTP_202_ACCEPTED)
+
+
+class WorkspaceDirectoryRunsEndpoint(BaseAPIView):
+    """What the last syncs changed"""
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def get(self, request, slug):
+        return self.paginate(
+            request=request,
+            queryset=DirectoryRun.objects.filter(workspace__slug=slug),
+            order_by="-created_at",
+            on_results=lambda runs: [{**_run(run), "changes": run.changes} for run in runs],
+            default_per_page=RUNS_PER_PAGE,
+            max_per_page=RUNS_PER_PAGE,
+        )
 
 
 class WorkspaceDirectoryPreviewEndpoint(BaseAPIView):
@@ -362,6 +396,36 @@ class WorkspaceDirectoryGroupsEndpoint(BaseAPIView):
             [{"id": str(group.guid), "name": group.name, "dn": group.dn} for group in groups],
             status=status.HTTP_200_OK,
         )
+
+
+class WorkspaceDirectoryGroupPeopleEndpoint(BaseAPIView):
+    @staticmethod
+    def _is_of_project(user, slug, project_id, group_id):
+        """Whether the user may read the groups of the project, and this is one of them"""
+        try:
+            project_id = uuid.UUID(project_id)
+        except ValueError:
+            return False
+        return (
+            can_read_directory_groups(user, slug, project_id)
+            and DirectoryGroupRole.objects.filter(
+                workspace__slug=slug,
+                project_id=project_id,
+                project__deleted_at__isnull=True,
+                group__object_guid=group_id,
+            ).exists()
+        )
+
+    def get(self, request, slug, group_id):
+        # The same answer whether the group exists or not, before Active Directory is asked
+        if not is_platform_admin(request.user, slug) and not self._is_of_project(
+            request.user, slug, request.query_params.get("project_id", ""), group_id
+        ):
+            raise denied()
+        try:
+            return Response(people_of(Workspace.objects.get(slug=slug).id, group_id), status=status.HTTP_200_OK)
+        except DirectoryError as e:
+            raise refused_by(e)
 
 
 class ProjectDirectoryEndpoint(BaseAPIView):

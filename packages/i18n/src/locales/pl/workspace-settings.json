@@ -284,7 +284,63 @@
           "no_access": "O składzie tego projektu decydują grupy AD. Poproś dział IT o dodanie Cię do jednej z nich.",
           "created_without_groups": "Projekt został utworzony, ale grupy nie są jeszcze ustawione. Należy ponownie wybrać grupy."
         },
-        "groups_decide_projects": "W projektach z grupami AD to grupy decydują, kto w nich uczestniczy."
+        "groups_decide_projects": "W projektach z grupami AD to grupy decydują, kto w nich uczestniczy.",
+        "people": {
+          "show": "Pokaż osoby",
+          "group_title": "Osoby w grupie {group}",
+          "role_title": "Osoby z rolą {role}",
+          "group_description": "Odczytano przed chwilą z AD, razem z osobami z grup zagnieżdżonych.",
+          "group_empty": "W tej grupie nikogo nie ma.",
+          "role_empty": "Nikt nie ma tej roli.",
+          "load_error": "Nie udało się wczytać osób.",
+          "no_account": "Jeszcze bez konta",
+          "disabled": "Konto wyłączone w AD",
+          "unlisted": "{count, plural, one {Jeszcze # osoby nie ma na liście.} few {Jeszcze # osób nie ma na liście.} many {Jeszcze # osób nie ma na liście.} other {Jeszcze # osoby nie ma na liście.}}",
+          "with_disabled": "{people}, a także z kontem wyłączonym w AD: {disabled}",
+          "including_disabled": "{people}, łącznie z kontami wyłączonymi w AD"
+        },
+        "access": {
+          "action": "Projekty i grupy",
+          "title": "Projekty i grupy: {name}",
+          "description": "Do czego ta osoba ma dostęp, z jaką rolą i dzięki którym grupom AD.",
+          "by_hand": "Dodano ręcznie",
+          "no_projects": "W żadnym projekcie.",
+          "load_error": "Nie udało się wczytać projektów i grup."
+        },
+        "runs": {
+          "title": "Historia synchronizacji",
+          "description": "Co zmieniła każda synchronizacja. Zaplanowanych synchronizacji bez zmian nie ma na liście.",
+          "dialog_title": "Co zmieniła synchronizacja",
+          "last": "Ostatnia zapisana synchronizacja ({time}): {summary}",
+          "empty": "Nie zapisano jeszcze żadnej synchronizacji.",
+          "load_error": "Nie udało się wczytać historii synchronizacji.",
+          "show": "Pokaż zmiany",
+          "nothing": "Bez zmian",
+          "failed": "Niepowodzenie",
+          "counts": {
+            "joined": "{count, plural, one {# osoba dołączyła} few {# osoby dołączyły} many {# osób dołączyło} other {# osoby dołączyło}}",
+            "left": "{count, plural, one {# osoba odeszła} few {# osoby odeszły} many {# osób odeszło} other {# osoby odeszło}}",
+            "role_changed": "{count, plural, one {# osoba zmieniła rolę} few {# osoby zmieniły rolę} many {# osób zmieniło rolę} other {# osoby zmieniło rolę}}",
+            "renamed": "{count, plural, one {# osoba zmieniła nazwę} few {# osoby zmieniły nazwę} many {# osób zmieniło nazwę} other {# osoby zmieniło nazwę}}"
+          },
+          "triggers": {
+            "schedule": "Zaplanowana",
+            "manual": "Uruchomiona ręcznie",
+            "settings": "Po zapisaniu ustawień",
+            "sign_in": "Przy logowaniu"
+          },
+          "joined_workspace": "{person}: dostęp do przestrzeni roboczej z rolą {to}",
+          "joined_project": "{person}: dołączenie do projektu {project} z rolą {to}",
+          "left_workspace": "{person}: odejście z przestrzeni roboczej",
+          "left_project": "{person}: odejście z projektu {project}",
+          "role_changed_workspace": "{person}: rola w przestrzeni roboczej zmieniona z {from} na {to}",
+          "role_changed_project": "{person}: rola w projekcie {project} zmieniona z {from} na {to}",
+          "renamed": "{from} nazywa się teraz {to}",
+          "unknown_role": "Nieznana rola",
+          "with_groups": "{sentence} ({count, plural, one {grupa} few {grupy} many {grupy} other {grupy}} {groups})",
+          "unlisted": "{count, plural, one {Jeszcze # zmiany nie ma na liście.} few {Jeszcze # zmian nie ma na liście.} many {Jeszcze # zmian nie ma na liście.} other {Jeszcze # zmiany nie ma na liście.}}",
+          "turned_off": "Grupy AD wyłączono podczas synchronizacji, dlatego została przerwana."
+        }
       }
     },
     "changes": {

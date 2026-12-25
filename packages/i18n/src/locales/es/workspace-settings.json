@@ -284,7 +284,63 @@
           "no_access": "Los grupos de AD deciden quién está en este proyecto. Pida a su departamento de informática que le añada a uno de ellos.",
           "created_without_groups": "El proyecto se ha creado, pero sus grupos aún no están definidos. Vuelva a elegir los grupos."
         },
-        "groups_decide_projects": "En los proyectos con grupos de AD, los grupos deciden quién participa."
+        "groups_decide_projects": "En los proyectos con grupos de AD, los grupos deciden quién participa.",
+        "people": {
+          "show": "Mostrar personas",
+          "group_title": "Personas de {group}",
+          "role_title": "Personas con el rol {role}",
+          "group_description": "Leído ahora mismo de AD, con las personas de los grupos anidados.",
+          "group_empty": "No hay nadie en este grupo.",
+          "role_empty": "Nadie tiene este rol.",
+          "load_error": "No se pudieron cargar las personas.",
+          "no_account": "Todavía sin cuenta",
+          "disabled": "Cuenta desactivada en AD",
+          "unlisted": "{count, plural, one {Hay # persona más que no aparece en la lista.} other {Hay # personas más que no aparecen en la lista.}}",
+          "with_disabled": "{people}, y {disabled} con la cuenta desactivada en AD",
+          "including_disabled": "{people}, incluidas las cuentas desactivadas en AD"
+        },
+        "access": {
+          "action": "Proyectos y grupos",
+          "title": "Proyectos y grupos de {name}",
+          "description": "Dónde tiene acceso esta persona, con qué rol y por qué grupos de AD.",
+          "by_hand": "Se añadió a mano",
+          "no_projects": "No está en ningún proyecto.",
+          "load_error": "No se pudieron cargar los proyectos y grupos."
+        },
+        "runs": {
+          "title": "Historial de sincronización",
+          "description": "Qué cambió cada sincronización. Las programadas que no cambiaron nada no aparecen.",
+          "dialog_title": "Qué cambió la sincronización",
+          "last": "Última sincronización registrada ({time}): {summary}",
+          "empty": "Todavía no hay sincronizaciones registradas.",
+          "load_error": "No se pudo cargar el historial de sincronización.",
+          "show": "Mostrar cambios",
+          "nothing": "Sin cambios",
+          "failed": "Error",
+          "counts": {
+            "joined": "{count, plural, one {# persona se unió} other {# personas se unieron}}",
+            "left": "{count, plural, one {# persona salió} other {# personas salieron}}",
+            "role_changed": "{count, plural, one {# persona cambió de rol} other {# personas cambiaron de rol}}",
+            "renamed": "{count, plural, one {# persona cambió de nombre} other {# personas cambiaron de nombre}}"
+          },
+          "triggers": {
+            "schedule": "Programada",
+            "manual": "Iniciada a mano",
+            "settings": "Tras guardar la configuración",
+            "sign_in": "Al iniciar sesión alguien"
+          },
+          "joined_workspace": "{person} se unió al espacio de trabajo como {to}",
+          "joined_project": "{person} se unió al proyecto {project} como {to}",
+          "left_workspace": "{person} dejó el espacio de trabajo",
+          "left_project": "{person} dejó el proyecto {project}",
+          "role_changed_workspace": "{person}: el rol en el espacio de trabajo cambió de {from} a {to}",
+          "role_changed_project": "{person}: el rol en el proyecto {project} cambió de {from} a {to}",
+          "renamed": "{from} ahora se llama {to}",
+          "unknown_role": "Rol desconocido",
+          "with_groups": "{sentence} ({count, plural, one {grupo} other {grupos}} {groups})",
+          "unlisted": "{count, plural, one {Hay # cambio más que no aparece en la lista.} other {Hay # cambios más que no aparecen en la lista.}}",
+          "turned_off": "Los grupos de AD se desactivaron durante la sincronización, por lo que esta se detuvo."
+        }
       }
     },
     "changes": {
