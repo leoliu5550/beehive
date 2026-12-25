@@ -53,7 +53,17 @@
       "filter": "Filter menurut nama proyek",
       "empty_title": "Tidak ada proyek untuk ditampilkan",
       "empty_description": "Proyek yang Anda ikuti muncul di sini.",
-      "join": "Bergabung dengan {name}"
+      "join": "Bergabung dengan {name}",
+      "unassigned": "Belum ditugaskan",
+      "show_items": "{project}: {kind}, {count}. Tampilkan item kerja",
+      "items_total": "Total: {count}",
+      "items_first": "Hanya {shown} pertama dari {total} yang ditampilkan",
+      "not_in_project": "Anda tidak mengikuti proyek ini, jadi Anda hanya melihat judul, orang, dan tanggal jatuh tempo.",
+      "open_in_project": "Buka di proyek",
+      "open_error": "Item kerja tidak dapat dibuka",
+      "items_load_error": "Item kerja tidak dapat dimuat.",
+      "no_items": "Saat ini tidak ada item kerja seperti itu.",
+      "no_due_date": "Tanpa tanggal jatuh tempo"
     },
     "form": {
       "edit_title": "Edit jam yang direncanakan",

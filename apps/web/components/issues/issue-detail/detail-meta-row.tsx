@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import { DueDateOutline, StartDateOutline } from "@makeplane/propel/icons";
 import { DateSelect } from "@plane/blocks/property-select";
 import { useTranslation } from "@plane/i18n";
-import { getDate, getIssueDueDateClassName, renderFormattedPayloadDate } from "@plane/utils";
+import { getDate, renderFormattedPayloadDate } from "@plane/utils";
 // components
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
@@ -18,6 +18,7 @@ import { StateSelect } from "@/components/dropdowns/state/state-select";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
+import { useDueDateStatus } from "@/hooks/use-due-date-status";
 // local imports
 import type { TIssueOperations } from "./root";
 
@@ -29,9 +30,8 @@ type Props = {
   disabled: boolean;
 };
 
-function PropertyDivider() {
-  return <div data-divider aria-hidden className="h-7 shrink-0 border-l border-subtle" />;
-}
+/** As wide as its text at least: a property that does not fit moves to the next line as a whole. */
+const PROPERTY_CLASSNAME = "flex h-9 max-w-full min-w-0 flex-auto items-center border-l border-subtle px-1";
 
 /**
  * Inline bar of the primary work item properties (state, priority, assignees, start and due date),
@@ -48,16 +48,18 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
   const { data: userProfile } = useUserProfile();
   // derived values
   const issue = getIssueById(issueId);
+  const stateDetails = getStateById(issue?.state_id);
+  const dueDateStatus = useDueDateStatus(issue?.target_date, stateDetails?.group);
   if (!issue) return null;
 
-  const stateDetails = getStateById(issue.state_id);
   const minDate = getDate(issue.start_date) ?? undefined;
   const maxDate = getDate(issue.target_date) ?? undefined;
 
   return (
-    <div className="-ml-3">
-      <div className="flex w-full flex-wrap items-center gap-y-2 rounded-lg py-0.5 [&>*:not([data-divider])]:min-w-24 [&>*:not([data-divider])]:flex-1">
-        <div className="flex w-full items-center px-1">
+    // The clip hides the divider of the first property of each line
+    <div className="-ml-3 overflow-hidden">
+      <div className="-ml-px flex flex-wrap items-center gap-y-2 py-0.5">
+        <div className={PROPERTY_CLASSNAME}>
           <StateSelect
             testId="work-item-state-select"
             value={issue.state_id}
@@ -69,9 +71,7 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
           />
         </div>
 
-        <PropertyDivider />
-
-        <div className="flex w-full items-center px-1">
+        <div className={PROPERTY_CLASSNAME}>
           <PrioritySelect
             testId="work-item-priority-select"
             value={issue.priority}
@@ -83,9 +83,7 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
           />
         </div>
 
-        <PropertyDivider />
-
-        <div className="flex w-full items-center px-1">
+        <div className={PROPERTY_CLASSNAME}>
           <MemberSelect
             testId="work-item-assignee-select"
             value={issue.assignee_ids ?? []}
@@ -100,9 +98,7 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
           />
         </div>
 
-        <PropertyDivider />
-
-        <div className="flex w-full items-center px-1">
+        <div className={PROPERTY_CLASSNAME}>
           <DateSelect
             testId="work-item-start-date-select"
             placeholder={t("common.order_by.start_date")}
@@ -123,9 +119,7 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
           />
         </div>
 
-        <PropertyDivider />
-
-        <div className="flex w-full items-center px-1">
+        <div className={PROPERTY_CLASSNAME}>
           <DateSelect
             testId="work-item-due-date-select"
             placeholder={t("common.order_by.due_date")}
@@ -138,7 +132,9 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
             minDate={minDate}
             disabled={disabled}
             clearable
-            className={getIssueDueDateClassName(issue.target_date, stateDetails?.group)}
+            className={dueDateStatus.className}
+            statusText={dueDateStatus.text}
+            showStatusText
             icon={<DueDateOutline />}
             weekStartsOn={userProfile?.start_of_the_week}
             variant="select-ghost-lg"

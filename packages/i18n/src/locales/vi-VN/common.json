@@ -192,7 +192,6 @@
   "start_date": "Ngày bắt đầu",
   "end_date": "Ngày kết thúc",
   "due_date": "Ngày hết hạn",
-  "target_date": "Ngày đích",
   "estimate": "Ước tính",
   "change_parent_issue": "Thay đổi mục công việc cha",
   "remove_parent_issue": "Xóa mục công việc cha",
@@ -496,7 +495,40 @@
       "created_on_date": "Được tạo vào {date}",
       "priority": "Ưu tiên: {value}"
     },
-    "locked": "Đã khóa"
+    "locked": "Đã khóa",
+    "date_picker": {
+      "previous_month": "Tháng trước",
+      "next_month": "Tháng sau",
+      "previous_year": "Năm trước",
+      "next_year": "Năm sau",
+      "previous_years": "12 năm trước",
+      "next_years": "12 năm sau",
+      "choose_month": "Chọn tháng",
+      "choose_year": "Chọn năm",
+      "today": "Hôm nay, {date}",
+      "selected": "{date}, đã chọn"
+    },
+    "calendar": {
+      "month_layout": "Xem theo tháng",
+      "week_layout": "Xem theo tuần",
+      "week_number": "Tuần {number}",
+      "week_number_short": "T{number}",
+      "current": "Hiện tại"
+    },
+    "apply": "Áp dụng",
+    "bot_name": "{name} (bot)",
+    "reaction_added": "Đã thêm biểu cảm",
+    "reaction_removed": "Đã gỡ biểu cảm",
+    "count": "Số lượng",
+    "updated_date": "Ngày cập nhật",
+    "permission_denied": "Không có quyền",
+    "exported_by": "{name} đã xuất",
+    "progress_chart": {
+      "remaining": "Còn lại",
+      "ideal": "Tiến độ lý tưởng"
+    },
+    "suspended": "Đã tạm ngưng",
+    "days": "{count, plural, one {# ngày} other {# ngày}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Chỉ có thể tải lên một tệp mỗi lần.",
     "file_size_limit": "Kích thước tệp phải nhỏ hơn hoặc bằng {size}MB.",
     "drag_and_drop": "Kéo và thả vào bất kỳ đâu để tải lên",
-    "delete": "Xóa tệp đính kèm"
+    "delete": "Xóa tệp đính kèm",
+    "uploaded_by_on": "Được {name} tải lên ngày {date}",
+    "upload_progress": "Tiến trình tải lên",
+    "percent_done": "Hoàn tất {percent}%",
+    "invalid_file": "Loại tệp này không được hỗ trợ hoặc lớn hơn {size} MB.",
+    "drop_here": "Thả vào đây…",
+    "uploading": "Đang tải lên…",
+    "click_or_drag": "Bấm hoặc kéo tệp vào đây",
+    "delete_question": "Xóa tệp đính kèm {name}? Không thể hoàn tác thao tác này.",
+    "uploaded": "Đã tải lên tệp đính kèm",
+    "removed": "Đã gỡ tệp đính kèm",
+    "not_removed": "Không thể gỡ tệp đính kèm"
   },
   "label": {
     "select": "Chọn nhãn",
@@ -585,9 +628,10 @@
     "subscribed": "Đã đăng ký"
   },
   "description_versions": {
-    "last_edited_by": "Chỉnh sửa lần cuối bởi",
     "previously_edited_by": "Trước đây được chỉnh sửa bởi",
-    "edited_by": "Được chỉnh sửa bởi"
+    "edited_by": "Được chỉnh sửa bởi",
+    "edited_at": "Chỉnh sửa lần cuối: {time}",
+    "edited_by_at": "Chỉnh sửa lần cuối: {name}, {time}"
   },
   "customize_navigation": "Tùy chỉnh điều hướng",
   "personal": "Cá nhân",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Người xuất",
+      "on": "Ngày xuất",
+      "format": "Định dạng"
+    },
+    "status": {
+      "queued": "Đang chờ",
+      "processing": "Đang xử lý",
+      "completed": "Hoàn tất",
+      "failed": "Thất bại",
+      "expired": "Đã hết hạn"
     }
   },
   "labels_count": "{count, plural, one {# nhãn} other {# nhãn}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Xóa bộ lọc",
       "invalid": "Bộ lọc không hợp lệ",
-      "invalid_tooltip": "Điều kiện lọc này không còn hợp lệ. Thuộc tính có thể đã bị xóa hoặc quyền truy cập của bạn vào thuộc tính đó đã thay đổi."
+      "invalid_tooltip": "Điều kiện lọc này không còn hợp lệ. Thuộc tính có thể đã bị xóa hoặc quyền truy cập của bạn vào thuộc tính đó đã thay đổi.",
+      "all_applied": "Tất cả bộ lọc đã được dùng",
+      "not_supported": "Không thể dùng bộ lọc này ở đây"
     },
     "operators": {
       "is": "là",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Người đăng ký"
+    },
+    "values": {
+      "yes": "Có",
+      "no": "Không",
+      "selected": "Đã chọn {count}"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Kỹ sư hệ thống",
       "description": "Có thể thiết lập GitLab cho dự án này"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Tùy chỉnh",
+    "after": "Sau {date}",
+    "before": "Trước {date}",
+    "yesterday": "Hôm qua",
+    "last_7_days": "7 ngày qua",
+    "last_30_days": "30 ngày qua",
+    "1_week_from_now": "1 tuần nữa",
+    "2_weeks_from_now": "2 tuần nữa",
+    "1_month_from_now": "1 tháng nữa",
+    "2_months_from_now": "2 tháng nữa",
+    "1_week_ago": "1 tuần trước",
+    "2_weeks_ago": "2 tuần trước",
+    "1_month_ago": "1 tháng trước"
+  },
+  "project_cover_not_saved": "Không thể tải lên ảnh bìa. Vui lòng chọn ảnh khác hoặc thử lại."
 }

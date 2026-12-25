@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "作業項目を却下"
+        "title": "作業項目を却下",
+        "question": "作業項目 {name} を却下しますか？この操作は元に戻せません。"
       },
       "delete": {
         "title": "作業項目を削除",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "オープン",
       "closed": "クローズ"
+    },
+    "previous_item": "前の作業項目",
+    "next_item": "次の作業項目",
+    "duplicate_of": "重複元",
+    "closed_empty": {
+      "title": "終了したリクエストはまだありません",
+      "description": "承認または却下した作業項目がここに表示されます。"
     }
   }
 }

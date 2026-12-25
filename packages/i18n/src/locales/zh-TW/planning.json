@@ -53,7 +53,17 @@
       "filter": "依專案名稱篩選",
       "empty_title": "沒有可顯示的專案",
       "empty_description": "您參與的專案會顯示在這裡。",
-      "join": "加入 {name}"
+      "join": "加入 {name}",
+      "unassigned": "未指派",
+      "show_items": "{project}：{kind} {count} 項，顯示工作事項",
+      "items_total": "共 {count} 項",
+      "items_first": "只列出前 {shown} 項，共 {total} 項",
+      "not_in_project": "您不在這個專案，只能看到標題、指派對象和截止日期。",
+      "open_in_project": "在專案中開啟",
+      "open_error": "無法開啟工作事項",
+      "items_load_error": "無法載入工作事項。",
+      "no_items": "目前沒有這類工作事項。",
+      "no_due_date": "沒有截止日期"
     },
     "form": {
       "edit_title": "編輯預排工時",

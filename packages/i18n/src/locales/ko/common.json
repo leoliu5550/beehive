@@ -192,7 +192,6 @@
   "start_date": "시작 날짜",
   "end_date": "종료 날짜",
   "due_date": "마감일",
-  "target_date": "목표일",
   "estimate": "추정",
   "change_parent_issue": "상위 작업 항목 변경",
   "remove_parent_issue": "상위 작업 항목 제거",
@@ -496,7 +495,40 @@
       "created_on_date": "생성일: {date}",
       "priority": "우선순위: {value}"
     },
-    "locked": "잠김"
+    "locked": "잠김",
+    "date_picker": {
+      "previous_month": "이전 달",
+      "next_month": "다음 달",
+      "previous_year": "이전 연도",
+      "next_year": "다음 연도",
+      "previous_years": "이전 12년",
+      "next_years": "다음 12년",
+      "choose_month": "월 선택",
+      "choose_year": "연도 선택",
+      "today": "오늘, {date}",
+      "selected": "{date}, 선택됨"
+    },
+    "calendar": {
+      "month_layout": "월 보기",
+      "week_layout": "주 보기",
+      "week_number": "{number}주차",
+      "week_number_short": "{number}주",
+      "current": "현재"
+    },
+    "apply": "적용",
+    "bot_name": "{name}(봇)",
+    "reaction_added": "반응을 추가했습니다",
+    "reaction_removed": "반응을 제거했습니다",
+    "count": "개수",
+    "updated_date": "업데이트 날짜",
+    "permission_denied": "권한이 없습니다",
+    "exported_by": "{name}님이 내보냄",
+    "progress_chart": {
+      "remaining": "남음",
+      "ideal": "이상적인 진행"
+    },
+    "suspended": "정지됨",
+    "days": "{count, plural, one {#일} other {#일}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "한 번에 하나의 파일만 업로드할 수 있습니다.",
     "file_size_limit": "파일 크기는 {size}MB 이하이어야 합니다.",
     "drag_and_drop": "업로드하려면 아무 곳에나 드래그 앤 드롭하세요",
-    "delete": "첨부 파일 삭제"
+    "delete": "첨부 파일 삭제",
+    "uploaded_by_on": "{name}님이 {date}에 업로드",
+    "upload_progress": "업로드 진행률",
+    "percent_done": "{percent}% 완료",
+    "invalid_file": "사용할 수 없는 파일 형식이거나 {size}MB보다 큽니다.",
+    "drop_here": "여기에 놓으세요…",
+    "uploading": "업로드 중…",
+    "click_or_drag": "클릭하거나 파일을 여기로 끌어 놓으세요",
+    "delete_question": "첨부 파일 {name}을(를) 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+    "uploaded": "첨부 파일을 업로드했습니다",
+    "removed": "첨부 파일을 제거했습니다",
+    "not_removed": "첨부 파일을 제거하지 못했습니다"
   },
   "label": {
     "select": "레이블 선택",
@@ -585,9 +628,10 @@
     "subscribed": "구독됨"
   },
   "description_versions": {
-    "last_edited_by": "마지막 편집자",
     "previously_edited_by": "이전 편집자",
-    "edited_by": "편집자"
+    "edited_by": "편집자",
+    "edited_at": "마지막 편집: {time}",
+    "edited_by_at": "마지막 편집: {name}, {time}"
   },
   "customize_navigation": "내비게이션 사용자 지정",
   "personal": "개인",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "내보낸 사람",
+      "on": "내보낸 날짜",
+      "format": "형식"
+    },
+    "status": {
+      "queued": "대기 중",
+      "processing": "처리 중",
+      "completed": "완료됨",
+      "failed": "실패",
+      "expired": "만료됨"
     }
   },
   "labels_count": "{count, plural, one {레이블 #개} other {레이블 #개}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "필터 제거",
       "invalid": "잘못된 필터",
-      "invalid_tooltip": "이 필터 조건은 더 이상 유효하지 않습니다. 속성이 삭제되었거나 속성에 대한 액세스 권한이 변경되었을 수 있습니다."
+      "invalid_tooltip": "이 필터 조건은 더 이상 유효하지 않습니다. 속성이 삭제되었거나 속성에 대한 액세스 권한이 변경되었을 수 있습니다.",
+      "all_applied": "모든 필터가 사용 중입니다",
+      "not_supported": "여기에서는 이 필터를 사용할 수 없습니다"
     },
     "operators": {
       "is": "같음",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "구독자"
+    },
+    "values": {
+      "yes": "예",
+      "no": "아니요",
+      "selected": "{count}개 선택됨"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "시스템 엔지니어",
       "description": "이 프로젝트의 GitLab을 설정할 수 있습니다"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "사용자 지정",
+    "after": "{date} 이후",
+    "before": "{date} 이전",
+    "yesterday": "어제",
+    "last_7_days": "지난 7일",
+    "last_30_days": "지난 30일",
+    "1_week_from_now": "1주 후",
+    "2_weeks_from_now": "2주 후",
+    "1_month_from_now": "1개월 후",
+    "2_months_from_now": "2개월 후",
+    "1_week_ago": "1주 전",
+    "2_weeks_ago": "2주 전",
+    "1_month_ago": "1개월 전"
+  },
+  "project_cover_not_saved": "커버 이미지를 업로드하지 못했습니다. 다른 이미지를 선택하거나 다시 시도해 주세요."
 }

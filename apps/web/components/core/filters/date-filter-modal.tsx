@@ -6,7 +6,6 @@
 
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@makeplane/propel/components/button";
-import { Calendar } from "@makeplane/propel/components/calendar";
 import {
   Dialog,
   DialogActions,
@@ -19,6 +18,7 @@ import {
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CloseOutline } from "@makeplane/propel/icons";
+import { LocalizedCalendar } from "@plane/blocks/property-select";
 import { useTranslation } from "@plane/i18n";
 import { renderFormattedPayloadDate, renderFormattedDate, getDate } from "@plane/utils";
 import { DateFilterSelect } from "./date-filter-select";
@@ -101,7 +101,7 @@ export function DateFilterModal({ title, handleClose, isOpen, onSelect }: Props)
                       const dateValue = getDate(value);
                       const date2Value = getDate(watch("date2"));
                       return (
-                        <Calendar
+                        <LocalizedCalendar
                           selected={dateValue}
                           defaultMonth={dateValue}
                           onSelect={(date: Date | undefined) => {
@@ -123,7 +123,7 @@ export function DateFilterModal({ title, handleClose, isOpen, onSelect }: Props)
                         const dateValue = getDate(value);
                         const date1Value = getDate(watch("date1"));
                         return (
-                          <Calendar
+                          <LocalizedCalendar
                             selected={dateValue}
                             defaultMonth={dateValue}
                             onSelect={(date: Date | undefined) => {
@@ -141,23 +141,25 @@ export function DateFilterModal({ title, handleClose, isOpen, onSelect }: Props)
                 </div>
                 {watch("filterType") === "range" && (
                   <h6 className="flex items-center gap-1 text-caption-sm-regular">
-                    <span className="text-secondary">After:</span>
-                    <span>{renderFormattedDate(watch("date1"))}</span>
-                    <span className="ml-1 text-secondary">Before:</span>
-                    {!isInvalid && <span>{renderFormattedDate(watch("date2"))}</span>}
+                    <span>{t("date_filters.after", { date: renderFormattedDate(watch("date1")) ?? "" })}</span>
+                    {!isInvalid && (
+                      <span className="ml-1">
+                        {t("date_filters.before", { date: renderFormattedDate(watch("date2")) ?? "" })}
+                      </span>
+                    )}
                   </h6>
                 )}
               </div>
             </DialogBody>
           </DialogMain>
           <DialogActions>
-            <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+            <Button variant="secondary" size="md" stretch="auto" label={t("common.cancel")} onClick={handleClose} />
             <Button
               variant="primary"
               size="md"
               stretch="auto"
               type="button"
-              label="Apply"
+              label={t("common.apply")}
               onClick={() => {
                 void handleSubmit(handleFormSubmit)();
               }}

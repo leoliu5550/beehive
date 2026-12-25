@@ -192,7 +192,6 @@
   "start_date": "Datum začátku",
   "end_date": "Datum ukončení",
   "due_date": "Termín",
-  "target_date": "Cílové datum",
   "estimate": "Odhad",
   "change_parent_issue": "Změnit nadřazenou pracovní položku",
   "remove_parent_issue": "Odebrat nadřazenou pracovní položku",
@@ -496,7 +495,40 @@
       "created_on_date": "Vytvořeno dne {date}",
       "priority": "Priorita: {value}"
     },
-    "locked": "Uzamčeno"
+    "locked": "Uzamčeno",
+    "date_picker": {
+      "previous_month": "Předchozí měsíc",
+      "next_month": "Další měsíc",
+      "previous_year": "Předchozí rok",
+      "next_year": "Další rok",
+      "previous_years": "Předchozích 12 let",
+      "next_years": "Dalších 12 let",
+      "choose_month": "Vybrat měsíc",
+      "choose_year": "Vybrat rok",
+      "today": "Dnes, {date}",
+      "selected": "{date}, vybráno"
+    },
+    "calendar": {
+      "month_layout": "Zobrazení měsíce",
+      "week_layout": "Zobrazení týdne",
+      "week_number": "Týden {number}",
+      "week_number_short": "T{number}",
+      "current": "Aktuální"
+    },
+    "apply": "Použít",
+    "bot_name": "{name} (bot)",
+    "reaction_added": "Reakce přidána",
+    "reaction_removed": "Reakce odebrána",
+    "count": "Počet",
+    "updated_date": "Datum aktualizace",
+    "permission_denied": "Chybí oprávnění",
+    "exported_by": "Exportováno: {name}",
+    "progress_chart": {
+      "remaining": "Zbývá",
+      "ideal": "Ideální tempo"
+    },
+    "suspended": "Pozastaveno",
+    "days": "{count, plural, one {# den} few {# dny} many {# dne} other {# dní}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Je možné nahrát pouze jeden soubor najednou.",
     "file_size_limit": "Soubor musí být menší než {size}MB.",
     "drag_and_drop": "Přetáhněte soubor kamkoli pro nahrání",
-    "delete": "Smazat přílohu"
+    "delete": "Smazat přílohu",
+    "uploaded_by_on": "Nahráno {date}: {name}",
+    "upload_progress": "Průběh nahrávání",
+    "percent_done": "Hotovo {percent} %",
+    "invalid_file": "Tento typ souboru není povolen, nebo je větší než {size} MB.",
+    "drop_here": "Přetáhněte sem…",
+    "uploading": "Nahrávání…",
+    "click_or_drag": "Klikněte nebo sem přetáhněte soubor",
+    "delete_question": "Smazat přílohu {name}? Tuto akci nelze vrátit zpět.",
+    "uploaded": "Příloha nahrána",
+    "removed": "Příloha odebrána",
+    "not_removed": "Přílohu se nepodařilo odebrat"
   },
   "label": {
     "select": "Vybrat štítek",
@@ -585,9 +628,10 @@
     "subscribed": "Odebíráno"
   },
   "description_versions": {
-    "last_edited_by": "Naposledy upraveno uživatelem",
     "previously_edited_by": "Dříve upraveno uživatelem",
-    "edited_by": "Upraveno uživatelem"
+    "edited_by": "Upraveno uživatelem",
+    "edited_at": "Naposledy upraveno: {time}",
+    "edited_by_at": "Naposledy upraveno: {name}, {time}"
   },
   "customize_navigation": "Přizpůsobit navigaci",
   "personal": "Osobní",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Exportoval(a)",
+      "on": "Datum exportu",
+      "format": "Formát"
+    },
+    "status": {
+      "queued": "Čeká",
+      "processing": "Probíhá",
+      "completed": "Dokončeno",
+      "failed": "Selhalo",
+      "expired": "Vypršelo"
     }
   },
   "labels_count": "{count, plural, one {# štítek} few {# štítky} many {# štítku} other {# štítků}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Odebrat filtr",
       "invalid": "Neplatný filtr",
-      "invalid_tooltip": "Tato podmínka filtru již není platná. Vlastnost mohla být smazána nebo se mohl změnit váš přístup k ní."
+      "invalid_tooltip": "Tato podmínka filtru již není platná. Vlastnost mohla být smazána nebo se mohl změnit váš přístup k ní.",
+      "all_applied": "Všechny filtry jsou použity",
+      "not_supported": "Tento filtr zde nelze použít"
     },
     "operators": {
       "is": "je",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Odběratel"
+    },
+    "values": {
+      "yes": "Ano",
+      "no": "Ne",
+      "selected": "Vybráno: {count}"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Systémový inženýr",
       "description": "Může nastavit GitLab pro tento projekt"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Vlastní",
+    "after": "Po {date}",
+    "before": "Před {date}",
+    "yesterday": "Včera",
+    "last_7_days": "Posledních 7 dní",
+    "last_30_days": "Posledních 30 dní",
+    "1_week_from_now": "Za 1 týden",
+    "2_weeks_from_now": "Za 2 týdny",
+    "1_month_from_now": "Za 1 měsíc",
+    "2_months_from_now": "Za 2 měsíce",
+    "1_week_ago": "Před 1 týdnem",
+    "2_weeks_ago": "Před 2 týdny",
+    "1_month_ago": "Před 1 měsícem"
+  },
+  "project_cover_not_saved": "Titulní obrázek se nepodařilo nahrát. Vyberte jiný nebo to zkuste znovu."
 }

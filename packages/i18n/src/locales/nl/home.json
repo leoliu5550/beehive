@@ -22,10 +22,6 @@
         "title": "Maak Beehive van jou.",
         "description": "Kies je afbeelding, kleuren en meer.",
         "cta": "Nu personaliseren"
-      },
-      "widgets": {
-        "title": "Het is stil zonder widgets, zet ze aan",
-        "description": "Het lijkt erop dat al je widgets uitstaan. Zet ze nu\naan om je ervaring te verbeteren!"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "Er is een fout opgetreden bij het opnieuw ordenen van de widget."
     },
     "manage_widgets": "Widgets beheren",
-    "title": "Home"
+    "title": "Home",
+    "my_work": {
+      "title": "Mijn werk",
+      "this_week": "Later deze week",
+      "empty": "Niets is te laat en er wordt deze week niets verwacht.",
+      "show_all": "Alle werkitems die aan mij zijn toegewezen",
+      "show_more": "Nog {count} tonen",
+      "load_error": "Uw werkitems konden niet worden geladen."
+    },
+    "my_projects": {
+      "title": "Projecten die ik leid"
+    },
+    "company": {
+      "title": "Het bedrijf in het kort",
+      "most_overdue": "Projecten met de meeste werkitems die te laat zijn",
+      "none_overdue": "Geen enkel project heeft werkitems die te laat zijn."
+    }
   }
 }

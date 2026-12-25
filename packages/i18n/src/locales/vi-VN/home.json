@@ -22,10 +22,6 @@
         "title": "Cá nhân hóa Beehive cho bạn",
         "description": "Chọn ảnh đại diện, màu sắc và nhiều hơn nữa.",
         "cta": "Cá nhân hóa ngay"
-      },
-      "widgets": {
-        "title": "Không có tiện ích nào trông có vẻ yên tĩnh, hãy bật chúng lên",
-        "description": "Có vẻ như tất cả tiện ích của bạn đều đã bị tắt. Bật chúng ngay\nđể nâng cao trải nghiệm của bạn!"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "Đã xảy ra lỗi khi sắp xếp lại tiện ích."
     },
     "manage_widgets": "Quản lý tiện ích",
-    "title": "Trang chủ"
+    "title": "Trang chủ",
+    "my_work": {
+      "title": "Công việc của tôi",
+      "this_week": "Những ngày còn lại trong tuần",
+      "empty": "Không có việc nào quá hạn và không có việc nào đến hạn tuần này.",
+      "show_all": "Tất cả mục công việc được giao cho tôi",
+      "show_more": "Hiển thị thêm {count}",
+      "load_error": "Không thể tải các mục công việc của bạn."
+    },
+    "my_projects": {
+      "title": "Dự án tôi phụ trách"
+    },
+    "company": {
+      "title": "Tổng quan công ty",
+      "most_overdue": "Dự án có nhiều mục công việc quá hạn nhất",
+      "none_overdue": "Không có dự án nào có mục công việc quá hạn."
+    }
   }
 }

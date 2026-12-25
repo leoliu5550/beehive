@@ -6,6 +6,7 @@
 
 import React, { useRef } from "react";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 // plane constants
 import { SPREADSHEET_SELECT_GROUP, SPREADSHEET_PROPERTY_LIST } from "@plane/constants";
 // types
@@ -13,6 +14,7 @@ import type { TIssue, IIssueDisplayFilterOptions, IIssueDisplayProperties } from
 import { EIssueLayoutTypes } from "@plane/types";
 // components
 import { MultipleSelectGroup } from "@/components/core/multiple-select";
+import { BulkOperationsBar } from "@/components/issues/bulk-operations/bar";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
@@ -58,13 +60,17 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
     isWorkspaceLevel = false,
     isEpic = false,
   } = props;
+  // router
+  const { projectId } = useParams();
   // refs
   const containerRef = useRef<HTMLTableElement | null>(null);
   const portalRef = useRef<HTMLDivElement | null>(null);
   // store hooks
   const { currentProjectDetails } = useProject();
   // plane web hooks
-  const isBulkOperationsEnabled = useBulkOperationStatus();
+  const isBulkOperationsEnabled = useBulkOperationStatus(EIssueLayoutTypes.SPREADSHEET);
+
+  const canSelect = isBulkOperationsEnabled && !isEpic && canEditProperties(projectId?.toString());
 
   const isEstimateEnabled: boolean = currentProjectDetails?.estimate !== null;
 
@@ -85,7 +91,7 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
         entities={{
           [SPREADSHEET_SELECT_GROUP]: issueIds,
         }}
-        disabled={!isBulkOperationsEnabled || isEpic}
+        disabled={!canSelect}
       >
         {(helpers) => (
           <>
@@ -121,6 +127,7 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
                 )}
               </div>
             </div>
+            {canSelect && <BulkOperationsBar />}
           </>
         )}
       </MultipleSelectGroup>

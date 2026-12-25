@@ -14,26 +14,34 @@
       "press_enter": "Nhấn 'Enter' để thêm mục công việc khác",
       "label": "Thêm mục công việc",
       "cycle": {
-        "failed": "Không thể thêm mục công việc vào chu kỳ. Vui lòng thử lại."
+        "failed": "Không thể thêm mục công việc vào chu kỳ. Vui lòng thử lại.",
+        "success": "Đã thêm mục công việc vào chu kỳ"
       },
       "assignee": "Thêm người phụ trách",
       "parent": "Thêm mục công việc cha",
       "sub_issue": "Thêm mục công việc con",
       "relation": "Thêm mối quan hệ",
       "link": "Thêm liên kết",
-      "existing": "Thêm mục công việc hiện có"
+      "existing": "Thêm mục công việc hiện có",
+      "module": {
+        "success": "Đã thêm mục công việc vào mô-đun",
+        "failed": "Không thể thêm mục công việc vào mô-đun. Vui lòng thử lại."
+      },
+      "due_date": "Thêm ngày hết hạn"
     },
     "remove": {
       "label": "Xóa mục công việc",
       "cycle": {
         "loading": "Đang xóa mục công việc khỏi chu kỳ",
         "success": "Đã xóa mục công việc khỏi chu kỳ thành công.",
-        "failed": "Không thể xóa mục công việc khỏi chu kỳ. Vui lòng thử lại."
+        "failed": "Không thể xóa mục công việc khỏi chu kỳ. Vui lòng thử lại.",
+        "label": "Đưa ra khỏi chu kỳ"
       },
       "module": {
         "loading": "Đang xóa mục công việc khỏi mô-đun",
         "success": "Đã xóa mục công việc khỏi mô-đun thành công.",
-        "failed": "Không thể xóa mục công việc khỏi mô-đun. Vui lòng thử lại."
+        "failed": "Không thể xóa mục công việc khỏi mô-đun. Vui lòng thử lại.",
+        "label": "Đưa ra khỏi mô-đun"
       },
       "parent": {
         "label": "Xóa mục công việc cha"
@@ -62,7 +70,8 @@
       "extra": {
         "show_sub_issues": "Hiển thị mục công việc con",
         "show_empty_groups": "Hiển thị nhóm trống"
-      }
+      },
+      "sub_group_by": "Nhóm phụ theo"
     },
     "layouts": {
       "ordered_by_label": "Bố cục này được sắp xếp theo",
@@ -152,7 +161,8 @@
       "relates_to": "Liên quan đến",
       "duplicate": "Mục trùng lặp",
       "blocked_by": "Bị chặn bởi",
-      "blocking": "Đang chặn"
+      "blocking": "Đang chặn",
+      "add_related": "Thêm mục công việc liên quan"
     },
     "copy_link": "Sao chép liên kết mục công việc",
     "delete": {
@@ -181,7 +191,10 @@
       "empty": "Chưa chọn mục công việc",
       "add_selected": "Thêm mục công việc đã chọn",
       "select_all": "Chọn tất cả",
-      "deselect_all": "Bỏ chọn tất cả"
+      "deselect_all": "Bỏ chọn tất cả",
+      "item": "Chọn {name}",
+      "group": "Chọn tất cả trong {name}",
+      "other_project": "Chỉ có thể chọn các mục công việc của dự án này."
     },
     "open_in_full_screen": "Mở mục công việc trong chế độ toàn màn hình",
     "vote": {
@@ -216,7 +229,6 @@
     },
     "activity": {
       "set_state": "đã đặt trạng thái thành {state}.",
-      "set_state_for": "đã đặt trạng thái của {item} thành {state}.",
       "gitlab_sync_on": "đã bật đồng bộ GitLab.",
       "gitlab_sync_off": "đã tắt đồng bộ GitLab.",
       "gitlab_sync_on_for": "đã bật đồng bộ GitLab cho {item}.",
@@ -239,8 +251,117 @@
           "removed": "đã đánh dấu {issue} và {other} không còn trùng lặp."
         },
         "this_item": "mục công việc này"
+      },
+      "text": {
+        "created": "đã tạo mục công việc này.",
+        "created_via": "đã tạo mục công việc này qua {value}.",
+        "assigned_to_you": "đã tạo mục công việc này và giao cho bạn.",
+        "deleted": "đã xóa mục công việc này.",
+        "updated": "đã cập nhật mục công việc này.",
+        "converted_to_epic": "đã chuyển mục công việc này thành sử thi.",
+        "converted_to_work_item": "đã chuyển sử thi này thành mục công việc.",
+        "assignee_set": "đã giao cho {value}.",
+        "assignee_removed": "đã bỏ {value} khỏi danh sách người phụ trách.",
+        "label_set": "đã thêm nhãn {value}.",
+        "label_removed": "đã gỡ nhãn {value}.",
+        "parent_set": "đã đặt mục cha thành {value}.",
+        "parent_removed": "đã gỡ mục cha {value}.",
+        "start_date_set": "đã đặt ngày bắt đầu là {value}.",
+        "start_date_removed": "đã xóa ngày bắt đầu.",
+        "due_date_set": "đã đặt ngày hết hạn là {value}.",
+        "due_date_removed": "đã xóa ngày hết hạn.",
+        "estimate_set": "đã đặt ước tính là {value}.",
+        "estimate_removed": "đã xóa ước tính.",
+        "cycle_added": "đã thêm mục công việc này vào chu kỳ {value}.",
+        "cycle_changed": "đã chuyển mục công việc này sang chu kỳ {value}.",
+        "cycle_removed": "đã đưa mục công việc này ra khỏi chu kỳ {value}.",
+        "module_added": "đã thêm mục công việc này vào mô-đun {value}.",
+        "module_changed": "đã chuyển mục công việc này sang mô-đun {value}.",
+        "module_removed": "đã đưa mục công việc này ra khỏi mô-đun {value}.",
+        "name": "đã đổi tiêu đề thành {value}.",
+        "priority": "đã đặt mức ưu tiên là {value}.",
+        "description": "đã cập nhật mô tả.",
+        "commented": "đã bình luận.",
+        "attachment_added": "đã tải lên tệp đính kèm.",
+        "attachment_removed": "đã gỡ tệp đính kèm.",
+        "archived": "đã lưu trữ mục công việc này.",
+        "restored": "đã khôi phục mục công việc này.",
+        "intake_declined": "đã từ chối mục công việc này trong Intake.",
+        "intake_snoozed": "đã tạm hoãn mục công việc này.",
+        "intake_accepted": "đã chấp nhận mục công việc này từ Intake.",
+        "intake_duplicate": "đã từ chối mục công việc này trong Intake vì trùng lặp.",
+        "intake_updated": "đã cập nhật trạng thái Intake của mục công việc này.",
+        "link_added": "đã thêm liên kết {value}.",
+        "link_changed": "đã cập nhật liên kết {value}.",
+        "link_removed": "đã gỡ liên kết {value}."
+      },
+      "deleted_item": "một mục công việc đã xóa",
+      "commented_ago": "Đã bình luận {time}"
+    },
+    "due_date_status": {
+      "overdue": "{count, plural, one {Quá hạn # ngày} other {Quá hạn # ngày}}",
+      "today": "Đến hạn hôm nay"
+    },
+    "bulk": {
+      "title": "Thay đổi các mục công việc đã chọn",
+      "selected": "Đã chọn {count}",
+      "clear_property": "Xóa trống thuộc tính",
+      "no_start_date": "Không có ngày bắt đầu",
+      "no_due_date": "Không có ngày hết hạn",
+      "limit": "Bạn có thể thay đổi tối đa {max} mục công việc mỗi lần.",
+      "updated": "Số mục công việc đã thay đổi: {count}",
+      "archived": "Số mục công việc đã lưu trữ: {count}",
+      "deleted": "Số mục công việc đã xóa: {count}",
+      "delete_title": "Xóa các mục công việc đã chọn ({count})?",
+      "delete_text": "Mục công việc con, bình luận và tệp đính kèm của chúng cũng sẽ bị xóa. Không thể hoàn tác thao tác này.",
+      "archive_title": "Lưu trữ các mục công việc đã chọn ({count})?",
+      "archive_text": "Bạn có thể khôi phục chúng sau từ kho lưu trữ của dự án.",
+      "problem": {
+        "title": "Không có gì được thay đổi",
+        "not_archivable": "Chỉ có thể lưu trữ các mục công việc đã hoàn thành hoặc đã hủy. Những mục này thì chưa:",
+        "start_after_due_date": "Ngày bắt đầu sẽ muộn hơn ngày hết hạn của các mục công việc này:",
+        "issues_not_found": "Một số mục công việc không còn trong dự án này, hoặc đã được lưu trữ hay bị xóa. Hãy tải lại trang và chọn lại.",
+        "invalid_assignees": "Không phải ai bạn chọn cũng có thể được giao việc trong dự án này.",
+        "invalid_state": "Trạng thái đã chọn không còn trong dự án này.",
+        "invalid_labels": "Một trong các nhãn đã chọn không còn trong dự án này.",
+        "unknown": "Đã xảy ra lỗi. Vui lòng thử lại.",
+        "more": "và {count} mục khác"
       }
-    }
+    },
+    "move": {
+      "not_possible": "Không thể di chuyển mục công việc",
+      "not_allowed": "Bạn không có quyền di chuyển mục công việc này.",
+      "grouping": "Không thể kéo mục công việc với cách nhóm hiện tại.",
+      "manual_only": "Chỉ có thể kéo mục công việc khi sắp xếp thủ công.",
+      "drop_to_delete": "Thả vào đây để xóa mục công việc",
+      "completed_cycle": "Không thể chuyển mục công việc vào chu kỳ đã hoàn thành."
+    },
+    "view_empty": {
+      "title": "Các mục công việc của chế độ xem này sẽ hiện ở đây",
+      "description": "Hiện chưa có mục công việc nào khớp với chế độ xem này."
+    },
+    "view_missing": {
+      "title": "Chế độ xem không tồn tại",
+      "description": "Chế độ xem này không tồn tại hoặc bạn không có quyền xem."
+    },
+    "dates": {
+      "due_before_start": "Ngày hết hạn không được trước ngày bắt đầu.",
+      "from": "Từ {date}",
+      "until": "Đến {date}"
+    },
+    "sub_item_count": "{count, plural, one {# mục công việc con} other {# mục công việc con}}",
+    "project_count": "Số mục công việc trong dự án này: {count}",
+    "click_to_copy": "Bấm để sao chép",
+    "saved": "Đã lưu",
+    "editor_busy": "Nội dung vẫn đang được xử lý. Vui lòng chờ một chút.",
+    "draft_question": {
+      "title": "Lưu bản nháp này?",
+      "description": "Bạn có thể lưu mục công việc này vào Bản nháp và quay lại sau."
+    },
+    "link_added_by": "Được {name} thêm {time}",
+    "no_siblings": "Không có mục công việc cùng cấp",
+    "search_results": "Kết quả tìm kiếm cho “{query}”:",
+    "search_whole_workspace": "Tìm trong tất cả dự án"
   },
   "sub_work_item": {
     "update": {

@@ -15,12 +15,22 @@ import type {
   TWorkItemFilterConditionKey,
   TWorkItemFilterExpression,
   TWorkItemFilterExpressionData,
+  TWorkItemFilterFlag,
   TWorkItemFilterProperty,
 } from "@plane/types";
-import { LOGICAL_OPERATOR, MULTI_VALUE_OPERATORS, WORK_ITEM_FILTER_PROPERTY_KEYS } from "@plane/types";
+import {
+  EQUALITY_OPERATOR,
+  LOGICAL_OPERATOR,
+  MULTI_VALUE_OPERATORS,
+  WORK_ITEM_FILTER_FLAG_KEYS,
+  WORK_ITEM_FILTER_PROPERTY_KEYS,
+} from "@plane/types";
 import { createConditionNode, createAndGroupNode, isAndGroupNode, isConditionNode } from "@plane/utils";
 // local imports
 import { FilterAdapter } from "../rich-filters/adapter";
+
+const isFlag = (key: string): key is TWorkItemFilterFlag =>
+  (WORK_ITEM_FILTER_FLAG_KEYS as readonly string[]).includes(key);
 
 class WorkItemFiltersAdapter extends FilterAdapter<TWorkItemFilterProperty, TWorkItemFilterExpression> {
   /**
@@ -151,6 +161,7 @@ class WorkItemFiltersAdapter extends FilterAdapter<TWorkItemFilterProperty, TWor
    */
   private _isValidWorkItemFilterConditionKey = (key: string): key is TWorkItemFilterConditionKey => {
     if (typeof key !== "string" || key.length === 0) return false;
+    if (isFlag(key)) return true;
 
     // Find the last occurrence of '__' to separate property from operator
     const lastDoubleUnderscoreIndex = key.lastIndexOf("__");
@@ -195,12 +206,15 @@ class WorkItemFiltersAdapter extends FilterAdapter<TWorkItemFilterProperty, TWor
       return null;
     }
 
+    const rawValue = data[key];
+    // The menus work with text, so that a flag is "true" or "false" there
+    if (isFlag(key)) return [key, EQUALITY_OPERATOR.EXACT, String(rawValue).toLowerCase()];
+
     // Find the last occurrence of '__' to separate property from operator
     const lastDoubleUnderscoreIndex = key.lastIndexOf("__");
     const property = key.substring(0, lastDoubleUnderscoreIndex);
     const operator = key.substring(lastDoubleUnderscoreIndex + 2) as TSupportedOperators;
-
-    const rawValue = data[key];
+    if (isFlag(property)) return [property, operator, String(rawValue).toLowerCase()];
 
     // Parse comma-separated values
     const parsedValue = MULTI_VALUE_OPERATORS.includes(operator) ? this._parseFilterValue(rawValue) : rawValue;
@@ -248,6 +262,8 @@ class WorkItemFiltersAdapter extends FilterAdapter<TWorkItemFilterProperty, TWor
     operator: TSupportedOperators,
     value: SingleOrArray<TFilterValue>
   ): TWorkItemFilterConditionData => {
+    if (isFlag(property)) return { [property]: String(value) === "true" };
+
     const conditionKey = `${property}__${operator}`;
 
     // Convert value to string format

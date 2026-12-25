@@ -192,7 +192,6 @@
   "start_date": "Dátum začiatku",
   "end_date": "Dátum ukončenia",
   "due_date": "Termín",
-  "target_date": "Cieľový dátum",
   "estimate": "Odhad",
   "change_parent_issue": "Zmeniť nadradenú pracovnú položku",
   "remove_parent_issue": "Odstrániť nadradenú pracovnú položku",
@@ -496,7 +495,40 @@
       "created_on_date": "Vytvorené dňa {date}",
       "priority": "Priorita: {value}"
     },
-    "locked": "Uzamknuté"
+    "locked": "Uzamknuté",
+    "date_picker": {
+      "previous_month": "Predchádzajúci mesiac",
+      "next_month": "Ďalší mesiac",
+      "previous_year": "Predchádzajúci rok",
+      "next_year": "Ďalší rok",
+      "previous_years": "Predchádzajúcich 12 rokov",
+      "next_years": "Ďalších 12 rokov",
+      "choose_month": "Vybrať mesiac",
+      "choose_year": "Vybrať rok",
+      "today": "Dnes, {date}",
+      "selected": "{date}, vybrané"
+    },
+    "calendar": {
+      "month_layout": "Zobrazenie mesiaca",
+      "week_layout": "Zobrazenie týždňa",
+      "week_number": "Týždeň {number}",
+      "week_number_short": "T{number}",
+      "current": "Aktuálne"
+    },
+    "apply": "Použiť",
+    "bot_name": "{name} (bot)",
+    "reaction_added": "Reakcia pridaná",
+    "reaction_removed": "Reakcia odobraná",
+    "count": "Počet",
+    "updated_date": "Dátum aktualizácie",
+    "permission_denied": "Chýba oprávnenie",
+    "exported_by": "Exportované: {name}",
+    "progress_chart": {
+      "remaining": "Zostáva",
+      "ideal": "Ideálne tempo"
+    },
+    "suspended": "Pozastavené",
+    "days": "{count, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Je možné nahrať iba jeden súbor naraz.",
     "file_size_limit": "Súbor musí byť menší ako {size}MB.",
     "drag_and_drop": "Pretiahnite súbor kamkoľvek pre nahratie",
-    "delete": "Zmazať prílohu"
+    "delete": "Zmazať prílohu",
+    "uploaded_by_on": "Nahrané {date}: {name}",
+    "upload_progress": "Priebeh nahrávania",
+    "percent_done": "Hotovo {percent} %",
+    "invalid_file": "Tento typ súboru nie je povolený alebo je väčší ako {size} MB.",
+    "drop_here": "Presuňte sem…",
+    "uploading": "Nahráva sa…",
+    "click_or_drag": "Kliknite alebo sem presuňte súbor",
+    "delete_question": "Odstrániť prílohu {name}? Túto akciu nemožno vrátiť späť.",
+    "uploaded": "Príloha nahraná",
+    "removed": "Príloha odobraná",
+    "not_removed": "Prílohu sa nepodarilo odobrať"
   },
   "label": {
     "select": "Vybrať štítok",
@@ -585,9 +628,10 @@
     "subscribed": "Odobierané"
   },
   "description_versions": {
-    "last_edited_by": "Naposledy upravené používateľom",
     "previously_edited_by": "Predtým upravené používateľom",
-    "edited_by": "Upravené používateľom"
+    "edited_by": "Upravené používateľom",
+    "edited_at": "Naposledy upravené: {time}",
+    "edited_by_at": "Naposledy upravené: {name}, {time}"
   },
   "customize_navigation": "Prispôsobiť navigáciu",
   "personal": "Osobné",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Exportoval(a)",
+      "on": "Dátum exportu",
+      "format": "Formát"
+    },
+    "status": {
+      "queued": "Čaká",
+      "processing": "Prebieha",
+      "completed": "Dokončené",
+      "failed": "Zlyhalo",
+      "expired": "Vypršalo"
     }
   },
   "labels_count": "{count, plural, one {# štítok} few {# štítky} many {# štítku} other {# štítkov}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Odstrániť filter",
       "invalid": "Neplatný filter",
-      "invalid_tooltip": "Táto podmienka filtra už nie je platná. Vlastnosť mohla byť odstránená alebo sa mohol zmeniť váš prístup k nej."
+      "invalid_tooltip": "Táto podmienka filtra už nie je platná. Vlastnosť mohla byť odstránená alebo sa mohol zmeniť váš prístup k nej.",
+      "all_applied": "Všetky filtre sú použité",
+      "not_supported": "Tento filter tu nemožno použiť"
     },
     "operators": {
       "is": "je",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Odberateľ"
+    },
+    "values": {
+      "yes": "Áno",
+      "no": "Nie",
+      "selected": "Vybrané: {count}"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Systémový inžinier",
       "description": "Môže nastaviť GitLab pre tento projekt"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Vlastné",
+    "after": "Po {date}",
+    "before": "Pred {date}",
+    "yesterday": "Včera",
+    "last_7_days": "Posledných 7 dní",
+    "last_30_days": "Posledných 30 dní",
+    "1_week_from_now": "O 1 týždeň",
+    "2_weeks_from_now": "O 2 týždne",
+    "1_month_from_now": "O 1 mesiac",
+    "2_months_from_now": "O 2 mesiace",
+    "1_week_ago": "Pred 1 týždňom",
+    "2_weeks_ago": "Pred 2 týždňami",
+    "1_month_ago": "Pred 1 mesiacom"
+  },
+  "project_cover_not_saved": "Titulný obrázok sa nepodarilo nahrať. Vyberte iný alebo to skúste znova."
 }

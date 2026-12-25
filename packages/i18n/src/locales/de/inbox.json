@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Arbeitselement ablehnen"
+        "title": "Arbeitselement ablehnen",
+        "question": "Arbeitselement {name} ablehnen? Das lässt sich nicht rückgängig machen."
       },
       "delete": {
         "title": "Arbeitselement löschen",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Offen",
       "closed": "Geschlossen"
+    },
+    "previous_item": "Vorheriges Arbeitselement",
+    "next_item": "Nächstes Arbeitselement",
+    "duplicate_of": "Duplikat von",
+    "closed_empty": {
+      "title": "Noch keine geschlossenen Anfragen",
+      "description": "Angenommene und abgelehnte Arbeitselemente erscheinen hier."
     }
   }
 }

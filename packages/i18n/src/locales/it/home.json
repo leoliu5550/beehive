@@ -22,10 +22,6 @@
         "title": "Rendi Beehive tuo.",
         "description": "Scegli la tua immagine, i colori e altro.",
         "cta": "Personalizza ora"
-      },
-      "widgets": {
-        "title": "È silenzioso senza widget, attivali",
-        "description": "Sembra che tutti i tuoi widget siano disattivati. Attivali ora per migliorare la tua esperienza!"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "Si è verificato un errore durante il riordino del widget."
     },
     "manage_widgets": "Gestisci widget",
-    "title": "Home"
+    "title": "Home",
+    "my_work": {
+      "title": "Il mio lavoro",
+      "this_week": "Più avanti questa settimana",
+      "empty": "Niente è in ritardo e niente scade questa settimana.",
+      "show_all": "Tutti gli elementi di lavoro assegnati a me",
+      "show_more": "Mostra altri {count}",
+      "load_error": "Impossibile caricare i Suoi elementi di lavoro."
+    },
+    "my_projects": {
+      "title": "Progetti che dirigo"
+    },
+    "company": {
+      "title": "L’azienda in sintesi",
+      "most_overdue": "Progetti con più elementi di lavoro in ritardo",
+      "none_overdue": "Nessun progetto ha elementi di lavoro in ritardo."
+    }
   }
 }

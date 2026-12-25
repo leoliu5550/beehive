@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "İş öğesini reddet"
+        "title": "İş öğesini reddet",
+        "question": "{name} iş öğesi reddedilsin mi? Bu işlem geri alınamaz."
       },
       "delete": {
         "title": "İş öğesini sil",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Açık",
       "closed": "Kapalı"
+    },
+    "previous_item": "Önceki iş öğesi",
+    "next_item": "Sonraki iş öğesi",
+    "duplicate_of": "Şunun yinelemesi",
+    "closed_empty": {
+      "title": "Henüz kapatılmış istek yok",
+      "description": "Kabul edilen ve reddedilen iş öğeleri burada görünecek."
     }
   }
 }

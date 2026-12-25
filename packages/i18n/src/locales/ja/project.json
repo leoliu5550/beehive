@@ -25,7 +25,12 @@
       "priority_issue": "優先作業項目",
       "assignees": "担当者",
       "issue_burndown": "作業項目バーンダウン",
-      "labels": "ラベル"
+      "labels": "ラベル",
+      "closed": "完了した作業項目：{done}/{total}",
+      "cancelled_not_counted": "ここに含まれないキャンセル済みの作業項目：{count}",
+      "pending_work_items": "未完了の作業項目：{count}",
+      "pending_points": "未完了のポイント：{count}",
+      "no_label": "ラベルなし"
     },
     "upcoming_cycle": {
       "label": "今後のサイクル"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "指定した日付のサイクルは既に存在します。下書きサイクルを作成する場合は、両方の日付を削除してください。"
         }
+      },
+      "create": {
+        "success": {
+          "description": "サイクルを作成しました。"
+        },
+        "failed": {
+          "description": "サイクルを作成できませんでした。もう一度お試しください。"
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "サイクルを削除しました。"
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "サイクルをアーカイブしました"
+        },
+        "failed": {
+          "description": "サイクルをアーカイブできませんでした。もう一度お試しください。"
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "アクティブなサイクルがありません",
         "description": "アクティブなサイクルには、その期間内に今日の日付が含まれるものが該当します。アクティブなサイクルの進捗と詳細をここで確認できます。"
       }
-    }
+    },
+    "toggle_sidebar": "サイドバーを切り替え",
+    "completed_not_editable": "完了したサイクルは編集できません。",
+    "not_found": {
+      "title": "サイクルが見つかりません",
+      "description": "このサイクルは存在しないか、削除されています。",
+      "button": "他のサイクルを見る"
+    },
+    "delete": {
+      "title": "サイクルを削除",
+      "content": "サイクル「{name}」を削除してもよろしいですか？このサイクルに属するすべてのデータが完全に削除されます。この操作は元に戻せません。"
+    },
+    "archive": {
+      "title": "サイクル {name} をアーカイブ",
+      "content": "このサイクルをアーカイブしてもよろしいですか？後で復元できます。"
+    },
+    "transfer": {
+      "title": "作業項目を転送",
+      "search": "サイクルを検索",
+      "no_target": "進行中または今後のサイクルがありません。先にサイクルを作成してから、作業項目を転送してください。",
+      "success": "作業項目を転送しました。",
+      "failed": "作業項目を転送できませんでした。もう一度お試しください。",
+      "fetch_failed": "サイクルの詳細を読み込めませんでした。"
+    },
+    "archive_only_completed": "アーカイブできるのは完了したサイクルだけです"
   },
   "project_views": {
     "delete_view": {
       "title": "このビューを削除してもよろしいですか？",
       "content": "削除すると、このビューの並べ替え、フィルター、表示オプション、レイアウトがすべて完全に削除されます。この操作は元に戻せません。"
+    },
+    "untitled": "無題",
+    "toasts": {
+      "create_success": "ビューを作成しました。",
+      "create_error": "ビューを作成できませんでした。もう一度お試しください。",
+      "update_success": "ビューを更新しました。",
+      "update_error": "ビューを更新できませんでした。もう一度お試しください。",
+      "delete_success": "ビューを削除しました。",
+      "delete_error": "ビューを削除できませんでした。もう一度お試しください。",
+      "not_found": {
+        "title": "ビューが見つかりません",
+        "message": "このビューはすでに存在しないため、更新できませんでした。"
+      }
+    },
+    "not_found_page": {
+      "description": "このビューは存在しないか、開く権限がありません。",
+      "button": "他のビューを見る"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "期限",
       "created_at": "作成日",
       "manual": "手動"
-    }
+    },
+    "archive_only_closed": "アーカイブできるのは完了またはキャンセルされたモジュールだけです"
   },
   "project_members": {
     "full_name": "氏名",

@@ -6,6 +6,7 @@
 
 import React from "react";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import type { SingleOrArray, IFilterOption, TFilterValue } from "@plane/types";
 import { cn, toFilterArray } from "@plane/utils";
 import { EMPTY_FILTER_PLACEHOLDER_TEXT } from "../../shared";
@@ -20,6 +21,8 @@ type TSelectedOptionsDisplayProps<V extends TFilterValue> = {
 
 export function SelectedOptionsDisplay<V extends TFilterValue>(props: TSelectedOptionsDisplayProps<V>) {
   const { selectedValue, options, displayCount = 2, emptyValue = EMPTY_FILTER_PLACEHOLDER_TEXT, fallbackText } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // derived values
   const selectedArray = toFilterArray(selectedValue);
   const remainingCount = selectedArray.length - displayCount;
@@ -34,7 +37,11 @@ export function SelectedOptionsDisplay<V extends TFilterValue>(props: TSelectedO
 
   // When no options are found but we have a fallback text
   if (options.length === 0) {
-    return <span className="text-placeholder">{fallbackText ?? `${selectedArray.length} option(s) selected`}</span>;
+    return (
+      <span className="text-placeholder">
+        {fallbackText ?? t("rich_filters.values.selected", { count: selectedArray.length })}
+      </span>
+    );
   }
 
   return (
@@ -55,7 +62,7 @@ export function SelectedOptionsDisplay<V extends TFilterValue>(props: TSelectedO
       {remainingCount > 0 && (
         // Was a Headless UI `Transition show appear` doing nothing but a fade-in on mount (Ruling 36).
         <span className="ml-1 shrink-0 animate-fade-in whitespace-nowrap text-tertiary motion-reduce:animate-none">
-          +{remainingCount} more
+          {t("planning.overview.more", { count: remainingCount })}
         </span>
       )}
     </div>

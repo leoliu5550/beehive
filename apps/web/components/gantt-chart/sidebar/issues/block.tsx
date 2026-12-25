@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import type { IGanttBlock } from "@plane/types";
 import { Row } from "@plane/blocks/layout";
 import { cn } from "@plane/utils";
@@ -29,6 +30,8 @@ type Props = {
 
 export const IssuesSidebarBlock = observer(function IssuesSidebarBlock(props: Props) {
   const { block, enableSelection, isDragging, selectionHelpers, isEpic = false } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { updateActiveBlockId, isBlockActive, getNumberOfDaysFromPosition } = useTimeLineChartStore();
   const { getIsIssuePeeked } = useIssueDetail();
@@ -68,12 +71,7 @@ export const IssuesSidebarBlock = observer(function IssuesSidebarBlock(props: Pr
         {enableSelection && selectionHelpers && (
           <div className="absolute left-1 flex items-center gap-2">
             <MultipleSelectEntityAction
-              className={cn(
-                "pointer-events-none opacity-0 transition-opacity group-hover/list-block:pointer-events-auto group-hover/list-block:opacity-100",
-                {
-                  "pointer-events-auto opacity-100": isIssueSelected,
-                }
-              )}
+              label={t("issue.select.item", { name: block.data?.name ?? "" })}
               groupId={GANTT_SELECT_GROUP}
               id={block.id}
               selectionHelpers={selectionHelpers}
@@ -86,9 +84,7 @@ export const IssuesSidebarBlock = observer(function IssuesSidebarBlock(props: Pr
           </div>
           {duration && (
             <div className="flex-shrink-0 text-body-xs-regular text-secondary">
-              <span>
-                {duration} day{duration > 1 ? "s" : ""}
-              </span>
+              <span>{t("common.days", { count: duration })}</span>
             </div>
           )}
         </div>

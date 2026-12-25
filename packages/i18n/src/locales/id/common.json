@@ -192,7 +192,6 @@
   "start_date": "Tanggal mulai",
   "end_date": "Tanggal akhir",
   "due_date": "Tanggal jatuh tempo",
-  "target_date": "Tanggal target",
   "estimate": "Perkiraan",
   "change_parent_issue": "Ubah item kerja induk",
   "remove_parent_issue": "Hapus item kerja induk",
@@ -496,7 +495,40 @@
       "created_on_date": "Dibuat pada {date}",
       "priority": "Prioritas: {value}"
     },
-    "locked": "Terkunci"
+    "locked": "Terkunci",
+    "date_picker": {
+      "previous_month": "Bulan sebelumnya",
+      "next_month": "Bulan berikutnya",
+      "previous_year": "Tahun sebelumnya",
+      "next_year": "Tahun berikutnya",
+      "previous_years": "12 tahun sebelumnya",
+      "next_years": "12 tahun berikutnya",
+      "choose_month": "Pilih bulan",
+      "choose_year": "Pilih tahun",
+      "today": "Hari ini, {date}",
+      "selected": "{date}, dipilih"
+    },
+    "calendar": {
+      "month_layout": "Tampilan bulan",
+      "week_layout": "Tampilan minggu",
+      "week_number": "Minggu {number}",
+      "week_number_short": "M{number}",
+      "current": "Saat ini"
+    },
+    "apply": "Terapkan",
+    "bot_name": "{name} (bot)",
+    "reaction_added": "Reaksi ditambahkan",
+    "reaction_removed": "Reaksi dihapus",
+    "count": "Jumlah",
+    "updated_date": "Tanggal diperbarui",
+    "permission_denied": "Izin ditolak",
+    "exported_by": "Diekspor oleh {name}",
+    "progress_chart": {
+      "remaining": "Tersisa",
+      "ideal": "Tempo ideal"
+    },
+    "suspended": "Ditangguhkan",
+    "days": "{count, plural, one {# hari} other {# hari}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Hanya satu file yang dapat diunggah pada satu waktu.",
     "file_size_limit": "File harus berukuran {size}MB atau lebih kecil.",
     "drag_and_drop": "Seret dan jatuhkan di mana saja untuk mengunggah",
-    "delete": "Hapus lampiran"
+    "delete": "Hapus lampiran",
+    "uploaded_by_on": "Diunggah oleh {name} pada {date}",
+    "upload_progress": "Progres unggahan",
+    "percent_done": "{percent}% selesai",
+    "invalid_file": "Jenis file ini tidak didukung atau lebih besar dari {size} MB.",
+    "drop_here": "Lepaskan di sini…",
+    "uploading": "Mengunggah…",
+    "click_or_drag": "Klik atau seret file ke sini",
+    "delete_question": "Hapus lampiran {name}? Tindakan ini tidak dapat dibatalkan.",
+    "uploaded": "Lampiran diunggah",
+    "removed": "Lampiran dihapus",
+    "not_removed": "Lampiran tidak dapat dihapus"
   },
   "label": {
     "select": "Pilih label",
@@ -585,9 +628,10 @@
     "subscribed": "Disubscribe"
   },
   "description_versions": {
-    "last_edited_by": "Terakhir disunting oleh",
     "previously_edited_by": "Sebelumnya disunting oleh",
-    "edited_by": "Disunting oleh"
+    "edited_by": "Disunting oleh",
+    "edited_at": "Terakhir diedit: {time}",
+    "edited_by_at": "Terakhir diedit: {name}, {time}"
   },
   "customize_navigation": "Sesuaikan navigasi",
   "personal": "Pribadi",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Diekspor oleh",
+      "on": "Tanggal ekspor",
+      "format": "Format"
+    },
+    "status": {
+      "queued": "Menunggu",
+      "processing": "Sedang diproses",
+      "completed": "Selesai",
+      "failed": "Gagal",
+      "expired": "Kedaluwarsa"
     }
   },
   "labels_count": "{count, plural, one {# label} other {# label}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Hapus filter",
       "invalid": "Filter tidak valid",
-      "invalid_tooltip": "Kondisi filter ini sudah tidak valid. Properti mungkin telah dihapus atau akses Anda ke properti tersebut mungkin telah berubah."
+      "invalid_tooltip": "Kondisi filter ini sudah tidak valid. Properti mungkin telah dihapus atau akses Anda ke properti tersebut mungkin telah berubah.",
+      "all_applied": "Semua filter sudah digunakan",
+      "not_supported": "Filter ini tidak dapat digunakan di sini"
     },
     "operators": {
       "is": "adalah",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Pelanggan"
+    },
+    "values": {
+      "yes": "Ya",
+      "no": "Tidak",
+      "selected": "{count} dipilih"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Teknisi sistem",
       "description": "Dapat mengatur GitLab untuk proyek ini"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Kustom",
+    "after": "Setelah {date}",
+    "before": "Sebelum {date}",
+    "yesterday": "Kemarin",
+    "last_7_days": "7 hari terakhir",
+    "last_30_days": "30 hari terakhir",
+    "1_week_from_now": "1 minggu lagi",
+    "2_weeks_from_now": "2 minggu lagi",
+    "1_month_from_now": "1 bulan lagi",
+    "2_months_from_now": "2 bulan lagi",
+    "1_week_ago": "1 minggu lalu",
+    "2_weeks_ago": "2 minggu lalu",
+    "1_month_ago": "1 bulan lalu"
+  },
+  "project_cover_not_saved": "Gambar sampul tidak dapat diunggah. Pilih gambar lain atau coba lagi."
 }

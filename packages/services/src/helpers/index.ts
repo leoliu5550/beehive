@@ -15,4 +15,5 @@ export * from "./planning";
 export * from "./profile-settings";
 export * from "./projects-overview";
 export * from "./relation-activity";
+export * from "./work-item-lists";
 export * from "./workspace-changes";

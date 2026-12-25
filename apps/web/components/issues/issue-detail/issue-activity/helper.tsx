@@ -61,6 +61,7 @@ export const useWorkItemCommentOperations = (
               type: "success",
               message: t("issue.comments.copy_link.success"),
             });
+            return;
           });
         } catch (error) {
           console.error("Error in copying comment link:", error);
@@ -162,15 +163,15 @@ export const useWorkItemCommentOperations = (
           if (!workspaceSlug || !projectId || !commentId) throw new Error("Missing fields");
           await createCommentReaction(workspaceSlug, projectId, commentId, reaction);
           setToast({
-            title: "Success!",
+            title: t("common.success"),
             type: "success",
-            message: "Reaction created successfully",
+            message: t("common.reaction_added"),
           });
         } catch {
           setToast({
-            title: "Error!",
+            title: t("common.error.label"),
             type: "error",
-            message: "Reaction creation failed",
+            message: t("common.error.message"),
           });
         }
       },
@@ -179,15 +180,15 @@ export const useWorkItemCommentOperations = (
           if (!workspaceSlug || !projectId || !commentId || !currentUser?.id) throw new Error("Missing fields");
           removeCommentReaction(workspaceSlug, projectId, commentId, reaction, currentUser.id);
           setToast({
-            title: "Success!",
+            title: t("common.success"),
             type: "success",
-            message: "Reaction removed successfully",
+            message: t("common.reaction_removed"),
           });
         } catch {
           setToast({
-            title: "Error!",
+            title: t("common.error.label"),
             type: "error",
-            message: "Reaction remove failed",
+            message: t("common.error.message"),
           });
         }
       },
@@ -210,7 +211,26 @@ export const useWorkItemCommentOperations = (
       },
     };
     return ops;
-  }, [workspaceSlug, projectId, issueId, createComment, updateComment, uploadEditorAsset, removeComment]);
+  }, [
+    workspaceSlug,
+    projectId,
+    issueId,
+    issueDetails,
+    projectDetails?.identifier,
+    currentUser,
+    createComment,
+    updateComment,
+    removeComment,
+    uploadEditorAsset,
+    duplicateEditorAsset,
+    createCommentReaction,
+    removeCommentReaction,
+    commentReactionsByUser,
+    getCommentReactionById,
+    getCommentReactionsByCommentId,
+    getUserDetails,
+    t,
+  ]);
 
   return operations;
 };

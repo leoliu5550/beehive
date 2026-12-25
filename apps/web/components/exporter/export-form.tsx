@@ -204,7 +204,7 @@ export const ExportForm = observer(function ExportForm(props: Props) {
                               logo_props: project.logo_props,
                             };
                           }}
-                          placeholder="All projects"
+                          placeholder={t("planning.overview.all_projects")}
                           // An empty selection exports every project, so it reads as a value.
                           emptyIsValue
                           className="w-fit"

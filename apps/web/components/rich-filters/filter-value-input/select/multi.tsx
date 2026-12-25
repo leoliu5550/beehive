@@ -64,7 +64,7 @@ export const MultiSelectFilterValueInput = observer(function MultiSelectFilterVa
       getOptionDescription={(option) => option.description}
       getOptionDisabled={(option) => !!option.disabled}
       disabled={isDisabled}
-      emptyMessage={loading ? t("common.loading") : undefined}
+      emptyMessage={t(loading ? "common.loading" : "common.search.no_matching_results")}
       defaultOpen={getFilterValueLength(condition.value) === 0}
     >
       {/* A pill segment of the condition, like the operator segment beside it. */}

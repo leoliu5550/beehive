@@ -10,6 +10,7 @@ import { useParams } from "next/navigation";
 import { Button } from "@makeplane/propel/components/button";
 import { ViewsOutline } from "@makeplane/propel/icons";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
+import { useTranslation } from "@plane/i18n";
 import { Header } from "@plane/blocks/layout";
 // components
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
@@ -24,6 +25,8 @@ import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb
 export const ProjectViewsHeader = observer(function ProjectViewsHeader() {
   const { workspaceSlug, projectId } = useParams();
   const projectCrumb = useProjectCrumbProps(workspaceSlug?.toString(), projectId?.toString());
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { toggleCreateViewModal } = useCommandPalette();
   const { loader } = useProject();
@@ -41,7 +44,7 @@ export const ProjectViewsHeader = observer(function ProjectViewsHeader() {
             <Breadcrumbs.Item
               component={
                 <BreadcrumbLink
-                  label="Views"
+                  label={t("views")}
                   href={`/${workspaceSlug}/projects/${projectId}/views/`}
                   icon={<ViewsOutline className="h-4 w-4 text-tertiary" />}
                   isLast
@@ -58,7 +61,7 @@ export const ProjectViewsHeader = observer(function ProjectViewsHeader() {
               variant="primary"
               size="md"
               stretch="auto"
-              label="Add view"
+              label={t("workspace_views.add_view")}
               onClick={() => toggleCreateViewModal(true)}
             />
           </div>

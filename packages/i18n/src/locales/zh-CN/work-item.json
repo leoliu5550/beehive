@@ -14,26 +14,34 @@
       "press_enter": "按'Enter'添加另一个工作项",
       "label": "添加工作项",
       "cycle": {
-        "failed": "无法将工作项添加到周期。请重试。"
+        "failed": "无法将工作项添加到周期。请重试。",
+        "success": "工作项已加入周期"
       },
       "assignee": "添加负责人",
       "parent": "添加父工作项",
       "sub_issue": "添加子工作项",
       "relation": "添加关系",
       "link": "添加链接",
-      "existing": "添加现有工作项"
+      "existing": "添加现有工作项",
+      "module": {
+        "success": "工作项已加入模块",
+        "failed": "无法将工作项加入模块，请重试。"
+      },
+      "due_date": "添加截止日期"
     },
     "remove": {
       "label": "移除工作项",
       "cycle": {
         "loading": "正在从周期中移除工作项",
         "success": "已成功从周期中移除工作项。",
-        "failed": "无法从周期中移除工作项。请重试。"
+        "failed": "无法从周期中移除工作项。请重试。",
+        "label": "移出周期"
       },
       "module": {
         "loading": "正在从模块中移除工作项",
         "success": "已成功从模块中移除工作项。",
-        "failed": "无法从模块中移除工作项。请重试。"
+        "failed": "无法从模块中移除工作项。请重试。",
+        "label": "移出模块"
       },
       "parent": {
         "label": "移除父工作项"
@@ -62,7 +70,8 @@
       "extra": {
         "show_sub_issues": "显示子工作项",
         "show_empty_groups": "显示空组"
-      }
+      },
+      "sub_group_by": "子分组依据"
     },
     "layouts": {
       "ordered_by_label": "此布局按以下方式排序",
@@ -152,7 +161,8 @@
       "relates_to": "关联到",
       "duplicate": "重复的工作项",
       "blocked_by": "被阻止于",
-      "blocking": "阻止"
+      "blocking": "阻止",
+      "add_related": "添加相关工作项"
     },
     "copy_link": "复制工作项链接",
     "delete": {
@@ -181,7 +191,10 @@
       "empty": "未选择工作项",
       "add_selected": "添加所选工作项",
       "select_all": "全选",
-      "deselect_all": "取消全选"
+      "deselect_all": "取消全选",
+      "item": "选择 {name}",
+      "group": "选择“{name}”的全部项目",
+      "other_project": "只能选择此项目的工作项。"
     },
     "open_in_full_screen": "在全屏中打开工作项",
     "vote": {
@@ -216,7 +229,6 @@
     },
     "activity": {
       "set_state": "将状态设置为 {state}。",
-      "set_state_for": "将 {item} 的状态设置为 {state}。",
       "gitlab_sync_on": "开启了 GitLab 同步。",
       "gitlab_sync_off": "关闭了 GitLab 同步。",
       "gitlab_sync_on_for": "开启了 {item} 的 GitLab 同步。",
@@ -239,8 +251,117 @@
           "removed": "取消了{issue}与 {other} 的重复标记。"
         },
         "this_item": "此工作项"
+      },
+      "text": {
+        "created": "创建了此工作项。",
+        "created_via": "通过 {value} 创建了此工作项。",
+        "assigned_to_you": "创建了此工作项并指派给您。",
+        "deleted": "删除了此工作项。",
+        "updated": "更新了此工作项。",
+        "converted_to_epic": "将此工作项转换为史诗。",
+        "converted_to_work_item": "将此史诗转换为工作项。",
+        "assignee_set": "将 {value} 添加为负责人。",
+        "assignee_removed": "将 {value} 从负责人中移除。",
+        "label_set": "添加了标签 {value}。",
+        "label_removed": "移除了标签 {value}。",
+        "parent_set": "将父项设置为 {value}。",
+        "parent_removed": "移除了父项 {value}。",
+        "start_date_set": "将开始日期设置为 {value}。",
+        "start_date_removed": "移除了开始日期。",
+        "due_date_set": "将截止日期设置为 {value}。",
+        "due_date_removed": "移除了截止日期。",
+        "estimate_set": "将估算设置为 {value}。",
+        "estimate_removed": "移除了估算。",
+        "cycle_added": "将此工作项加入周期 {value}。",
+        "cycle_changed": "将此工作项移至周期 {value}。",
+        "cycle_removed": "将此工作项移出周期 {value}。",
+        "module_added": "将此工作项加入模块 {value}。",
+        "module_changed": "将此工作项移至模块 {value}。",
+        "module_removed": "将此工作项移出模块 {value}。",
+        "name": "将标题改为 {value}。",
+        "priority": "将优先级设置为 {value}。",
+        "description": "更新了描述。",
+        "commented": "发表了评论。",
+        "attachment_added": "上传了附件。",
+        "attachment_removed": "移除了附件。",
+        "archived": "归档了此工作项。",
+        "restored": "恢复了此工作项。",
+        "intake_declined": "在 Intake 中拒绝了此工作项。",
+        "intake_snoozed": "将此工作项设为稍后处理。",
+        "intake_accepted": "从 Intake 接受了此工作项。",
+        "intake_duplicate": "在 Intake 中以重复为由拒绝了此工作项。",
+        "intake_updated": "更新了此工作项的 Intake 状态。",
+        "link_added": "添加了链接 {value}。",
+        "link_changed": "更新了链接 {value}。",
+        "link_removed": "移除了链接 {value}。"
+      },
+      "deleted_item": "已删除的工作项",
+      "commented_ago": "{time}发表评论"
+    },
+    "due_date_status": {
+      "overdue": "{count, plural, one {已逾期 # 天} other {已逾期 # 天}}",
+      "today": "今天到期"
+    },
+    "bulk": {
+      "title": "更改已选的工作项",
+      "selected": "已选 {count} 项",
+      "clear_property": "清空字段",
+      "no_start_date": "无开始日期",
+      "no_due_date": "无截止日期",
+      "limit": "一次最多可更改 {max} 个工作项。",
+      "updated": "已更改 {count} 个工作项",
+      "archived": "已归档 {count} 个工作项",
+      "deleted": "已删除 {count} 个工作项",
+      "delete_title": "要删除已选的 {count} 个工作项吗？",
+      "delete_text": "其子工作项、评论和附件也会一并删除，且无法恢复。",
+      "archive_title": "要归档已选的 {count} 个工作项吗？",
+      "archive_text": "之后可以在项目的归档中恢复。",
+      "problem": {
+        "title": "没有更改任何工作项",
+        "not_archivable": "只有已完成或已取消的工作项可以归档。以下工作项还不行：",
+        "start_after_due_date": "以下工作项的开始日期会晚于截止日期：",
+        "issues_not_found": "有些工作项已不在此项目中，或已被归档或删除。请刷新页面后重新选择。",
+        "invalid_assignees": "您选择的人员中，有人无法在此项目中接受指派。",
+        "invalid_state": "您选择的状态已不在此项目中。",
+        "invalid_labels": "您选择的标签中，有的已不在此项目中。",
+        "unknown": "出错了，请重试。",
+        "more": "以及其他 {count} 项"
       }
-    }
+    },
+    "move": {
+      "not_possible": "无法移动工作项",
+      "not_allowed": "您无权移动此工作项。",
+      "grouping": "当前的分组方式不支持拖动工作项。",
+      "manual_only": "只有在手动排序时才能拖动工作项。",
+      "drop_to_delete": "拖到此处以删除工作项",
+      "completed_cycle": "无法将工作项移到已完成的周期。"
+    },
+    "view_empty": {
+      "title": "此视图的工作项会显示在这里",
+      "description": "目前没有工作项符合此视图的条件。"
+    },
+    "view_missing": {
+      "title": "视图不存在",
+      "description": "此视图不存在，或您无权查看。"
+    },
+    "dates": {
+      "due_before_start": "截止日期不能早于开始日期。",
+      "from": "{date} 起",
+      "until": "到 {date} 为止"
+    },
+    "sub_item_count": "{count, plural, one {# 个子工作项} other {# 个子工作项}}",
+    "project_count": "此项目有 {count} 个工作项",
+    "click_to_copy": "点击复制",
+    "saved": "已保存",
+    "editor_busy": "内容仍在处理中，请稍候。",
+    "draft_question": {
+      "title": "要保存此草稿吗？",
+      "description": "您可以将此工作项保存到草稿，稍后再继续。"
+    },
+    "link_added_by": "{name} 于{time}添加",
+    "no_siblings": "没有同级工作项",
+    "search_results": "“{query}”的搜索结果：",
+    "search_whole_workspace": "搜索所有项目"
   },
   "sub_work_item": {
     "update": {

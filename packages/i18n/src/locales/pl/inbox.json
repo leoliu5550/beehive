@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Odrzuć element pracy"
+        "title": "Odrzuć element pracy",
+        "question": "Odrzucić element pracy {name}? Tej operacji nie można cofnąć."
       },
       "delete": {
         "title": "Usuń element pracy",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Otwarte",
       "closed": "Zamknięte"
+    },
+    "previous_item": "Poprzedni element pracy",
+    "next_item": "Następny element pracy",
+    "duplicate_of": "Duplikat elementu",
+    "closed_empty": {
+      "title": "Brak zamkniętych zgłoszeń",
+      "description": "Tutaj pojawią się przyjęte i odrzucone elementy pracy."
     }
   }
 }

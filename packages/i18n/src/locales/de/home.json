@@ -22,10 +22,6 @@
         "title": "Personalisieren Sie Beehive.",
         "description": "Wählen Sie ein Profilbild, Farben und mehr.",
         "cta": "Jetzt personalisieren"
-      },
-      "widgets": {
-        "title": "Ohne Widgets ist es ruhig, schalten Sie sie ein",
-        "description": "Es scheint, als seien alle Ihre Widgets deaktiviert. Aktivieren Sie sie für ein besseres Erlebnis!"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "Beim Verschieben des Widgets ist ein Fehler aufgetreten."
     },
     "manage_widgets": "Widgets verwalten",
-    "title": "Startseite"
+    "title": "Startseite",
+    "my_work": {
+      "title": "Meine Arbeit",
+      "this_week": "Später diese Woche",
+      "empty": "Nichts ist überfällig und nichts ist diese Woche fällig.",
+      "show_all": "Alle mir zugewiesenen Arbeitselemente",
+      "show_more": "{count} weitere anzeigen",
+      "load_error": "Ihre Arbeitselemente konnten nicht geladen werden."
+    },
+    "my_projects": {
+      "title": "Projekte, die ich leite"
+    },
+    "company": {
+      "title": "Firma im Überblick",
+      "most_overdue": "Projekte mit den meisten überfälligen Arbeitselementen",
+      "none_overdue": "Kein Projekt hat überfällige Arbeitselemente."
+    }
   }
 }

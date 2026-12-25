@@ -192,7 +192,6 @@
   "start_date": "Начална дата",
   "end_date": "Крайна дата",
   "due_date": "Краен срок",
-  "target_date": "Крайна дата",
   "estimate": "Оценка",
   "change_parent_issue": "Смени родителския работен елемент",
   "remove_parent_issue": "Премахни родителския работен елемент",
@@ -496,7 +495,40 @@
       "created_on_date": "Създадено на {date}",
       "priority": "Приоритет: {value}"
     },
-    "locked": "Заключено"
+    "locked": "Заключено",
+    "date_picker": {
+      "previous_month": "Предишен месец",
+      "next_month": "Следващ месец",
+      "previous_year": "Предишна година",
+      "next_year": "Следваща година",
+      "previous_years": "Предишните 12 години",
+      "next_years": "Следващите 12 години",
+      "choose_month": "Избор на месец",
+      "choose_year": "Избор на година",
+      "today": "Днес, {date}",
+      "selected": "{date}, избрано"
+    },
+    "calendar": {
+      "month_layout": "Изглед по месеци",
+      "week_layout": "Изглед по седмици",
+      "week_number": "Седмица {number}",
+      "week_number_short": "С{number}",
+      "current": "Текущ"
+    },
+    "apply": "Приложи",
+    "bot_name": "{name} (бот)",
+    "reaction_added": "Реакцията е добавена",
+    "reaction_removed": "Реакцията е премахната",
+    "count": "Брой",
+    "updated_date": "Дата на обновяване",
+    "permission_denied": "Нямате права",
+    "exported_by": "Експортирано от {name}",
+    "progress_chart": {
+      "remaining": "Оставащи",
+      "ideal": "Идеално темпо"
+    },
+    "suspended": "Спрян",
+    "days": "{count, plural, one {# ден} other {# дни}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Може да се качва само един файл наведнъж.",
     "file_size_limit": "Файлът трябва да е с размер до {size}MB.",
     "drag_and_drop": "Плъзнете и пуснете навсякъде, за да качите",
-    "delete": "Изтрий прикачения файл"
+    "delete": "Изтрий прикачения файл",
+    "uploaded_by_on": "Качено от {name} на {date}",
+    "upload_progress": "Напредък на качването",
+    "percent_done": "Готово {percent}%",
+    "invalid_file": "Този тип файл не се приема или е по-голям от {size} MB.",
+    "drop_here": "Пуснете тук…",
+    "uploading": "Качване…",
+    "click_or_drag": "Щракнете или плъзнете файл тук",
+    "delete_question": "Да се изтрие ли прикаченият файл {name}? Действието не може да бъде отменено.",
+    "uploaded": "Прикаченият файл е качен",
+    "removed": "Прикаченият файл е премахнат",
+    "not_removed": "Прикаченият файл не можа да бъде премахнат"
   },
   "label": {
     "select": "Добави етикети",
@@ -585,9 +628,10 @@
     "subscribed": "Абонирани"
   },
   "description_versions": {
-    "last_edited_by": "Последно редактирано от",
     "previously_edited_by": "Преди това редактирано от",
-    "edited_by": "Редактирано от"
+    "edited_by": "Редактирано от",
+    "edited_at": "Последна редакция: {time}",
+    "edited_by_at": "Последна редакция: {name}, {time}"
   },
   "customize_navigation": "Персонализирай навигацията",
   "personal": "Лични",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Експортирано от",
+      "on": "Дата на експортиране",
+      "format": "Формат"
+    },
+    "status": {
+      "queued": "Изчаква",
+      "processing": "В процес",
+      "completed": "Завършен",
+      "failed": "Неуспешен",
+      "expired": "Изтекъл"
     }
   },
   "labels_count": "{count, plural, one {# етикет} other {# етикета}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Премахни филтъра",
       "invalid": "Невалиден филтър",
-      "invalid_tooltip": "Това условие на филтъра вече не е валидно. Свойството може да е изтрито или достъпът ви до него да е променен."
+      "invalid_tooltip": "Това условие на филтъра вече не е валидно. Свойството може да е изтрито или достъпът ви до него да е променен.",
+      "all_applied": "Всички филтри вече се използват",
+      "not_supported": "Този филтър не може да се използва тук"
     },
     "operators": {
       "is": "е",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Абонат"
+    },
+    "values": {
+      "yes": "Да",
+      "no": "Не",
+      "selected": "Избрани: {count}"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Системен инженер",
       "description": "Може да настройва GitLab за този проект"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "По избор",
+    "after": "След {date}",
+    "before": "Преди {date}",
+    "yesterday": "Вчера",
+    "last_7_days": "Последните 7 дни",
+    "last_30_days": "Последните 30 дни",
+    "1_week_from_now": "След 1 седмица",
+    "2_weeks_from_now": "След 2 седмици",
+    "1_month_from_now": "След 1 месец",
+    "2_months_from_now": "След 2 месеца",
+    "1_week_ago": "Преди 1 седмица",
+    "2_weeks_ago": "Преди 2 седмици",
+    "1_month_ago": "Преди 1 месец"
+  },
+  "project_cover_not_saved": "Изображението на корицата не можа да бъде качено. Изберете друго или опитайте отново."
 }

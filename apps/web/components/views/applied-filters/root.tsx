@@ -11,7 +11,6 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CloseOutline } from "@makeplane/propel/icons";
 // plane imports
 import type { EViewAccess, TViewFilterProps } from "@plane/types";
-import { replaceUnderscoreIfSnakeCase } from "@plane/utils";
 // components
 import { AppliedDateFilters } from "@/components/common/applied-filters/date";
 import { AppliedMembersFilters } from "@/components/common/applied-filters/members";
@@ -26,6 +25,12 @@ type Props = {
   alwaysAllowEditing?: boolean;
 };
 
+const FILTER_LABEL_KEYS: Record<keyof TViewFilterProps, string> = {
+  created_at: "project_view.sort_by.created_at",
+  owned_by: "common.created_by",
+  favorites: "favorites",
+  view_type: "workspace_projects.network.access",
+};
 const MEMBERS_FILTERS = new Set(["owned_by"]);
 const DATE_FILTERS = new Set(["created_at"]);
 const VIEW_ACCESS_FILTERS = new Set(["view_type"]);
@@ -47,7 +52,7 @@ export function ViewAppliedFiltersList(props: Props) {
         if (!value) return;
         if (Array.isArray(value) && value.length === 0) return;
 
-        const filterLabel = replaceUnderscoreIfSnakeCase(filterKey);
+        const filterLabel = t(FILTER_LABEL_KEYS[filterKey]);
 
         return (
           <div key={filterKey} className={APPLIED_FILTER_GROUP_CLASSNAME}>

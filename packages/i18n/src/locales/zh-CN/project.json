@@ -25,7 +25,12 @@
       "priority_issue": "优先工作项",
       "assignees": "受理人",
       "issue_burndown": "工作项燃尽",
-      "labels": "标签"
+      "labels": "标签",
+      "closed": "已关闭 {done}/{total} 个工作项",
+      "cancelled_not_counted": "已取消、未计入此处的工作项：{count}",
+      "pending_work_items": "未完成的工作项：{count}",
+      "pending_points": "未完成的点数：{count}",
+      "no_label": "无标签"
     },
     "upcoming_cycle": {
       "label": "即将到来的周期"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "在给定日期范围内已存在周期，如果您想创建草稿周期，可以通过移除两个日期来实现。"
         }
+      },
+      "create": {
+        "success": {
+          "description": "周期已创建。"
+        },
+        "failed": {
+          "description": "无法创建周期。请重试。"
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "周期已删除。"
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "周期已归档"
+        },
+        "failed": {
+          "description": "无法归档周期。请重试。"
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "没有活动周期",
         "description": "活动周期包括其范围内包含今天日期的任何时期。在这里查找活动周期的进度和详细信息。"
       }
-    }
+    },
+    "toggle_sidebar": "切换侧边栏",
+    "completed_not_editable": "已完成的周期无法编辑。",
+    "not_found": {
+      "title": "找不到周期",
+      "description": "此周期不存在或已被删除。",
+      "button": "查看其他周期"
+    },
+    "delete": {
+      "title": "删除周期",
+      "content": "您确定要删除周期“{name}”吗？所有属于此周期的数据都将被永久移除，且无法恢复。"
+    },
+    "archive": {
+      "title": "归档周期 {name}",
+      "content": "您确定要归档此周期吗？之后可以恢复。"
+    },
+    "transfer": {
+      "title": "转移工作项",
+      "search": "搜索周期",
+      "no_target": "当前没有进行中或即将开始的周期。请先创建周期，再转移工作项。",
+      "success": "工作项已转移。",
+      "failed": "无法转移工作项。请重试。",
+      "fetch_failed": "无法加载周期详情。"
+    },
+    "archive_only_completed": "只有已完成的周期可以归档"
   },
   "project_views": {
     "delete_view": {
       "title": "您确定要删除此视图吗？",
       "content": "如果您确认，您为此视图选择的所有排序、筛选和显示选项 + 布局将被永久删除，无法恢复。"
+    },
+    "untitled": "未命名",
+    "toasts": {
+      "create_success": "视图已创建。",
+      "create_error": "无法创建视图。请重试。",
+      "update_success": "视图已更新。",
+      "update_error": "无法更新视图。请重试。",
+      "delete_success": "视图已删除。",
+      "delete_error": "无法删除视图。请重试。",
+      "not_found": {
+        "title": "找不到视图",
+        "message": "此视图已不存在，因此无法更新。"
+      }
+    },
+    "not_found_page": {
+      "description": "此视图不存在，或您没有权限打开。",
+      "button": "查看其他视图"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "截止日期",
       "created_at": "创建日期",
       "manual": "手动"
-    }
+    },
+    "archive_only_closed": "只有已完成或已取消的模块可以归档"
   },
   "project_members": {
     "full_name": "全名",

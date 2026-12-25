@@ -8,7 +8,7 @@ import { isEqual, concat, get, indexOf, isEmpty, orderBy, pull, set, uniq, updat
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 // plane constants
-import { ALL_ISSUES, ISSUE_PRIORITIES } from "@plane/constants";
+import { ALL_ISSUES, EUserPermissions, EUserPermissionsLevel, ISSUE_PRIORITIES } from "@plane/constants";
 // types
 import type {
   TIssue,
@@ -28,7 +28,7 @@ import type {
 } from "@plane/types";
 import { EIssueServiceType, EIssueLayoutTypes } from "@plane/types";
 // helpers
-import { convertToISODateString } from "@plane/utils";
+import { convertToISODateString, getDescendantIds } from "@plane/utils";
 // plane web imports
 // services
 import { CycleService } from "@/services/cycle.service";
@@ -602,14 +602,36 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     // Male API call
     await this.issueService.deleteIssue(workspaceSlug, projectId, issueId);
-    // Remove from Respective issue Id list
-    runInAction(() => {
-      this.removeIssueFromList(issueId);
-    });
     // call fetch Parent stats
     this.fetchParentStats(workspaceSlug, projectId);
-    // Remove issue from main issue Map store
-    this.rootIssueStore.issues.removeIssue(issueId);
+    // Who is not an admin deletes only their own sub-work items, the server keeps the others
+    const isAdmin = this.rootIssueStore.rootStore.user.permission.allowPermissions(
+      [EUserPermissions.ADMIN],
+      EUserPermissionsLevel.PROJECT,
+      workspaceSlug,
+      projectId
+    );
+    this.removeDeletedIssues([issueId], isAdmin ? undefined : (this.rootIssueStore.currentUserId ?? ""));
+  }
+
+  /**
+   * Takes deleted work items out of the store, with the sub-work items that the server deleted together with them
+   * @param issueIds
+   * @param onlyCreatedBy the person whose sub-work items were deleted, when those of others were kept
+   */
+  private removeDeletedIssues(issueIds: string[], onlyCreatedBy?: string) {
+    const { issuesMap, removeIssue } = this.rootIssueStore.issues;
+    const descendantIds = getDescendantIds(issueIds, Object.values(issuesMap), onlyCreatedBy);
+    // The lists can leave sub-work items out, and one that is not listed is not counted either
+    const listedIds = new Set(
+      Object.values(this.groupedIssueIds ?? {}).flatMap((ids: string[] | TGroupedIssues) =>
+        Array.isArray(ids) ? ids : Object.values(ids).flat()
+      )
+    );
+    runInAction(() => {
+      [...issueIds, ...descendantIds.filter((id) => listedIds.has(id))].forEach((id) => this.removeIssueFromList(id));
+      [...issueIds, ...descendantIds].forEach((id) => removeIssue(id));
+    });
   }
 
   /**
@@ -680,13 +702,8 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     const response = await this.issueService.bulkDeleteIssues(workspaceSlug, projectId, { issue_ids: issueIds });
     // call fetch parent stats
     this.fetchParentStats(workspaceSlug, projectId);
-    // Remove issues from the store
-    runInAction(() => {
-      issueIds.forEach((issueId) => {
-        this.removeIssueFromList(issueId);
-        this.rootIssueStore.issues.removeIssue(issueId);
-      });
-    });
+    // Only admins delete in bulk, and for them the server deletes every sub-work item
+    this.removeDeletedIssues(issueIds);
     return response;
   }
 
@@ -713,44 +730,24 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         this.removeIssueFromList(issueId);
       });
     });
+    this.fetchParentStats(workspaceSlug, projectId);
   };
 
   /**
-   * @description bulk update properties of selected issues
-   * @param {TBulkOperationsPayload} data
+   * Changes the same properties of several work items. The server changes all of them or none, so the store waits for
+   * its answer.
    */
   bulkUpdateProperties = async (workspaceSlug: string, projectId: string, data: TBulkOperationsPayload) => {
-    const issueIds = data.issue_ids;
-    // make request to update issue properties
-    await this.issueService.bulkOperations(workspaceSlug, projectId, data);
-    // update issues in the store
+    const updatedIssues = await this.issueService.bulkUpdateIssues(workspaceSlug, projectId, data);
     runInAction(() => {
-      issueIds.forEach((issueId) => {
-        const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(issueId));
-        if (!issueBeforeUpdate) throw new Error("Work item not found");
-        Object.keys(data.properties).forEach((key) => {
-          const property = key as keyof TBulkOperationsPayload["properties"];
-          const propertyValue = data.properties[property];
-          // update root issue map properties
-          if (Array.isArray(propertyValue)) {
-            // if property value is array, append it to the existing values
-            const existingValue = issueBeforeUpdate[property];
-            // convert existing value to an array
-            const newExistingValue = Array.isArray(existingValue) ? existingValue : [];
-            this.rootIssueStore.issues.updateIssue(issueId, {
-              [property]: uniq([...newExistingValue, ...propertyValue]),
-            });
-          } else {
-            // if property value is not an array, simply update the value
-            this.rootIssueStore.issues.updateIssue(issueId, {
-              [property]: propertyValue,
-            });
-          }
-        });
-        const issueDetails = this.rootIssueStore.issues.getIssueById(issueId);
-        this.updateIssueList(issueDetails, issueBeforeUpdate);
+      updatedIssues.forEach(({ id, ...changes }) => {
+        const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(id));
+        if (!issueBeforeUpdate) return;
+        this.rootIssueStore.issues.updateIssue(id, changes);
+        this.updateIssueList({ ...issueBeforeUpdate, ...changes }, issueBeforeUpdate);
       });
     });
+    this.fetchParentStats(workspaceSlug, projectId);
   };
 
   async updateIssueDates(

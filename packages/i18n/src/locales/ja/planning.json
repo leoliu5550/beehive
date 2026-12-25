@@ -53,7 +53,17 @@
       "filter": "プロジェクト名で絞り込む",
       "empty_title": "表示するプロジェクトがありません",
       "empty_description": "参加しているプロジェクトがここに表示されます。",
-      "join": "{name} に参加"
+      "join": "{name} に参加",
+      "unassigned": "未割り当て",
+      "show_items": "{project}：{kind} {count} 件、作業項目を表示",
+      "items_total": "合計 {count} 件",
+      "items_first": "{total} 件中、最初の {shown} 件のみを表示しています",
+      "not_in_project": "このプロジェクトに参加していないため、タイトル、担当者、期限のみが表示されます。",
+      "open_in_project": "プロジェクトで開く",
+      "open_error": "作業項目を開けませんでした",
+      "items_load_error": "作業項目を読み込めませんでした。",
+      "no_items": "現在、該当する作業項目はありません。",
+      "no_due_date": "期限なし"
     },
     "form": {
       "edit_title": "計画工数を編集",

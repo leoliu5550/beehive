@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Tooltip } from "@makeplane/propel/components/tooltip";
+import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 // hooks
 import { useLabel } from "@/hooks/store/use-label";
@@ -24,6 +25,8 @@ export type TReadonlyLabelsProps = {
 
 export const ReadonlyLabels = observer(function ReadonlyLabels(props: TReadonlyLabelsProps) {
   const { className, value, projectId, workspaceSlug } = props;
+  // translation
+  const { t } = useTranslation();
 
   const { getLabelById, fetchProjectLabels } = useLabel();
   const { isMobile } = usePlatformOS();
@@ -35,21 +38,20 @@ export const ReadonlyLabels = observer(function ReadonlyLabels(props: TReadonlyL
     if (projectId) {
       fetchProjectLabels(workspaceSlug?.toString(), projectId);
     }
-  }, [projectId, workspaceSlug]);
+  }, [projectId, workspaceSlug, fetchProjectLabels]);
 
   return (
     <div className={cn("flex items-center gap-2 text-body-xs-regular", className)}>
       {labels && (
         <>
           <Tooltip
-            label={`Labels: ${labels.map((l) => l?.name).join(", ")}`}
+            label={labels.map((l) => l.name).join(", ")}
             layout="stacked"
             disabled={labels.length === 0 || isMobile}
           >
             <div className="flex h-full items-center gap-1 rounded-sm py-1 text-body-xs-bold">
               <span className="h-2 w-2 flex-shrink-0 rounded-full bg-accent-primary" />
-              <span>{value.length}</span>
-              <span>Labels</span>
+              <span>{t("labels_count", { count: value.length })}</span>
             </div>
           </Tooltip>
         </>

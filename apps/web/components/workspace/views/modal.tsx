@@ -55,16 +55,16 @@ export const CreateUpdateWorkspaceViewModal = observer(function CreateUpdateWork
       const res = await createGlobalView(workspaceSlug, payloadData);
       setToast({
         type: "success",
-        title: "Success!",
-        message: "View created successfully.",
+        title: t("toast.success"),
+        message: t("project_views.toasts.create_success"),
       });
       router.push(`/${workspaceSlug}/workspace-views/${res.id}`);
       handleClose();
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "View could not be created. Please try again.",
+        title: t("toast.error"),
+        message: t("project_views.toasts.create_error"),
       });
     }
   };
@@ -84,16 +84,16 @@ export const CreateUpdateWorkspaceViewModal = observer(function CreateUpdateWork
         resetExpression(EIssuesStoreType.GLOBAL, data.id, res.rich_filters);
         setToast({
           type: "success",
-          title: "Success!",
-          message: "View updated successfully.",
+          title: t("toast.success"),
+          message: t("project_views.toasts.update_success"),
         });
         handleClose();
       }
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "View could not be updated. Please try again.",
+        title: t("toast.error"),
+        message: t("project_views.toasts.update_error"),
       });
     }
   };

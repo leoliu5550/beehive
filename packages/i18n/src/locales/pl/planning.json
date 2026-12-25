@@ -53,7 +53,17 @@
       "filter": "Filtruj według nazwy projektu",
       "empty_title": "Brak projektów do wyświetlenia",
       "empty_description": "Tutaj pojawiają się projekty, w których bierze się udział.",
-      "join": "Dołącz do: {name}"
+      "join": "Dołącz do: {name}",
+      "unassigned": "Nieprzypisane",
+      "show_items": "{project}: {kind}, {count}. Pokaż elementy pracy",
+      "items_total": "Razem: {count}",
+      "items_first": "Wyświetlono tylko pierwsze {shown} z {total}",
+      "not_in_project": "Nie bierzesz udziału w tym projekcie, dlatego widać tylko tytuły, osoby i terminy.",
+      "open_in_project": "Otwórz w projekcie",
+      "open_error": "Nie udało się otworzyć elementów pracy",
+      "items_load_error": "Nie udało się wczytać elementów pracy.",
+      "no_items": "Obecnie nie ma takich elementów pracy.",
+      "no_due_date": "Brak terminu"
     },
     "form": {
       "edit_title": "Edytuj zaplanowane godziny",

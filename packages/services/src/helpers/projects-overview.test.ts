@@ -28,6 +28,7 @@ const project = (name: string, values: Partial<TProjectOverview> = {}): TProject
   in_progress: 0,
   overdue: 0,
   due_this_week: 0,
+  unassigned: 0,
   week_hours: 0,
   week_open_hours: 0,
   ...values,

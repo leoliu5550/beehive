@@ -10,6 +10,7 @@ import { SITE_SHORT_NAME } from "@plane/constants";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
+import { WorkItemActivityText } from "@/components/issues/activity-text";
 import { IssueActivityBlockComponent } from "./";
 // ui
 
@@ -39,7 +40,7 @@ export const IssueArchivedAtActivity = observer(function IssueArchivedAtActivity
       ends={ends}
       customUserName={activity.new_value === "archive" ? SITE_SHORT_NAME : undefined}
     >
-      {activity.new_value === "restore" ? "restored the work item" : "archived the work item"}.
+      <WorkItemActivityText activity={activity} workspaceSlug={activity.workspace_detail?.slug} />
     </IssueActivityBlockComponent>
   );
 });

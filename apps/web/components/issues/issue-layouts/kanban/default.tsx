@@ -6,6 +6,7 @@
 
 import type { MutableRefObject } from "react";
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 import type {
   GroupByColumnTypes,
   IGroupByColumn,
@@ -106,6 +107,8 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
     isLastSubGroup = false,
     isEpic = false,
   } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // i18n
   // store hooks
   const storeType = useIssueStoreType();
@@ -120,6 +123,7 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
     includeNone: true,
     isWorkspaceLevel: isWorkspaceLevel(storeType),
     isEpic: isEpic,
+    t,
   });
 
   if (!list) return null;

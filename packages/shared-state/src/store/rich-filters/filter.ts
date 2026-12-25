@@ -369,9 +369,14 @@ export class FilterInstance<P extends TFilterProperty, E extends TExternalFilter
    * @param isNegation - Whether the condition should be negated.
    */
   addCondition: IFilterInstance<P, E>["addCondition"] = action((groupOperator, condition, isNegation = false) => {
-    const conditionValue = condition.value;
+    const conditionValue = condition.value ?? this._getDefaultValue(condition.property, condition.operator);
 
-    this.expression = this.helper.addConditionToExpression(this.expression, groupOperator, condition, isNegation);
+    this.expression = this.helper.addConditionToExpression(
+      this.expression,
+      groupOperator,
+      { ...condition, value: conditionValue },
+      isNegation
+    );
 
     if (hasValidValue(conditionValue)) {
       this._notifyExpressionChange();
@@ -399,6 +404,7 @@ export class FilterInstance<P extends TFilterProperty, E extends TExternalFilter
       );
 
       if (updatedExpression) {
+        updateNodeInExpression(updatedExpression, conditionId, { value: this._getDefaultValue(property, operator) });
         this.expression = updatedExpression;
         this._notifyExpressionChange();
       }
@@ -547,6 +553,14 @@ export class FilterInstance<P extends TFilterProperty, E extends TExternalFilter
   });
 
   // ------------ private helpers ------------
+  /**
+   * Returns the value that a filter has as soon as it is chosen, if there is one.
+   */
+  private _getDefaultValue(property: P, operator: TSupportedOperators): SingleOrArray<TFilterValue> {
+    const operatorConfig = this.configManager.getConfigByProperty(property)?.getOperatorConfig(operator);
+    return operatorConfig?.defaultValue as SingleOrArray<TFilterValue>;
+  }
+
   /**
    * Resets the initial filter expression to the current expression.
    */

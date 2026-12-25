@@ -14,26 +14,34 @@
       "press_enter": "Drücken Sie 'Enter', um ein weiteres Arbeitselement hinzuzufügen",
       "label": "Arbeitselement hinzufügen",
       "cycle": {
-        "failed": "Hinzufügen des Arbeitselements zum Zyklus fehlgeschlagen. Bitte versuchen Sie es erneut."
+        "failed": "Hinzufügen des Arbeitselements zum Zyklus fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        "success": "Arbeitselemente zum Zyklus hinzugefügt"
       },
       "assignee": "Zugewiesene hinzufügen",
       "parent": "Übergeordnetes Arbeitselement hinzufügen",
       "sub_issue": "Untergeordnetes Arbeitselement hinzufügen",
       "relation": "Beziehung hinzufügen",
       "link": "Link hinzufügen",
-      "existing": "Vorhandenes Arbeitselement hinzufügen"
+      "existing": "Vorhandenes Arbeitselement hinzufügen",
+      "module": {
+        "success": "Arbeitselemente zum Modul hinzugefügt",
+        "failed": "Die Arbeitselemente konnten nicht zum Modul hinzugefügt werden. Bitte erneut versuchen."
+      },
+      "due_date": "Fälligkeitsdatum hinzufügen"
     },
     "remove": {
       "label": "Arbeitselement entfernen",
       "cycle": {
         "loading": "Arbeitselement wird aus dem Zyklus entfernt",
         "success": "Arbeitselement aus dem Zyklus entfernt.",
-        "failed": "Das Entfernen des Arbeitselements aus dem Zyklus ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+        "failed": "Das Entfernen des Arbeitselements aus dem Zyklus ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        "label": "Aus Zyklus entfernen"
       },
       "module": {
         "loading": "Arbeitselement wird aus dem Modul entfernt",
         "success": "Arbeitselement aus dem Modul entfernt.",
-        "failed": "Das Entfernen des Arbeitselements aus dem Modul ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+        "failed": "Das Entfernen des Arbeitselements aus dem Modul ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        "label": "Aus Modul entfernen"
       },
       "parent": {
         "label": "Übergeordnetes Arbeitselement entfernen"
@@ -62,7 +70,8 @@
       "extra": {
         "show_sub_issues": "Untergeordnete Elemente anzeigen",
         "show_empty_groups": "Leere Gruppen anzeigen"
-      }
+      },
+      "sub_group_by": "Untergruppieren nach"
     },
     "layouts": {
       "ordered_by_label": "Dieses Layout wird sortiert nach",
@@ -152,7 +161,8 @@
       "relates_to": "Steht in Beziehung zu",
       "duplicate": "Duplikat",
       "blocked_by": "Blockiert durch",
-      "blocking": "Blockiert"
+      "blocking": "Blockiert",
+      "add_related": "Zugehörige Arbeitselemente hinzufügen"
     },
     "copy_link": "Link zum Arbeitselement kopieren",
     "delete": {
@@ -181,7 +191,10 @@
       "empty": "Keine Arbeitselemente ausgewählt",
       "add_selected": "Ausgewählte Arbeitselemente hinzufügen",
       "select_all": "Alle auswählen",
-      "deselect_all": "Alle abwählen"
+      "deselect_all": "Alle abwählen",
+      "item": "{name} auswählen",
+      "group": "Alle in {name} auswählen",
+      "other_project": "Nur Arbeitselemente dieses Projekts können ausgewählt werden."
     },
     "open_in_full_screen": "Arbeitselement im Vollbild öffnen",
     "vote": {
@@ -216,7 +229,6 @@
     },
     "activity": {
       "set_state": "hat den Status auf {state} gesetzt.",
-      "set_state_for": "hat den Status von {item} auf {state} gesetzt.",
       "gitlab_sync_on": "hat die GitLab-Synchronisierung eingeschaltet.",
       "gitlab_sync_off": "hat die GitLab-Synchronisierung ausgeschaltet.",
       "gitlab_sync_on_for": "hat die GitLab-Synchronisierung für {item} eingeschaltet.",
@@ -239,8 +251,117 @@
           "removed": "hat festgelegt: {issue} und {other} sind keine Duplikate mehr."
         },
         "this_item": "dieses Arbeitselement"
+      },
+      "text": {
+        "created": "hat dieses Arbeitselement erstellt.",
+        "created_via": "hat dieses Arbeitselement über {value} erstellt.",
+        "assigned_to_you": "hat dieses Arbeitselement erstellt und Ihnen zugewiesen.",
+        "deleted": "hat dieses Arbeitselement gelöscht.",
+        "updated": "hat dieses Arbeitselement aktualisiert.",
+        "converted_to_epic": "hat dieses Arbeitselement in ein Epic umgewandelt.",
+        "converted_to_work_item": "hat dieses Epic in ein Arbeitselement umgewandelt.",
+        "assignee_set": "hat {value} zugewiesen.",
+        "assignee_removed": "hat die Zuweisung von {value} entfernt.",
+        "label_set": "hat das Label {value} hinzugefügt.",
+        "label_removed": "hat das Label {value} entfernt.",
+        "parent_set": "hat {value} als übergeordnetes Element festgelegt.",
+        "parent_removed": "hat das übergeordnete Element {value} entfernt.",
+        "start_date_set": "hat das Startdatum auf {value} gesetzt.",
+        "start_date_removed": "hat das Startdatum entfernt.",
+        "due_date_set": "hat das Fälligkeitsdatum auf {value} gesetzt.",
+        "due_date_removed": "hat das Fälligkeitsdatum entfernt.",
+        "estimate_set": "hat die Schätzung auf {value} gesetzt.",
+        "estimate_removed": "hat die Schätzung entfernt.",
+        "cycle_added": "hat dieses Arbeitselement zum Zyklus {value} hinzugefügt.",
+        "cycle_changed": "hat dieses Arbeitselement in den Zyklus {value} verschoben.",
+        "cycle_removed": "hat dieses Arbeitselement aus dem Zyklus {value} entfernt.",
+        "module_added": "hat dieses Arbeitselement zum Modul {value} hinzugefügt.",
+        "module_changed": "hat dieses Arbeitselement in das Modul {value} verschoben.",
+        "module_removed": "hat dieses Arbeitselement aus dem Modul {value} entfernt.",
+        "name": "hat den Titel in {value} geändert.",
+        "priority": "hat die Priorität auf {value} gesetzt.",
+        "description": "hat die Beschreibung aktualisiert.",
+        "commented": "hat kommentiert.",
+        "attachment_added": "hat einen Anhang hochgeladen.",
+        "attachment_removed": "hat einen Anhang entfernt.",
+        "archived": "hat dieses Arbeitselement archiviert.",
+        "restored": "hat dieses Arbeitselement wiederhergestellt.",
+        "intake_declined": "hat dieses Arbeitselement in Intake abgelehnt.",
+        "intake_snoozed": "hat dieses Arbeitselement zurückgestellt.",
+        "intake_accepted": "hat dieses Arbeitselement aus Intake angenommen.",
+        "intake_duplicate": "hat dieses Arbeitselement in Intake als Duplikat abgelehnt.",
+        "intake_updated": "hat den Intake-Status dieses Arbeitselements aktualisiert.",
+        "link_added": "hat den Link {value} hinzugefügt.",
+        "link_changed": "hat den Link {value} aktualisiert.",
+        "link_removed": "hat den Link {value} entfernt."
+      },
+      "deleted_item": "ein gelöschtes Arbeitselement",
+      "commented_ago": "{time} kommentiert"
+    },
+    "due_date_status": {
+      "overdue": "{count, plural, one {# Tag überfällig} other {# Tage überfällig}}",
+      "today": "Heute fällig"
+    },
+    "bulk": {
+      "title": "Ausgewählte Arbeitselemente ändern",
+      "selected": "{count} ausgewählt",
+      "clear_property": "Eigenschaft leeren",
+      "no_start_date": "Kein Startdatum",
+      "no_due_date": "Kein Fälligkeitsdatum",
+      "limit": "Es können höchstens {max} Arbeitselemente auf einmal geändert werden.",
+      "updated": "Geänderte Arbeitselemente: {count}",
+      "archived": "Archivierte Arbeitselemente: {count}",
+      "deleted": "Gelöschte Arbeitselemente: {count}",
+      "delete_title": "Ausgewählte Arbeitselemente ({count}) löschen?",
+      "delete_text": "Auch die untergeordneten Arbeitselemente, Kommentare und Anhänge werden gelöscht. Das lässt sich nicht rückgängig machen.",
+      "archive_title": "Ausgewählte Arbeitselemente ({count}) archivieren?",
+      "archive_text": "Sie lassen sich später im Archiv des Projekts wiederherstellen.",
+      "problem": {
+        "title": "Es wurde nichts geändert",
+        "not_archivable": "Nur abgeschlossene oder abgebrochene Arbeitselemente können archiviert werden. Diese sind es nicht:",
+        "start_after_due_date": "Bei diesen Arbeitselementen läge das Startdatum nach dem Fälligkeitsdatum:",
+        "issues_not_found": "Einige Arbeitselemente sind nicht mehr in diesem Projekt oder wurden archiviert oder gelöscht. Bitte die Seite neu laden und erneut auswählen.",
+        "invalid_assignees": "Nicht allen ausgewählten Personen kann in diesem Projekt Arbeit zugewiesen werden.",
+        "invalid_state": "Der ausgewählte Status gehört nicht mehr zu diesem Projekt.",
+        "invalid_labels": "Eines der ausgewählten Labels gehört nicht mehr zu diesem Projekt.",
+        "unknown": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+        "more": "und {count} weitere"
       }
-    }
+    },
+    "move": {
+      "not_possible": "Arbeitselement kann nicht verschoben werden",
+      "not_allowed": "Sie dürfen dieses Arbeitselement nicht verschieben.",
+      "grouping": "Bei der aktuellen Gruppierung lassen sich Arbeitselemente nicht ziehen.",
+      "manual_only": "Arbeitselemente lassen sich nur bei manueller Sortierung ziehen.",
+      "drop_to_delete": "Hier ablegen, um das Arbeitselement zu löschen",
+      "completed_cycle": "Arbeitselemente können nicht in einen abgeschlossenen Zyklus verschoben werden."
+    },
+    "view_empty": {
+      "title": "Die Arbeitselemente dieser Ansicht erscheinen hier",
+      "description": "Derzeit passt kein Arbeitselement zu dieser Ansicht."
+    },
+    "view_missing": {
+      "title": "Ansicht existiert nicht",
+      "description": "Diese Ansicht existiert nicht, oder Ihnen fehlt die Berechtigung, sie zu sehen."
+    },
+    "dates": {
+      "due_before_start": "Das Fälligkeitsdatum darf nicht vor dem Startdatum liegen.",
+      "from": "Ab {date}",
+      "until": "Bis {date}"
+    },
+    "sub_item_count": "{count, plural, one {# untergeordnetes Arbeitselement} other {# untergeordnete Arbeitselemente}}",
+    "project_count": "Arbeitselemente in diesem Projekt: {count}",
+    "click_to_copy": "Zum Kopieren klicken",
+    "saved": "Gespeichert",
+    "editor_busy": "Der Text wird noch verarbeitet. Bitte kurz warten.",
+    "draft_question": {
+      "title": "Diesen Entwurf speichern?",
+      "description": "Sie können dieses Arbeitselement als Entwurf speichern und später weitermachen."
+    },
+    "link_added_by": "{time} von {name} hinzugefügt",
+    "no_siblings": "Keine Arbeitselemente auf derselben Ebene",
+    "search_results": "Suchergebnisse für „{query}“:",
+    "search_whole_workspace": "In allen Projekten suchen"
   },
   "sub_work_item": {
     "update": {

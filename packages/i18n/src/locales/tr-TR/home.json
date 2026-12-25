@@ -22,10 +22,6 @@
         "title": "Beehive'ı kendinize özelleştirin.",
         "description": "Resminizi, renklerinizi ve daha fazlasını seçin.",
         "cta": "Kişiselleştir"
-      },
-      "widgets": {
-        "title": "Widget'lar Kapalıyken Sessiz, Onları Açın",
-        "description": "Görünüşe göre tüm widget'larınız kapalı. Deneyiminizi geliştirmek için şimdi etkinleştirin!"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "Widget yeniden sıralanırken hata oluştu."
     },
     "manage_widgets": "Widget'ları yönet",
-    "title": "Ana Sayfa"
+    "title": "Ana Sayfa",
+    "my_work": {
+      "title": "İşlerim",
+      "this_week": "Bu hafta içinde",
+      "empty": "Geciken veya bu hafta bitecek bir iş yok.",
+      "show_all": "Bana atanan tüm iş öğeleri",
+      "show_more": "{count} tane daha göster",
+      "load_error": "İş öğeleriniz yüklenemedi."
+    },
+    "my_projects": {
+      "title": "Yönettiğim projeler"
+    },
+    "company": {
+      "title": "Şirkete genel bakış",
+      "most_overdue": "En çok gecikmiş iş öğesi olan projeler",
+      "none_overdue": "Hiçbir projede gecikmiş iş öğesi yok."
+    }
   }
 }

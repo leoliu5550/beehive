@@ -77,9 +77,10 @@ export const IssueAttachmentsListItem = observer(function IssueAttachmentsListIt
             {attachment?.created_by && (
               <>
                 <Tooltip
-                  label={`${
-                    getUserDetails(attachment?.created_by)?.display_name ?? ""
-                  } uploaded on ${renderFormattedDate(attachment.updated_at)}`}
+                  label={t("attachment.uploaded_by_on", {
+                    name: getUserDetails(attachment?.created_by)?.display_name ?? "",
+                    date: renderFormattedDate(attachment.updated_at) ?? "",
+                  })}
                   layout="stacked"
                   disabled={isMobile}
                 >

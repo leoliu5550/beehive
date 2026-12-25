@@ -15,9 +15,6 @@ import { DescriptionVersionsDropdown } from "./dropdown";
 import { DescriptionVersionsModal } from "./modal";
 
 export type TDescriptionVersionEntityInformation = {
-  createdAt: Date;
-  /** `undefined` when the creator is unknown. */
-  createdByDisplayName: string | undefined;
   id: string;
   isRestoreDisabled: boolean;
 };
@@ -94,7 +91,6 @@ export const DescriptionVersionsRoot = observer(function DescriptionVersionsRoot
       <div className={cn(className)}>
         <DescriptionVersionsDropdown
           disabled={versionsCount === 0}
-          entityInformation={entityInformation}
           onVersionClick={(versionId) => {
             setIsModalOpen(true);
             setActiveVersionId(versionId);

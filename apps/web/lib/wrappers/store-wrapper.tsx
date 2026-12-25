@@ -9,12 +9,16 @@ import { useEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { useTheme } from "next-themes";
-// helpers
-import { applyCustomTheme, clearCustomTheme } from "@plane/utils";
+// plane imports
+import { onLanguageChange } from "@plane/i18n";
+import { applyCustomTheme, clearCustomTheme, setDateLanguage } from "@plane/utils";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useRouterParams } from "@/hooks/store/use-router-params";
 import { useUserProfile } from "@/hooks/store/user";
+
+// Dates are written in the language of the texts around them
+onLanguageChange(setDateLanguage);
 
 type TStoreWrapper = {
   children: ReactNode;

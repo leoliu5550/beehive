@@ -184,6 +184,7 @@
       "miscellaneous": "その他",
       "preferences": "環境設定",
       "help": "ヘルプ"
-    }
+    },
+    "clear_context": "コンテキストをクリア（Backspace）"
   }
 }

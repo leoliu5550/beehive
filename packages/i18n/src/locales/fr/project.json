@@ -25,7 +25,12 @@
       "priority_issue": "Éléments de travail prioritaires",
       "assignees": "Assignés",
       "issue_burndown": "Graphique d’avancement des éléments",
-      "labels": "Étiquettes"
+      "labels": "Étiquettes",
+      "closed": "Éléments de travail fermés : {done}/{total}",
+      "cancelled_not_counted": "Éléments de travail annulés, non comptés ici : {count}",
+      "pending_work_items": "Éléments de travail en attente : {count}",
+      "pending_points": "Points en attente : {count}",
+      "no_label": "Sans étiquette"
     },
     "upcoming_cycle": {
       "label": "Cycle à venir"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "Vous avez déjà un cycle aux dates indiquées. Si vous souhaitez créer un cycle en brouillon, vous pouvez le faire en supprimant les deux dates."
         }
+      },
+      "create": {
+        "success": {
+          "description": "Le cycle a été créé."
+        },
+        "failed": {
+          "description": "Impossible de créer le cycle. Veuillez réessayer."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "Le cycle a été supprimé."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Cycle archivé"
+        },
+        "failed": {
+          "description": "Impossible d’archiver le cycle. Veuillez réessayer."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "Aucun cycle actif",
         "description": "Un cycle actif inclut toute période qui englobe la date d’aujourd’hui dans sa plage. Trouvez ici la progression et les détails du cycle actif."
       }
-    }
+    },
+    "toggle_sidebar": "Afficher ou masquer la barre latérale",
+    "completed_not_editable": "Les cycles terminés ne peuvent pas être modifiés.",
+    "not_found": {
+      "title": "Cycle introuvable",
+      "description": "Ce cycle n’existe pas ou a été supprimé.",
+      "button": "Voir les autres cycles"
+    },
+    "delete": {
+      "title": "Supprimer le cycle",
+      "content": "Voulez-vous vraiment supprimer le cycle « {name} » ? Tout ce qui appartient au cycle sera définitivement supprimé. Cette action est irréversible."
+    },
+    "archive": {
+      "title": "Archiver le cycle {name}",
+      "content": "Voulez-vous vraiment archiver ce cycle ? Vous pourrez le restaurer plus tard."
+    },
+    "transfer": {
+      "title": "Transférer les éléments de travail",
+      "search": "Rechercher un cycle",
+      "no_target": "Il n’y a aucun cycle en cours ou à venir. Créez-en un, puis transférez les éléments de travail.",
+      "success": "Les éléments de travail ont été transférés.",
+      "failed": "Impossible de transférer les éléments de travail. Veuillez réessayer.",
+      "fetch_failed": "Impossible de charger les détails du cycle."
+    },
+    "archive_only_completed": "Seuls les cycles terminés peuvent être archivés"
   },
   "project_views": {
     "delete_view": {
       "title": "Êtes-vous sûr de vouloir supprimer cette vue ?",
       "content": "Si vous confirmez, toutes les options de tri, de filtrage et d’affichage et la mise en page que vous avez choisie pour cette vue seront définitivement supprimées sans possibilité de les restaurer."
+    },
+    "untitled": "Sans titre",
+    "toasts": {
+      "create_success": "La vue a été créée.",
+      "create_error": "Impossible de créer la vue. Veuillez réessayer.",
+      "update_success": "La vue a été mise à jour.",
+      "update_error": "Impossible de mettre à jour la vue. Veuillez réessayer.",
+      "delete_success": "La vue a été supprimée.",
+      "delete_error": "Impossible de supprimer la vue. Veuillez réessayer.",
+      "not_found": {
+        "title": "Vue introuvable",
+        "message": "Cette vue n’existe plus et n’a donc pas pu être mise à jour."
+      }
+    },
+    "not_found_page": {
+      "description": "Cette vue n’existe pas ou vous n’avez pas l’autorisation de l’ouvrir.",
+      "button": "Voir les autres vues"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Date d’échéance",
       "created_at": "Date de création",
       "manual": "Manuel"
-    }
+    },
+    "archive_only_closed": "Seuls les modules terminés ou annulés peuvent être archivés"
   },
   "project_members": {
     "full_name": "Nom complet",

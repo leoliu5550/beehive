@@ -129,6 +129,7 @@ export type GroupByColumnTypes =
   | "team_project";
 
 export type TGetColumns = {
+  t: (key: string) => string;
   isWorkspaceLevel?: boolean;
   projectId?: string;
 };

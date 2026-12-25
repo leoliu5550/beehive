@@ -18,6 +18,7 @@ import {
   StartDateOutline,
   StateOutline,
   UserOutline,
+  WarningTriangleOutline,
 } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -29,6 +30,8 @@ import type {
   IState,
   IUserLite,
   TFilterConfig,
+  TIssuePriorities,
+  TStateGroups,
   IIssueLabel,
   IModule,
   IProject,
@@ -63,6 +66,8 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 // plane web imports
 import { useFiltersOperatorConfigs } from "@/hooks/rich-filters/use-filters-operator-configs";
+// local imports
+import { getFlagFilterConfig } from "./flag-filter-config";
 
 export type TWorkItemFiltersEntityProps = {
   workspaceSlug: string;
@@ -153,11 +158,56 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     subscriber_id: t("rich_filters.properties.subscriber"),
     priority: t("common.priority"),
     start_date: t("start_date"),
-    target_date: t("target_date"),
+    target_date: t("due_date"),
     created_at: t("common.created_at"),
     updated_at: t("common.updated_at"),
     project_id: t("common.projects"),
+    is_overdue: t("planning.projects.overdue"),
+    is_unassigned: t("planning.projects.unassigned"),
+    yes: t("rich_filters.values.yes"),
+    no: t("rich_filters.values.no"),
   };
+  const stateGroupLabels = {
+    backlog: t("workspace_projects.state.backlog"),
+    unstarted: t("workspace_projects.state.unstarted"),
+    started: t("workspace_projects.state.started"),
+    completed: t("workspace_projects.state.completed"),
+    cancelled: t("workspace_projects.state.cancelled"),
+  };
+  const priorityLabels = {
+    urgent: t("urgent"),
+    high: t("high"),
+    medium: t("medium"),
+    low: t("low"),
+    none: t("none"),
+  };
+  // new only when the language changes, like the labels
+  const stateGroupNames = useMemo<Record<TStateGroups, string>>(
+    () => ({
+      backlog: stateGroupLabels.backlog,
+      unstarted: stateGroupLabels.unstarted,
+      started: stateGroupLabels.started,
+      completed: stateGroupLabels.completed,
+      cancelled: stateGroupLabels.cancelled,
+    }),
+    [
+      stateGroupLabels.backlog,
+      stateGroupLabels.unstarted,
+      stateGroupLabels.started,
+      stateGroupLabels.completed,
+      stateGroupLabels.cancelled,
+    ]
+  );
+  const priorityNames = useMemo<Record<TIssuePriorities, string>>(
+    () => ({
+      urgent: priorityLabels.urgent,
+      high: priorityLabels.high,
+      medium: priorityLabels.medium,
+      low: priorityLabels.low,
+      none: priorityLabels.none,
+    }),
+    [priorityLabels.urgent, priorityLabels.high, priorityLabels.medium, priorityLabels.low, priorityLabels.none]
+  );
 
   /**
    * Checks if a filter is enabled based on the filters to show.
@@ -174,10 +224,11 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         label: filterLabels.state_group,
         isEnabled: isFilterEnabled("state_group"),
         filterIcon: StateOutline,
+        getOptionLabel: (stateGroupKey) => stateGroupNames[stateGroupKey],
         getOptionIcon: (stateGroupKey) => <StateGroupIcon stateGroup={stateGroupKey} />,
         ...operatorConfigs,
       }),
-    [isFilterEnabled, operatorConfigs, filterLabels.state_group]
+    [isFilterEnabled, operatorConfigs, filterLabels.state_group, stateGroupNames]
   );
 
   // state filter config
@@ -329,10 +380,37 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         label: filterLabels.priority,
         isEnabled: isFilterEnabled("priority"),
         filterIcon: PriorityOutline,
+        getOptionLabel: (priority) => priorityNames[priority],
         getOptionIcon: (priority) => <PriorityIcon priority={priority} />,
         ...operatorConfigs,
       }),
-    [isFilterEnabled, operatorConfigs, filterLabels.priority]
+    [isFilterEnabled, operatorConfigs, filterLabels.priority, priorityNames]
+  );
+
+  // overdue filter config
+  const overdueFilterConfig = useMemo(
+    () =>
+      getFlagFilterConfig("is_overdue", {
+        label: filterLabels.is_overdue,
+        isEnabled: true,
+        filterIcon: WarningTriangleOutline,
+        optionLabels: { yes: filterLabels.yes, no: filterLabels.no },
+        ...operatorConfigs,
+      }),
+    [operatorConfigs, filterLabels.is_overdue, filterLabels.yes, filterLabels.no]
+  );
+
+  // unassigned filter config
+  const unassignedFilterConfig = useMemo(
+    () =>
+      getFlagFilterConfig("is_unassigned", {
+        label: filterLabels.is_unassigned,
+        isEnabled: isFilterEnabled("assignee_id"),
+        filterIcon: UserOutline,
+        optionLabels: { yes: filterLabels.yes, no: filterLabels.no },
+        ...operatorConfigs,
+      }),
+    [isFilterEnabled, operatorConfigs, filterLabels.is_unassigned, filterLabels.yes, filterLabels.no]
   );
 
   // start date filter config
@@ -402,7 +480,9 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     configs: [
       stateFilterConfig,
       stateGroupFilterConfig,
+      overdueFilterConfig,
       assigneeFilterConfig,
+      unassignedFilterConfig,
       priorityFilterConfig,
       projectFilterConfig,
       mentionFilterConfig,
@@ -432,6 +512,8 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       target_date: targetDateFilterConfig,
       created_at: createdAtFilterConfig,
       updated_at: updatedAtFilterConfig,
+      is_overdue: overdueFilterConfig,
+      is_unassigned: unassignedFilterConfig,
     },
     isFilterEnabled,
     members: members ?? [],

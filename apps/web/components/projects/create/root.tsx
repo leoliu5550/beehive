@@ -57,7 +57,7 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
       setToast({
         type: "error",
         title: t("toast.error"),
-        message: t("failed_to_remove_project_from_favorites"),
+        message: t("something_went_wrong_please_try_again"),
       });
     });
   };
@@ -84,7 +84,7 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
           setToast({
             type: "error",
             title: t("toast.error"),
-            message: error instanceof Error ? error.message : "Failed to upload cover image",
+            message: t("project_cover_not_saved"),
           });
           return Promise.reject(error);
         }

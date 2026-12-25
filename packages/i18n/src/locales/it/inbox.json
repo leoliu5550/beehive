@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Rifiuta elemento di lavoro"
+        "title": "Rifiuta elemento di lavoro",
+        "question": "Rifiutare l'elemento di lavoro {name}? L'operazione non può essere annullata."
       },
       "delete": {
         "title": "Elimina elemento di lavoro",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Aperto",
       "closed": "Chiuso"
+    },
+    "previous_item": "Elemento di lavoro precedente",
+    "next_item": "Elemento di lavoro successivo",
+    "duplicate_of": "Duplicato di",
+    "closed_empty": {
+      "title": "Ancora nessuna richiesta chiusa",
+      "description": "Qui appariranno gli elementi di lavoro accettati e rifiutati."
     }
   }
 }

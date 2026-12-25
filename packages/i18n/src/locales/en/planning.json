@@ -53,7 +53,17 @@
       "filter": "Filter by project name",
       "empty_title": "No projects to show",
       "empty_description": "Projects that you take part in appear here.",
-      "join": "Join {name}"
+      "join": "Join {name}",
+      "unassigned": "Unassigned",
+      "show_items": "{project}: {kind}, {count}. Show work items",
+      "items_total": "Total: {count}",
+      "items_first": "Only the first {shown} of {total} are listed",
+      "not_in_project": "You are not in this project, so you only see titles, people and due dates.",
+      "open_in_project": "Open in the project",
+      "open_error": "The work items could not be opened",
+      "items_load_error": "The work items could not be loaded.",
+      "no_items": "There are no such work items at the moment.",
+      "no_due_date": "No due date"
     },
     "form": {
       "edit_title": "Edit planned hours",

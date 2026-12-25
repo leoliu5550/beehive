@@ -192,7 +192,6 @@
   "start_date": "Data de început",
   "end_date": "Data de sfârșit",
   "due_date": "Data limită",
-  "target_date": "Data țintă",
   "estimate": "Estimare",
   "change_parent_issue": "Schimbă activitatea părinte",
   "remove_parent_issue": "Elimină activitatea părinte",
@@ -496,7 +495,40 @@
       "created_on_date": "Creat la {date}",
       "priority": "Prioritate: {value}"
     },
-    "locked": "Blocat"
+    "locked": "Blocat",
+    "date_picker": {
+      "previous_month": "Luna anterioară",
+      "next_month": "Luna următoare",
+      "previous_year": "Anul anterior",
+      "next_year": "Anul următor",
+      "previous_years": "Cei 12 ani anteriori",
+      "next_years": "Următorii 12 ani",
+      "choose_month": "Alege luna",
+      "choose_year": "Alege anul",
+      "today": "Astăzi, {date}",
+      "selected": "{date}, selectat"
+    },
+    "calendar": {
+      "month_layout": "Vizualizare pe lună",
+      "week_layout": "Vizualizare pe săptămână",
+      "week_number": "Săptămâna {number}",
+      "week_number_short": "S{number}",
+      "current": "Curent"
+    },
+    "apply": "Aplică",
+    "bot_name": "{name} (bot)",
+    "reaction_added": "Reacție adăugată",
+    "reaction_removed": "Reacție eliminată",
+    "count": "Număr",
+    "updated_date": "Data actualizării",
+    "permission_denied": "Permisiune refuzată",
+    "exported_by": "Exportat de {name}",
+    "progress_chart": {
+      "remaining": "Rămas",
+      "ideal": "Ritm ideal"
+    },
+    "suspended": "Suspendat",
+    "days": "{count, plural, one {# zi} few {# zile} other {# de zile}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Se poate încărca doar un fișier o dată.",
     "file_size_limit": "Fișierul trebuie să aibă {size}MB sau mai puțin.",
     "drag_and_drop": "Trage și plasează oriunde pentru a încărca",
-    "delete": "Șterge atașamentul"
+    "delete": "Șterge atașamentul",
+    "uploaded_by_on": "Încărcat de {name} la {date}",
+    "upload_progress": "Progresul încărcării",
+    "percent_done": "{percent}% gata",
+    "invalid_file": "Acest tip de fișier nu este acceptat sau depășește {size} MB.",
+    "drop_here": "Plasează aici…",
+    "uploading": "Se încarcă…",
+    "click_or_drag": "Dă clic sau trage un fișier aici",
+    "delete_question": "Ștergi atașamentul {name}? Acțiunea nu poate fi anulată.",
+    "uploaded": "Atașament încărcat",
+    "removed": "Atașament eliminat",
+    "not_removed": "Atașamentul nu a putut fi eliminat"
   },
   "label": {
     "select": "Selectează eticheta",
@@ -585,9 +628,10 @@
     "subscribed": "Urmărite"
   },
   "description_versions": {
-    "last_edited_by": "Ultima editare de către",
     "previously_edited_by": "Editat anterior de către",
-    "edited_by": "Editat de"
+    "edited_by": "Editat de",
+    "edited_at": "Ultima editare: {time}",
+    "edited_by_at": "Ultima editare: {name}, {time}"
   },
   "customize_navigation": "Personalizează navigarea",
   "personal": "Personal",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Exportat de",
+      "on": "Data exportului",
+      "format": "Format"
+    },
+    "status": {
+      "queued": "În așteptare",
+      "processing": "În curs",
+      "completed": "Finalizat",
+      "failed": "Eșuat",
+      "expired": "Expirat"
     }
   },
   "labels_count": "{count, plural, one {# etichetă} few {# etichete} other {# de etichete}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Elimină filtrul",
       "invalid": "Filtru invalid",
-      "invalid_tooltip": "Această condiție de filtrare nu mai este validă. Este posibil ca proprietatea să fi fost ștearsă sau ca accesul dvs. la ea să se fi modificat."
+      "invalid_tooltip": "Această condiție de filtrare nu mai este validă. Este posibil ca proprietatea să fi fost ștearsă sau ca accesul dvs. la ea să se fi modificat.",
+      "all_applied": "Toate filtrele sunt folosite",
+      "not_supported": "Acest filtru nu poate fi folosit aici"
     },
     "operators": {
       "is": "este",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Abonat"
+    },
+    "values": {
+      "yes": "Da",
+      "no": "Nu",
+      "selected": "Selecție: {count}"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Inginer de sistem",
       "description": "Poate configura GitLab pentru acest proiect"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Personalizat",
+    "after": "După {date}",
+    "before": "Înainte de {date}",
+    "yesterday": "Ieri",
+    "last_7_days": "Ultimele 7 zile",
+    "last_30_days": "Ultimele 30 de zile",
+    "1_week_from_now": "Peste 1 săptămână",
+    "2_weeks_from_now": "Peste 2 săptămâni",
+    "1_month_from_now": "Peste 1 lună",
+    "2_months_from_now": "Peste 2 luni",
+    "1_week_ago": "Acum 1 săptămână",
+    "2_weeks_ago": "Acum 2 săptămâni",
+    "1_month_ago": "Acum 1 lună"
+  },
+  "project_cover_not_saved": "Imaginea de copertă nu a putut fi încărcată. Alege alta sau încearcă din nou."
 }

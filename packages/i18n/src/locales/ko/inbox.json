@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "작업 항목 거절"
+        "title": "작업 항목 거절",
+        "question": "작업 항목 {name}을(를) 거절할까요? 이 작업은 되돌릴 수 없습니다."
       },
       "delete": {
         "title": "작업 항목 삭제",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "열기",
       "closed": "닫기"
+    },
+    "previous_item": "이전 작업 항목",
+    "next_item": "다음 작업 항목",
+    "duplicate_of": "중복 대상",
+    "closed_empty": {
+      "title": "아직 닫힌 요청이 없습니다",
+      "description": "수락하거나 거절한 작업 항목이 여기에 표시됩니다."
     }
   }
 }

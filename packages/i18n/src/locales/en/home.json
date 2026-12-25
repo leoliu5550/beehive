@@ -22,10 +22,6 @@
         "title": "Make Beehive yours.",
         "description": "Choose your picture, colors, and more.",
         "cta": "Personalize now"
-      },
-      "widgets": {
-        "title": "It's Quiet Without Widgets, Turn Them On",
-        "description": "It looks like all your widgets are turned off. Enable them\nnow to enhance your experience!"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "Error occurred while reordering widget."
     },
     "manage_widgets": "Manage widgets",
-    "title": "Home"
+    "title": "Home",
+    "my_work": {
+      "title": "My work",
+      "this_week": "Later this week",
+      "empty": "Nothing is late, and nothing is due this week.",
+      "show_all": "All work items assigned to me",
+      "show_more": "Show {count} more",
+      "load_error": "Your work items could not be loaded."
+    },
+    "my_projects": {
+      "title": "Projects I lead"
+    },
+    "company": {
+      "title": "Company at a glance",
+      "most_overdue": "Projects with the most overdue work items",
+      "none_overdue": "No project has overdue work items."
+    }
   }
 }

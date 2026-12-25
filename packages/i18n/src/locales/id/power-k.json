@@ -184,6 +184,7 @@
       "miscellaneous": "Lain-lain",
       "preferences": "Preferensi",
       "help": "Bantuan"
-    }
+    },
+    "clear_context": "Hapus konteks (Backspace)"
   }
 }

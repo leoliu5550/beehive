@@ -56,37 +56,37 @@ export const IssueActivityItem = observer(function IssueActivityItem(props: TIss
     case null: // default issue creation
       return <IssueDefaultActivity {...componentDefaultProps} />;
     case "state":
-      return <IssueStateActivity {...componentDefaultProps} showIssue={false} />;
+      return <IssueStateActivity {...componentDefaultProps} />;
     case "name":
       return <IssueNameActivity {...componentDefaultProps} />;
     case "description":
-      return <IssueDescriptionActivity {...componentDefaultProps} showIssue={false} />;
+      return <IssueDescriptionActivity {...componentDefaultProps} />;
     case "assignees":
-      return <IssueAssigneeActivity {...componentDefaultProps} showIssue={false} />;
+      return <IssueAssigneeActivity {...componentDefaultProps} />;
     case "priority":
-      return <IssuePriorityActivity {...componentDefaultProps} showIssue={false} />;
+      return <IssuePriorityActivity {...componentDefaultProps} />;
     case "estimate_points":
     case "estimate_categories":
     case "estimate_point" /* This case is to handle all the older recorded activities for estimates. Field changed from  "estimate_point" -> `estimate_${estimate_type}`*/:
-      return <IssueEstimateActivity {...componentDefaultProps} showIssue={false} />;
+      return <IssueEstimateActivity {...componentDefaultProps} />;
     case "parent":
-      return <IssueParentActivity {...componentDefaultProps} showIssue={false} />;
+      return <IssueParentActivity {...componentDefaultProps} />;
     case activityRelations.find((field) => field === activityField):
       return <IssueRelationActivity {...componentDefaultProps} />;
     case "start_date":
-      return <IssueStartDateActivity {...componentDefaultProps} showIssue={false} />;
+      return <IssueStartDateActivity {...componentDefaultProps} />;
     case "target_date":
-      return <IssueTargetDateActivity {...componentDefaultProps} showIssue={false} />;
+      return <IssueTargetDateActivity {...componentDefaultProps} />;
     case "cycles":
       return <IssueCycleActivity {...componentDefaultProps} />;
     case "modules":
       return <IssueModuleActivity {...componentDefaultProps} />;
     case "labels":
-      return <IssueLabelActivity {...componentDefaultProps} showIssue={false} />;
+      return <IssueLabelActivity {...componentDefaultProps} />;
     case "link":
-      return <IssueLinkActivity {...componentDefaultProps} showIssue={false} />;
+      return <IssueLinkActivity {...componentDefaultProps} />;
     case "attachment":
-      return <IssueAttachmentActivity {...componentDefaultProps} showIssue={false} />;
+      return <IssueAttachmentActivity {...componentDefaultProps} />;
     case "archived_at":
       return <IssueArchivedAtActivity {...componentDefaultProps} />;
     case "intake":

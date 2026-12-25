@@ -14,26 +14,34 @@
       "press_enter": "Stiskněte 'Enter' pro přidání další pracovní položky",
       "label": "Přidat pracovní položku",
       "cycle": {
-        "failed": "Přidání pracovní položky do cyklu se nezdařilo. Zkuste to prosím znovu."
+        "failed": "Přidání pracovní položky do cyklu se nezdařilo. Zkuste to prosím znovu.",
+        "success": "Pracovní položky přidány do cyklu"
       },
       "assignee": "Přidat přiřazené",
       "parent": "Přidat nadřazenou pracovní položku",
       "sub_issue": "Přidat podřízenou pracovní položku",
       "relation": "Přidat vztah",
       "link": "Přidat odkaz",
-      "existing": "Přidat existující pracovní položku"
+      "existing": "Přidat existující pracovní položku",
+      "module": {
+        "success": "Pracovní položky přidány do modulu",
+        "failed": "Pracovní položky se nepodařilo přidat do modulu. Zkuste to znovu."
+      },
+      "due_date": "Přidat termín"
     },
     "remove": {
       "label": "Odebrat pracovní položku",
       "cycle": {
         "loading": "Odebírání pracovní položky z cyklu",
         "success": "Pracovní položka odebrána z cyklu.",
-        "failed": "Odebrání pracovní položky z cyklu se nezdařilo. Zkuste to prosím znovu."
+        "failed": "Odebrání pracovní položky z cyklu se nezdařilo. Zkuste to prosím znovu.",
+        "label": "Odebrat z cyklu"
       },
       "module": {
         "loading": "Odebírání pracovní položky z modulu",
         "success": "Pracovní položka odebrána z modulu.",
-        "failed": "Odebrání pracovní položky z modulu se nezdařilo. Zkuste to prosím znovu."
+        "failed": "Odebrání pracovní položky z modulu se nezdařilo. Zkuste to prosím znovu.",
+        "label": "Odebrat z modulu"
       },
       "parent": {
         "label": "Odebrat nadřazenou pracovní položku"
@@ -62,7 +70,8 @@
       "extra": {
         "show_sub_issues": "Zobrazit podřízené položky",
         "show_empty_groups": "Zobrazit prázdné skupiny"
-      }
+      },
+      "sub_group_by": "Dále seskupit podle"
     },
     "layouts": {
       "ordered_by_label": "Toto rozložení je řazeno podle",
@@ -152,7 +161,8 @@
       "relates_to": "Související s",
       "duplicate": "Duplikát",
       "blocked_by": "Blokováno",
-      "blocking": "Blokující"
+      "blocking": "Blokující",
+      "add_related": "Přidat související pracovní položky"
     },
     "copy_link": "Kopírovat odkaz na pracovní položku",
     "delete": {
@@ -181,7 +191,10 @@
       "empty": "Nevybrány žádné pracovní položky",
       "add_selected": "Přidat vybrané pracovní položky",
       "select_all": "Vybrat vše",
-      "deselect_all": "Zrušit výběr všeho"
+      "deselect_all": "Zrušit výběr všeho",
+      "item": "Vybrat {name}",
+      "group": "Vybrat vše v: {name}",
+      "other_project": "Vybrat lze jen pracovní položky tohoto projektu."
     },
     "open_in_full_screen": "Otevřít pracovní položku na celou obrazovku",
     "vote": {
@@ -216,7 +229,6 @@
     },
     "activity": {
       "set_state": "– stav změněn na {state}.",
-      "set_state_for": "– stav {item} změněn na {state}.",
       "gitlab_sync_on": "– synchronizace s GitLabem zapnuta.",
       "gitlab_sync_off": "– synchronizace s GitLabem vypnuta.",
       "gitlab_sync_on_for": "– synchronizace {item} s GitLabem zapnuta.",
@@ -239,8 +251,117 @@
           "removed": "– nastaveno: {issue} a {other} už nejsou duplikáty."
         },
         "this_item": "tato pracovní položka"
+      },
+      "text": {
+        "created": "– pracovní položka vytvořena.",
+        "created_via": "– pracovní položka vytvořena přes {value}.",
+        "assigned_to_you": "– pracovní položka vytvořena a přiřazena vám.",
+        "deleted": "– pracovní položka smazána.",
+        "updated": "– pracovní položka aktualizována.",
+        "converted_to_epic": "– pracovní položka převedena na epiku.",
+        "converted_to_work_item": "– epika převedena na pracovní položku.",
+        "assignee_set": "– přiřazeno: {value}.",
+        "assignee_removed": "– přiřazení zrušeno: {value}.",
+        "label_set": "– štítek {value} přidán.",
+        "label_removed": "– štítek {value} odebrán.",
+        "parent_set": "– nadřazená položka nastavena na {value}.",
+        "parent_removed": "– nadřazená položka {value} odebrána.",
+        "start_date_set": "– datum začátku nastaveno na {value}.",
+        "start_date_removed": "– datum začátku odebráno.",
+        "due_date_set": "– termín nastaven na {value}.",
+        "due_date_removed": "– termín odebrán.",
+        "estimate_set": "– odhad nastaven na {value}.",
+        "estimate_removed": "– odhad odebrán.",
+        "cycle_added": "– pracovní položka přidána do cyklu {value}.",
+        "cycle_changed": "– pracovní položka přesunuta do cyklu {value}.",
+        "cycle_removed": "– pracovní položka odebrána z cyklu {value}.",
+        "module_added": "– pracovní položka přidána do modulu {value}.",
+        "module_changed": "– pracovní položka přesunuta do modulu {value}.",
+        "module_removed": "– pracovní položka odebrána z modulu {value}.",
+        "name": "– název změněn na {value}.",
+        "priority": "– priorita změněna na {value}.",
+        "description": "– popis aktualizován.",
+        "commented": "– komentář přidán.",
+        "attachment_added": "– příloha nahrána.",
+        "attachment_removed": "– příloha odebrána.",
+        "archived": "– pracovní položka archivována.",
+        "restored": "– pracovní položka obnovena.",
+        "intake_declined": "– pracovní položka v Intake odmítnuta.",
+        "intake_snoozed": "– pracovní položka odložena.",
+        "intake_accepted": "– pracovní položka z Intake přijata.",
+        "intake_duplicate": "– pracovní položka v Intake odmítnuta jako duplicitní.",
+        "intake_updated": "– stav Intake pracovní položky aktualizován.",
+        "link_added": "– odkaz {value} přidán.",
+        "link_changed": "– odkaz {value} aktualizován.",
+        "link_removed": "– odkaz {value} odebrán."
+      },
+      "deleted_item": "smazaná pracovní položka",
+      "commented_ago": "Komentář: {time}"
+    },
+    "due_date_status": {
+      "overdue": "{count, plural, one {# den po termínu} few {# dny po termínu} many {# dne po termínu} other {# dní po termínu}}",
+      "today": "Termín dnes"
+    },
+    "bulk": {
+      "title": "Změnit vybrané pracovní položky",
+      "selected": "Vybráno: {count}",
+      "clear_property": "Vyprázdnit vlastnost",
+      "no_start_date": "Bez data začátku",
+      "no_due_date": "Bez termínu",
+      "limit": "Najednou lze změnit nejvýše {max} pracovních položek.",
+      "updated": "Změněné pracovní položky: {count}",
+      "archived": "Archivované pracovní položky: {count}",
+      "deleted": "Smazané pracovní položky: {count}",
+      "delete_title": "Smazat vybrané pracovní položky ({count})?",
+      "delete_text": "Smažou se i jejich podřízené pracovní položky, komentáře a přílohy. Tuto akci nelze vrátit zpět.",
+      "archive_title": "Archivovat vybrané pracovní položky ({count})?",
+      "archive_text": "Později je můžete obnovit z archivu projektu.",
+      "problem": {
+        "title": "Nic se nezměnilo",
+        "not_archivable": "Archivovat lze jen dokončené nebo zrušené pracovní položky. Tyto takové nejsou:",
+        "start_after_due_date": "U těchto pracovních položek by datum začátku bylo po termínu:",
+        "issues_not_found": "Některé pracovní položky už v tomto projektu nejsou nebo byly archivovány či smazány. Načtěte stránku znovu a vyberte je znovu.",
+        "invalid_assignees": "Ne každému z vybraných lidí lze v tomto projektu přiřadit práci.",
+        "invalid_state": "Zvolený stav už do tohoto projektu nepatří.",
+        "invalid_labels": "Jeden ze zvolených štítků už do tohoto projektu nepatří.",
+        "unknown": "Něco se nepovedlo. Zkuste to znovu.",
+        "more": "a další: {count}"
       }
-    }
+    },
+    "move": {
+      "not_possible": "Pracovní položku nelze přesunout",
+      "not_allowed": "Nemáte oprávnění přesunout tuto pracovní položku.",
+      "grouping": "Při aktuálním seskupení nelze pracovní položky přetahovat.",
+      "manual_only": "Pracovní položky lze přetahovat jen při ručním řazení.",
+      "drop_to_delete": "Přetažením sem pracovní položku smažete",
+      "completed_cycle": "Do dokončeného cyklu nelze přesouvat pracovní položky."
+    },
+    "view_empty": {
+      "title": "Zde se zobrazí pracovní položky tohoto pohledu",
+      "description": "Tomuto pohledu teď neodpovídá žádná pracovní položka."
+    },
+    "view_missing": {
+      "title": "Pohled neexistuje",
+      "description": "Tento pohled neexistuje, nebo k němu nemáte oprávnění."
+    },
+    "dates": {
+      "due_before_start": "Termín nemůže být před datem začátku.",
+      "from": "Od {date}",
+      "until": "Do {date}"
+    },
+    "sub_item_count": "{count, plural, one {# podřízená pracovní položka} few {# podřízené pracovní položky} many {# podřízené pracovní položky} other {# podřízených pracovních položek}}",
+    "project_count": "Pracovní položky v tomto projektu: {count}",
+    "click_to_copy": "Kliknutím zkopírujete",
+    "saved": "Uloženo",
+    "editor_busy": "Text se ještě zpracovává. Chvíli počkejte.",
+    "draft_question": {
+      "title": "Uložit tento koncept?",
+      "description": "Tuto pracovní položku můžete uložit do konceptů a vrátit se k ní později."
+    },
+    "link_added_by": "Přidáno {time}: {name}",
+    "no_siblings": "Žádné pracovní položky na stejné úrovni",
+    "search_results": "Výsledky hledání „{query}“:",
+    "search_whole_workspace": "Hledat ve všech projektech"
   },
   "sub_work_item": {
     "update": {

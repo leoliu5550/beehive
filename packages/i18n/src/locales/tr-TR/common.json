@@ -192,7 +192,6 @@
   "start_date": "Başlangıç tarihi",
   "end_date": "Bitiş tarihi",
   "due_date": "Son tarih",
-  "target_date": "Hedef tarih",
   "estimate": "Tahmin",
   "change_parent_issue": "Üst iş öğesini değiştir",
   "remove_parent_issue": "Üst iş öğesini kaldır",
@@ -496,7 +495,40 @@
       "created_on_date": "Oluşturulma tarihi: {date}",
       "priority": "Öncelik: {value}"
     },
-    "locked": "Kilitli"
+    "locked": "Kilitli",
+    "date_picker": {
+      "previous_month": "Önceki ay",
+      "next_month": "Sonraki ay",
+      "previous_year": "Önceki yıl",
+      "next_year": "Sonraki yıl",
+      "previous_years": "Önceki 12 yıl",
+      "next_years": "Sonraki 12 yıl",
+      "choose_month": "Ay seç",
+      "choose_year": "Yıl seç",
+      "today": "Bugün, {date}",
+      "selected": "{date}, seçili"
+    },
+    "calendar": {
+      "month_layout": "Ay görünümü",
+      "week_layout": "Hafta görünümü",
+      "week_number": "{number}. hafta",
+      "week_number_short": "H{number}",
+      "current": "Şu an"
+    },
+    "apply": "Uygula",
+    "bot_name": "{name} (bot)",
+    "reaction_added": "Tepki eklendi",
+    "reaction_removed": "Tepki kaldırıldı",
+    "count": "Sayı",
+    "updated_date": "Güncelleme tarihi",
+    "permission_denied": "İzin yok",
+    "exported_by": "{name} dışa aktardı",
+    "progress_chart": {
+      "remaining": "Kalan",
+      "ideal": "İdeal tempo"
+    },
+    "suspended": "Askıya alındı",
+    "days": "{count, plural, one {# gün} other {# gün}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Aynı anda yalnızca bir dosya yüklenebilir.",
     "file_size_limit": "Dosya boyutu {size}MB veya daha az olmalıdır.",
     "drag_and_drop": "Yüklemek için herhangi bir yere sürükleyip bırakın",
-    "delete": "Eki sil"
+    "delete": "Eki sil",
+    "uploaded_by_on": "{name} tarafından {date} tarihinde yüklendi",
+    "upload_progress": "Yükleme ilerlemesi",
+    "percent_done": "%{percent} tamamlandı",
+    "invalid_file": "Bu dosya türü kullanılamıyor veya dosya {size} MB’tan büyük.",
+    "drop_here": "Buraya bırakın…",
+    "uploading": "Yükleniyor…",
+    "click_or_drag": "Tıklayın veya buraya bir dosya sürükleyin",
+    "delete_question": "{name} eki silinsin mi? Bu işlem geri alınamaz.",
+    "uploaded": "Ek yüklendi",
+    "removed": "Ek kaldırıldı",
+    "not_removed": "Ek kaldırılamadı"
   },
   "label": {
     "select": "Etiket seç",
@@ -585,9 +628,10 @@
     "subscribed": "Abone olunan"
   },
   "description_versions": {
-    "last_edited_by": "Son düzenleyen",
     "previously_edited_by": "Önceki düzenleyen",
-    "edited_by": "Tarafından düzenlendi"
+    "edited_by": "Tarafından düzenlendi",
+    "edited_at": "Son düzenleme: {time}",
+    "edited_by_at": "Son düzenleme: {name}, {time}"
   },
   "customize_navigation": "Gezinmeyi özelleştir",
   "personal": "Kişisel",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Dışa aktaran",
+      "on": "Dışa aktarma tarihi",
+      "format": "Biçim"
+    },
+    "status": {
+      "queued": "Bekliyor",
+      "processing": "Sürüyor",
+      "completed": "Tamamlandı",
+      "failed": "Başarısız",
+      "expired": "Süresi doldu"
     }
   },
   "labels_count": "{count, plural, one {# etiket} other {# etiket}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Filtreyi kaldır",
       "invalid": "Geçersiz filtre",
-      "invalid_tooltip": "Bu filtre koşulu artık geçerli değil. Özellik silinmiş veya bu özelliğe erişiminiz değişmiş olabilir."
+      "invalid_tooltip": "Bu filtre koşulu artık geçerli değil. Özellik silinmiş veya bu özelliğe erişiminiz değişmiş olabilir.",
+      "all_applied": "Tüm filtreler kullanılıyor",
+      "not_supported": "Bu filtre burada kullanılamaz"
     },
     "operators": {
       "is": "eşittir",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Abone"
+    },
+    "values": {
+      "yes": "Evet",
+      "no": "Hayır",
+      "selected": "{count} seçildi"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Sistem mühendisi",
       "description": "Bu projenin GitLab ayarlarını yapabilir"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Özel",
+    "after": "{date} sonrası",
+    "before": "{date} öncesi",
+    "yesterday": "Dün",
+    "last_7_days": "Son 7 gün",
+    "last_30_days": "Son 30 gün",
+    "1_week_from_now": "1 hafta sonra",
+    "2_weeks_from_now": "2 hafta sonra",
+    "1_month_from_now": "1 ay sonra",
+    "2_months_from_now": "2 ay sonra",
+    "1_week_ago": "1 hafta önce",
+    "2_weeks_ago": "2 hafta önce",
+    "1_month_ago": "1 ay önce"
+  },
+  "project_cover_not_saved": "Kapak görseli yüklenemedi. Başka bir görsel seçin veya tekrar deneyin."
 }

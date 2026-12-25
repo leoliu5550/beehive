@@ -27,7 +27,7 @@ import { ISSUE_PRIORITIES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // types
 import type { TIssuePriorities, TWorkspaceDraftIssue } from "@plane/types";
-import { getDate, getIssueDueDateClassName, renderFormattedDate, renderFormattedPayloadDate } from "@plane/utils";
+import { getDate, renderFormattedDate, renderFormattedPayloadDate } from "@plane/utils";
 // components
 import { CycleSelect } from "@/components/dropdowns/cycle/cycle-select";
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
@@ -42,6 +42,7 @@ import { useLabel } from "@/hooks/store/use-label";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
+import { useDueDateStatus } from "@/hooks/use-due-date-status";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { IssuePropertyLabels } from "../issue-layouts/properties";
 import { buildLabelStepDownVariants, LabelsStepDownChip } from "../issue-layouts/properties/label-step-down";
@@ -88,6 +89,7 @@ export const DraftIssueProperties = observer(function DraftIssueProperties(props
   const { workspaceSlug } = useParams();
   // derived values
   const stateDetails = getStateById(issue.state_id);
+  const { className: dueDateClassName, text: dueDateStatus } = useDueDateStatus(issue.target_date, stateDetails?.group);
 
   const issueOperations = useMemo(
     () => ({
@@ -162,7 +164,6 @@ export const DraftIssueProperties = observer(function DraftIssueProperties(props
   const maxDate = getDate(issue.target_date);
   maxDate?.setDate(maxDate.getDate());
 
-  const dueDateClassName = getIssueDueDateClassName(issue?.target_date || null, stateDetails?.group);
   const none = t("common.none");
 
   const chipShell = (chip: ReactNode) => (
@@ -293,6 +294,7 @@ export const DraftIssueProperties = observer(function DraftIssueProperties(props
       minDate={minDate}
       placeholder={t("common.order_by.due_date")}
       icon={<DueDateOutline />}
+      statusText={dueDateStatus}
       tooltipHeading={t("common.order_by.due_date")}
       weekStartsOn={userProfile?.start_of_the_week}
       variant="pill-md"

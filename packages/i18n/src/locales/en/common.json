@@ -192,7 +192,6 @@
   "start_date": "Start date",
   "end_date": "End date",
   "due_date": "Due date",
-  "target_date": "Target date",
   "estimate": "Estimate",
   "change_parent_issue": "Change parent work item",
   "remove_parent_issue": "Remove parent work item",
@@ -496,7 +495,40 @@
       "created_on_date": "Created on {date}",
       "priority": "Priority: {value}"
     },
-    "locked": "Locked"
+    "locked": "Locked",
+    "date_picker": {
+      "previous_month": "Previous month",
+      "next_month": "Next month",
+      "previous_year": "Previous year",
+      "next_year": "Next year",
+      "previous_years": "Previous 12 years",
+      "next_years": "Next 12 years",
+      "choose_month": "Choose the month",
+      "choose_year": "Choose the year",
+      "today": "Today, {date}",
+      "selected": "{date}, selected"
+    },
+    "calendar": {
+      "month_layout": "Month layout",
+      "week_layout": "Week layout",
+      "week_number": "Week {number}",
+      "week_number_short": "W{number}",
+      "current": "Current"
+    },
+    "apply": "Apply",
+    "bot_name": "{name} (bot)",
+    "reaction_added": "Reaction added",
+    "reaction_removed": "Reaction removed",
+    "count": "Count",
+    "updated_date": "Updated date",
+    "permission_denied": "Permission denied",
+    "exported_by": "Exported by {name}",
+    "progress_chart": {
+      "remaining": "Remaining",
+      "ideal": "Ideal pace"
+    },
+    "suspended": "Suspended",
+    "days": "{count, plural, one {# day} other {# days}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Only one file can be uploaded at a time.",
     "file_size_limit": "File must be of {size}MB or less in size.",
     "drag_and_drop": "Drag and drop anywhere to upload",
-    "delete": "Delete attachment"
+    "delete": "Delete attachment",
+    "uploaded_by_on": "Uploaded by {name} on {date}",
+    "upload_progress": "Upload progress",
+    "percent_done": "{percent}% done",
+    "invalid_file": "This type of file cannot be used, or it is larger than {size} MB.",
+    "drop_here": "Drop here...",
+    "uploading": "Uploading...",
+    "click_or_drag": "Click or drag a file here",
+    "delete_question": "Delete the attachment {name}? This can't be undone.",
+    "uploaded": "Attachment uploaded",
+    "removed": "Attachment removed",
+    "not_removed": "The attachment could not be removed"
   },
   "label": {
     "select": "Add labels",
@@ -585,9 +628,10 @@
     "subscribed": "Subscribed"
   },
   "description_versions": {
-    "last_edited_by": "Last edited by",
     "previously_edited_by": "Previously edited by",
-    "edited_by": "Edited by"
+    "edited_by": "Edited by",
+    "edited_at": "Last edited {time}",
+    "edited_by_at": "Last edited by {name} {time}"
   },
   "customize_navigation": "Customize navigation",
   "personal": "Personal",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Exported by",
+      "on": "Exported on",
+      "format": "Format"
+    },
+    "status": {
+      "queued": "Waiting",
+      "processing": "In progress",
+      "completed": "Completed",
+      "failed": "Failed",
+      "expired": "Expired"
     }
   },
   "labels_count": "{count, plural, one {# label} other {# labels}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Remove filter",
       "invalid": "Invalid filter",
-      "invalid_tooltip": "This filter condition is no longer valid. The property may have been deleted or your access to it may have changed."
+      "invalid_tooltip": "This filter condition is no longer valid. The property may have been deleted or your access to it may have changed.",
+      "all_applied": "All filters are in use",
+      "not_supported": "This filter cannot be used here"
     },
     "operators": {
       "is": "is",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Subscriber"
+    },
+    "values": {
+      "yes": "Yes",
+      "no": "No",
+      "selected": "{count} selected"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "System engineer",
       "description": "Can set up GitLab for this project"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Custom",
+    "after": "After {date}",
+    "before": "Before {date}",
+    "yesterday": "Yesterday",
+    "last_7_days": "Last 7 days",
+    "last_30_days": "Last 30 days",
+    "1_week_from_now": "1 week from now",
+    "2_weeks_from_now": "2 weeks from now",
+    "1_month_from_now": "1 month from now",
+    "2_months_from_now": "2 months from now",
+    "1_week_ago": "1 week ago",
+    "2_weeks_ago": "2 weeks ago",
+    "1_month_ago": "1 month ago"
+  },
+  "project_cover_not_saved": "The cover image could not be uploaded. Please choose another one or try again."
 }

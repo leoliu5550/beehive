@@ -25,7 +25,12 @@
       "priority_issue": "Elementi di lavoro ad alta priorità",
       "assignees": "Assegnatari",
       "issue_burndown": "Burndown degli elementi di lavoro",
-      "labels": "Etichette"
+      "labels": "Etichette",
+      "closed": "Elementi di lavoro chiusi: {done}/{total}",
+      "cancelled_not_counted": "Elementi di lavoro annullati, non conteggiati qui: {count}",
+      "pending_work_items": "Elementi di lavoro in sospeso: {count}",
+      "pending_points": "Punti in sospeso: {count}",
+      "no_label": "Nessuna etichetta"
     },
     "upcoming_cycle": {
       "label": "Ciclo in arrivo"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "Hai già un ciclo nelle date indicate, se vuoi creare una bozza di ciclo, puoi farlo rimuovendo entrambe le date."
         }
+      },
+      "create": {
+        "success": {
+          "description": "Il ciclo è stato creato."
+        },
+        "failed": {
+          "description": "Impossibile creare il ciclo. Riprovi."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "Il ciclo è stato eliminato."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Ciclo archiviato"
+        },
+        "failed": {
+          "description": "Impossibile archiviare il ciclo. Riprovi."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "Nessun ciclo attivo",
         "description": "Un ciclo attivo è quello che include la data odierna nel suo intervallo. Visualizza qui i dettagli e l'avanzamento del ciclo attivo."
       }
-    }
+    },
+    "toggle_sidebar": "Mostra o nascondi la barra laterale",
+    "completed_not_editable": "I cicli completati non possono essere modificati.",
+    "not_found": {
+      "title": "Ciclo non trovato",
+      "description": "Questo ciclo non esiste o è stato eliminato.",
+      "button": "Vedi altri cicli"
+    },
+    "delete": {
+      "title": "Elimina ciclo",
+      "content": "Vuole davvero eliminare il ciclo \"{name}\"? Tutto ciò che appartiene al ciclo verrà rimosso definitivamente. Questa azione non può essere annullata."
+    },
+    "archive": {
+      "title": "Archivia il ciclo {name}",
+      "content": "Vuole davvero archiviare questo ciclo? Potrà ripristinarlo in seguito."
+    },
+    "transfer": {
+      "title": "Trasferisci elementi di lavoro",
+      "search": "Cerca un ciclo",
+      "no_target": "Non ci sono cicli in corso o futuri. Ne crei prima uno, poi trasferisca gli elementi di lavoro.",
+      "success": "Gli elementi di lavoro sono stati trasferiti.",
+      "failed": "Impossibile trasferire gli elementi di lavoro. Riprovi.",
+      "fetch_failed": "Impossibile caricare i dettagli del ciclo."
+    },
+    "archive_only_completed": "Solo i cicli completati possono essere archiviati"
   },
   "project_views": {
     "delete_view": {
       "title": "Sei sicuro di voler eliminare questa visualizzazione?",
       "content": "Se confermi, tutte le opzioni di ordinamento, filtro e visualizzazione + il layout che hai scelto per questa visualizzazione saranno eliminate permanentemente senza possibilità di ripristinarle."
+    },
+    "untitled": "Senza titolo",
+    "toasts": {
+      "create_success": "La visualizzazione è stata creata.",
+      "create_error": "Impossibile creare la visualizzazione. Riprovi.",
+      "update_success": "La visualizzazione è stata aggiornata.",
+      "update_error": "Impossibile aggiornare la visualizzazione. Riprovi.",
+      "delete_success": "La visualizzazione è stata eliminata.",
+      "delete_error": "Impossibile eliminare la visualizzazione. Riprovi.",
+      "not_found": {
+        "title": "Visualizzazione non trovata",
+        "message": "Questa visualizzazione non esiste più, quindi non è stato possibile aggiornarla."
+      }
+    },
+    "not_found_page": {
+      "description": "Questa visualizzazione non esiste o Lei non ha l’autorizzazione per aprirla.",
+      "button": "Vedi altre visualizzazioni"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Scadenza",
       "created_at": "Data di creazione",
       "manual": "Manuale"
-    }
+    },
+    "archive_only_closed": "Solo i moduli completati o annullati possono essere archiviati"
   },
   "project_members": {
     "full_name": "Nome completo",

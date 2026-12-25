@@ -200,6 +200,16 @@ export const getIssueDueDateClassName = (date: string | Date | null, stateGroup:
   return differenceInCalendarDays(parsedDate, new Date()) < 0 ? "text-label-crimson-text" : "text-label-yellow-text";
 };
 
+/** How late an open work item is: the number of days, 0 when it is due today, and undefined when it is not late. */
+export const getIssueDaysOverdue = (
+  date: string | Date | null | undefined,
+  stateGroup: TStateGroups | undefined
+): number | undefined => {
+  const dueDate = getDate(date);
+  if (!dueDate || !shouldHighlightIssueDueDate(dueDate, stateGroup)) return undefined;
+  return differenceInCalendarDays(new Date(), dueDate);
+};
+
 export const getIssueBlocksStructure = (block: TIssue): IGanttBlock => ({
   data: block,
   id: block?.id,

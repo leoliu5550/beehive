@@ -184,6 +184,7 @@
       "miscellaneous": "Různé",
       "preferences": "Předvolby",
       "help": "Nápověda"
-    }
+    },
+    "clear_context": "Vymazat kontext (Backspace)"
   }
 }

@@ -82,7 +82,9 @@
         "title": "Hoạt động gần đây",
         "button": "Tải xuống hoạt động hôm nay",
         "button_loading": "Đang tải xuống"
-      }
+      },
+      "completion": "Tỷ lệ hoàn thành",
+      "open": "Đang mở"
     },
     "actions": {
       "profile": "Hồ sơ",
@@ -120,6 +122,7 @@
       "scope": "Chỉ bao gồm các dự án mà bạn cũng tham gia.",
       "no_projects": "Bạn không tham gia dự án của người này nên không thể xem mục công việc.",
       "nothing": "Trong các dự án bạn tham gia, không có mục công việc nào của người này."
-    }
+    },
+    "week_start_updated": "Đã cập nhật ngày đầu tuần"
   }
 }

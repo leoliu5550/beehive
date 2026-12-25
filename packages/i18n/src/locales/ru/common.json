@@ -192,7 +192,6 @@
   "start_date": "Дата начала",
   "end_date": "Дата окончания",
   "due_date": "Срок выполнения",
-  "target_date": "Целевая дата",
   "estimate": "Оценка",
   "change_parent_issue": "Изменить родительский рабочий элемент",
   "remove_parent_issue": "Удалить родительский рабочий элемент",
@@ -496,7 +495,40 @@
       "created_on_date": "Создано {date}",
       "priority": "Приоритет: {value}"
     },
-    "locked": "Заблокировано"
+    "locked": "Заблокировано",
+    "date_picker": {
+      "previous_month": "Предыдущий месяц",
+      "next_month": "Следующий месяц",
+      "previous_year": "Предыдущий год",
+      "next_year": "Следующий год",
+      "previous_years": "Предыдущие 12 лет",
+      "next_years": "Следующие 12 лет",
+      "choose_month": "Выбрать месяц",
+      "choose_year": "Выбрать год",
+      "today": "Сегодня, {date}",
+      "selected": "{date}, выбрано"
+    },
+    "calendar": {
+      "month_layout": "По месяцам",
+      "week_layout": "По неделям",
+      "week_number": "Неделя {number}",
+      "week_number_short": "Н{number}",
+      "current": "Текущий"
+    },
+    "apply": "Применить",
+    "bot_name": "{name} (бот)",
+    "reaction_added": "Реакция добавлена",
+    "reaction_removed": "Реакция удалена",
+    "count": "Количество",
+    "updated_date": "Дата обновления",
+    "permission_denied": "Недостаточно прав",
+    "exported_by": "Экспортировано: {name}",
+    "progress_chart": {
+      "remaining": "Осталось",
+      "ideal": "Идеальный темп"
+    },
+    "suspended": "Приостановлен",
+    "days": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Можно загрузить только один файл",
     "file_size_limit": "Максимальный размер файла — {size} МБ",
     "drag_and_drop": "Перетащите файл для загрузки",
-    "delete": "Удалить вложение"
+    "delete": "Удалить вложение",
+    "uploaded_by_on": "Загружено {date}: {name}",
+    "upload_progress": "Ход загрузки",
+    "percent_done": "Готово {percent}%",
+    "invalid_file": "Этот тип файла не поддерживается, или файл больше {size} МБ.",
+    "drop_here": "Отпустите здесь…",
+    "uploading": "Загрузка…",
+    "click_or_drag": "Нажмите или перетащите файл сюда",
+    "delete_question": "Удалить вложение {name}? Это действие нельзя отменить.",
+    "uploaded": "Вложение загружено",
+    "removed": "Вложение удалено",
+    "not_removed": "Не удалось удалить вложение"
   },
   "label": {
     "select": "Выбрать метку",
@@ -585,9 +628,10 @@
     "subscribed": "Подписанные"
   },
   "description_versions": {
-    "last_edited_by": "Последнее редактирование",
     "previously_edited_by": "Ранее отредактировано",
-    "edited_by": "Отредактировано"
+    "edited_by": "Отредактировано",
+    "edited_at": "Последнее изменение: {time}",
+    "edited_by_at": "Последнее изменение: {name}, {time}"
   },
   "customize_navigation": "Настроить навигацию",
   "personal": "Личное",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Кто экспортировал",
+      "on": "Дата экспорта",
+      "format": "Формат"
+    },
+    "status": {
+      "queued": "Ожидание",
+      "processing": "Выполняется",
+      "completed": "Завершено",
+      "failed": "Ошибка",
+      "expired": "Истёк срок"
     }
   },
   "labels_count": "{count, plural, one {# метка} few {# метки} many {# меток} other {# метки}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Удалить фильтр",
       "invalid": "Недействительный фильтр",
-      "invalid_tooltip": "Это условие фильтра больше недействительно. Возможно, свойство было удалено или Ваш доступ к нему изменился."
+      "invalid_tooltip": "Это условие фильтра больше недействительно. Возможно, свойство было удалено или Ваш доступ к нему изменился.",
+      "all_applied": "Все фильтры уже используются",
+      "not_supported": "Этот фильтр нельзя использовать здесь"
     },
     "operators": {
       "is": "равно",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Подписчик"
+    },
+    "values": {
+      "yes": "Да",
+      "no": "Нет",
+      "selected": "Выбрано: {count}"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Системный инженер",
       "description": "Может настраивать GitLab для этого проекта"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Другой период",
+    "after": "После {date}",
+    "before": "До {date}",
+    "yesterday": "Вчера",
+    "last_7_days": "Последние 7 дней",
+    "last_30_days": "Последние 30 дней",
+    "1_week_from_now": "Через 1 неделю",
+    "2_weeks_from_now": "Через 2 недели",
+    "1_month_from_now": "Через 1 месяц",
+    "2_months_from_now": "Через 2 месяца",
+    "1_week_ago": "1 неделю назад",
+    "2_weeks_ago": "2 недели назад",
+    "1_month_ago": "1 месяц назад"
+  },
+  "project_cover_not_saved": "Не удалось загрузить обложку. Выберите другое изображение или попробуйте ещё раз."
 }

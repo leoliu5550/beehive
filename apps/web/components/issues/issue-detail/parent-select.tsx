@@ -76,7 +76,7 @@ export const IssueParentSelect = observer(function IssueParentSelect(props: TIss
         issueId={issueId}
         isOpen={isParentIssueModalOpen === issueId}
         handleClose={() => toggleParentIssueModal(null)}
-        onChange={(issue: any) => handleParentIssue(issue?.id)}
+        onChange={(parent: any) => handleParentIssue(parent?.id)}
       />
       <div
         className={cn(
@@ -92,7 +92,7 @@ export const IssueParentSelect = observer(function IssueParentSelect(props: TIss
         {issue.parent_id && parentIssue ? (
           <>
             <div className="flex h-full min-w-0 flex-1 items-center gap-1.5">
-              <Tooltip label={`Title: ${parentIssue.name}`} layout="stacked" disabled={isMobile}>
+              <Tooltip label={parentIssue.name} layout="stacked" disabled={isMobile}>
                 <Link
                   href={workItemLink}
                   target="_blank"

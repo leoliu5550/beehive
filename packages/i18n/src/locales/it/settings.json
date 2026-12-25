@@ -82,7 +82,9 @@
         "title": "Attività recente",
         "button": "Scarica l'attività di oggi",
         "button_loading": "Download in corso"
-      }
+      },
+      "completion": "Percentuale completata",
+      "open": "Aperti"
     },
     "actions": {
       "profile": "Profilo",
@@ -120,6 +122,7 @@
       "scope": "Include solo i progetti a cui partecipa anche Lei.",
       "no_projects": "Non partecipa ai progetti di questa persona, quindi non può vedere elementi di lavoro.",
       "nothing": "Nei progetti a cui partecipa non ci sono elementi di lavoro di questa persona."
-    }
+    },
+    "week_start_updated": "Primo giorno della settimana aggiornato"
   }
 }

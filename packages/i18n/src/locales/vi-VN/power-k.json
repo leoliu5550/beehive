@@ -184,6 +184,7 @@
       "miscellaneous": "Khác",
       "preferences": "Tùy chọn",
       "help": "Trợ giúp"
-    }
+    },
+    "clear_context": "Xóa ngữ cảnh (Backspace)"
   }
 }

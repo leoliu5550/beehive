@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Respinge activitatea"
+        "title": "Respinge activitatea",
+        "question": "Respingi activitatea {name}? Acțiunea nu poate fi anulată."
       },
       "delete": {
         "title": "Șterge activitatea",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Deschise",
       "closed": "Închise"
+    },
+    "previous_item": "Activitatea anterioară",
+    "next_item": "Activitatea următoare",
+    "duplicate_of": "Duplicat al",
+    "closed_empty": {
+      "title": "Încă nu există cereri închise",
+      "description": "Activitățile acceptate și respinse vor apărea aici."
     }
   }
 }

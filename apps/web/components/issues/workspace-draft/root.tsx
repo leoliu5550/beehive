@@ -8,6 +8,7 @@ import { Fragment } from "react";
 import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { EDraftIssuePaginationType } from "@plane/constants";
 // components
 import { NoJoinedProjectsEmptyState, useIsInNoProject } from "@/components/project/no-joined-projects";
@@ -26,6 +27,8 @@ type TWorkspaceDraftIssuesRoot = {
 
 export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRoot(props: TWorkspaceDraftIssuesRoot) {
   const { workspaceSlug } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // hooks
   const { loader, paginationInfo, fetchIssues, issueIds } = useWorkspaceDraftIssues();
   const isInNoProject = useIsInNoProject();
@@ -78,7 +81,7 @@ export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRo
               )}
               onClick={handleNextIssues}
             >
-              Load More &darr;
+              {t("common.load_more")} &darr;
             </button>
           )}
         </Fragment>

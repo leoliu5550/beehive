@@ -192,7 +192,6 @@
   "start_date": "Дата початку",
   "end_date": "Дата завершення",
   "due_date": "Крайній термін",
-  "target_date": "Цільова дата",
   "estimate": "Оцінка",
   "change_parent_issue": "Змінити батьківську робочу одиницю",
   "remove_parent_issue": "Вилучити батьківську робочу одиницю",
@@ -496,7 +495,40 @@
       "created_on_date": "Створено {date}",
       "priority": "Пріоритет: {value}"
     },
-    "locked": "Заблоковано"
+    "locked": "Заблоковано",
+    "date_picker": {
+      "previous_month": "Попередній місяць",
+      "next_month": "Наступний місяць",
+      "previous_year": "Попередній рік",
+      "next_year": "Наступний рік",
+      "previous_years": "Попередні 12 років",
+      "next_years": "Наступні 12 років",
+      "choose_month": "Вибрати місяць",
+      "choose_year": "Вибрати рік",
+      "today": "Сьогодні, {date}",
+      "selected": "{date}, вибрано"
+    },
+    "calendar": {
+      "month_layout": "За місяцями",
+      "week_layout": "За тижнями",
+      "week_number": "Тиждень {number}",
+      "week_number_short": "Т{number}",
+      "current": "Поточний"
+    },
+    "apply": "Застосувати",
+    "bot_name": "{name} (бот)",
+    "reaction_added": "Реакцію додано",
+    "reaction_removed": "Реакцію вилучено",
+    "count": "Кількість",
+    "updated_date": "Дата оновлення",
+    "permission_denied": "Недостатньо прав",
+    "exported_by": "Експортовано: {name}",
+    "progress_chart": {
+      "remaining": "Залишилось",
+      "ideal": "Ідеальний темп"
+    },
+    "suspended": "Призупинено",
+    "days": "{count, plural, one {# день} few {# дні} many {# днів} other {# дня}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Можна завантажити лише один файл одночасно.",
     "file_size_limit": "Файл має бути меншим за {size}МБ.",
     "drag_and_drop": "Перетягніть файл сюди для завантаження",
-    "delete": "Видалити вкладення"
+    "delete": "Видалити вкладення",
+    "uploaded_by_on": "Завантажено {date}: {name}",
+    "upload_progress": "Перебіг завантаження",
+    "percent_done": "Готово {percent}%",
+    "invalid_file": "Цей тип файлу не підтримується, або файл більший за {size} МБ.",
+    "drop_here": "Відпустіть тут…",
+    "uploading": "Завантаження…",
+    "click_or_drag": "Натисніть або перетягніть файл сюди",
+    "delete_question": "Видалити вкладення {name}? Цю дію не можна скасувати.",
+    "uploaded": "Вкладення завантажено",
+    "removed": "Вкладення вилучено",
+    "not_removed": "Не вдалося вилучити вкладення"
   },
   "label": {
     "select": "Вибрати мітку",
@@ -585,9 +628,10 @@
     "subscribed": "Підписано"
   },
   "description_versions": {
-    "last_edited_by": "Останнє редагування",
     "previously_edited_by": "Раніше відредаговано",
-    "edited_by": "Відредаговано"
+    "edited_by": "Відредаговано",
+    "edited_at": "Остання зміна: {time}",
+    "edited_by_at": "Остання зміна: {name}, {time}"
   },
   "customize_navigation": "Налаштувати навігацію",
   "personal": "Особисте",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Хто експортував",
+      "on": "Дата експорту",
+      "format": "Формат"
+    },
+    "status": {
+      "queued": "Очікування",
+      "processing": "Виконується",
+      "completed": "Завершено",
+      "failed": "Помилка",
+      "expired": "Термін минув"
     }
   },
   "labels_count": "{count, plural, one {# мітка} few {# мітки} many {# міток} other {# мітки}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Видалити фільтр",
       "invalid": "Недійсний фільтр",
-      "invalid_tooltip": "Ця умова фільтра більше не дійсна. Можливо, властивість було видалено або ваш доступ до неї змінився."
+      "invalid_tooltip": "Ця умова фільтра більше не дійсна. Можливо, властивість було видалено або ваш доступ до неї змінився.",
+      "all_applied": "Усі фільтри вже використовуються",
+      "not_supported": "Цей фільтр не можна використати тут"
     },
     "operators": {
       "is": "дорівнює",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Підписник"
+    },
+    "values": {
+      "yes": "Так",
+      "no": "Ні",
+      "selected": "Вибрано: {count}"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Системний інженер",
       "description": "Може налаштовувати GitLab для цього проєкту"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Інший період",
+    "after": "Після {date}",
+    "before": "До {date}",
+    "yesterday": "Вчора",
+    "last_7_days": "Останні 7 днів",
+    "last_30_days": "Останні 30 днів",
+    "1_week_from_now": "Через 1 тиждень",
+    "2_weeks_from_now": "Через 2 тижні",
+    "1_month_from_now": "Через 1 місяць",
+    "2_months_from_now": "Через 2 місяці",
+    "1_week_ago": "1 тиждень тому",
+    "2_weeks_ago": "2 тижні тому",
+    "1_month_ago": "1 місяць тому"
+  },
+  "project_cover_not_saved": "Не вдалося завантажити обкладинку. Виберіть інше зображення або спробуйте ще раз."
 }

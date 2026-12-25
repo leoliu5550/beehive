@@ -25,7 +25,12 @@
       "priority_issue": "Elementos de trabajo prioritarios",
       "assignees": "Asignados",
       "issue_burndown": "Avance de elementos de trabajo",
-      "labels": "Etiquetas"
+      "labels": "Etiquetas",
+      "closed": "Elementos de trabajo cerrados: {done}/{total}",
+      "cancelled_not_counted": "Elementos de trabajo cancelados, no contados aquí: {count}",
+      "pending_work_items": "Elementos de trabajo pendientes: {count}",
+      "pending_points": "Puntos pendientes: {count}",
+      "no_label": "Sin etiqueta"
     },
     "upcoming_cycle": {
       "label": "Ciclo próximo"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "Ya tienes un ciclo en las fechas dadas, si quieres crear un ciclo en borrador, puedes hacerlo eliminando ambas fechas."
         }
+      },
+      "create": {
+        "success": {
+          "description": "El ciclo se ha creado."
+        },
+        "failed": {
+          "description": "No se pudo crear el ciclo. Inténtelo de nuevo."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "El ciclo se ha eliminado."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Ciclo archivado"
+        },
+        "failed": {
+          "description": "No se pudo archivar el ciclo. Inténtelo de nuevo."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "No hay ciclo activo",
         "description": "Un ciclo activo incluye cualquier período que abarque la fecha de hoy dentro de su rango. Encuentra el progreso y los detalles del ciclo activo aquí."
       }
-    }
+    },
+    "toggle_sidebar": "Mostrar u ocultar la barra lateral",
+    "completed_not_editable": "Los ciclos completados no se pueden editar.",
+    "not_found": {
+      "title": "Ciclo no encontrado",
+      "description": "Este ciclo no existe o se ha eliminado.",
+      "button": "Ver otros ciclos"
+    },
+    "delete": {
+      "title": "Eliminar ciclo",
+      "content": "¿Seguro que desea eliminar el ciclo «{name}»? Todo lo que pertenece al ciclo se eliminará de forma permanente. Esta acción no se puede deshacer."
+    },
+    "archive": {
+      "title": "Archivar el ciclo {name}",
+      "content": "¿Seguro que desea archivar este ciclo? Podrá restaurarlo más adelante."
+    },
+    "transfer": {
+      "title": "Transferir elementos de trabajo",
+      "search": "Buscar un ciclo",
+      "no_target": "No hay ningún ciclo actual ni próximo. Cree uno primero y luego transfiera los elementos de trabajo.",
+      "success": "Los elementos de trabajo se han transferido.",
+      "failed": "No se pudieron transferir los elementos de trabajo. Inténtelo de nuevo.",
+      "fetch_failed": "No se pudieron cargar los detalles del ciclo."
+    },
+    "archive_only_completed": "Solo se pueden archivar los ciclos completados"
   },
   "project_views": {
     "delete_view": {
       "title": "¿Estás seguro de que quieres eliminar esta vista?",
       "content": "Si confirmas, todas las opciones de ordenación, filtro y visualización + el diseño que has elegido para esta vista se eliminarán permanentemente sin posibilidad de restaurarlas."
+    },
+    "untitled": "Sin título",
+    "toasts": {
+      "create_success": "La vista se ha creado.",
+      "create_error": "No se pudo crear la vista. Inténtelo de nuevo.",
+      "update_success": "La vista se ha actualizado.",
+      "update_error": "No se pudo actualizar la vista. Inténtelo de nuevo.",
+      "delete_success": "La vista se ha eliminado.",
+      "delete_error": "No se pudo eliminar la vista. Inténtelo de nuevo.",
+      "not_found": {
+        "title": "Vista no encontrada",
+        "message": "Esta vista ya no existe, por lo que no se pudo actualizar."
+      }
+    },
+    "not_found_page": {
+      "description": "Esta vista no existe o no tiene permiso para abrirla.",
+      "button": "Ver otras vistas"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Fecha de vencimiento",
       "created_at": "Fecha de creación",
       "manual": "Manual"
-    }
+    },
+    "archive_only_closed": "Solo se pueden archivar los módulos completados o cancelados"
   },
   "project_members": {
     "full_name": "Nombre completo",

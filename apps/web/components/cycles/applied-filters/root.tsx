@@ -13,7 +13,6 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Pill } from "@makeplane/propel/components/pill";
 import { CloseOutline } from "@makeplane/propel/icons";
 import type { TCycleFilters } from "@plane/types";
-import { replaceUnderscoreIfSnakeCase } from "@plane/utils";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 // local imports
@@ -28,6 +27,11 @@ type Props = {
   alwaysAllowEditing?: boolean;
 };
 
+const FILTER_LABEL_KEYS: Record<keyof TCycleFilters, string> = {
+  status: "common.status",
+  start_date: "project_cycles.start_date",
+  end_date: "project_cycles.end_date",
+};
 const DATE_FILTERS = new Set(["start_date", "end_date"]);
 
 export const CycleAppliedFiltersList = observer(function CycleAppliedFiltersList(props: Props) {
@@ -54,9 +58,7 @@ export const CycleAppliedFiltersList = observer(function CycleAppliedFiltersList
 
         return (
           <div key={filterKey} className={APPLIED_FILTER_GROUP_CLASSNAME}>
-            <span className="text-caption-sm-regular text-tertiary capitalize">
-              {replaceUnderscoreIfSnakeCase(filterKey)}
-            </span>
+            <span className="text-caption-sm-regular text-tertiary capitalize">{t(FILTER_LABEL_KEYS[filterKey])}</span>
             <div className="flex flex-wrap items-center gap-1">
               {filterKey === "status" && (
                 <AppliedStatusFilters
@@ -77,7 +79,7 @@ export const CycleAppliedFiltersList = observer(function CycleAppliedFiltersList
                   type="button"
                   variant="ghost"
                   size="xs"
-                  aria-label={`${t("aria_labels.common.remove")}: ${replaceUnderscoreIfSnakeCase(filterKey)}`}
+                  aria-label={`${t("aria_labels.common.remove")}: ${t(FILTER_LABEL_KEYS[filterKey])}`}
                   onClick={() => handleRemoveFilter(filterKey, null)}
                   icon={<Icon icon={CloseOutline} />}
                 />

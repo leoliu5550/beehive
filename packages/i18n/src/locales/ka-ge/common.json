@@ -192,7 +192,6 @@
   "start_date": "დაწყების თარიღი",
   "end_date": "დასრულების თარიღი",
   "due_date": "ვადის თარიღი",
-  "target_date": "Target date",
   "estimate": "შეფასება",
   "change_parent_issue": "მშობელი სამუშაო ელემენტის შეცვლა",
   "remove_parent_issue": "მშობელი სამუშაო ელემენტის ამოღება",
@@ -496,7 +495,40 @@
       "created_on_date": "შექმნილია {date}",
       "priority": "პრიორიტეტი: {value}"
     },
-    "locked": "დაბლოკილი"
+    "locked": "დაბლოკილი",
+    "date_picker": {
+      "previous_month": "წინა თვე",
+      "next_month": "შემდეგი თვე",
+      "previous_year": "წინა წელი",
+      "next_year": "შემდეგი წელი",
+      "previous_years": "წინა 12 წელი",
+      "next_years": "შემდეგი 12 წელი",
+      "choose_month": "აირჩიეთ თვე",
+      "choose_year": "აირჩიეთ წელი",
+      "today": "დღეს, {date}",
+      "selected": "{date}, არჩეულია"
+    },
+    "calendar": {
+      "month_layout": "თვის ხედი",
+      "week_layout": "კვირის ხედი",
+      "week_number": "კვირა {number}",
+      "week_number_short": "კ{number}",
+      "current": "მიმდინარე"
+    },
+    "apply": "გამოყენება",
+    "bot_name": "{name} (ბოტი)",
+    "reaction_added": "რეაქცია დაემატა",
+    "reaction_removed": "რეაქცია მოიხსნა",
+    "count": "რაოდენობა",
+    "updated_date": "განახლების თარიღი",
+    "permission_denied": "უფლება არ გაქვთ",
+    "exported_by": "ექსპორტი: {name}",
+    "progress_chart": {
+      "remaining": "დარჩენილი",
+      "ideal": "იდეალური ტემპი"
+    },
+    "suspended": "შეჩერებულია",
+    "days": "{count, plural, one {# დღე} other {# დღე}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "ერთდროულად მხოლოდ ერთი ფაილის ატვირთვა შეიძლება.",
     "file_size_limit": "ფაილი უნდა იყოს {size}MB-ზე ნაკლები ზომის.",
     "drag_and_drop": "გადააადგილეთ და ჩააგდეთ ნებისმიერ ადგილას ატვირთვისთვის",
-    "delete": "დანართის წაშლა"
+    "delete": "დანართის წაშლა",
+    "uploaded_by_on": "ატვირთულია {date}: {name}",
+    "upload_progress": "ატვირთვის მიმდინარეობა",
+    "percent_done": "დასრულებულია {percent}%",
+    "invalid_file": "ამ ტიპის ფაილი დაუშვებელია ან {size} მბ-ზე დიდია.",
+    "drop_here": "ჩააგდეთ აქ…",
+    "uploading": "იტვირთება…",
+    "click_or_drag": "დააწკაპუნეთ ან ჩააგდეთ ფაილი აქ",
+    "delete_question": "წაიშალოს დანართი {name}? ამ მოქმედების გაუქმება შეუძლებელია.",
+    "uploaded": "დანართი აიტვირთა",
+    "removed": "დანართი წაიშალა",
+    "not_removed": "დანართის წაშლა ვერ მოხერხდა"
   },
   "label": {
     "select": "იარლიყის არჩევა",
@@ -585,9 +628,10 @@
     "subscribed": "გამოწერილი"
   },
   "description_versions": {
-    "last_edited_by": "ბოლოს დაარედაქტირა",
     "previously_edited_by": "წინა რედაქტორი",
-    "edited_by": "დარედაქტირებულია"
+    "edited_by": "დარედაქტირებულია",
+    "edited_at": "ბოლო რედაქტირება: {time}",
+    "edited_by_at": "ბოლო რედაქტირება: {name}, {time}"
   },
   "customize_navigation": "Customize navigation",
   "personal": "Personal",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "ვინ დააექსპორტა",
+      "on": "ექსპორტის თარიღი",
+      "format": "ფორმატი"
+    },
+    "status": {
+      "queued": "მოლოდინში",
+      "processing": "მიმდინარეობს",
+      "completed": "დასრულებულია",
+      "failed": "ვერ შესრულდა",
+      "expired": "ვადა გასულია"
     }
   },
   "labels_count": "{count, plural, one {# იარლიყი} other {# იარლიყი}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "ფილტრის წაშლა",
       "invalid": "არასწორი ფილტრი",
-      "invalid_tooltip": "ფილტრის ეს პირობა აღარ არის მოქმედი. შესაძლოა თვისება წაიშალა ან შეიცვალა თქვენი წვდომა მასზე."
+      "invalid_tooltip": "ფილტრის ეს პირობა აღარ არის მოქმედი. შესაძლოა თვისება წაიშალა ან შეიცვალა თქვენი წვდომა მასზე.",
+      "all_applied": "ყველა ფილტრი უკვე გამოყენებულია",
+      "not_supported": "ამ ფილტრის აქ გამოყენება შეუძლებელია"
     },
     "operators": {
       "is": "არის",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "გამომწერი"
+    },
+    "values": {
+      "yes": "დიახ",
+      "no": "არა",
+      "selected": "არჩეულია: {count}"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "სისტემური ინჟინერი",
       "description": "შეუძლია ამ პროექტისთვის GitLab-ის გამართვა"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "მორგებული",
+    "after": "{date}-ის შემდეგ",
+    "before": "{date}-მდე",
+    "yesterday": "გუშინ",
+    "last_7_days": "ბოლო 7 დღე",
+    "last_30_days": "ბოლო 30 დღე",
+    "1_week_from_now": "1 კვირის შემდეგ",
+    "2_weeks_from_now": "2 კვირის შემდეგ",
+    "1_month_from_now": "1 თვის შემდეგ",
+    "2_months_from_now": "2 თვის შემდეგ",
+    "1_week_ago": "1 კვირის წინ",
+    "2_weeks_ago": "2 კვირის წინ",
+    "1_month_ago": "1 თვის წინ"
+  },
+  "project_cover_not_saved": "გარეკანის სურათის ატვირთვა ვერ მოხერხდა. აირჩიეთ სხვა ან სცადეთ ხელახლა."
 }

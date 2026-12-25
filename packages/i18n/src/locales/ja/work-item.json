@@ -14,26 +14,34 @@
       "press_enter": "Enterを押して別の作業項目を追加",
       "label": "作業項目を追加",
       "cycle": {
-        "failed": "作業項目をサイクルに追加できませんでした。もう一度お試しください。"
+        "failed": "作業項目をサイクルに追加できませんでした。もう一度お試しください。",
+        "success": "作業項目をサイクルに追加しました"
       },
       "assignee": "担当者を追加",
       "parent": "親作業項目を追加",
       "sub_issue": "サブ作業項目を追加",
       "relation": "関連を追加",
       "link": "リンクを追加",
-      "existing": "既存の作業項目を追加"
+      "existing": "既存の作業項目を追加",
+      "module": {
+        "success": "作業項目をモジュールに追加しました",
+        "failed": "作業項目をモジュールに追加できませんでした。もう一度お試しください。"
+      },
+      "due_date": "期限を追加"
     },
     "remove": {
       "label": "作業項目を削除",
       "cycle": {
         "loading": "サイクルから作業項目を削除中",
         "success": "作業項目をサイクルから削除しました。",
-        "failed": "作業項目をサイクルから削除できませんでした。もう一度お試しください。"
+        "failed": "作業項目をサイクルから削除できませんでした。もう一度お試しください。",
+        "label": "サイクルから外す"
       },
       "module": {
         "loading": "モジュールから作業項目を削除中",
         "success": "作業項目をモジュールから削除しました。",
-        "failed": "作業項目をモジュールから削除できませんでした。もう一度お試しください。"
+        "failed": "作業項目をモジュールから削除できませんでした。もう一度お試しください。",
+        "label": "モジュールから外す"
       },
       "parent": {
         "label": "親作業項目を削除"
@@ -62,7 +70,8 @@
       "extra": {
         "show_sub_issues": "サブ作業項目を表示",
         "show_empty_groups": "空のグループを表示"
-      }
+      },
+      "sub_group_by": "サブグループ化"
     },
     "layouts": {
       "ordered_by_label": "このレイアウトは次の順序で並べ替えられています：",
@@ -152,7 +161,8 @@
       "relates_to": "関連する",
       "duplicate": "重複する",
       "blocked_by": "ブロックされている",
-      "blocking": "ブロックしている"
+      "blocking": "ブロックしている",
+      "add_related": "関連する作業項目を追加"
     },
     "copy_link": "作業項目のリンクをコピー",
     "delete": {
@@ -181,7 +191,10 @@
       "empty": "作業項目が選択されていません",
       "add_selected": "選択した作業項目を追加",
       "select_all": "すべて選択",
-      "deselect_all": "すべての選択を解除"
+      "deselect_all": "すべての選択を解除",
+      "item": "{name}を選択",
+      "group": "「{name}」をすべて選択",
+      "other_project": "選択できるのはこのプロジェクトの作業項目だけです。"
     },
     "open_in_full_screen": "作業項目をフルスクリーンで開く",
     "vote": {
@@ -216,7 +229,6 @@
     },
     "activity": {
       "set_state": "がステータスを{state}に設定しました。",
-      "set_state_for": "が{item}のステータスを{state}に設定しました。",
       "gitlab_sync_on": "が GitLab 同期をオンにしました。",
       "gitlab_sync_off": "が GitLab 同期をオフにしました。",
       "gitlab_sync_on_for": "が{item}の GitLab 同期をオンにしました。",
@@ -239,8 +251,117 @@
           "removed": "が{issue}と {other} の重複の設定を解除しました。"
         },
         "this_item": "この作業項目"
+      },
+      "text": {
+        "created": "がこの作業項目を作成しました。",
+        "created_via": "が{value}からこの作業項目を作成しました。",
+        "assigned_to_you": "がこの作業項目を作成し、あなたに割り当てました。",
+        "deleted": "がこの作業項目を削除しました。",
+        "updated": "がこの作業項目を更新しました。",
+        "converted_to_epic": "がこの作業項目をエピックに変換しました。",
+        "converted_to_work_item": "がこのエピックを作業項目に変換しました。",
+        "assignee_set": "が{value}を担当者に追加しました。",
+        "assignee_removed": "が{value}を担当者から外しました。",
+        "label_set": "がラベル{value}を追加しました。",
+        "label_removed": "がラベル{value}を削除しました。",
+        "parent_set": "が親を{value}に設定しました。",
+        "parent_removed": "が親{value}を解除しました。",
+        "start_date_set": "が開始日を{value}に設定しました。",
+        "start_date_removed": "が開始日を削除しました。",
+        "due_date_set": "が期限を{value}に設定しました。",
+        "due_date_removed": "が期限を削除しました。",
+        "estimate_set": "が見積もりを{value}に設定しました。",
+        "estimate_removed": "が見積もりを削除しました。",
+        "cycle_added": "がこの作業項目をサイクル{value}に追加しました。",
+        "cycle_changed": "がこの作業項目をサイクル{value}に移動しました。",
+        "cycle_removed": "がこの作業項目をサイクル{value}から外しました。",
+        "module_added": "がこの作業項目をモジュール{value}に追加しました。",
+        "module_changed": "がこの作業項目をモジュール{value}に移動しました。",
+        "module_removed": "がこの作業項目をモジュール{value}から外しました。",
+        "name": "がタイトルを{value}に変更しました。",
+        "priority": "が優先度を{value}に設定しました。",
+        "description": "が説明を更新しました。",
+        "commented": "がコメントしました。",
+        "attachment_added": "が添付ファイルをアップロードしました。",
+        "attachment_removed": "が添付ファイルを削除しました。",
+        "archived": "がこの作業項目をアーカイブしました。",
+        "restored": "がこの作業項目を復元しました。",
+        "intake_declined": "が Intake でこの作業項目を却下しました。",
+        "intake_snoozed": "がこの作業項目をスヌーズしました。",
+        "intake_accepted": "が Intake からこの作業項目を承認しました。",
+        "intake_duplicate": "が Intake でこの作業項目を重複として却下しました。",
+        "intake_updated": "がこの作業項目の Intake ステータスを更新しました。",
+        "link_added": "がリンク{value}を追加しました。",
+        "link_changed": "がリンク{value}を更新しました。",
+        "link_removed": "がリンク{value}を削除しました。"
+      },
+      "deleted_item": "削除された作業項目",
+      "commented_ago": "{time}にコメント"
+    },
+    "due_date_status": {
+      "overdue": "{count, plural, one {#日超過} other {#日超過}}",
+      "today": "今日が期限"
+    },
+    "bulk": {
+      "title": "選択した作業項目を変更",
+      "selected": "{count}件を選択中",
+      "clear_property": "項目を空にする",
+      "no_start_date": "開始日なし",
+      "no_due_date": "期限なし",
+      "limit": "一度に変更できる作業項目は{max}件までです。",
+      "updated": "{count}件の作業項目を変更しました",
+      "archived": "{count}件の作業項目をアーカイブしました",
+      "deleted": "{count}件の作業項目を削除しました",
+      "delete_title": "選択した{count}件の作業項目を削除しますか？",
+      "delete_text": "子作業項目、コメント、添付ファイルも削除されます。この操作は元に戻せません。",
+      "archive_title": "選択した{count}件の作業項目をアーカイブしますか？",
+      "archive_text": "後でプロジェクトのアーカイブから復元できます。",
+      "problem": {
+        "title": "何も変更されませんでした",
+        "not_archivable": "アーカイブできるのは完了またはキャンセルされた作業項目だけです。次の作業項目はどちらでもありません：",
+        "start_after_due_date": "次の作業項目では開始日が期限より後になります：",
+        "issues_not_found": "一部の作業項目はこのプロジェクトにないか、アーカイブまたは削除されています。ページを再読み込みして選択し直してください。",
+        "invalid_assignees": "選択した人の中に、このプロジェクトで担当者にできない人がいます。",
+        "invalid_state": "選択した状態はこのプロジェクトにもうありません。",
+        "invalid_labels": "選択したラベルの一部がこのプロジェクトにもうありません。",
+        "unknown": "問題が発生しました。もう一度お試しください。",
+        "more": "ほか{count}件"
       }
-    }
+    },
+    "move": {
+      "not_possible": "作業項目を移動できません",
+      "not_allowed": "この作業項目を移動する権限がありません。",
+      "grouping": "現在のグループ化では作業項目をドラッグできません。",
+      "manual_only": "作業項目をドラッグできるのは手動で並べ替えているときだけです。",
+      "drop_to_delete": "ここにドロップして作業項目を削除",
+      "completed_cycle": "完了したサイクルには作業項目を移動できません。"
+    },
+    "view_empty": {
+      "title": "このビューの作業項目はここに表示されます",
+      "description": "現在、このビューに一致する作業項目はありません。"
+    },
+    "view_missing": {
+      "title": "ビューが存在しません",
+      "description": "このビューは存在しないか、表示する権限がありません。"
+    },
+    "dates": {
+      "due_before_start": "期限を開始日より前にすることはできません。",
+      "from": "{date}から",
+      "until": "{date}まで"
+    },
+    "sub_item_count": "{count, plural, one {子作業項目#件} other {子作業項目#件}}",
+    "project_count": "このプロジェクトの作業項目：{count}件",
+    "click_to_copy": "クリックしてコピー",
+    "saved": "保存しました",
+    "editor_busy": "テキストを処理中です。少しお待ちください。",
+    "draft_question": {
+      "title": "この下書きを保存しますか？",
+      "description": "この作業項目を下書きに保存して、後で続けられます。"
+    },
+    "link_added_by": "{time}に{name}が追加",
+    "no_siblings": "同じ階層の作業項目はありません",
+    "search_results": "「{query}」の検索結果：",
+    "search_whole_workspace": "すべてのプロジェクトを検索"
   },
   "sub_work_item": {
     "update": {

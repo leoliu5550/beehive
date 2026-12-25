@@ -9,12 +9,13 @@ import { EstimateOutline } from "@makeplane/propel/icons";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
-import { IssueActivityBlockComponent, IssueLink } from "./";
+import { WorkItemActivityText } from "@/components/issues/activity-text";
+import { IssueActivityBlockComponent } from "./";
 
-type TIssueEstimateActivity = { activityId: string; showIssue?: boolean; ends: "top" | "bottom" | undefined };
+type TIssueEstimateActivity = { activityId: string; ends: "top" | "bottom" | undefined };
 
 export const IssueEstimateActivity = observer(function IssueEstimateActivity(props: TIssueEstimateActivity) {
-  const { activityId, showIssue = true, ends } = props;
+  const { activityId, ends } = props;
   // hooks
   const {
     activity: { getActivityById },
@@ -30,12 +31,7 @@ export const IssueEstimateActivity = observer(function IssueEstimateActivity(pro
       activityId={activityId}
       ends={ends}
     >
-      <>
-        {activity.new_value ? `set the estimate point to ` : `removed the estimate point`}
-        {activity.new_value ? activity.new_value : activity?.old_value}
-        {showIssue && (activity.new_value ? ` to ` : ` from `)}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+      <WorkItemActivityText activity={activity} workspaceSlug={activity.workspace_detail?.slug} />
     </IssueActivityBlockComponent>
   );
 });

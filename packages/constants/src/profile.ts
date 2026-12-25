@@ -56,37 +56,16 @@ export const PREFERENCE_OPTIONS: {
 ];
 
 /**
- * @description The options for the start of the week
- * @type {Array<{value: EStartOfTheWeek, label: string}>}
+ * @description The options for the start of the week, named with formatWeekday
+ * @type {EStartOfTheWeek[]}
  * @constant
  */
 export const START_OF_THE_WEEK_OPTIONS = [
-  {
-    value: EStartOfTheWeek.SUNDAY,
-    label: "Sunday",
-  },
-  {
-    value: EStartOfTheWeek.MONDAY,
-    label: "Monday",
-  },
-  {
-    value: EStartOfTheWeek.TUESDAY,
-    label: "Tuesday",
-  },
-  {
-    value: EStartOfTheWeek.WEDNESDAY,
-    label: "Wednesday",
-  },
-  {
-    value: EStartOfTheWeek.THURSDAY,
-    label: "Thursday",
-  },
-  {
-    value: EStartOfTheWeek.FRIDAY,
-    label: "Friday",
-  },
-  {
-    value: EStartOfTheWeek.SATURDAY,
-    label: "Saturday",
-  },
+  EStartOfTheWeek.SUNDAY,
+  EStartOfTheWeek.MONDAY,
+  EStartOfTheWeek.TUESDAY,
+  EStartOfTheWeek.WEDNESDAY,
+  EStartOfTheWeek.THURSDAY,
+  EStartOfTheWeek.FRIDAY,
+  EStartOfTheWeek.SATURDAY,
 ];

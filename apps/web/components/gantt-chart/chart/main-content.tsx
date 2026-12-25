@@ -15,6 +15,7 @@ import type {
   IGanttBlock,
   TGanttViews,
 } from "@plane/types";
+import { EIssueLayoutTypes } from "@plane/types";
 import { cn, getDate } from "@plane/utils";
 // components
 import { MultipleSelectGroup } from "@/components/core/multiple-select";
@@ -87,7 +88,7 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
   // chart hook
   const { currentView, currentViewData } = useTimeLineChartStore();
   // plane web hooks
-  const isBulkOperationsEnabled = useBulkOperationStatus();
+  const isBulkOperationsEnabled = useBulkOperationStatus(EIssueLayoutTypes.GANTT);
 
   // Enable Auto Scroll for Ganttlist
   useEffect(() => {

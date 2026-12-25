@@ -53,7 +53,17 @@
       "filter": "Filtrovat podle názvu projektu",
       "empty_title": "Žádné projekty k zobrazení",
       "empty_description": "Zde se zobrazují projekty, kterých se účastníte.",
-      "join": "Připojit se k projektu {name}"
+      "join": "Připojit se k projektu {name}",
+      "unassigned": "Nepřiřazené",
+      "show_items": "{project}: {kind}, {count}. Zobrazit pracovní položky",
+      "items_total": "Celkem: {count}",
+      "items_first": "Zobrazeno je jen prvních {shown} z {total}",
+      "not_in_project": "Tohoto projektu se neúčastníte, proto vidíte jen názvy, osoby a termíny.",
+      "open_in_project": "Otevřít v projektu",
+      "open_error": "Pracovní položky se nepodařilo otevřít",
+      "items_load_error": "Pracovní položky se nepodařilo načíst.",
+      "no_items": "Momentálně tu žádné takové pracovní položky nejsou.",
+      "no_due_date": "Bez termínu"
     },
     "form": {
       "edit_title": "Upravit naplánované hodiny",

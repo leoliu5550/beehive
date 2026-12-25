@@ -22,10 +22,6 @@
         "title": "让 Beehive 更适合您",
         "description": "选择您的头像、颜色等。",
         "cta": "立即个性化"
-      },
-      "widgets": {
-        "title": "没有小部件看起来很安静，开启它们吧",
-        "description": "看起来您的所有小部件都已关闭。现在启用它们\n来提升您的体验！"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "重新排序小部件时出错。"
     },
     "manage_widgets": "管理小部件",
-    "title": "首页"
+    "title": "首页",
+    "my_work": {
+      "title": "我的工作",
+      "this_week": "本周",
+      "empty": "没有逾期的工作，本周也没有到期的工作。",
+      "show_all": "所有分配给我的工作项",
+      "show_more": "再显示 {count} 项",
+      "load_error": "无法加载您的工作项。"
+    },
+    "my_projects": {
+      "title": "我负责的项目"
+    },
+    "company": {
+      "title": "公司概况",
+      "most_overdue": "逾期最多的项目",
+      "none_overdue": "没有项目有逾期的工作项。"
+    }
   }
 }

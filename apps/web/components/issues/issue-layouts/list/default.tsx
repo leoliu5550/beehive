@@ -8,7 +8,9 @@ import { useEffect, useRef } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-scroll/element";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 // plane constants
+import { useTranslation } from "@plane/i18n";
 import { ALL_ISSUES } from "@plane/constants";
 // types
 import type {
@@ -22,8 +24,10 @@ import type {
   IGroupByColumn,
   TIssueKanbanFilters,
 } from "@plane/types";
+import { EIssueLayoutTypes } from "@plane/types";
 // components
 import { MultipleSelectGroup } from "@/components/core/multiple-select";
+import { BulkOperationsBar } from "@/components/issues/bulk-operations/bar";
 // hooks
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 // plane web components
@@ -79,10 +83,16 @@ export const List = observer(function List(props: IList) {
     collapsedGroups,
     isEpic = false,
   } = props;
+  // plane hooks
+  const { t } = useTranslation();
 
+  // router
+  const { projectId } = useParams();
   const storeType = useIssueStoreType();
   // plane web hooks
-  const isBulkOperationsEnabled = useBulkOperationStatus();
+  const isBulkOperationsEnabled = useBulkOperationStatus(EIssueLayoutTypes.LIST);
+
+  const canSelect = isBulkOperationsEnabled && !isEpic && canEditProperties(projectId?.toString());
 
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -91,6 +101,7 @@ export const List = observer(function List(props: IList) {
     includeNone: true,
     isWorkspaceLevel: isWorkspaceLevel(storeType),
     isEpic: isEpic,
+    t,
   });
 
   // Enable Auto Scroll for Main Kanban
@@ -130,11 +141,7 @@ export const List = observer(function List(props: IList) {
   return (
     <div className="relative flex size-full flex-col">
       {groups && (
-        <MultipleSelectGroup
-          containerRef={containerRef}
-          entities={entities}
-          disabled={!isBulkOperationsEnabled || isEpic}
-        >
+        <MultipleSelectGroup containerRef={containerRef} entities={entities} disabled={!canSelect}>
           {(helpers) => (
             <>
               <div
@@ -170,6 +177,7 @@ export const List = observer(function List(props: IList) {
                   />
                 ))}
               </div>
+              {canSelect && <BulkOperationsBar />}
             </>
           )}
         </MultipleSelectGroup>

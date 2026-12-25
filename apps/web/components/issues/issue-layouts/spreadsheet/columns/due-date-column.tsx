@@ -11,10 +11,11 @@ import { DateSelect } from "@plane/blocks/property-select";
 import { useTranslation } from "@plane/i18n";
 // types
 import type { TIssue } from "@plane/types";
-import { cn, getDate, renderFormattedPayloadDate, getIssueDueDateClassName } from "@plane/utils";
+import { cn, getDate, renderFormattedPayloadDate } from "@plane/utils";
 // hooks
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
+import { useDueDateStatus } from "@/hooks/use-due-date-status";
 
 type Props = {
   issue: TIssue;
@@ -32,6 +33,7 @@ export const SpreadsheetDueDateColumn = observer(function SpreadsheetDueDateColu
   const { t } = useTranslation();
   // derived values
   const stateDetails = getStateById(issue.state_id);
+  const dueDateStatus = useDueDateStatus(issue.target_date, stateDetails?.group);
 
   return (
     <div className="h-11 border-b-[0.5px] border-subtle">
@@ -54,7 +56,10 @@ export const SpreadsheetDueDateColumn = observer(function SpreadsheetDueDateColu
         icon={<DueDateOutline />}
         clearable
         // `.clickable` is what the table's keyboard navigation clicks on Enter / Space in a focused cell.
-        className={cn("clickable h-full", getIssueDueDateClassName(issue.target_date, stateDetails?.group))}
+        className={cn("clickable h-full", dueDateStatus.className)}
+        statusText={dueDateStatus.text}
+        showTooltip={!!dueDateStatus.text}
+        tooltipHeading={t("common.order_by.due_date")}
         weekStartsOn={userProfile?.start_of_the_week}
         onClose={onClose}
         variant="table-cell"

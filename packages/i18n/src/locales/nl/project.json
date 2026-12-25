@@ -25,7 +25,12 @@
       "priority_issue": "Prioriteitswerkitems",
       "assignees": "Toegewezenen",
       "issue_burndown": "Werkitem-burndown",
-      "labels": "Labels"
+      "labels": "Labels",
+      "closed": "{done}/{total} werkitems gesloten",
+      "cancelled_not_counted": "Geannuleerde werkitems, hier niet meegeteld: {count}",
+      "pending_work_items": "Openstaande werkitems: {count}",
+      "pending_points": "Openstaande punten: {count}",
+      "no_label": "Geen label"
     },
     "upcoming_cycle": {
       "label": "Aankomende cyclus"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "Je hebt al een cyclus op de opgegeven data. Als je een conceptcyclus wilt aanmaken, kun je dat doen door beide data te verwijderen."
         }
+      },
+      "create": {
+        "success": {
+          "description": "De cyclus is aangemaakt."
+        },
+        "failed": {
+          "description": "De cyclus kon niet worden aangemaakt. Probeer het opnieuw."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "De cyclus is verwijderd."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Cyclus gearchiveerd"
+        },
+        "failed": {
+          "description": "De cyclus kon niet worden gearchiveerd. Probeer het opnieuw."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "Geen actieve cyclus",
         "description": "Een actieve cyclus is elke periode waarvan het bereik de datum van vandaag omvat. Vind hier de voortgang en details van de actieve cyclus."
       }
-    }
+    },
+    "toggle_sidebar": "Zijbalk in- of uitschakelen",
+    "completed_not_editable": "Voltooide cycli kunnen niet worden bewerkt.",
+    "not_found": {
+      "title": "Cyclus niet gevonden",
+      "description": "Deze cyclus bestaat niet of is verwijderd.",
+      "button": "Andere cycli bekijken"
+    },
+    "delete": {
+      "title": "Cyclus verwijderen",
+      "content": "Weet u zeker dat u de cyclus \"{name}\" wilt verwijderen? Alles wat bij de cyclus hoort, wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt."
+    },
+    "archive": {
+      "title": "Cyclus {name} archiveren",
+      "content": "Weet u zeker dat u deze cyclus wilt archiveren? U kunt deze later herstellen."
+    },
+    "transfer": {
+      "title": "Werkitems overzetten",
+      "search": "Cyclus zoeken",
+      "no_target": "Er is geen huidige of komende cyclus. Maak er eerst een aan en zet daarna de werkitems over.",
+      "success": "De werkitems zijn overgezet.",
+      "failed": "De werkitems konden niet worden overgezet. Probeer het opnieuw.",
+      "fetch_failed": "De details van de cyclus konden niet worden geladen."
+    },
+    "archive_only_completed": "Alleen voltooide cycli kunnen worden gearchiveerd"
   },
   "project_views": {
     "delete_view": {
       "title": "Weet je zeker dat je deze weergave wilt verwijderen?",
       "content": "Als je bevestigt, worden alle sorteer-, filter- en weergaveopties plus de indeling die je voor deze weergave hebt gekozen permanent verwijderd zonder enige mogelijkheid tot herstel."
+    },
+    "untitled": "Naamloos",
+    "toasts": {
+      "create_success": "De weergave is aangemaakt.",
+      "create_error": "De weergave kon niet worden aangemaakt. Probeer het opnieuw.",
+      "update_success": "De weergave is bijgewerkt.",
+      "update_error": "De weergave kon niet worden bijgewerkt. Probeer het opnieuw.",
+      "delete_success": "De weergave is verwijderd.",
+      "delete_error": "De weergave kon niet worden verwijderd. Probeer het opnieuw.",
+      "not_found": {
+        "title": "Weergave niet gevonden",
+        "message": "Deze weergave bestaat niet meer en kon daarom niet worden bijgewerkt."
+      }
+    },
+    "not_found_page": {
+      "description": "Deze weergave bestaat niet of u hebt geen toestemming om deze te openen.",
+      "button": "Andere weergaven bekijken"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Vervaldatum",
       "created_at": "Aanmaakdatum",
       "manual": "Handmatig"
-    }
+    },
+    "archive_only_closed": "Alleen voltooide of geannuleerde modules kunnen worden gearchiveerd"
   },
   "project_members": {
     "full_name": "Volledige naam",

@@ -31,7 +31,7 @@ export const InboxIssueAppliedFiltersLabel = observer(function InboxIssueApplied
   if (filteredValues.length === 0) return <></>;
   return (
     <div className={APPLIED_FILTER_GROUP_CLASSNAME}>
-      <div className="text-caption-sm-regular text-secondary">Label</div>
+      <div className="text-caption-sm-regular text-secondary">{t("common.label")}</div>
       {filteredValues.map((value) => {
         const optionDetail = currentOptionDetail(value);
         if (!optionDetail) return <></>;
@@ -51,7 +51,7 @@ export const InboxIssueAppliedFiltersLabel = observer(function InboxIssueApplied
         type="button"
         variant="ghost"
         size="xs"
-        aria-label={`${t("aria_labels.common.remove")}: Label`}
+        aria-label={`${t("aria_labels.common.remove")}: ${t("common.label")}`}
         onClick={clearFilter}
         icon={<Icon icon={CloseOutline} />}
       />

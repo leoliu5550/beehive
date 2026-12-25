@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Refuser l’élément de travail"
+        "title": "Refuser l’élément de travail",
+        "question": "Refuser l’élément de travail {name} ? Cette action est irréversible."
       },
       "delete": {
         "title": "Supprimer l’élément de travail",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Ouvert",
       "closed": "Fermé"
+    },
+    "previous_item": "Élément de travail précédent",
+    "next_item": "Élément de travail suivant",
+    "duplicate_of": "Doublon de",
+    "closed_empty": {
+      "title": "Aucune demande clôturée pour l’instant",
+      "description": "Les éléments de travail acceptés et refusés apparaîtront ici."
     }
   }
 }

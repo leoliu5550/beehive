@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "拒絕工作事項"
+        "title": "拒絕工作事項",
+        "question": "要拒絕工作事項 {name} 嗎？此操作無法復原。"
       },
       "delete": {
         "title": "刪除工作事項",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "開啟",
       "closed": "已關閉"
+    },
+    "previous_item": "上一個工作事項",
+    "next_item": "下一個工作事項",
+    "duplicate_of": "重複於",
+    "closed_empty": {
+      "title": "尚無已關閉的請求",
+      "description": "已接受和已拒絕的工作事項會顯示在這裡。"
     }
   }
 }

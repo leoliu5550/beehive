@@ -18,9 +18,9 @@
       "description": "您所查找的專案不存在。"
     },
     "work_items": {
-      "title": "從您的第一個工作項開始。",
-      "description": "工作項是專案的建構模組 — 指派負責人、設定優先順序並輕鬆追蹤進度。",
-      "cta_primary": "建立您的第一個工作項"
+      "title": "從您的第一個工作事項開始。",
+      "description": "工作事項是專案的建構模組 — 指派負責人、設定優先順序並輕鬆追蹤進度。",
+      "cta_primary": "建立您的第一個工作事項"
     },
     "cycles": {
       "title": "在週期中分組和限時您的工作。",
@@ -28,21 +28,21 @@
       "cta_primary": "設定您的第一個週期"
     },
     "cycle_work_items": {
-      "title": "此週期中沒有要顯示的工作項",
-      "description": "建立工作項以開始監控團隊在此週期中的進度並按時實現目標。",
-      "cta_primary": "建立工作項",
-      "cta_secondary": "新增現有工作項"
+      "title": "此週期中沒有要顯示的工作事項",
+      "description": "建立工作事項以開始監控團隊在此週期中的進度並按時實現目標。",
+      "cta_primary": "建立工作事項",
+      "cta_secondary": "新增現有工作事項"
     },
     "modules": {
       "title": "將專案目標對應到模組並輕鬆追蹤。",
-      "description": "模組由相互關聯的工作項組成。它們有助於監控專案階段的進度,每個階段都有特定的截止日期和分析,以指示您離實現這些階段有多近。",
+      "description": "模組由相互關聯的工作事項組成。它們有助於監控專案階段的進度,每個階段都有特定的截止日期和分析,以指示您離實現這些階段有多近。",
       "cta_primary": "設定您的第一個模組"
     },
     "module_work_items": {
-      "title": "此模組中沒有要顯示的工作項",
-      "description": "建立工作項以開始監控此模組。",
-      "cta_primary": "建立工作項",
-      "cta_secondary": "新增現有工作項"
+      "title": "此模組中沒有要顯示的工作事項",
+      "description": "建立工作事項以開始監控此模組。",
+      "cta_primary": "建立工作事項",
+      "cta_secondary": "新增現有工作事項"
     },
     "views": {
       "title": "為專案儲存自訂檢視",
@@ -50,11 +50,11 @@
       "cta_primary": "建立檢視"
     },
     "work_item_filter": {
-      "title": "未找到工作項"
+      "title": "未找到工作事項"
     },
     "pages": {
       "title": "記錄一切 — 從筆記到 PRD",
-      "description": "頁面讓您在一個地方擷取和組織資訊。撰寫會議筆記、專案文件和 PRD,嵌入工作項,並使用現成的元件進行結構化。",
+      "description": "頁面讓您在一個地方擷取和組織資訊。撰寫會議筆記、專案文件和 PRD,嵌入工作事項,並使用現成的元件進行結構化。",
       "cta_primary": "建立您的第一個頁面"
     },
     "archive_pages": {
@@ -67,13 +67,13 @@
       "cta_primary": "建立接收請求"
     },
     "intake_main": {
-      "title": "選擇一個接收工作項以查看其詳細資訊"
+      "title": "選擇一個 Intake 工作事項以查看其詳細資訊"
     }
   },
   "workspace_empty_state": {
     "archive_work_items": {
-      "title": "暫無已封存工作項",
-      "description": "透過手動或自動化,您可以封存已完成或已取消的工作項。封存後在此處尋找它們。",
+      "title": "暫無已封存工作事項",
+      "description": "透過手動或自動化,您可以封存已完成或已取消的工作事項。封存後在此處尋找它們。",
       "cta_primary": "設定自動化"
     },
     "archive_cycles": {
@@ -88,41 +88,41 @@
       "title": "為您的工作保留重要的參考、資源或文件"
     },
     "inbox_sidebar_all": {
-      "title": "您訂閱的工作項的更新將顯示在此處"
+      "title": "您訂閱的工作事項的更新將顯示在此處"
     },
     "inbox_sidebar_mentions": {
-      "title": "您的工作項的提及將顯示在此處"
+      "title": "您的工作事項的提及將顯示在此處"
     },
     "your_work_by_priority": {
-      "title": "尚未分配工作項"
+      "title": "尚未分配工作事項"
     },
     "views": {
       "title": "暫無檢視",
-      "description": "將工作項新增至專案中並使用檢視輕鬆篩選、排序和監控進度。",
-      "cta_primary": "新增工作項"
+      "description": "將工作事項新增至專案中並使用檢視輕鬆篩選、排序和監控進度。",
+      "cta_primary": "新增工作事項"
     },
     "drafts": {
-      "title": "半成品工作項",
-      "description": "要試用此功能,請開始新增工作項並在中途離開,或在下方建立您的第一個草稿。😉",
-      "cta_primary": "建立草稿工作項"
+      "title": "半成品工作事項",
+      "description": "要試用此功能,請開始新增工作事項並在中途離開,或在下方建立您的第一個草稿。😉",
+      "cta_primary": "建立草稿工作事項"
     },
     "projects_archived": {
       "title": "沒有已封存專案",
       "description": "看起來您的所有專案仍然活躍 — 做得好!"
     },
     "analytics_work_items": {
-      "title": "建立包含工作項和受託人的專案,以開始在此處追蹤績效、進度和團隊影響。"
+      "title": "建立包含工作事項和受託人的專案,以開始在此處追蹤績效、進度和團隊影響。"
     }
   },
   "settings_empty_state": {
     "estimates": {
       "title": "暫無估算",
-      "description": "定義團隊如何衡量工作量,並在所有工作項中一致地追蹤它。",
+      "description": "定義團隊如何衡量工作量,並在所有工作事項中一致地追蹤它。",
       "cta_primary": "新增估算系統"
     },
     "labels": {
       "title": "暫無標籤",
-      "description": "建立個人化標籤以有效分類和管理工作項。",
+      "description": "建立個人化標籤以有效分類和管理工作事項。",
       "cta_primary": "建立您的第一個標籤"
     },
     "exports": {

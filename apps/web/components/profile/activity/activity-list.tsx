@@ -11,10 +11,11 @@ import { ChatOutline, HistoryOutline } from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
 // plane imports
 import { SITE_SHORT_NAME } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import type { IUserActivityResponse } from "@plane/types";
 import { calculateTimeAgo, getFileURL } from "@plane/utils";
 // components
-import { ActivityIcon, ActivityMessage, IssueLink } from "@/components/core/activity";
+import { ActivityIcon, ActivityMessage } from "@/components/core/activity";
 import { RichTextEditor } from "@/components/editor/rich-text";
 import { ActivitySettingsLoader } from "@/components/ui/loader/settings/activity";
 // hooks
@@ -27,6 +28,8 @@ type Props = {
 
 export const ActivityList = observer(function ActivityList(props: Props) {
   const { activity } = props;
+  // translation
+  const { t } = useTranslation();
   // params
   const { workspaceSlug } = useParams();
   // store hooks
@@ -66,11 +69,11 @@ export const ActivityList = observer(function ActivityList(props: Props) {
                       <div>
                         <div className="text-caption-sm-regular">
                           {activityItem.actor_detail.is_bot
-                            ? activityItem.actor_detail.first_name + " Bot"
+                            ? t("common.bot_name", { name: activityItem.actor_detail.first_name })
                             : activityItem.actor_detail.display_name}
                         </div>
                         <p className="mt-0.5 text-caption-sm-regular text-secondary">
-                          Commented {calculateTimeAgo(activityItem.created_at)}
+                          {t("issue.activity.commented_ago", { time: calculateTimeAgo(activityItem.created_at) })}
                         </p>
                       </div>
                       <div className="issue-comments-section p-0">
@@ -91,19 +94,6 @@ export const ActivityList = observer(function ActivityList(props: Props) {
                     </div>
                   </div>
                 </li>
-              );
-
-            const message =
-              activityItem.verb === "created" &&
-              !["cycles", "modules", "attachment", "link", "estimate"].includes(
-                activityItem.field?.toString() as string
-              ) &&
-              !activityItem.field ? (
-                <span>
-                  created <IssueLink activity={activityItem} />
-                </span>
-              ) : (
-                <ActivityMessage activity={activityItem} showIssue />
               );
 
             if ("field" in activityItem && activityItem.field !== "updated_by")
@@ -139,7 +129,7 @@ export const ActivityList = observer(function ActivityList(props: Props) {
                               <span className="font-medium text-primary">{SITE_SHORT_NAME}</span>
                             ) : activityItem.actor_detail.is_bot ? (
                               <span className="font-medium text-primary">
-                                {activityItem.actor_detail.first_name} Bot
+                                {t("common.bot_name", { name: activityItem.actor_detail.first_name })}
                               </span>
                             ) : (
                               <Link
@@ -148,13 +138,13 @@ export const ActivityList = observer(function ActivityList(props: Props) {
                               >
                                 <span className="font-medium text-primary">
                                   {currentUser?.id === activityItem.actor_detail.id
-                                    ? "You"
+                                    ? t("you")
                                     : activityItem.actor_detail.display_name}
                                 </span>
                               </Link>
                             )}{" "}
                             <div className="inline gap-1">
-                              {message}{" "}
+                              <ActivityMessage activity={activityItem} showIssue />{" "}
                               <span className="flex-shrink-0 whitespace-nowrap">
                                 {calculateTimeAgo(activityItem.created_at)}
                               </span>

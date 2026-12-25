@@ -6,7 +6,8 @@
 
 import { observer } from "mobx-react";
 // plane utils
-import { cn } from "@plane/utils";
+import { useTranslation } from "@plane/i18n";
+import { cn, formatDateParts, formatMonthSpan, isEnglishDateLanguage } from "@plane/utils";
 // hooks
 import { useTimeLineChartStore } from "@/hooks/use-timeline-chart";
 //
@@ -14,6 +15,7 @@ import { HEADER_HEIGHT, SIDEBAR_WIDTH } from "../../constants";
 import type { IWeekBlock } from "../../views";
 
 export const WeekChartView = observer(function WeekChartView(_props: any) {
+  const { t } = useTranslation();
   const { currentViewData, renderView } = useTimeLineChartStore();
   const weekBlocks: IWeekBlock[] = renderView;
 
@@ -40,10 +42,10 @@ export const WeekChartView = observer(function WeekChartView(_props: any) {
                     left: `${SIDEBAR_WIDTH}px`,
                   }}
                 >
-                  {block?.title}
+                  {formatMonthSpan(block.startDate, block.endDate)}
                 </div>
                 <div className="sticky px-3 py-2 text-caption-sm-regular whitespace-nowrap text-placeholder capitalize">
-                  {block?.weekData?.title}
+                  {t("common.calendar.week_number", { number: block.weekNumber })}
                 </div>
               </div>
               {/** Days Sub title */}
@@ -60,7 +62,9 @@ export const WeekChartView = observer(function WeekChartView(_props: any) {
                     style={{ width: `${currentViewData?.data.dayWidth}px` }}
                   >
                     <div className="space-x-1 text-caption-sm-medium text-placeholder">
-                      {weekDay.dayData.abbreviation}
+                      {isEnglishDateLanguage()
+                        ? weekDay.dayData.abbreviation
+                        : formatDateParts(weekDay.date, { weekday: "narrow" })}
                     </div>
                     <div className="space-x-1 text-caption-sm-medium">
                       <span

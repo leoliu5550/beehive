@@ -15,15 +15,19 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { TProjectOverviewColumn, TProjectOverviewSort } from "@plane/services";
 import { getProgressPercent, PROJECT_OVERVIEW_COLUMNS } from "@plane/services";
-import type { TProjectOverview } from "@plane/types";
+import type { TProjectItemsKind, TProjectOverview } from "@plane/types";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 // local imports
 import { PersonLabel } from "../person-name";
 import { usePlanningFormat } from "../use-planning-format";
-import { Count, OverdueCount, PlannedHours } from "./values";
+import type { TOpenedProjectItems } from "./values";
+import { ItemsCount, PlannedHours } from "./values";
 
 const MAX_LEADS = 2;
+
+/** In the order of the columns. */
+const ITEMS_KINDS: TProjectItemsKind[] = ["in_progress", "overdue", "due_this_week", "unassigned"];
 
 /** Identifies the link of a row, which gets the focus once its project is joined. */
 export const getProjectLinkId = (projectId: string) => `project-overview-${projectId}`;
@@ -43,11 +47,12 @@ type Props = {
   sort: TProjectOverviewSort;
   onSort: (column: TProjectOverviewColumn) => void;
   onJoin: (project: TProjectOverview) => void;
+  onOpenItems: (opened: TOpenedProjectItems) => void;
 };
 
 /** One row per project. */
 export const ProjectsOverviewTable = observer(function ProjectsOverviewTable(props: Props) {
-  const { workspaceSlug, projects, sort, onSort, onJoin } = props;
+  const { workspaceSlug, projects, sort, onSort, onJoin, onOpenItems } = props;
   // plane hooks
   const { t } = useTranslation();
   // store hooks
@@ -62,6 +67,7 @@ export const ProjectsOverviewTable = observer(function ProjectsOverviewTable(pro
     in_progress: t("planning.projects.in_progress"),
     overdue: t("planning.projects.overdue"),
     due_this_week: t("planning.projects.due_this_week"),
+    unassigned: t("planning.projects.unassigned"),
     week_hours: t("planning.projects.hours_this_week"),
   };
 
@@ -192,15 +198,11 @@ export const ProjectsOverviewTable = observer(function ProjectsOverviewTable(pro
             </TableCell>
             <TableCell>{renderLeads(project)}</TableCell>
             <TableCell>{renderProgress(project)}</TableCell>
-            <TableCell>
-              <Count count={project.in_progress} />
-            </TableCell>
-            <TableCell>
-              <OverdueCount count={project.overdue} />
-            </TableCell>
-            <TableCell>
-              <Count count={project.due_this_week} />
-            </TableCell>
+            {ITEMS_KINDS.map((kind) => (
+              <TableCell key={kind}>
+                <ItemsCount project={project} kind={kind} onOpen={onOpenItems} />
+              </TableCell>
+            ))}
             <TableCell>{renderHours(project)}</TableCell>
           </TableRow>
         ))}

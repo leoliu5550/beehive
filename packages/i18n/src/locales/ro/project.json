@@ -25,7 +25,12 @@
       "priority_issue": "Activități prioritare",
       "assignees": "Persoane atribuite",
       "issue_burndown": "Grafic de finalizare a activităților",
-      "labels": "Etichete"
+      "labels": "Etichete",
+      "closed": "Activități închise: {done}/{total}",
+      "cancelled_not_counted": "Activități anulate, neincluse aici: {count}",
+      "pending_work_items": "Activități nefinalizate: {count}",
+      "pending_points": "Puncte nefinalizate: {count}",
+      "no_label": "Fără etichetă"
     },
     "upcoming_cycle": {
       "label": "Ciclu viitor"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "Ai deja un ciclu în datele selectate. Dacă vrei să creezi o schiță, poți face asta eliminând ambele date."
         }
+      },
+      "create": {
+        "success": {
+          "description": "Ciclul a fost creat."
+        },
+        "failed": {
+          "description": "Ciclul nu a putut fi creat. Încercați din nou."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "Ciclul a fost șters."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Ciclu arhivat"
+        },
+        "failed": {
+          "description": "Ciclul nu a putut fi arhivat. Încercați din nou."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "Niciun ciclu activ",
         "description": "Un ciclu activ include orice perioadă care conține data de azi în intervalul său. Progresul și detaliile ciclului activ apar aici."
       }
-    }
+    },
+    "toggle_sidebar": "Comută bara laterală",
+    "completed_not_editable": "Ciclurile finalizate nu pot fi editate.",
+    "not_found": {
+      "title": "Ciclul nu a fost găsit",
+      "description": "Acest ciclu nu există sau a fost șters.",
+      "button": "Vedeți alte cicluri"
+    },
+    "delete": {
+      "title": "Șterge ciclul",
+      "content": "Sigur doriți să ștergeți ciclul „{name}”? Tot ce aparține ciclului va fi eliminat definitiv. Această acțiune nu poate fi anulată."
+    },
+    "archive": {
+      "title": "Arhivează ciclul {name}",
+      "content": "Sigur doriți să arhivați acest ciclu? Îl puteți restaura mai târziu."
+    },
+    "transfer": {
+      "title": "Transferă activitățile",
+      "search": "Căutați un ciclu",
+      "no_target": "Nu există niciun ciclu curent sau viitor. Creați mai întâi unul, apoi transferați activitățile.",
+      "success": "Activitățile au fost transferate.",
+      "failed": "Activitățile nu au putut fi transferate. Încercați din nou.",
+      "fetch_failed": "Detaliile ciclului nu au putut fi încărcate."
+    },
+    "archive_only_completed": "Doar ciclurile finalizate pot fi arhivate"
   },
   "project_views": {
     "delete_view": {
       "title": "Sunteți sigur că doriți să ștergeți această vizualizare?",
       "content": "Dacă confirmați, toate opțiunile de sortare, filtrare și afișare + aspectul pe care l-ați ales pentru această vizualizare vor fi șterse permanent fără nicio modalitate de a le restaura."
+    },
+    "untitled": "Fără titlu",
+    "toasts": {
+      "create_success": "Perspectiva a fost creată.",
+      "create_error": "Perspectiva nu a putut fi creată. Încercați din nou.",
+      "update_success": "Perspectiva a fost actualizată.",
+      "update_error": "Perspectiva nu a putut fi actualizată. Încercați din nou.",
+      "delete_success": "Perspectiva a fost ștearsă.",
+      "delete_error": "Perspectiva nu a putut fi ștearsă. Încercați din nou.",
+      "not_found": {
+        "title": "Perspectiva nu a fost găsită",
+        "message": "Această perspectivă nu mai există, deci nu a putut fi actualizată."
+      }
+    },
+    "not_found_page": {
+      "description": "Această perspectivă nu există sau nu aveți permisiunea să o deschideți.",
+      "button": "Vedeți alte perspective"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Termen limită",
       "created_at": "Dată creare",
       "manual": "Manual"
-    }
+    },
+    "archive_only_closed": "Doar modulele finalizate sau anulate pot fi arhivate"
   },
   "project_members": {
     "full_name": "Nume complet",

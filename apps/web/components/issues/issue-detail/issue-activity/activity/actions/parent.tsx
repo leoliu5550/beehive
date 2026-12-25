@@ -9,12 +9,13 @@ import { ParentOutline } from "@makeplane/propel/icons";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
-import { IssueActivityBlockComponent, IssueLink } from "./";
+import { WorkItemActivityText } from "@/components/issues/activity-text";
+import { IssueActivityBlockComponent } from "./";
 
-type TIssueParentActivity = { activityId: string; showIssue?: boolean; ends: "top" | "bottom" | undefined };
+type TIssueParentActivity = { activityId: string; ends: "top" | "bottom" | undefined };
 
 export const IssueParentActivity = observer(function IssueParentActivity(props: TIssueParentActivity) {
-  const { activityId, showIssue = true, ends } = props;
+  const { activityId, ends } = props;
   // hooks
   const {
     activity: { getActivityById },
@@ -29,16 +30,7 @@ export const IssueParentActivity = observer(function IssueParentActivity(props: 
       activityId={activityId}
       ends={ends}
     >
-      <>
-        {activity.new_value ? `set the parent to ` : `removed the parent `}
-        {activity.new_value ? (
-          <span className="font-medium text-primary">{activity.new_value}</span>
-        ) : (
-          <span className="font-medium text-primary">{activity.old_value}</span>
-        )}
-        {showIssue && (activity.new_value ? ` for ` : ` from `)}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+      <WorkItemActivityText activity={activity} workspaceSlug={activity.workspace_detail?.slug} />
     </IssueActivityBlockComponent>
   );
 });

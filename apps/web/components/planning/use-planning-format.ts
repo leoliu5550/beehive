@@ -95,6 +95,9 @@ export const usePlanningFormat = () => {
     weekdayOf: (date: TPlainDate) => formatters.shortWeekday.format(toUtcDate(date)),
     month: (date: TPlainDate) => formatters.month.format(toUtcDate(date)),
     weekdayDate: (date: TPlainDate) => formatters.weekdayDate.format(toUtcDate(date)),
+    /** A day with its weekday, or with the year when it is not in the year of `today`. */
+    dueDate: (date: TPlainDate, today: TPlainDate) =>
+      formatters[date.slice(0, 4) === today.slice(0, 4) ? "weekdayDate" : "fullDate"].format(toUtcDate(date)),
     /** A day, or the first and the last one, without the year. */
     shortRange: ({ from, to }: TPlanningColumn) =>
       from === to

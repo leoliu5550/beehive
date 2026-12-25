@@ -7,6 +7,7 @@
 // @types/react 19 removed the global JSX namespace; it is imported from react now.
 import type { JSX } from "react";
 // types
+import { useTranslation } from "@plane/i18n";
 import type { ICycle, IModule, IProjectView, IWorkspaceView } from "@plane/types";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 // hooks
@@ -67,6 +68,8 @@ type MenuResult = {
 };
 
 export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => {
+  // translation
+  const { t } = useTranslation();
   const factory = useQuickActionsFactory();
   const { cycleDetails, isEditingAllowed, ...handlers } = props;
 
@@ -81,7 +84,7 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
     factory.createArchiveMenuItem(handlers.handleArchive, {
       shouldRender: isEditingAllowed && !isArchived,
       disabled: !isCompleted,
-      description: isCompleted ? undefined : "Only completed cycles can be archived",
+      description: isCompleted ? undefined : t("project_cycles.archive_only_completed"),
     }),
     factory.createRestoreMenuItem(handlers.handleRestore, isEditingAllowed && isArchived),
     factory.createDeleteMenuItem(handlers.handleDelete, isEditingAllowed && !isCompleted && !isArchived),
@@ -91,6 +94,8 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
 };
 
 export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult => {
+  // translation
+  const { t } = useTranslation();
   const factory = useQuickActionsFactory();
   const { moduleDetails, isEditingAllowed, ...handlers } = props;
 
@@ -106,7 +111,7 @@ export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult =
     factory.createArchiveMenuItem(handlers.handleArchive, {
       shouldRender: isEditingAllowed && !isArchived,
       disabled: !isInArchivableGroup,
-      description: isInArchivableGroup ? undefined : "Only completed or cancelled modules can be archived",
+      description: isInArchivableGroup ? undefined : t("project_modules.archive_only_closed"),
     }),
     factory.createRestoreMenuItem(handlers.handleRestore, isEditingAllowed && isArchived),
     factory.createDeleteMenuItem(handlers.handleDelete, isEditingAllowed && !isArchived),

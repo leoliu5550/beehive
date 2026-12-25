@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Tolak item kerja"
+        "title": "Tolak item kerja",
+        "question": "Tolak item kerja {name}? Tindakan ini tidak dapat dibatalkan."
       },
       "delete": {
         "title": "Hapus item kerja",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Terbuka",
       "closed": "Tutup"
+    },
+    "previous_item": "Item kerja sebelumnya",
+    "next_item": "Item kerja berikutnya",
+    "duplicate_of": "Duplikat dari",
+    "closed_empty": {
+      "title": "Belum ada permintaan yang ditutup",
+      "description": "Item kerja yang diterima dan ditolak akan muncul di sini."
     }
   }
 }

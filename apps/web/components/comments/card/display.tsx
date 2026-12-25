@@ -13,6 +13,7 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { ActivityCommentCard, ActivityCommentHeader, ActivityTimelineTimestamp } from "@plane/blocks/activity";
 import type { EditorRefApi } from "@plane/editor";
 import { useHashScroll } from "@plane/hooks";
+import { useTranslation } from "@plane/i18n";
 import { GlobeOutline, LockOutline } from "@makeplane/propel/icons";
 import { EIssueCommentAccessSpecifier } from "@plane/types";
 import type { TCommentsOperations, TIssueComment } from "@plane/types";
@@ -63,12 +64,14 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
   const [isHighlighted, setIsHighlighted] = useState(false);
   // state
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  // translation
+  const { t } = useTranslation();
   // store hooks
   const { getUserDetails } = useMember();
   // derived values
   const userDetails = getUserDetails(comment?.actor);
   const displayName = comment?.actor_detail?.is_bot
-    ? comment?.actor_detail?.first_name + `Bot`
+    ? t("common.bot_name", { name: comment?.actor_detail?.first_name ?? "" })
     : (userDetails?.display_name ?? comment?.actor_detail?.display_name);
   const avatarUrl = userDetails?.avatar_url ?? comment?.actor_detail?.avatar_url;
 
@@ -124,7 +127,7 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
       header={
         <ActivityCommentHeader
           author={displayName}
-          action="commented"
+          action={t("issue.activity.text.commented")}
           visibilityIcon={
             showAccessSpecifier ? (
               comment.access === EIssueCommentAccessSpecifier.INTERNAL ? (
@@ -136,7 +139,7 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
           }
           timestamp={
             <ActivityTimelineTimestamp
-              tooltip={`${renderFormattedDate(comment.created_at)} at ${renderFormattedTime(comment.created_at)}`}
+              tooltip={`${renderFormattedDate(comment.created_at)}, ${renderFormattedTime(comment.created_at)}`}
             >
               {calculateTimeAgo(comment.created_at)}
               {comment.edited_at && " (edited)"}

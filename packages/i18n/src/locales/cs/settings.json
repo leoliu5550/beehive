@@ -82,7 +82,9 @@
         "title": "Nedávná aktivita",
         "button": "Stáhnout dnešní aktivitu",
         "button_loading": "Stahování"
-      }
+      },
+      "completion": "Podíl dokončených",
+      "open": "Otevřené"
     },
     "actions": {
       "profile": "Profil",
@@ -120,6 +122,7 @@
       "scope": "Zahrnuje jen projekty, ve kterých jste i vy.",
       "no_projects": "Nejste v projektech této osoby, proto nevidíte žádné pracovní položky.",
       "nothing": "V projektech, ve kterých jste, nejsou žádné pracovní položky této osoby."
-    }
+    },
+    "week_start_updated": "První den týdne aktualizován"
   }
 }

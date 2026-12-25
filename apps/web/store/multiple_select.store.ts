@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { differenceWith, remove, isEqual } from "lodash-es";
+import { differenceBy, remove, uniqBy } from "lodash-es";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 // hooks
@@ -140,8 +140,8 @@ export class MultipleSelectStore implements IMultipleSelectStore {
    * @param {TEntityDetails} entityDetails
    * @param {"add" | "remove"} action
    */
-  updateSelectedEntityDetails = (entityDetails: TEntityDetails, action: "add" | "remove") => {
-    if (action === "add") {
+  updateSelectedEntityDetails = (entityDetails: TEntityDetails, change: "add" | "remove") => {
+    if (change === "add") {
       runInAction(() => {
         if (this.getIsEntitySelected(entityDetails.entityID)) {
           remove(this.selectedEntityDetails, (en) => en.entityID === entityDetails.entityID);
@@ -164,19 +164,15 @@ export class MultipleSelectStore implements IMultipleSelectStore {
    * @param {TEntityDetails[]} entitiesList
    * @param {"add" | "remove"} action
    */
-  bulkUpdateSelectedEntityDetails = (entitiesList: TEntityDetails[], action: "add" | "remove") => {
-    if (action === "add") {
+  bulkUpdateSelectedEntityDetails = (entitiesList: TEntityDetails[], change: "add" | "remove") => {
+    if (change === "add") {
       runInAction(() => {
-        let newEntities: TEntityDetails[] = [];
-        newEntities = differenceWith(this.selectedEntityDetails, entitiesList, isEqual);
-        newEntities = newEntities.concat(entitiesList);
-        this.selectedEntityDetails = newEntities;
+        // an entity can be in several groups, but is selected once
+        this.selectedEntityDetails = uniqBy([...this.selectedEntityDetails, ...entitiesList], "entityID");
         if (entitiesList.length > 0) this.updateLastSelectedEntityDetails(entitiesList[entitiesList.length - 1]);
       });
     } else {
-      const newEntities = differenceWith(this.selectedEntityDetails, entitiesList, (obj1, obj2) =>
-        isEqual(obj1.entityID, obj2.entityID)
-      );
+      const newEntities = differenceBy(this.selectedEntityDetails, entitiesList, "entityID");
       runInAction(() => {
         this.selectedEntityDetails = newEntities;
       });

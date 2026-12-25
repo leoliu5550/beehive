@@ -5,6 +5,7 @@
  */
 
 //
+import { formatMonthSpan } from "@plane/utils";
 import type { ChartDataType } from "@plane/types";
 import { quarters } from "../data";
 import { getNumberOfDaysBetweenTwoDates } from "./helpers";
@@ -138,7 +139,7 @@ export const groupMonthsToQuarters = (monthBlocks: IMonthBlock[]): IQuarterMonth
         children: [monthBlock],
         quarterNumber,
         shortTitle: quarterData.shortTitle,
-        title: `${quarterData.title} ${year}`,
+        title: formatMonthSpan(new Date(year, quarterNumber * 3, 1), new Date(year, quarterNumber * 3 + 2, 1)),
         year,
         today: todayQuarterNumber === quarterNumber && todayYear === year,
       };

@@ -184,6 +184,7 @@
       "miscellaneous": "Miscellaneous",
       "preferences": "Preferences",
       "help": "Help"
-    }
+    },
+    "clear_context": "კონტექსტის გასუფთავება (Backspace)"
   }
 }

@@ -22,10 +22,6 @@
         "title": "Personalize o Beehive.",
         "description": "Escolha sua foto, cores e muito mais.",
         "cta": "Personalizar agora"
-      },
-      "widgets": {
-        "title": "Está quieto sem widgets, ative-os",
-        "description": "Parece que todos os seus widgets estão desativados. Ative-os\nagora para melhorar sua experiência!"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "Ocorreu um erro ao reordenar o widget."
     },
     "manage_widgets": "Gerenciar widgets",
-    "title": "Página inicial"
+    "title": "Página inicial",
+    "my_work": {
+      "title": "Meu trabalho",
+      "this_week": "Mais tarde nesta semana",
+      "empty": "Nada está atrasado e nada vence esta semana.",
+      "show_all": "Todos os itens de trabalho atribuídos a mim",
+      "show_more": "Mostrar mais {count}",
+      "load_error": "Não foi possível carregar seus itens de trabalho."
+    },
+    "my_projects": {
+      "title": "Projetos que lidero"
+    },
+    "company": {
+      "title": "A empresa em resumo",
+      "most_overdue": "Projetos com mais itens de trabalho atrasados",
+      "none_overdue": "Nenhum projeto tem itens de trabalho atrasados."
+    }
   }
 }

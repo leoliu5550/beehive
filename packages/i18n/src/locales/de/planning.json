@@ -53,7 +53,17 @@
       "filter": "Nach Projektname filtern",
       "empty_title": "Keine Projekte vorhanden",
       "empty_description": "Projekte, an denen Sie beteiligt sind, erscheinen hier.",
-      "join": "{name} beitreten"
+      "join": "{name} beitreten",
+      "unassigned": "Nicht zugewiesen",
+      "show_items": "{project}: {kind}, {count}. Arbeitselemente anzeigen",
+      "items_total": "Gesamt: {count}",
+      "items_first": "Nur die ersten {shown} von {total} werden aufgeführt",
+      "not_in_project": "Sie sind nicht an diesem Projekt beteiligt und sehen daher nur Titel, Personen und Fälligkeitsdaten.",
+      "open_in_project": "Im Projekt öffnen",
+      "open_error": "Die Arbeitselemente konnten nicht geöffnet werden",
+      "items_load_error": "Die Arbeitselemente konnten nicht geladen werden.",
+      "no_items": "Derzeit gibt es keine solchen Arbeitselemente.",
+      "no_due_date": "Kein Fälligkeitsdatum"
     },
     "form": {
       "edit_title": "Geplante Stunden bearbeiten",
