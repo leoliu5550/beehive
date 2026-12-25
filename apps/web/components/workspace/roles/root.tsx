@@ -20,11 +20,13 @@ import { getRoleName } from "@plane/services";
 import type { TWorkspaceRole } from "@plane/types";
 import { EUserWorkspaceRoles } from "@plane/types";
 // components
+import { PeopleButton } from "@/components/directory/people-button";
 import { SettingsHeading } from "@/components/settings/heading";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { usePermissionErrorMessage, useWorkspaceRoles, workspaceRoleService } from "@/hooks/use-workspace-roles";
 // local imports
+import { RolePeopleDialog } from "./people-dialog";
 import { WorkspaceRoleDialog } from "./role-dialog";
 
 const FIXED_ROLES = [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST];
@@ -42,6 +44,8 @@ export const WorkspaceRolesRoot = observer(function WorkspaceRolesRoot(props: Pr
   // states
   /** The role in the dialog, `null` for a new one. */
   const [edited, setEdited] = useState<TWorkspaceRole | null | undefined>();
+  /** The role whose people are shown. */
+  const [opened, setOpened] = useState<TWorkspaceRole | null>(null);
   const [deleted, setDeleted] = useState<TWorkspaceRole | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   // plane hooks
@@ -90,11 +94,15 @@ export const WorkspaceRolesRoot = observer(function WorkspaceRolesRoot(props: Pr
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <h5 className="text-body-sm-semibold break-words text-primary">{name}</h5>
-              <Badge
-                size="sm"
-                variant="neutral"
-                label={t("workspace_settings.settings.roles.people", { count: role.member_count })}
-              />
+              {role.member_count > 0 ? (
+                <PeopleButton count={role.member_count} name={name} onClick={() => setOpened(role)} />
+              ) : (
+                <Badge
+                  size="sm"
+                  variant="neutral"
+                  label={t("workspace_settings.settings.roles.people", { count: role.member_count })}
+                />
+              )}
             </div>
             {role.description && <p className="text-body-xs-regular break-words text-secondary">{role.description}</p>}
           </div>
@@ -189,6 +197,7 @@ export const WorkspaceRolesRoot = observer(function WorkspaceRolesRoot(props: Pr
           onClose={() => setEdited(undefined)}
         />
       )}
+      {opened && <RolePeopleDialog workspaceSlug={workspaceSlug} role={opened} onClose={() => setOpened(null)} />}
       <ConfirmDialog
         isOpen={!!deleted}
         handleClose={() => setDeleted(null)}

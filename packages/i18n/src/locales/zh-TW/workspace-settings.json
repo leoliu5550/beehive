@@ -284,7 +284,63 @@
           "no_access": "此專案的成員由 AD 群組管理。請聯絡 MIS 將您加入對應的群組。",
           "created_without_groups": "專案已建立，但群組尚未設定。請重新選擇群組。"
         },
-        "groups_decide_projects": "已設定 AD 群組的專案，由群組決定誰參加。"
+        "groups_decide_projects": "已設定 AD 群組的專案，由群組決定誰參加。",
+        "people": {
+          "show": "查看人員",
+          "group_title": "群組「{group}」的人員",
+          "role_title": "角色為「{role}」的人員",
+          "group_description": "剛從 AD 讀取，包含子群組中的人員。",
+          "group_empty": "此群組中沒有任何人。",
+          "role_empty": "沒有人擔任此角色。",
+          "load_error": "無法載入人員。",
+          "no_account": "尚無帳號",
+          "disabled": "已在 AD 中停用",
+          "unlisted": "{count, plural, other {另有 # 人未列出。}}",
+          "with_disabled": "{people}，另有 {disabled} 人已在 AD 中停用",
+          "including_disabled": "{people}，包含已在 AD 中停用的人"
+        },
+        "access": {
+          "action": "專案與群組",
+          "title": "{name} 的專案與群組",
+          "description": "此人可以使用哪些地方、擔任什麼角色，以及由哪些 AD 群組決定。",
+          "by_hand": "手動加入",
+          "no_projects": "沒有參加任何專案。",
+          "load_error": "無法載入專案與群組。"
+        },
+        "runs": {
+          "title": "同步紀錄",
+          "description": "每次同步變更了什麼。沒有任何變更的定期同步不會列出。",
+          "dialog_title": "此次同步的變更",
+          "last": "最近一次有紀錄的同步（{time}）：{summary}",
+          "empty": "尚無同步紀錄。",
+          "load_error": "無法載入同步紀錄。",
+          "show": "查看變更",
+          "nothing": "沒有任何變更",
+          "failed": "失敗",
+          "counts": {
+            "joined": "{count, plural, other {# 人加入}}",
+            "left": "{count, plural, other {# 人離開}}",
+            "role_changed": "{count, plural, other {# 人變更角色}}",
+            "renamed": "{count, plural, other {# 人改名}}"
+          },
+          "triggers": {
+            "schedule": "定期同步",
+            "manual": "手動同步",
+            "settings": "儲存設定後同步",
+            "sign_in": "有人登入時同步"
+          },
+          "joined_workspace": "{person} 加入工作區，角色為「{to}」",
+          "joined_project": "{person} 加入專案 {project}，角色為「{to}」",
+          "left_workspace": "{person} 離開工作區",
+          "left_project": "{person} 離開專案 {project}",
+          "role_changed_workspace": "{person} 在工作區的角色從「{from}」改為「{to}」",
+          "role_changed_project": "{person} 在專案 {project} 的角色從「{from}」改為「{to}」",
+          "renamed": "「{from}」改名為「{to}」",
+          "unknown_role": "未知角色",
+          "with_groups": "{sentence}（群組：{groups}）",
+          "unlisted": "{count, plural, other {另有 # 項變更未列出。}}",
+          "turned_off": "同步途中停用了 AD 群組，因此同步已停止。"
+        }
       }
     },
     "changes": {

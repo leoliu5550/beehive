@@ -284,7 +284,63 @@
           "no_access": "Kto je v tomto projekte, určujú skupiny AD. Požiadajte oddelenie IT, aby vás do niektorej z nich pridalo.",
           "created_without_groups": "Projekt bol vytvorený, ale skupiny ešte nie sú nastavené. Vyberte skupiny znova."
         },
-        "groups_decide_projects": "Pri projektoch so skupinami AD určujú skupiny, kto v nich je."
+        "groups_decide_projects": "Pri projektoch so skupinami AD určujú skupiny, kto v nich je.",
+        "people": {
+          "show": "Zobraziť osoby",
+          "group_title": "Osoby v skupine {group}",
+          "role_title": "Osoby s rolou {role}",
+          "group_description": "Práve načítané z AD vrátane osôb z vnorených skupín.",
+          "group_empty": "V tejto skupine nikto nie je.",
+          "role_empty": "Túto rolu nikto nemá.",
+          "load_error": "Osoby sa nepodarilo načítať.",
+          "no_account": "Zatiaľ bez účtu",
+          "disabled": "Účet zakázaný v AD",
+          "unlisted": "{count, plural, one {V zozname chýba ešte # osoba.} few {V zozname chýbajú ešte # osoby.} many {V zozname chýba ešte # osoby.} other {V zozname chýba ešte # osôb.}}",
+          "with_disabled": "{people}, navyše s účtom zakázaným v AD: {disabled}",
+          "including_disabled": "{people}, vrátane účtov zakázaných v AD"
+        },
+        "access": {
+          "action": "Projekty a skupiny",
+          "title": "Projekty a skupiny: {name}",
+          "description": "Kam má táto osoba prístup, s akou rolou a vďaka ktorým skupinám AD.",
+          "by_hand": "Pridané ručne",
+          "no_projects": "V žiadnom projekte.",
+          "load_error": "Projekty a skupiny sa nepodarilo načítať."
+        },
+        "runs": {
+          "title": "História synchronizácií",
+          "description": "Čo ktorá synchronizácia zmenila. Plánované synchronizácie bez zmien sa neuvádzajú.",
+          "dialog_title": "Čo synchronizácia zmenila",
+          "last": "Posledná zaznamenaná synchronizácia ({time}): {summary}",
+          "empty": "Zatiaľ nie je zaznamenaná žiadna synchronizácia.",
+          "load_error": "Históriu synchronizácií sa nepodarilo načítať.",
+          "show": "Zobraziť zmeny",
+          "nothing": "Bez zmien",
+          "failed": "Zlyhala",
+          "counts": {
+            "joined": "{count, plural, one {# osoba pribudla} few {# osoby pribudli} many {# osoby pribudlo} other {# osôb pribudlo}}",
+            "left": "{count, plural, one {# osoba odišla} few {# osoby odišli} many {# osoby odišlo} other {# osôb odišlo}}",
+            "role_changed": "{count, plural, one {# osoba zmenila rolu} few {# osoby zmenili rolu} many {# osoby zmenilo rolu} other {# osôb zmenilo rolu}}",
+            "renamed": "{count, plural, one {# osoba zmenila meno} few {# osoby zmenili meno} many {# osoby zmenilo meno} other {# osôb zmenilo meno}}"
+          },
+          "triggers": {
+            "schedule": "Plánovaná",
+            "manual": "Spustená ručne",
+            "settings": "Po uložení nastavení",
+            "sign_in": "Pri prihlásení"
+          },
+          "joined_workspace": "{person}: nové v pracovnom priestore s rolou {to}",
+          "joined_project": "{person}: nové v projekte {project} s rolou {to}",
+          "left_workspace": "{person}: už nie je v pracovnom priestore",
+          "left_project": "{person}: už nie je v projekte {project}",
+          "role_changed_workspace": "{person}: rola v pracovnom priestore zmenená z {from} na {to}",
+          "role_changed_project": "{person}: rola v projekte {project} zmenená z {from} na {to}",
+          "renamed": "{from} sa teraz volá {to}",
+          "unknown_role": "Neznáma rola",
+          "with_groups": "{sentence} ({count, plural, one {skupina} few {skupiny} many {skupiny} other {skupiny}} {groups})",
+          "unlisted": "{count, plural, one {V zozname chýba ešte # zmena.} few {V zozname chýbajú ešte # zmeny.} many {V zozname chýba ešte # zmeny.} other {V zozname chýba ešte # zmien.}}",
+          "turned_off": "Skupiny AD boli počas synchronizácie vypnuté, preto sa zastavila."
+        }
       }
     },
     "changes": {

@@ -284,7 +284,63 @@
           "no_access": "Nhóm AD quyết định ai ở trong dự án này. Hãy đề nghị bộ phận CNTT thêm bạn vào một nhóm.",
           "created_without_groups": "Dự án đã được tạo nhưng chưa thiết lập nhóm. Hãy chọn lại các nhóm."
         },
-        "groups_decide_projects": "Với dự án có nhóm AD, nhóm quyết định ai tham gia."
+        "groups_decide_projects": "Với dự án có nhóm AD, nhóm quyết định ai tham gia.",
+        "people": {
+          "show": "Xem mọi người",
+          "group_title": "Những người trong nhóm {group}",
+          "role_title": "Những người có vai trò {role}",
+          "group_description": "Vừa được đọc từ AD, bao gồm cả người trong các nhóm lồng nhau.",
+          "group_empty": "Không có ai trong nhóm này.",
+          "role_empty": "Không ai có vai trò này.",
+          "load_error": "Không thể tải danh sách người.",
+          "no_account": "Chưa có tài khoản",
+          "disabled": "Đã bị vô hiệu hóa trong AD",
+          "unlisted": "{count, plural, one {Còn # người khác không được liệt kê.} other {Còn # người khác không được liệt kê.}}",
+          "with_disabled": "{people}, và {disabled} người đã bị vô hiệu hóa trong AD",
+          "including_disabled": "{people}, bao gồm cả người đã bị vô hiệu hóa trong AD"
+        },
+        "access": {
+          "action": "Dự án và nhóm",
+          "title": "Dự án và nhóm của {name}",
+          "description": "Người này có quyền truy cập ở đâu, với vai trò nào và nhờ nhóm AD nào.",
+          "by_hand": "Được thêm thủ công",
+          "no_projects": "Không ở trong dự án nào.",
+          "load_error": "Không thể tải các dự án và nhóm."
+        },
+        "runs": {
+          "title": "Lịch sử đồng bộ",
+          "description": "Mỗi lần đồng bộ đã thay đổi những gì. Các lần đồng bộ theo lịch không có thay đổi sẽ không được liệt kê.",
+          "dialog_title": "Những thay đổi của lần đồng bộ này",
+          "last": "Lần đồng bộ gần nhất được ghi lại ({time}): {summary}",
+          "empty": "Chưa ghi lại lần đồng bộ nào.",
+          "load_error": "Không thể tải lịch sử đồng bộ.",
+          "show": "Xem thay đổi",
+          "nothing": "Không có thay đổi",
+          "failed": "Thất bại",
+          "counts": {
+            "joined": "{count, plural, one {# người tham gia} other {# người tham gia}}",
+            "left": "{count, plural, one {# người rời đi} other {# người rời đi}}",
+            "role_changed": "{count, plural, one {# người đổi vai trò} other {# người đổi vai trò}}",
+            "renamed": "{count, plural, one {# người đổi tên} other {# người đổi tên}}"
+          },
+          "triggers": {
+            "schedule": "Theo lịch",
+            "manual": "Bắt đầu thủ công",
+            "settings": "Sau khi lưu cài đặt",
+            "sign_in": "Khi có người đăng nhập"
+          },
+          "joined_workspace": "{person} đã tham gia không gian làm việc với vai trò {to}",
+          "joined_project": "{person} đã tham gia dự án {project} với vai trò {to}",
+          "left_workspace": "{person} đã rời không gian làm việc",
+          "left_project": "{person} đã rời dự án {project}",
+          "role_changed_workspace": "Vai trò của {person} trong không gian làm việc đã đổi từ {from} thành {to}",
+          "role_changed_project": "Vai trò của {person} trong dự án {project} đã đổi từ {from} thành {to}",
+          "renamed": "{from} đã đổi tên thành {to}",
+          "unknown_role": "Vai trò không xác định",
+          "with_groups": "{sentence} (nhóm: {groups})",
+          "unlisted": "{count, plural, one {Còn # thay đổi khác không được liệt kê.} other {Còn # thay đổi khác không được liệt kê.}}",
+          "turned_off": "Nhóm AD đã bị tắt trong khi đồng bộ, nên quá trình đồng bộ đã dừng."
+        }
       }
     },
     "changes": {

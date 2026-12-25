@@ -32,6 +32,7 @@ const KEY = "workspace_settings.settings.directory.project";
 
 type TFormProps = {
   workspaceSlug: string;
+  projectId: string;
   /** What to say when the groups could not be saved. */
   saveErrorTitle: string;
   form: ReturnType<typeof useProjectDirectoryForm>;
@@ -39,7 +40,7 @@ type TFormProps = {
 };
 
 function ProjectDirectoryFields(props: TFormProps) {
-  const { workspaceSlug, saveErrorTitle, form, canEdit } = props;
+  const { workspaceSlug, projectId, saveErrorTitle, form, canEdit } = props;
   // plane hooks
   const { t } = useTranslation();
 
@@ -67,6 +68,7 @@ function ProjectDirectoryFields(props: TFormProps) {
       )}
       <DirectoryGroupRows
         workspaceSlug={workspaceSlug}
+        projectId={projectId}
         rows={form.rows}
         onChange={canEdit ? form.change : undefined}
         disabled={form.isSaving}
@@ -124,6 +126,7 @@ export const ProjectDirectorySection = observer(function ProjectDirectorySection
       />
       <ProjectDirectoryFields
         workspaceSlug={workspaceSlug}
+        projectId={projectId}
         saveErrorTitle={t("workspace_settings.settings.directory.save_error")}
         form={form}
         canEdit={canEdit}
@@ -178,6 +181,7 @@ export function ProjectDirectoryStep(props: TStepProps) {
         <DialogBody tabIndex={0}>
           <ProjectDirectoryFields
             workspaceSlug={workspaceSlug}
+            projectId={projectId}
             saveErrorTitle={t(`${KEY}.created_without_groups`)}
             form={form}
             canEdit

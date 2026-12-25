@@ -284,7 +284,63 @@
           "no_access": "AD groups manage who is in this project. Ask your IT department to add you to one of them.",
           "created_without_groups": "The project was created, but its groups are not set yet. Choose the groups again."
         },
-        "groups_decide_projects": "Groups decide who is in a project that has AD groups."
+        "groups_decide_projects": "Groups decide who is in a project that has AD groups.",
+        "people": {
+          "show": "Show people",
+          "group_title": "People in {group}",
+          "role_title": "People with the role {role}",
+          "group_description": "Read from AD just now, with the people of nested groups.",
+          "group_empty": "Nobody is in this group.",
+          "role_empty": "Nobody has this role.",
+          "load_error": "The people could not be loaded.",
+          "no_account": "No account yet",
+          "disabled": "Disabled in AD",
+          "unlisted": "{count, plural, one {# more person is not listed.} other {# more people are not listed.}}",
+          "with_disabled": "{people}, and {disabled} disabled in AD",
+          "including_disabled": "{people}, including any who are disabled in AD"
+        },
+        "access": {
+          "action": "Projects and groups",
+          "title": "Projects and groups of {name}",
+          "description": "Where this person has access, with which role, and which AD groups gave it.",
+          "by_hand": "Added by hand",
+          "no_projects": "Not in any project.",
+          "load_error": "The projects and groups could not be loaded."
+        },
+        "runs": {
+          "title": "Sync history",
+          "description": "What each sync changed. Scheduled syncs that changed nothing are not listed.",
+          "dialog_title": "What the sync changed",
+          "last": "Last recorded sync ({time}): {summary}",
+          "empty": "No syncs recorded yet.",
+          "load_error": "The sync history could not be loaded.",
+          "show": "Show changes",
+          "nothing": "Nothing changed",
+          "failed": "Failed",
+          "counts": {
+            "joined": "{count, plural, one {# joined} other {# joined}}",
+            "left": "{count, plural, one {# left} other {# left}}",
+            "role_changed": "{count, plural, one {# changed role} other {# changed role}}",
+            "renamed": "{count, plural, one {# renamed} other {# renamed}}"
+          },
+          "triggers": {
+            "schedule": "Scheduled",
+            "manual": "Started by hand",
+            "settings": "After the settings were saved",
+            "sign_in": "When somebody signed in"
+          },
+          "joined_workspace": "{person} joined the workspace as {to}",
+          "joined_project": "{person} joined the project {project} as {to}",
+          "left_workspace": "{person} left the workspace",
+          "left_project": "{person} left the project {project}",
+          "role_changed_workspace": "{person}: role in the workspace changed from {from} to {to}",
+          "role_changed_project": "{person}: role in the project {project} changed from {from} to {to}",
+          "renamed": "{from} is now called {to}",
+          "unknown_role": "Unknown role",
+          "with_groups": "{sentence} ({count, plural, one {group} other {groups}} {groups})",
+          "unlisted": "{count, plural, one {# more change is not listed.} other {# more changes are not listed.}}",
+          "turned_off": "AD groups were turned off during the sync, so it stopped."
+        }
       }
     },
     "changes": {

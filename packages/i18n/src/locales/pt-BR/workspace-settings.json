@@ -284,7 +284,63 @@
           "no_access": "Grupos do AD definem quem está neste projeto. Peça ao departamento de TI para adicionar você a um deles.",
           "created_without_groups": "O projeto foi criado, mas os grupos ainda não foram definidos. Escolha os grupos novamente."
         },
-        "groups_decide_projects": "Nos projetos com grupos do AD, os grupos definem quem participa."
+        "groups_decide_projects": "Nos projetos com grupos do AD, os grupos definem quem participa.",
+        "people": {
+          "show": "Mostrar pessoas",
+          "group_title": "Pessoas em {group}",
+          "role_title": "Pessoas com a função {role}",
+          "group_description": "Lido agora do AD, com as pessoas dos grupos aninhados.",
+          "group_empty": "Não há ninguém neste grupo.",
+          "role_empty": "Ninguém tem esta função.",
+          "load_error": "Não foi possível carregar as pessoas.",
+          "no_account": "Ainda sem conta",
+          "disabled": "Conta desativada no AD",
+          "unlisted": "{count, plural, one {Mais # pessoa não aparece na lista.} many {Mais # de pessoas não aparecem na lista.} other {Mais # pessoas não aparecem na lista.}}",
+          "with_disabled": "{people}, e {disabled} com a conta desativada no AD",
+          "including_disabled": "{people}, incluindo contas desativadas no AD"
+        },
+        "access": {
+          "action": "Projetos e grupos",
+          "title": "Projetos e grupos de {name}",
+          "description": "Onde esta pessoa tem acesso, com qual função e por quais grupos do AD.",
+          "by_hand": "Adição manual",
+          "no_projects": "Não está em nenhum projeto.",
+          "load_error": "Não foi possível carregar os projetos e grupos."
+        },
+        "runs": {
+          "title": "Histórico de sincronização",
+          "description": "O que cada sincronização mudou. As sincronizações agendadas que não mudaram nada não aparecem.",
+          "dialog_title": "O que a sincronização mudou",
+          "last": "Última sincronização registrada ({time}): {summary}",
+          "empty": "Nenhuma sincronização registrada ainda.",
+          "load_error": "Não foi possível carregar o histórico de sincronização.",
+          "show": "Mostrar mudanças",
+          "nothing": "Nenhuma mudança",
+          "failed": "Falhou",
+          "counts": {
+            "joined": "{count, plural, one {# pessoa entrou} many {# de pessoas entraram} other {# pessoas entraram}}",
+            "left": "{count, plural, one {# pessoa saiu} many {# de pessoas saíram} other {# pessoas saíram}}",
+            "role_changed": "{count, plural, one {# pessoa mudou de função} many {# de pessoas mudaram de função} other {# pessoas mudaram de função}}",
+            "renamed": "{count, plural, one {# pessoa mudou de nome} many {# de pessoas mudaram de nome} other {# pessoas mudaram de nome}}"
+          },
+          "triggers": {
+            "schedule": "Agendada",
+            "manual": "Iniciada manualmente",
+            "settings": "Depois de salvar as configurações",
+            "sign_in": "Quando alguém entrou na conta"
+          },
+          "joined_workspace": "{person} entrou no espaço de trabalho como {to}",
+          "joined_project": "{person} entrou no projeto {project} como {to}",
+          "left_workspace": "{person} saiu do espaço de trabalho",
+          "left_project": "{person} saiu do projeto {project}",
+          "role_changed_workspace": "{person}: a função no espaço de trabalho mudou de {from} para {to}",
+          "role_changed_project": "{person}: a função no projeto {project} mudou de {from} para {to}",
+          "renamed": "{from} agora se chama {to}",
+          "unknown_role": "Função desconhecida",
+          "with_groups": "{sentence} ({count, plural, one {grupo} many {grupos} other {grupos}} {groups})",
+          "unlisted": "{count, plural, one {Mais # mudança não aparece na lista.} many {Mais # de mudanças não aparecem na lista.} other {Mais # mudanças não aparecem na lista.}}",
+          "turned_off": "Os grupos do AD foram desativados durante a sincronização, que por isso parou."
+        }
       }
     },
     "changes": {

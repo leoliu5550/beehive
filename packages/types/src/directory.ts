@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import type { TLogoProps } from "./common";
 import type { TWorkspaceRoleName } from "./workspace-role";
 
 /** A group of the Active Directory. The id never changes, the name may. */
@@ -25,7 +26,7 @@ export type TDirectoryMapping<TRole, TGroup = TDirectoryGroup> = { role: TRole; 
 export type TDirectoryMappingPayload<TRole> = { role: TRole; group_ids: string[] };
 
 export type TDirectoryError = {
-  code: "DIRECTORY_UNREACHABLE" | "DIRECTORY_REFUSED" | "GROUP_NOT_FOUND" | "FAILED";
+  code: "DIRECTORY_OFF" | "DIRECTORY_UNREACHABLE" | "DIRECTORY_REFUSED" | "GROUP_NOT_FOUND" | "FAILED";
   groups?: string[];
 };
 
@@ -42,6 +43,41 @@ export type TDirectoryStatus = {
   error: TDirectoryError | null;
   skipped: TDirectorySkippedPerson[];
   mappings: TDirectoryMapping<TDirectoryRole>[];
+  /** The newest entry of the history. */
+  last_run: Omit<TDirectoryRun, "changes"> | null;
+};
+
+/** Somebody of a group, as the Active Directory says it. */
+export type TDirectoryGroupPerson = {
+  name: string;
+  email: string | null;
+  /** `null` for somebody without an account here. */
+  user_id: string | null;
+  avatar_url: string | null;
+  is_disabled: boolean;
+  /** Why the sync leaves this person out. */
+  reason: TDirectorySkippedPerson["reason"] | null;
+};
+
+/** The people of a group. There can be more than are listed. */
+export type TDirectoryGroupPeople = { id: string; name: string; people: TDirectoryGroupPerson[]; count: number };
+
+/** Where a role comes from: from groups, or given by hand. */
+export type TDirectoryRoleSource = { is_from_directory: boolean; directory_groups: string[] };
+
+/** What somebody is in the workspace and in its projects. */
+export type TMemberAccess = {
+  user_id: string;
+  workspace: TDirectoryRoleSnapshot & TDirectoryRoleSource;
+  projects: (TDirectoryRoleSource & {
+    id: string;
+    name: string;
+    identifier: string;
+    logo_props: TLogoProps;
+    is_archived: boolean;
+    role: number;
+    is_system_engineer: boolean;
+  })[];
 };
 
 export type TDirectoryPerson = { name: string; email: string };
@@ -65,6 +101,48 @@ export type TDirectoryPreview = {
 
 /** A role as the log keeps it: a custom one with its name of that time. */
 export type TDirectoryRoleName = TDirectoryRole & Partial<TWorkspaceRoleName>;
+
+/** A role of the workspace in the history, with the names of that time of all custom ones. */
+export type TDirectoryRunRole = TDirectoryRole & { custom_roles?: TWorkspaceRoleName[] };
+
+/** Something that a sync changed. */
+export type TDirectoryRunChange = {
+  person: { id: string; name: string };
+  /** `null` for the workspace itself. */
+  project: { id: string; name: string } | null;
+  groups: string[];
+} & (
+  | {
+      kind: "joined" | "left" | "role_changed";
+      from: TDirectoryRunRole | TDirectoryProjectRole | null;
+      to: TDirectoryRunRole | TDirectoryProjectRole | null;
+    }
+  | { kind: "renamed"; from: string | null; to: string | null }
+);
+
+/** A sync that is kept in the history. */
+export type TDirectoryRun = {
+  id: string;
+  started_at: string;
+  finished_at: string | null;
+  trigger: "schedule" | "manual" | "settings" | "sign_in";
+  status: "done" | "failed";
+  /** Also of a sync that is done, when groups were not found: the rest of it was done. */
+  error: TDirectoryError | null;
+  /** `changes` and `projects` are how many of them there are, the others how many people. */
+  counts: {
+    joined: number;
+    left: number;
+    role_changed: number;
+    renamed: number;
+    projects: number;
+    changes: number;
+  };
+  /** Not all of them when there are many: `counts.changes` has the real number. */
+  changes: TDirectoryRunChange[];
+};
+
+export type TDirectoryRunsPage = { results: TDirectoryRun[]; next_cursor: string; next_page_results: boolean };
 
 export type TDirectoryLogEntry<TRole> = { role: TRole; group: string };
 

@@ -284,7 +284,63 @@
           "no_access": "AD-groepen beheren wie in dit project zit. Vraag uw IT-afdeling om u aan een van de groepen toe te voegen.",
           "created_without_groups": "Het project is aangemaakt, maar de groepen zijn nog niet ingesteld. Kies de groepen opnieuw."
         },
-        "groups_decide_projects": "Bij projecten met AD-groepen bepalen de groepen wie erin zit."
+        "groups_decide_projects": "Bij projecten met AD-groepen bepalen de groepen wie erin zit.",
+        "people": {
+          "show": "Mensen tonen",
+          "group_title": "Mensen in {group}",
+          "role_title": "Mensen met de rol {role}",
+          "group_description": "Zojuist uit AD gelezen, met de mensen in geneste groepen.",
+          "group_empty": "Er zit niemand in deze groep.",
+          "role_empty": "Niemand heeft deze rol.",
+          "load_error": "De mensen konden niet worden geladen.",
+          "no_account": "Nog geen account",
+          "disabled": "Uitgeschakeld in AD",
+          "unlisted": "{count, plural, one {Nog # persoon staat niet in de lijst.} other {Nog # mensen staan niet in de lijst.}}",
+          "with_disabled": "{people}, en {disabled} uitgeschakeld in AD",
+          "including_disabled": "{people}, inclusief wie in AD is uitgeschakeld"
+        },
+        "access": {
+          "action": "Projecten en groepen",
+          "title": "Projecten en groepen van {name}",
+          "description": "Waar deze persoon toegang toe heeft, met welke rol en door welke AD-groepen.",
+          "by_hand": "Handmatig toegevoegd",
+          "no_projects": "Zit in geen enkel project.",
+          "load_error": "De projecten en groepen konden niet worden geladen."
+        },
+        "runs": {
+          "title": "Synchronisatiegeschiedenis",
+          "description": "Wat elke synchronisatie heeft gewijzigd. Geplande synchronisaties zonder wijzigingen staan er niet bij.",
+          "dialog_title": "Wat de synchronisatie heeft gewijzigd",
+          "last": "Laatste vastgelegde synchronisatie ({time}): {summary}",
+          "empty": "Nog geen synchronisaties vastgelegd.",
+          "load_error": "De synchronisatiegeschiedenis kon niet worden geladen.",
+          "show": "Wijzigingen tonen",
+          "nothing": "Niets gewijzigd",
+          "failed": "Mislukt",
+          "counts": {
+            "joined": "{count, plural, one {# toegetreden} other {# toegetreden}}",
+            "left": "{count, plural, one {# vertrokken} other {# vertrokken}}",
+            "role_changed": "{count, plural, one {# met een andere rol} other {# met een andere rol}}",
+            "renamed": "{count, plural, one {# hernoemd} other {# hernoemd}}"
+          },
+          "triggers": {
+            "schedule": "Gepland",
+            "manual": "Handmatig gestart",
+            "settings": "Na het opslaan van de instellingen",
+            "sign_in": "Bij het inloggen van iemand"
+          },
+          "joined_workspace": "{person} zit nu in de werkruimte, rol: {to}",
+          "joined_project": "{person} zit nu in het project {project}, rol: {to}",
+          "left_workspace": "{person} heeft de werkruimte verlaten",
+          "left_project": "{person} heeft het project {project} verlaten",
+          "role_changed_workspace": "{person}: rol in de werkruimte gewijzigd van {from} in {to}",
+          "role_changed_project": "{person}: rol in het project {project} gewijzigd van {from} in {to}",
+          "renamed": "{from} heet nu {to}",
+          "unknown_role": "Onbekende rol",
+          "with_groups": "{sentence} ({count, plural, one {groep} other {groepen}} {groups})",
+          "unlisted": "{count, plural, one {Nog # wijziging staat niet in de lijst.} other {Nog # wijzigingen staan niet in de lijst.}}",
+          "turned_off": "De AD-groepen zijn tijdens de synchronisatie uitgeschakeld. Daarom is die gestopt."
+        }
       }
     },
     "changes": {

@@ -284,7 +284,63 @@
           "no_access": "このプロジェクトのメンバーは AD グループで管理されています。グループへの追加を IT 部門に依頼してください。",
           "created_without_groups": "プロジェクトは作成されましたが、グループはまだ設定されていません。もう一度グループを選択してください。"
         },
-        "groups_decide_projects": "AD グループが設定されたプロジェクトでは、誰が参加するかはグループで決まります。"
+        "groups_decide_projects": "AD グループが設定されたプロジェクトでは、誰が参加するかはグループで決まります。",
+        "people": {
+          "show": "メンバーを表示",
+          "group_title": "グループ「{group}」のメンバー",
+          "role_title": "ロール「{role}」のメンバー",
+          "group_description": "AD から今読み込んだ内容です。入れ子のグループのメンバーも含みます。",
+          "group_empty": "このグループには誰もいません。",
+          "role_empty": "このロールの人はいません。",
+          "load_error": "メンバーを読み込めませんでした。",
+          "no_account": "アカウントはまだありません",
+          "disabled": "AD で無効になっています",
+          "unlisted": "{count, plural, one {他に # 人が表示されていません。} other {他に # 人が表示されていません。}}",
+          "with_disabled": "{people}、他に AD で無効 {disabled} 人",
+          "including_disabled": "{people}（AD で無効な人を含む）"
+        },
+        "access": {
+          "action": "プロジェクトとグループ",
+          "title": "{name} のプロジェクトとグループ",
+          "description": "この人がアクセスできる場所、そのロール、それを付与した AD グループです。",
+          "by_hand": "手動で追加",
+          "no_projects": "どのプロジェクトにも参加していません。",
+          "load_error": "プロジェクトとグループを読み込めませんでした。"
+        },
+        "runs": {
+          "title": "同期履歴",
+          "description": "各同期で変更された内容です。何も変更しなかった定期同期は表示されません。",
+          "dialog_title": "この同期による変更",
+          "last": "記録された最新の同期（{time}）：{summary}",
+          "empty": "同期の記録はまだありません。",
+          "load_error": "同期履歴を読み込めませんでした。",
+          "show": "変更を表示",
+          "nothing": "変更なし",
+          "failed": "失敗",
+          "counts": {
+            "joined": "{count, plural, one {# 人が参加} other {# 人が参加}}",
+            "left": "{count, plural, one {# 人が離脱} other {# 人が離脱}}",
+            "role_changed": "{count, plural, one {# 人がロール変更} other {# 人がロール変更}}",
+            "renamed": "{count, plural, one {# 人が名前を変更} other {# 人が名前を変更}}"
+          },
+          "triggers": {
+            "schedule": "定期同期",
+            "manual": "手動で開始",
+            "settings": "設定の保存後",
+            "sign_in": "サインイン時"
+          },
+          "joined_workspace": "{person} が「{to}」としてワークスペースに参加しました",
+          "joined_project": "{person} が「{to}」としてプロジェクト {project} に参加しました",
+          "left_workspace": "{person} がワークスペースから外れました",
+          "left_project": "{person} がプロジェクト {project} から外れました",
+          "role_changed_workspace": "{person} のワークスペースでのロールが「{from}」から「{to}」に変わりました",
+          "role_changed_project": "{person} のプロジェクト {project} でのロールが「{from}」から「{to}」に変わりました",
+          "renamed": "「{from}」の名前が「{to}」に変わりました",
+          "unknown_role": "不明なロール",
+          "with_groups": "{sentence}（グループ：{groups}）",
+          "unlisted": "{count, plural, one {他に # 件の変更が表示されていません。} other {他に # 件の変更が表示されていません。}}",
+          "turned_off": "同期中に AD グループの使用が停止されたため、同期は中止されました。"
+        }
       }
     },
     "changes": {

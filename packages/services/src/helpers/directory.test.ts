@@ -12,8 +12,14 @@ import {
   getDirectoryPayload,
   getDirectoryRoleKey,
   getDirectoryRoleName,
+  getGroupPeopleSummary,
+  getGroupPersonNotes,
+  getProjectAccessName,
   getRoleSnapshotName,
+  getRoleSourceText,
+  hasCustomRole,
   isLeadGroupMissing,
+  sortGroupPeople,
 } from "./directory";
 
 const t = (key: string, values?: Record<string, string>) => {
@@ -79,5 +85,57 @@ describe("getDirectoryErrorText", () => {
     expect(getDirectoryErrorText({ code: "NO_LEAD_PERSON" }, t)).toContain("NO_LEAD_PERSON");
     expect(getDirectoryErrorText({ code: "LAST_LEAD" }, t)).toBeUndefined();
     expect(getDirectoryErrorText(undefined, t)).toBeUndefined();
+  });
+});
+
+describe("the people behind a number", () => {
+  const KEY = "workspace_settings.settings.directory";
+  const person = { user_id: "1", is_disabled: false, reason: null };
+
+  it("says why somebody of a group has no access", () => {
+    expect(getGroupPersonNotes(person, t)).toEqual([]);
+    expect(getGroupPersonNotes({ ...person, user_id: null }, t)).toEqual([`${KEY}.people.no_account`]);
+    expect(getGroupPersonNotes({ user_id: null, is_disabled: true, reason: "NO_MAIL" }, t)).toEqual([
+      `${KEY}.people.disabled`,
+      `${KEY}.skipped.NO_MAIL`,
+    ]);
+  });
+
+  it("counts as the group does, and tells the disabled apart", () => {
+    const count = (key: string, values?: Record<string, string | number>) =>
+      key.endsWith("roles.people") ? `${values?.count} people` : t(key, values as Record<string, string>);
+    const ann = { ...person, name: "Ann", email: null, avatar_url: null };
+    const bob = { ...ann, name: "Bob" };
+    const disabled = { ...ann, is_disabled: true };
+    expect(getGroupPeopleSummary({ people: [ann, bob], count: 2 }, count)).toBe("2 people");
+    expect(getGroupPeopleSummary({ people: [disabled, bob], count: 2 }, count)).toBe(
+      `${KEY}.people.with_disabled {"people":"1 people","disabled":1}`
+    );
+    expect(getGroupPeopleSummary({ people: [disabled, bob], count: 9 }, count)).toBe(
+      `${KEY}.people.including_disabled {"people":"9 people"}`
+    );
+    expect(sortGroupPeople([disabled, bob])).toEqual([bob, disabled]);
+  });
+
+  it("finds who has a custom role", () => {
+    expect(hasCustomRole({ custom_role: "a" }, "a")).toBe(true);
+    expect(hasCustomRole({ custom_role: "a", is_active: false }, "a")).toBe(false);
+    expect(hasCustomRole({ custom_role: "a", custom_roles: ["a", "b"], is_from_directory: true }, "b")).toBe(true);
+    // the list is only kept up to date for who is from the directory
+    expect(hasCustomRole({ custom_role: null, custom_roles: ["a"] }, "a")).toBe(false);
+  });
+});
+
+describe("what somebody has access to", () => {
+  it("names the role in a project, also of a system engineer", () => {
+    expect(getProjectAccessName({ role: 20, is_system_engineer: false }, t)).toBe("project_role_details.admin.title");
+    expect(getProjectAccessName({ role: 15, is_system_engineer: true }, t)).toBe(
+      "project_role_details.member.title, project_role_details.system_engineer.title"
+    );
+  });
+
+  it("says where the role comes from", () => {
+    expect(getRoleSourceText({ is_from_directory: true, directory_groups: ["IT", "HR"] }, t)).toContain("IT, HR");
+    expect(getRoleSourceText({ is_from_directory: false, directory_groups: [] }, t)).toContain("by_hand");
   });
 });
