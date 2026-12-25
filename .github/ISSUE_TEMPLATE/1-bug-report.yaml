@@ -1,0 +1,108 @@
+name: Bug report
+description: Something in Beehive does not work as it should
+title: "[bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everyone can read this issue.** Remove passwords, tokens, host names, names and mail addresses from text, logs and screenshots. Do not report security problems here: see the [security policy](https://github.com/leoliu5550/beehive/blob/main/SECURITY.md).
+
+        There are separate forms for installing and upgrading, Active Directory / LDAP, and GitLab sync.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the exact error message, if there is one. Screenshots help.
+      placeholder: |
+        When I ..., Beehive ...
+        I expected ...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start from a page that everybody can find. If it does not happen every time, say how often.
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where in Beehive?
+      multiple: true
+      options:
+        - Home or Your work
+        - Work items
+        - Cycles
+        - Modules
+        - Views
+        - Pages
+        - Intake
+        - Analytics
+        - Planning, Team overview or Project overview
+        - Inbox or emails
+        - Project settings
+        - Workspace settings
+        - Sign-in or personal settings
+        - Admin app (/god-mode/)
+        - Public boards (/spaces/)
+        - API or webhooks
+        - Somewhere else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The commit you run. `git rev-parse --short HEAD` in the Beehive folder shows it. If you do not run the server yourself, ask whoever does, or write "unknown".
+      placeholder: fdf65057d
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Role of the person it happens to
+      description: Many things depend on the role. Choose one for the workspace and, if it is about a project, those in the project.
+      multiple: true
+      options:
+        - "Workspace: Platform admin"
+        - "Workspace: Member"
+        - "Workspace: Guest"
+        - "Workspace: Director or another additional role"
+        - "Project: Project lead"
+        - "Project: System engineer"
+        - "Project: Project member"
+        - "Project: Guest"
+        - Not in the project
+        - Not signed in
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      multiple: true
+      options:
+        - Google Chrome
+        - Microsoft Edge
+        - Mozilla Firefox
+        - Safari
+        - Another browser
+        - A phone or tablet
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        If you run the server: the lines from the time of the problem, from `docker compose logs --since 10m api worker`. Otherwise, errors from the browser console. Remove passwords, tokens, host names, names and mail addresses.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the [existing issues](https://github.com/leoliu5550/beehive/issues?q=is%3Aissue), and removed everything secret or personal.
+          required: true

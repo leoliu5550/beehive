@@ -6,24 +6,33 @@ Thank you for your interest in Beehive. This guide covers how to report a proble
 
 Search the [issues](https://github.com/leoliu5550/beehive/issues) first: the problem may be known already. Otherwise, [open a new issue](https://github.com/leoliu5550/beehive/issues/new/choose).
 
-To fix a bug we need to reproduce it. Please describe:
+Choose the form that fits best. Each one asks only for what is needed to act on it:
 
-- the steps that lead to it, starting from a new installation if possible
-- what you expected, and what happened instead
-- the commit or version of Beehive, and how you run it
+| Form                            | For                                                                     | Title prefix     |
+| ------------------------------- | ----------------------------------------------------------------------- | ---------------- |
+| Bug report                      | Something does not work as it should                                    | `[bug]:`         |
+| Installation or upgrade problem | Beehive does not build, start or update with Docker Compose             | `[install]:`     |
+| Active Directory / LDAP problem | Signing in with the company account, or roles from groups               | `[ldap]:`        |
+| GitLab sync problem             | Work items and GitLab issues are not the same, or GitLab cannot connect | `[gitlab]:`      |
+| Feature request                 | Something Beehive does not help with yet                                | `[feature]:`     |
+| Translation or wording          | A text is wrong, unclear or not translated                              | `[translation]:` |
+| Documentation or question       | The documentation is wrong, or does not answer your question            | `[docs]:`        |
+| Task                            | Work that the maintainers have decided on                               | `[task]:`        |
+
+To fix a problem we need to reproduce it. The most useful details are the steps that lead to it, what you expected and what happened instead, and the commit you run (`git rev-parse --short HEAD`).
+
+**Issues are public.** Remove passwords, tokens, host names, names and mail addresses from logs, settings and screenshots. Do not post your `.env` files or the output of `docker compose config`: both contain secrets.
 
 Report security problems privately, as [SECURITY.md](./SECURITY.md) describes.
 
 ### Naming conventions for issues
 
-The issue forms pre-fill a title prefix. Keep it and follow it with a clear, concise description:
-
-- For bugs: `[bug]: [short description]`
-- For features and improvements: `[feature]: [short description]`
+The issue forms pre-fill the title prefix. Keep it and follow it with a clear, concise description.
 
 **Examples:**
 
 - `[bug]: API token expiry time not saving correctly`
+- `[install]: Migrator stops after an update`
 - `[feature]: Allow custom time selection for token expiration`
 
 ## Projects setup and Architecture
@@ -97,7 +106,7 @@ That’s it! You’re all set to begin coding. Remember to refresh your browser 
 
 ## Missing a Feature?
 
-If a feature is missing, you can directly _request_ a new one [here](https://github.com/leoliu5550/beehive/issues/new?template=--feature-request.yaml). You also can do the same by choosing "Feature request" when raising a [New Issue](https://github.com/leoliu5550/beehive/issues/new/choose) on our GitHub Repository.
+If a feature is missing, you can directly _request_ a new one [here](https://github.com/leoliu5550/beehive/issues/new?template=5-feature-request.yaml). You also can do the same by choosing "Feature request" when raising a [New Issue](https://github.com/leoliu5550/beehive/issues/new/choose) on our GitHub Repository.
 If you would like to _implement_ it, an issue with your proposal must be submitted first, to be sure that we can use it. Please consider the guidelines given below. The change is published under the license of the project, AGPL-3.0-only.
 
 ## Coding guidelines
@@ -293,4 +302,4 @@ Happy translating! 🌍✨
 
 ## Need help? Questions and suggestions
 
-Questions and suggestions are welcome in the [issues](https://github.com/leoliu5550/beehive/issues).
+Questions and suggestions are welcome in the [issues](https://github.com/leoliu5550/beehive/issues). For a question, use the form "Documentation or question".

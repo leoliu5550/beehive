@@ -1,0 +1,117 @@
+name: GitLab sync problem
+description: Work items and GitLab issues are not the same, or GitLab cannot be connected
+title: "[gitlab]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everyone can read this issue.** Remove passwords, access tokens, host names, names and mail addresses, also from links to GitLab and from screenshots. Leave out the content of confidential issues.
+
+        [The guide](https://github.com/leoliu5550/beehive/blob/main/docs/ldap-and-gitlab.md#gitlab-issue-sync) covers GitLab servers on a private network and with an internal CA.
+  - type: dropdown
+    id: direction
+    attributes:
+      label: What does not work?
+      options:
+        - Connecting to GitLab or choosing what to sync with
+        - A change in Beehive does not arrive in GitLab
+        - A change in GitLab does not arrive in Beehive
+        - Both directions
+        - Something is duplicated, overwritten or lost
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What was changed where, and what happened?
+      description: Name the field (for example state, label, assignee, comment or due date), its value on both sides before and after, and how long you waited or whether you used "Sync now".
+      placeholder: |
+        1. In GitLab, I moved the issue from ... to ...
+        2. I clicked "Sync now" in Beehive
+        3. The work item still shows ...
+        I expected ...
+    validations:
+      required: true
+  - type: dropdown
+    id: item-status
+    attributes:
+      label: What does the work item say?
+      description: See the section "GitLab" in the properties of the work item.
+      options:
+        - Sync to GitLab is on, with the link "Open in GitLab"
+        - Sync to GitLab is on, without a link
+        - The GitLab issue will be created with the next sync.
+        - Only in Beehive
+        - There is no section "GitLab"
+        - There is no work item for the GitLab issue
+        - It is not about a single work item
+    validations:
+      required: true
+  - type: textarea
+    id: project-status
+    attributes:
+      label: What do the GitLab settings of the project say?
+      description: |
+        In the project settings under **GitLab**: "Syncing" or "Stopped", when it was last synced, and the text below "The last sync failed", if it is there.
+      placeholder: |
+        Syncing, last synced 5 minutes ago
+        The last sync failed: ...
+  - type: dropdown
+    id: source
+    attributes:
+      label: The project syncs with
+      options:
+        - A GitLab project
+        - A GitLab group
+        - Not linked yet
+    validations:
+      required: true
+  - type: input
+    id: gitlab-version
+    attributes:
+      label: GitLab version
+      description: The help page of your GitLab (`/help`) shows it. For GitLab.com, write "GitLab.com".
+    validations:
+      required: true
+  - type: dropdown
+    id: gitlab-tier
+    attributes:
+      label: GitLab tier
+      options:
+        - Free
+        - Premium
+        - Ultimate
+        - I do not know
+  - type: dropdown
+    id: token-kind
+    attributes:
+      label: Kind of access token
+      description: Only the kind, never the token itself.
+      options:
+        - Group access token
+        - Project access token
+        - Personal access token
+        - I do not know
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        `docker compose logs --since 1h worker`; look for "GitLab sync". For problems with connecting, use `api` instead of `worker`. Remove passwords, tokens, host names, names and mail addresses.
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: Beehive version
+      description: The commit you run. `git rev-parse --short HEAD` in the Beehive folder shows it. If you do not run the server yourself, ask whoever does, or write "unknown".
+      placeholder: fdf65057d
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the [existing issues](https://github.com/leoliu5550/beehive/issues?q=is%3Aissue), and removed everything secret or personal.
+          required: true
