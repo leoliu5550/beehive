@@ -143,6 +143,7 @@ def test_the_whole_answer(workspace, gm, case_a):
                 "in_progress": 1,
                 "overdue": 1,
                 "due_this_week": 1,
+                "unassigned": 2,
                 "week_hours": 12.5,
                 "week_open_hours": 5,
             }

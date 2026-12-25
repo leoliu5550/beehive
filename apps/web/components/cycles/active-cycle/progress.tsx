@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { Fragment } from "react";
 import { observer } from "mobx-react";
 import { useTheme } from "next-themes";
 // plane imports
@@ -56,9 +57,10 @@ export const ActiveCycleProgress = observer(function ActiveCycleProgress(props: 
           <h3 className="text-body-sm-semibold text-tertiary">{t("project_cycles.active_cycle.progress")}</h3>
           {cycle.total_issues > 0 && (
             <span className="flex gap-1 rounded-xs px-3 py-1 text-body-xs-medium whitespace-nowrap text-placeholder">
-              {`${cycle.completed_issues + cycle.cancelled_issues}/${cycle.total_issues - cycle.cancelled_issues} ${
-                cycle.completed_issues + cycle.cancelled_issues > 1 ? "Work items" : "Work item"
-              } closed`}
+              {t("project_cycles.active_cycle.closed", {
+                done: cycle.completed_issues + cycle.cancelled_issues,
+                total: cycle.total_issues - cycle.cancelled_issues,
+              })}
             </span>
           )}
         </div>
@@ -70,39 +72,36 @@ export const ActiveCycleProgress = observer(function ActiveCycleProgress(props: 
       {cycle.total_issues > 0 ? (
         <div className="flex flex-col gap-5">
           {Object.keys(groupedIssues).map((group, index) => (
-            <>
+            <Fragment key={group}>
               {groupedIssues[group] > 0 && (
-                <div key={index}>
-                  <div
-                    className="flex cursor-pointer items-center justify-between gap-2 text-body-xs-regular"
+                <div>
+                  <button
+                    type="button"
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 text-body-xs-regular"
                     onClick={() => {
                       handleFiltersUpdate([{ property: "state_group", operator: "in", value: [group] }]);
                     }}
                   >
-                    <div className="flex items-center gap-1.5">
+                    <span className="flex items-center gap-1.5">
                       <span
                         className="block h-3 w-3 rounded-full"
                         style={{
                           backgroundColor: PROGRESS_STATE_GROUPS_DETAILS[index].color,
                         }}
                       />
-                      <span className="w-16 font-medium text-tertiary capitalize">{group}</span>
-                    </div>
-                    <span className="text-tertiary">{`${groupedIssues[group]} ${
-                      groupedIssues[group] > 1 ? "Work items" : "Work item"
-                    }`}</span>
-                  </div>
+                      <span className="min-w-16 font-medium text-tertiary">
+                        {t(`workspace_projects.state.${group}`)}
+                      </span>
+                    </span>
+                    <span className="text-tertiary">{`${groupedIssues[group]} ${t("issue.label", { count: groupedIssues[group] })}`}</span>
+                  </button>
                 </div>
               )}
-            </>
+            </Fragment>
           ))}
           {cycle.cancelled_issues > 0 && (
             <span className="flex items-center gap-2 text-body-xs-regular text-tertiary">
-              <span>
-                {`${cycle.cancelled_issues} cancelled ${
-                  cycle.cancelled_issues > 1 ? "work items are" : "work item is"
-                } excluded from this report.`}{" "}
-              </span>
+              <span>{t("project_cycles.active_cycle.cancelled_not_counted", { count: cycle.cancelled_issues })}</span>
             </span>
           )}
         </div>

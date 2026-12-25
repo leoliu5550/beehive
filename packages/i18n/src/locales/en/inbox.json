@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Decline work item"
+        "title": "Decline work item",
+        "question": "Decline the work item {name}? This can't be undone."
       },
       "delete": {
         "title": "Delete work item",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Open",
       "closed": "Closed"
+    },
+    "previous_item": "Previous work item",
+    "next_item": "Next work item",
+    "duplicate_of": "Duplicate of",
+    "closed_empty": {
+      "title": "No closed requests yet",
+      "description": "Accepted and declined work items will appear here."
     }
   }
 }

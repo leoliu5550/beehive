@@ -8,8 +8,11 @@ import { API_BASE_URL } from "@plane/constants";
 import type {
   TBookingAvailability,
   TBookingSchedule,
+  TMyWorkItems,
   TPlainDate,
   TPlanningOverview,
+  TProjectItems,
+  TProjectItemsKind,
   TProjectsOverview,
   TResourceBooking,
   TResourceBookingCreatePayload,
@@ -107,6 +110,23 @@ export class PlanningService extends APIService {
 
   async getProjectsOverview(workspaceSlug: string): Promise<TProjectsOverview> {
     return this.get(`/api/workspaces/${workspaceSlug}/projects-overview/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  /** The work items behind a number of the overview, the first hundred of them. */
+  async getProjectItems(workspaceSlug: string, projectId: string, kind: TProjectItemsKind): Promise<TProjectItems> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects-overview/${projectId}/items/`, { params: { kind } })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  async getMyWorkItems(workspaceSlug: string): Promise<TMyWorkItems> {
+    return this.get(`/api/workspaces/${workspaceSlug}/home/my-items/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;

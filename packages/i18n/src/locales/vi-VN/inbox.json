@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Từ chối mục công việc"
+        "title": "Từ chối mục công việc",
+        "question": "Từ chối mục công việc {name}? Không thể hoàn tác thao tác này."
       },
       "delete": {
         "title": "Xóa mục công việc",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Chưa xử lý",
       "closed": "Đã xử lý"
+    },
+    "previous_item": "Mục công việc trước",
+    "next_item": "Mục công việc tiếp theo",
+    "duplicate_of": "Trùng với",
+    "closed_empty": {
+      "title": "Chưa có yêu cầu nào được đóng",
+      "description": "Các mục công việc được chấp nhận và bị từ chối sẽ hiện ở đây."
     }
   }
 }

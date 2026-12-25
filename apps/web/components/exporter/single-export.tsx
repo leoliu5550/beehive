@@ -7,6 +7,7 @@
 import { useState } from "react";
 // ui
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n";
 import type { IExportData } from "@plane/types";
 // helpers
 import { getDate, renderFormattedDate } from "@plane/utils";
@@ -18,10 +19,12 @@ type Props = {
 };
 
 export function SingleExport({ service, refreshing }: Props) {
+  // translation
+  const { t } = useTranslation();
   const provider = service.provider;
 
   const [isLoading] = useState(false);
-  const downloadLabel = isLoading ? "Downloading..." : "Download";
+  const downloadLabel = isLoading ? "Downloading..." : t("page_navigation_pane.tabs.assets.download_button");
 
   const checkExpiry = (inputDateString: string) => {
     const currentDate = new Date();
@@ -82,7 +85,7 @@ export function SingleExport({ service, refreshing }: Props) {
           )}
         </>
       ) : (
-        <div className="text-caption-sm-regular text-danger-primary">Expired</div>
+        <div className="text-caption-sm-regular text-danger-primary">{t("exporter.status.expired")}</div>
       )}
     </div>
   );

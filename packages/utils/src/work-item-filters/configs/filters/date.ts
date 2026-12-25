@@ -41,7 +41,7 @@ export const getTargetDateFilterConfig =
   (params: TCreateDateFilterParams) =>
     createFilterConfig<P>({
       id: key,
-      label: "Target date",
+      label: "Due date",
       ...params,
       icon: params.filterIcon,
       allowMultipleFilters: true,

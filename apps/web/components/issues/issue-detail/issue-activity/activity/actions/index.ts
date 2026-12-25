@@ -28,4 +28,3 @@ export * from "./label-activity-chip";
 // helpers
 export * from "./helpers/activity-block";
 export * from "./helpers/issue-user";
-export * from "./helpers/issue-link";

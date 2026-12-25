@@ -7,8 +7,6 @@
 import { observer } from "mobx-react";
 import { useParams, usePathname } from "next/navigation";
 // plane imports
-import { EmptyStateCompact } from "@plane/blocks/empty-state";
-import { useTranslation } from "@plane/i18n";
 import type { THomeWidgetKeys, THomeWidgetProps } from "@plane/types";
 // hooks
 import { useHome } from "@/hooks/store/use-home";
@@ -62,8 +60,6 @@ export const DashboardWidgets = observer(function DashboardWidgets() {
   const { toggleWidgetSettings, widgetsMap, showWidgetSettings, orderedWidgets, isAnyWidgetEnabled, loading } =
     useHome();
   const { loader } = useProject();
-  // plane hooks
-  const { t } = useTranslation();
   // derived values
   const isWikiApp = pathname.includes(`/${workspaceSlug.toString()}/pages`);
   if (!workspaceSlug) return null;
@@ -79,7 +75,8 @@ export const DashboardWidgets = observer(function DashboardWidgets() {
       {!isWikiApp && <NoJoinedProjectsNotice />}
       {!isWikiApp && <NoProjectsEmptyState />}
 
-      {isAnyWidgetEnabled ? (
+      {/* without widgets, the page is what stands above */}
+      {isAnyWidgetEnabled && (
         <div className="flex flex-col gap-12 pt-3 pb-4">
           {orderedWidgets.map((key) => {
             const WidgetComponent = HOME_WIDGETS_LIST[key]?.component;
@@ -87,14 +84,6 @@ export const DashboardWidgets = observer(function DashboardWidgets() {
             if (!WidgetComponent || !isEnabled) return null;
             return <WidgetComponent key={key} workspaceSlug={workspaceSlug.toString()} />;
           })}
-        </div>
-      ) : (
-        <div className="grid h-full w-full place-items-center">
-          <EmptyStateCompact
-            title={t("home.empty.widgets.title")}
-            description={t("home.empty.widgets.description")}
-            assetKey="widget"
-          />
         </div>
       )}
     </div>

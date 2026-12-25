@@ -25,7 +25,12 @@
       "priority_issue": "Mục công việc ưu tiên",
       "assignees": "Người được giao",
       "issue_burndown": "Burndown mục công việc",
-      "labels": "Nhãn"
+      "labels": "Nhãn",
+      "closed": "Mục công việc đã đóng: {done}/{total}",
+      "cancelled_not_counted": "Mục công việc đã hủy, không tính ở đây: {count}",
+      "pending_work_items": "Mục công việc chưa hoàn thành: {count}",
+      "pending_points": "Điểm chưa hoàn thành: {count}",
+      "no_label": "Không có nhãn"
     },
     "upcoming_cycle": {
       "label": "Chu kỳ sắp tới"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "Đã tồn tại chu kỳ trong khoảng thời gian đã cho, nếu bạn muốn tạo chu kỳ nháp, bạn có thể làm vậy bằng cách xóa cả hai ngày."
         }
+      },
+      "create": {
+        "success": {
+          "description": "Đã tạo chu kỳ."
+        },
+        "failed": {
+          "description": "Không thể tạo chu kỳ. Vui lòng thử lại."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "Đã xóa chu kỳ."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Đã lưu trữ chu kỳ"
+        },
+        "failed": {
+          "description": "Không thể lưu trữ chu kỳ. Vui lòng thử lại."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "Không có chu kỳ hoạt động",
         "description": "Chu kỳ hoạt động bao gồm bất kỳ khoảng thời gian nào có ngày hôm nay trong phạm vi của nó. Tìm tiến độ và chi tiết về chu kỳ hoạt động ở đây."
       }
-    }
+    },
+    "toggle_sidebar": "Bật/tắt thanh bên",
+    "completed_not_editable": "Không thể chỉnh sửa các chu kỳ đã hoàn thành.",
+    "not_found": {
+      "title": "Không tìm thấy chu kỳ",
+      "description": "Chu kỳ này không tồn tại hoặc đã bị xóa.",
+      "button": "Xem các chu kỳ khác"
+    },
+    "delete": {
+      "title": "Xóa chu kỳ",
+      "content": "Bạn có chắc chắn muốn xóa chu kỳ \"{name}\" không? Mọi thứ thuộc chu kỳ này sẽ bị xóa vĩnh viễn. Không thể hoàn tác thao tác này."
+    },
+    "archive": {
+      "title": "Lưu trữ chu kỳ {name}",
+      "content": "Bạn có chắc chắn muốn lưu trữ chu kỳ này không? Bạn có thể khôi phục sau."
+    },
+    "transfer": {
+      "title": "Chuyển mục công việc",
+      "search": "Tìm chu kỳ",
+      "no_target": "Không có chu kỳ hiện tại hoặc sắp tới. Hãy tạo chu kỳ trước, sau đó chuyển các mục công việc.",
+      "success": "Đã chuyển các mục công việc.",
+      "failed": "Không thể chuyển các mục công việc. Vui lòng thử lại.",
+      "fetch_failed": "Không thể tải chi tiết chu kỳ."
+    },
+    "archive_only_completed": "Chỉ có thể lưu trữ chu kỳ đã hoàn thành"
   },
   "project_views": {
     "delete_view": {
       "title": "Bạn có chắc chắn muốn xóa chế độ xem này không?",
       "content": "Nếu bạn xác nhận, tất cả các tùy chọn sắp xếp, lọc và hiển thị + bố cục mà bạn đã chọn cho chế độ xem này sẽ bị xóa vĩnh viễn mà không có cách nào khôi phục."
+    },
+    "untitled": "Chưa đặt tên",
+    "toasts": {
+      "create_success": "Đã tạo chế độ xem.",
+      "create_error": "Không thể tạo chế độ xem. Vui lòng thử lại.",
+      "update_success": "Đã cập nhật chế độ xem.",
+      "update_error": "Không thể cập nhật chế độ xem. Vui lòng thử lại.",
+      "delete_success": "Đã xóa chế độ xem.",
+      "delete_error": "Không thể xóa chế độ xem. Vui lòng thử lại.",
+      "not_found": {
+        "title": "Không tìm thấy chế độ xem",
+        "message": "Chế độ xem này không còn tồn tại nên không thể cập nhật."
+      }
+    },
+    "not_found_page": {
+      "description": "Chế độ xem này không tồn tại hoặc bạn không có quyền mở.",
+      "button": "Xem các chế độ xem khác"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Ngày hết hạn",
       "created_at": "Ngày tạo",
       "manual": "Thủ công"
-    }
+    },
+    "archive_only_closed": "Chỉ có thể lưu trữ mô-đun đã hoàn thành hoặc đã hủy"
   },
   "project_members": {
     "full_name": "Họ và tên",

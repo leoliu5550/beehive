@@ -169,7 +169,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                         trigger={<span className="truncate text-body-xs-medium">{projectDetails.name}</span>}
                         trailing={
                           project.assigned_issues > 0 ? (
-                            <Tooltip label="Completion percentage" side="left" disabled={isMobile}>
+                            <Tooltip label={t("profile.stats.completion")} side="left" disabled={isMobile}>
                               <Badge
                                 size="xs"
                                 variant={
@@ -209,7 +209,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
                                 <div className="h-2.5 w-2.5 rounded-xs bg-[#203b80]" />
-                                Created
+                                {t("created")}
                               </div>
                               <div className="font-medium">
                                 {project.created_issues} {t("issues")}
@@ -218,7 +218,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
                                 <div className="h-2.5 w-2.5 rounded-xs bg-[#3f76ff]" />
-                                Assigned
+                                {t("default_global_view.assigned")}
                               </div>
                               <div className="font-medium">
                                 {project.assigned_issues} {t("issues")}
@@ -227,7 +227,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
                                 <div className="h-2.5 w-2.5 rounded-xs bg-[#f59e0b]" />
-                                Due
+                                {t("profile.stats.open")}
                               </div>
                               <div className="font-medium">
                                 {project.pending_issues} {t("issues")}
@@ -236,7 +236,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
                                 <div className="h-2.5 w-2.5 rounded-xs bg-[#16a34a]" />
-                                Completed
+                                {t("common.completed")}
                               </div>
                               <div className="font-medium">
                                 {project.completed_issues} {t("issues")}

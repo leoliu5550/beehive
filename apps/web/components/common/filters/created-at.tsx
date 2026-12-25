@@ -7,6 +7,7 @@
 import { observer } from "mobx-react";
 // plane imports
 import { DATE_BEFORE_FILTER_OPTIONS } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 // local imports
 import { DateFilterSubmenu, isCustomDateFilterValue } from "./date-filter-submenu";
 
@@ -17,10 +18,12 @@ type Props = {
 
 export const FilterCreatedDate = observer(function FilterCreatedDate(props: Props) {
   const { appliedFilters, handleUpdate } = props;
+  // plane hooks
+  const { t } = useTranslation();
 
   return (
     <DateFilterSubmenu
-      label="Created date"
+      label={t("workspace_projects.sort.created_at")}
       options={DATE_BEFORE_FILTER_OPTIONS}
       appliedFilters={appliedFilters}
       onToggleOption={handleUpdate}

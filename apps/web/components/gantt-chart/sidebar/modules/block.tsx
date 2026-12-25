@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 // Plane
+import { useTranslation } from "@plane/i18n";
 import { Row } from "@plane/blocks/layout";
 // components
 import { cn } from "@plane/utils";
@@ -22,6 +23,8 @@ type Props = {
 
 export const ModulesSidebarBlock = observer(function ModulesSidebarBlock(props: Props) {
   const { blockId, isDragging } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { getBlockById, updateActiveBlockId, isBlockActive, getNumberOfDaysFromPosition } = useTimeLineChartStore();
   const block = getBlockById(blockId);
@@ -57,7 +60,7 @@ export const ModulesSidebarBlock = observer(function ModulesSidebarBlock(props: 
           </div>
           {duration !== undefined && (
             <div className="flex-shrink-0 text-body-xs-regular text-secondary">
-              {duration} day{duration > 1 ? "s" : ""}
+              {t("common.days", { count: duration })}
             </div>
           )}
         </div>

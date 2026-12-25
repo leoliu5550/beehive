@@ -82,7 +82,9 @@
         "title": "Son aktiviteler",
         "button": "Bugünün aktivitesini indir",
         "button_loading": "İndiriliyor"
-      }
+      },
+      "completion": "Tamamlanma oranı",
+      "open": "Açık"
     },
     "actions": {
       "profile": "Profil",
@@ -120,6 +122,7 @@
       "scope": "Yalnızca sizin de yer aldığınız projeleri içerir.",
       "no_projects": "Bu kişinin projelerinde yer almıyorsunuz, bu yüzden iş öğelerini göremezsiniz.",
       "nothing": "Yer aldığınız projelerde bu kişiye ait iş öğesi yok."
-    }
+    },
+    "week_start_updated": "Haftanın ilk günü güncellendi"
   }
 }

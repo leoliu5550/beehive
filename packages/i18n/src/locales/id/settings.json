@@ -82,7 +82,9 @@
         "title": "Aktivitas terkini",
         "button": "Unduh aktivitas hari ini",
         "button_loading": "Mengunduh"
-      }
+      },
+      "completion": "Persentase selesai",
+      "open": "Terbuka"
     },
     "actions": {
       "profile": "Profil",
@@ -120,6 +122,7 @@
       "scope": "Hanya mencakup proyek yang juga Anda ikuti.",
       "no_projects": "Anda tidak mengikuti proyek orang ini, sehingga Anda tidak dapat melihat item kerja.",
       "nothing": "Di proyek yang Anda ikuti, tidak ada item kerja milik orang ini."
-    }
+    },
+    "week_start_updated": "Hari pertama minggu diperbarui"
   }
 }

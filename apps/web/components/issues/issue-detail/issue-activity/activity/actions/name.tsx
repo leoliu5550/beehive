@@ -9,6 +9,7 @@ import { TextOutline } from "@makeplane/propel/icons";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
+import { WorkItemActivityText } from "@/components/issues/activity-text";
 import { IssueActivityBlockComponent } from "./";
 
 type TIssueNameActivity = { activityId: string; ends: "top" | "bottom" | undefined };
@@ -29,7 +30,7 @@ export const IssueNameActivity = observer(function IssueNameActivity(props: TIss
       activityId={activityId}
       ends={ends}
     >
-      <>set the name to {activity.new_value}.</>
+      <WorkItemActivityText activity={activity} workspaceSlug={activity.workspace_detail?.slug} />
     </IssueActivityBlockComponent>
   );
 });

@@ -8,7 +8,7 @@ import { useCallback } from "react";
 import useSWR, { useSWRConfig } from "swr";
 // plane imports
 import { ISO_WEEKDAYS } from "@plane/services";
-import type { TBookingConflictError, TBookingSchedule, TPlanningColumn } from "@plane/types";
+import type { TBookingConflictError, TBookingSchedule, TPlanningColumn, TProjectItemsKind } from "@plane/types";
 // services
 import { PlanningService } from "@/services/planning.service";
 
@@ -71,8 +71,24 @@ export const usePlanningOverview = (
   );
 
 /** The state of the projects in numbers. Part of the planning, since it has the planned hours of the week. */
-export const useProjectsOverview = (workspaceSlug: string) =>
-  useSWR([KEY, workspaceSlug, "PROJECTS"], () => planningService.getProjectsOverview(workspaceSlug), {
+export const useProjectsOverview = (workspaceSlug: string, isEnabled = true) =>
+  useSWR(
+    isEnabled ? [KEY, workspaceSlug, "PROJECTS"] : null,
+    isEnabled ? () => planningService.getProjectsOverview(workspaceSlug) : null,
+    { shouldRetryOnError: false }
+  );
+
+/** The work items behind a number of the overview. */
+export const useProjectItems = (workspaceSlug: string, projectId: string, kind: TProjectItemsKind) =>
+  useSWR(
+    [KEY, workspaceSlug, "PROJECT_ITEMS", projectId, kind],
+    () => planningService.getProjectItems(workspaceSlug, projectId, kind),
+    { shouldRetryOnError: false }
+  );
+
+/** The user's own work items that are late or due until Sunday. */
+export const useMyWorkItems = (workspaceSlug: string) =>
+  useSWR([KEY, workspaceSlug, "MY_ITEMS"], () => planningService.getMyWorkItems(workspaceSlug), {
     shouldRetryOnError: false,
   });
 

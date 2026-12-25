@@ -11,6 +11,8 @@ import { EInboxIssueSource } from "@plane/types";
 // hooks
 import { capitalizeFirstLetter } from "@plane/utils";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+// components
+import { WorkItemActivityText } from "@/components/issues/activity-text";
 // local imports
 import { IssueActivityBlockComponent } from "./";
 
@@ -34,20 +36,12 @@ export const IssueDefaultActivity = observer(function IssueDefaultActivity(props
       icon={<WorkItemsOutline width={14} height={14} className="text-secondary" aria-hidden="true" />}
       ends={ends}
     >
-      <>
-        {activity.verb === "created" ? (
-          source && source !== EInboxIssueSource.IN_APP ? (
-            <span>
-              created the work item via{" "}
-              <span className="font-medium">{capitalizeFirstLetter(source.toLowerCase() || "")}</span>.
-            </span>
-          ) : (
-            <span> created the work item.</span>
-          )
-        ) : (
-          <span> deleted a work item.</span>
-        )}
-      </>
+      <WorkItemActivityText
+        activity={activity}
+        createdVia={
+          source && source !== EInboxIssueSource.IN_APP ? capitalizeFirstLetter(source.toLowerCase()) : undefined
+        }
+      />
     </IssueActivityBlockComponent>
   );
 });

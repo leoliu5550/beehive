@@ -7,7 +7,9 @@
 import { CalendarOutline, DueDateOutline, StartDateOutline } from "@makeplane/propel/icons";
 // plane imports
 import type { TStateGroups } from "@plane/types";
-import { cn, getIssueDueDateClassName, renderFormattedDate } from "@plane/utils";
+import { cn, renderFormattedDate } from "@plane/utils";
+// hooks
+import { useDueDateStatus } from "@/hooks/use-due-date-status";
 
 type Props = {
   startDate: string | null;
@@ -19,7 +21,7 @@ export function WorkItemPreviewCardDate(props: Props) {
   const { startDate, stateGroup, targetDate } = props;
   // derived values
   const isDateRangeEnabled = Boolean(startDate && targetDate);
-  const dueDateClassName = getIssueDueDateClassName(targetDate, stateGroup);
+  const { className: dueDateClassName, text: dueDateStatus } = useDueDateStatus(targetDate, stateGroup);
 
   if (!startDate && !targetDate) return null;
 
@@ -31,6 +33,7 @@ export function WorkItemPreviewCardDate(props: Props) {
           <span>
             {renderFormattedDate(startDate)} - {renderFormattedDate(targetDate)}
           </span>
+          {dueDateStatus && <span>· {dueDateStatus}</span>}
         </div>
       ) : startDate ? (
         <div className="flex h-full items-center gap-1">
@@ -41,6 +44,7 @@ export function WorkItemPreviewCardDate(props: Props) {
         <div className={cn("flex h-full items-center gap-1", dueDateClassName)}>
           <DueDateOutline className="size-3 shrink-0" />
           <span>{renderFormattedDate(targetDate)}</span>
+          {dueDateStatus && <span>· {dueDateStatus}</span>}
         </div>
       )}
     </div>

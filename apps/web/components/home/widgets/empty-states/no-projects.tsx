@@ -20,7 +20,8 @@ import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
-// plane web constants
+// local imports
+import { useHomeOverview } from "../../overview/use-home-overview";
 
 export const NoProjectsEmptyState = observer(function NoProjectsEmptyState() {
   // navigation
@@ -39,6 +40,8 @@ export const NoProjectsEmptyState = observer(function NoProjectsEmptyState() {
     visited_profile: false,
   });
   const { t } = useTranslation();
+  // hooks
+  const { isEmpty } = useHomeOverview(workspaceSlug?.toString() ?? "");
   // derived values
   const canCreateProject = hasRight(workspaceSlug?.toString(), "projects.create");
   const isWorkspaceAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
@@ -128,7 +131,9 @@ export const NoProjectsEmptyState = observer(function NoProjectsEmptyState() {
     }
   };
 
-  if (storedValue?.hide || (joinedProjectIds?.length > 0 && (activeWorkspace?.total_members || 0) >= 2)) return null;
+  // the first steps make room as soon as there is something to show above them
+  if (!isEmpty || storedValue?.hide || (joinedProjectIds?.length > 0 && (activeWorkspace?.total_members || 0) >= 2))
+    return null;
 
   return (
     <div>

@@ -25,7 +25,12 @@
       "priority_issue": "Hochpriorisierte Elemente",
       "assignees": "Zuweisungen",
       "issue_burndown": "Burndown für Arbeitselemente",
-      "labels": "Labels"
+      "labels": "Labels",
+      "closed": "{done}/{total} Arbeitselemente geschlossen",
+      "cancelled_not_counted": "Abgebrochene Arbeitselemente, hier nicht mitgezählt: {count}",
+      "pending_work_items": "Offene Arbeitselemente: {count}",
+      "pending_points": "Offene Punkte: {count}",
+      "no_label": "Kein Label"
     },
     "upcoming_cycle": {
       "label": "Bevorstehender Zyklus"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "Ein Zyklus mit diesen Daten existiert bereits. Entfernen Sie das Datum für einen Entwurf."
         }
+      },
+      "create": {
+        "success": {
+          "description": "Der Zyklus wurde erstellt."
+        },
+        "failed": {
+          "description": "Der Zyklus konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "Der Zyklus wurde gelöscht."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Zyklus archiviert"
+        },
+        "failed": {
+          "description": "Der Zyklus konnte nicht archiviert werden. Bitte versuchen Sie es erneut."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "Kein aktiver Zyklus",
         "description": "Ein aktiver Zyklus umfasst das heutige Datum. Verfolgen Sie seinen Fortschritt hier."
       }
-    }
+    },
+    "toggle_sidebar": "Seitenleiste umschalten",
+    "completed_not_editable": "Abgeschlossene Zyklen können nicht bearbeitet werden.",
+    "not_found": {
+      "title": "Zyklus nicht gefunden",
+      "description": "Dieser Zyklus existiert nicht oder wurde gelöscht.",
+      "button": "Andere Zyklen anzeigen"
+    },
+    "delete": {
+      "title": "Zyklus löschen",
+      "content": "Möchten Sie den Zyklus „{name}“ wirklich löschen? Alles, was zum Zyklus gehört, wird dauerhaft entfernt. Dies kann nicht rückgängig gemacht werden."
+    },
+    "archive": {
+      "title": "Zyklus {name} archivieren",
+      "content": "Möchten Sie diesen Zyklus wirklich archivieren? Sie können ihn später wiederherstellen."
+    },
+    "transfer": {
+      "title": "Arbeitselemente übertragen",
+      "search": "Zyklus suchen",
+      "no_target": "Es gibt keinen aktuellen oder bevorstehenden Zyklus. Erstellen Sie zuerst einen und übertragen Sie dann die Arbeitselemente.",
+      "success": "Die Arbeitselemente wurden übertragen.",
+      "failed": "Die Arbeitselemente konnten nicht übertragen werden. Bitte versuchen Sie es erneut.",
+      "fetch_failed": "Die Zyklusdetails konnten nicht geladen werden."
+    },
+    "archive_only_completed": "Nur abgeschlossene Zyklen können archiviert werden"
   },
   "project_views": {
     "delete_view": {
       "title": "Sind Sie sicher, dass Sie diese Ansicht löschen möchten?",
       "content": "Wenn Sie bestätigen, werden alle Sortier-, Filter- und Anzeigeoptionen + das Layout, das Sie für diese Ansicht gewählt haben, dauerhaft gelöscht und können nicht wiederhergestellt werden."
+    },
+    "untitled": "Ohne Titel",
+    "toasts": {
+      "create_success": "Die Ansicht wurde erstellt.",
+      "create_error": "Die Ansicht konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+      "update_success": "Die Ansicht wurde aktualisiert.",
+      "update_error": "Die Ansicht konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
+      "delete_success": "Die Ansicht wurde gelöscht.",
+      "delete_error": "Die Ansicht konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+      "not_found": {
+        "title": "Ansicht nicht gefunden",
+        "message": "Diese Ansicht existiert nicht mehr und konnte daher nicht aktualisiert werden."
+      }
+    },
+    "not_found_page": {
+      "description": "Diese Ansicht existiert nicht oder Sie haben keine Berechtigung, sie zu öffnen.",
+      "button": "Andere Ansichten anzeigen"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Fälligkeitsdatum",
       "created_at": "Erstellungsdatum",
       "manual": "Manuell"
-    }
+    },
+    "archive_only_closed": "Nur abgeschlossene oder abgebrochene Module können archiviert werden"
   },
   "project_members": {
     "full_name": "Vollständiger Name",

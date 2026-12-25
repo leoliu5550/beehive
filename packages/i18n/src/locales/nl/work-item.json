@@ -14,26 +14,34 @@
       "press_enter": "Druk op 'Enter' om nog een werkitem toe te voegen",
       "label": "Werkitem toevoegen",
       "cycle": {
-        "failed": "Werkitem kon niet aan de cyclus worden toegevoegd. Probeer het opnieuw."
+        "failed": "Werkitem kon niet aan de cyclus worden toegevoegd. Probeer het opnieuw.",
+        "success": "Werkitems toegevoegd aan de cyclus"
       },
       "assignee": "Toegewezenen toevoegen",
       "parent": "Bovenliggend werkitem toevoegen",
       "sub_issue": "Subwerkitem toevoegen",
       "relation": "Relatie toevoegen",
       "link": "Koppeling toevoegen",
-      "existing": "Bestaand werkitem toevoegen"
+      "existing": "Bestaand werkitem toevoegen",
+      "module": {
+        "success": "Werkitems toegevoegd aan de module",
+        "failed": "De werkitems konden niet aan de module worden toegevoegd. Probeer het opnieuw."
+      },
+      "due_date": "Vervaldatum toevoegen"
     },
     "remove": {
       "label": "Werkitem verwijderen",
       "cycle": {
         "loading": "Werkitem verwijderen uit de cyclus",
         "success": "Werkitem succesvol verwijderd uit de cyclus.",
-        "failed": "Werkitem kon niet uit de cyclus worden verwijderd. Probeer het opnieuw."
+        "failed": "Werkitem kon niet uit de cyclus worden verwijderd. Probeer het opnieuw.",
+        "label": "Uit cyclus verwijderen"
       },
       "module": {
         "loading": "Werkitem verwijderen uit de module",
         "success": "Werkitem succesvol verwijderd uit de module.",
-        "failed": "Werkitem kon niet uit de module worden verwijderd. Probeer het opnieuw."
+        "failed": "Werkitem kon niet uit de module worden verwijderd. Probeer het opnieuw.",
+        "label": "Uit module verwijderen"
       },
       "parent": {
         "label": "Bovenliggend werkitem verwijderen"
@@ -62,7 +70,8 @@
       "extra": {
         "show_sub_issues": "Subwerkitems tonen",
         "show_empty_groups": "Lege groepen tonen"
-      }
+      },
+      "sub_group_by": "Subgroeperen op"
     },
     "layouts": {
       "ordered_by_label": "Deze weergave is gesorteerd op",
@@ -152,7 +161,8 @@
       "relates_to": "Gerelateerd aan",
       "duplicate": "Duplicaten",
       "blocked_by": "Geblokkeerd door",
-      "blocking": "Blokkeert"
+      "blocking": "Blokkeert",
+      "add_related": "Gerelateerde werkitems toevoegen"
     },
     "copy_link": "Koppeling naar werkitem kopiëren",
     "delete": {
@@ -181,7 +191,10 @@
       "empty": "Geen werkitems geselecteerd",
       "add_selected": "Geselecteerde werkitems toevoegen",
       "select_all": "Alles selecteren",
-      "deselect_all": "Selectie opheffen"
+      "deselect_all": "Selectie opheffen",
+      "item": "{name} selecteren",
+      "group": "Alles in {name} selecteren",
+      "other_project": "Alleen werkitems van dit project kunnen worden geselecteerd."
     },
     "open_in_full_screen": "Werkitem openen in volledig scherm",
     "vote": {
@@ -216,7 +229,6 @@
     },
     "activity": {
       "set_state": "heeft de status ingesteld op {state}.",
-      "set_state_for": "heeft de status van {item} ingesteld op {state}.",
       "gitlab_sync_on": "heeft GitLab-synchronisatie ingeschakeld.",
       "gitlab_sync_off": "heeft GitLab-synchronisatie uitgeschakeld.",
       "gitlab_sync_on_for": "heeft GitLab-synchronisatie ingeschakeld voor {item}.",
@@ -239,8 +251,117 @@
           "removed": "heeft aangegeven dat {issue} en {other} geen duplicaten meer zijn."
         },
         "this_item": "dit werkitem"
+      },
+      "text": {
+        "created": "heeft dit werkitem gemaakt.",
+        "created_via": "heeft dit werkitem via {value} gemaakt.",
+        "assigned_to_you": "heeft dit werkitem gemaakt en aan jou toegewezen.",
+        "deleted": "heeft dit werkitem verwijderd.",
+        "updated": "heeft dit werkitem bijgewerkt.",
+        "converted_to_epic": "heeft dit werkitem omgezet in een epic.",
+        "converted_to_work_item": "heeft deze epic omgezet in een werkitem.",
+        "assignee_set": "heeft {value} toegewezen.",
+        "assignee_removed": "heeft {value} van de toegewezenen verwijderd.",
+        "label_set": "heeft het label {value} toegevoegd.",
+        "label_removed": "heeft het label {value} verwijderd.",
+        "parent_set": "heeft {value} als bovenliggend item ingesteld.",
+        "parent_removed": "heeft het bovenliggende item {value} verwijderd.",
+        "start_date_set": "heeft de startdatum ingesteld op {value}.",
+        "start_date_removed": "heeft de startdatum verwijderd.",
+        "due_date_set": "heeft de vervaldatum ingesteld op {value}.",
+        "due_date_removed": "heeft de vervaldatum verwijderd.",
+        "estimate_set": "heeft de inschatting ingesteld op {value}.",
+        "estimate_removed": "heeft de inschatting verwijderd.",
+        "cycle_added": "heeft dit werkitem toegevoegd aan de cyclus {value}.",
+        "cycle_changed": "heeft dit werkitem verplaatst naar de cyclus {value}.",
+        "cycle_removed": "heeft dit werkitem uit de cyclus {value} verwijderd.",
+        "module_added": "heeft dit werkitem toegevoegd aan de module {value}.",
+        "module_changed": "heeft dit werkitem verplaatst naar de module {value}.",
+        "module_removed": "heeft dit werkitem uit de module {value} verwijderd.",
+        "name": "heeft de titel gewijzigd in {value}.",
+        "priority": "heeft de prioriteit ingesteld op {value}.",
+        "description": "heeft de beschrijving bijgewerkt.",
+        "commented": "heeft gereageerd.",
+        "attachment_added": "heeft een bijlage geüpload.",
+        "attachment_removed": "heeft een bijlage verwijderd.",
+        "archived": "heeft dit werkitem gearchiveerd.",
+        "restored": "heeft dit werkitem hersteld.",
+        "intake_declined": "heeft dit werkitem in Intake afgewezen.",
+        "intake_snoozed": "heeft dit werkitem gesnoozed.",
+        "intake_accepted": "heeft dit werkitem uit Intake geaccepteerd.",
+        "intake_duplicate": "heeft dit werkitem in Intake afgewezen als duplicaat.",
+        "intake_updated": "heeft de Intake-status van dit werkitem bijgewerkt.",
+        "link_added": "heeft de link {value} toegevoegd.",
+        "link_changed": "heeft de link {value} bijgewerkt.",
+        "link_removed": "heeft de link {value} verwijderd."
+      },
+      "deleted_item": "een verwijderd werkitem",
+      "commented_ago": "{time} gereageerd"
+    },
+    "due_date_status": {
+      "overdue": "{count, plural, one {# dag te laat} other {# dagen te laat}}",
+      "today": "Vandaag klaar"
+    },
+    "bulk": {
+      "title": "Geselecteerde werkitems wijzigen",
+      "selected": "{count} geselecteerd",
+      "clear_property": "Eigenschap leegmaken",
+      "no_start_date": "Geen startdatum",
+      "no_due_date": "Geen vervaldatum",
+      "limit": "Je kunt maximaal {max} werkitems tegelijk wijzigen.",
+      "updated": "Gewijzigde werkitems: {count}",
+      "archived": "Gearchiveerde werkitems: {count}",
+      "deleted": "Verwijderde werkitems: {count}",
+      "delete_title": "Geselecteerde werkitems ({count}) verwijderen?",
+      "delete_text": "Ook de subwerkitems, reacties en bijlagen worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "archive_title": "Geselecteerde werkitems ({count}) archiveren?",
+      "archive_text": "Je kunt ze later herstellen vanuit het archief van het project.",
+      "problem": {
+        "title": "Er is niets gewijzigd",
+        "not_archivable": "Alleen voltooide of geannuleerde werkitems kunnen worden gearchiveerd. Deze zijn dat niet:",
+        "start_after_due_date": "Bij deze werkitems zou de startdatum na de vervaldatum liggen:",
+        "issues_not_found": "Sommige werkitems staan niet meer in dit project of zijn gearchiveerd of verwijderd. Laad de pagina opnieuw en selecteer opnieuw.",
+        "invalid_assignees": "Niet iedereen die je koos kan werk toegewezen krijgen in dit project.",
+        "invalid_state": "De gekozen status hoort niet meer bij dit project.",
+        "invalid_labels": "Een van de gekozen labels hoort niet meer bij dit project.",
+        "unknown": "Er is iets misgegaan. Probeer het opnieuw.",
+        "more": "en nog {count}"
       }
-    }
+    },
+    "move": {
+      "not_possible": "Werkitem kan niet worden verplaatst",
+      "not_allowed": "Je mag dit werkitem niet verplaatsen.",
+      "grouping": "Met de huidige groepering kun je geen werkitems slepen.",
+      "manual_only": "Werkitems kunnen alleen worden gesleept bij handmatige sortering.",
+      "drop_to_delete": "Laat hier los om het werkitem te verwijderen",
+      "completed_cycle": "Werkitems kunnen niet naar een voltooide cyclus worden verplaatst."
+    },
+    "view_empty": {
+      "title": "De werkitems van deze weergave verschijnen hier",
+      "description": "Op dit moment past geen werkitem bij deze weergave."
+    },
+    "view_missing": {
+      "title": "Weergave bestaat niet",
+      "description": "Deze weergave bestaat niet of je hebt geen toestemming om die te bekijken."
+    },
+    "dates": {
+      "due_before_start": "De vervaldatum mag niet vóór de startdatum liggen.",
+      "from": "Vanaf {date}",
+      "until": "Tot {date}"
+    },
+    "sub_item_count": "{count, plural, one {# subwerkitem} other {# subwerkitems}}",
+    "project_count": "Werkitems in dit project: {count}",
+    "click_to_copy": "Klik om te kopiëren",
+    "saved": "Opgeslagen",
+    "editor_busy": "De tekst wordt nog verwerkt. Even geduld.",
+    "draft_question": {
+      "title": "Dit concept opslaan?",
+      "description": "Je kunt dit werkitem opslaan bij Concepten en er later mee verdergaan."
+    },
+    "link_added_by": "{time} toegevoegd door {name}",
+    "no_siblings": "Geen werkitems op hetzelfde niveau",
+    "search_results": "Zoekresultaten voor ‘{query}’:",
+    "search_whole_workspace": "In alle projecten zoeken"
   },
   "sub_work_item": {
     "update": {

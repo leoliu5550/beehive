@@ -53,7 +53,17 @@
       "filter": "Filtrer par nom de projet",
       "empty_title": "Aucun projet à afficher",
       "empty_description": "Les projets auxquels vous participez apparaissent ici.",
-      "join": "Rejoindre {name}"
+      "join": "Rejoindre {name}",
+      "unassigned": "Non assignés",
+      "show_items": "{project} : {kind}, {count}. Afficher les éléments de travail",
+      "items_total": "Total : {count}",
+      "items_first": "Seuls les {shown} premiers sur {total} sont affichés",
+      "not_in_project": "Vous ne participez pas à ce projet : vous ne voyez que les titres, les personnes et les échéances.",
+      "open_in_project": "Ouvrir dans le projet",
+      "open_error": "Impossible d’ouvrir les éléments de travail",
+      "items_load_error": "Impossible de charger les éléments de travail.",
+      "no_items": "Aucun élément de travail de ce type pour le moment.",
+      "no_due_date": "Aucune échéance"
     },
     "form": {
       "edit_title": "Modifier les heures planifiées",

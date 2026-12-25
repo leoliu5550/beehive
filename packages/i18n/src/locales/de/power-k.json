@@ -184,6 +184,7 @@
       "miscellaneous": "Sonstiges",
       "preferences": "Präferenzen",
       "help": "Hilfe"
-    }
+    },
+    "clear_context": "Kontext löschen (Rücktaste)"
   }
 }

@@ -6,11 +6,18 @@
 
 import { differenceInDays, format, formatDistanceToNow, isAfter, isEqual, isValid, parseISO } from "date-fns";
 import { isNumber } from "lodash-es";
+import {
+  formatDateSpan,
+  formatDateToken,
+  formatDistanceInLanguage,
+  getDateLanguage,
+  isEnglishDateLanguage,
+} from "./date-language";
 
 // Format Date Helpers
 /**
  * @returns {string | null} formatted date in the desired format or platform default format (MMM dd, yyyy)
- * @description Returns date in the formatted format
+ * @description Returns the date to be read by people, in the language of the user. For the API use renderFormattedPayloadDate
  * @param {Date | string} date
  * @param {string} formatToken (optional) // default MMM dd, yyyy
  * @example renderFormattedDate("2024-01-01", "MM-DD-YYYY") // Jan 01, 2024
@@ -29,10 +36,10 @@ export const renderFormattedDate = (
   let formattedDate;
   try {
     // Format the date in the format provided or default format (MMM dd, yyyy)
-    formattedDate = format(parsedDate, formatToken);
+    formattedDate = formatDateToken(parsedDate, formatToken);
   } catch (_e) {
     // Format the date in format (MMM dd, yyyy) in case of any error
-    formattedDate = format(parsedDate, "MMM dd, yyyy");
+    formattedDate = formatDateToken(parsedDate, "MMM dd, yyyy");
   }
   return formattedDate;
 };
@@ -51,7 +58,7 @@ export const renderFormattedDateWithoutYear = (date: string | Date): string => {
   // Check if the parsed date is valid before formatting
   if (!isValid(parsedDate)) return ""; // Return empty string for invalid dates
   // Format the date in short format (MMM dd)
-  const formattedDate = format(parsedDate, "MMM dd");
+  const formattedDate = formatDateToken(parsedDate, "MMM dd");
   return formattedDate;
 };
 
@@ -91,7 +98,7 @@ export const renderFormattedTime = (date: string | Date, timeFormat: "12-hour" |
   if (!isValid(parsedDate)) return ""; // Return empty string for invalid dates
   // Format the date in 12 hour format if in12HourFormat is true
   if (timeFormat === "12-hour") {
-    const formattedTime = format(parsedDate, "hh:mm a");
+    const formattedTime = formatDateToken(parsedDate, "hh:mm a");
     return formattedTime;
   }
   // Format the date in 24 hour format
@@ -175,45 +182,36 @@ export const calculateTimeAgo = (time: string | number | Date | null): string =>
   // return if undefined
   if (!parsedTime) return ""; // Return empty string for invalid dates
   // Format the time in the form of amount of time passed since the event happened
-  const distance = formatDistanceToNow(parsedTime, { addSuffix: true });
-  return distance;
+  return formatDistanceToNow(parsedTime, {
+    addSuffix: true,
+    locale: isEnglishDateLanguage() ? undefined : { formatDistance: formatDistanceInLanguage },
+  });
 };
 
+const SHORT_TIME_UNITS: { unit: Intl.RelativeTimeFormatUnit; letter: string; seconds: number }[] = [
+  { unit: "year", letter: "y", seconds: 12 * 30 * 24 * 60 * 60 },
+  { unit: "month", letter: "mo", seconds: 30 * 24 * 60 * 60 },
+  { unit: "day", letter: "d", seconds: 24 * 60 * 60 },
+  { unit: "hour", letter: "h", seconds: 60 * 60 },
+  { unit: "minute", letter: "m", seconds: 60 },
+  { unit: "second", letter: "s", seconds: 1 },
+];
+
+/**
+ * @returns {string} the time passed since the event happened, as short as possible
+ * @example calculateTimeAgoShort("2023-01-01") // 1y ago
+ */
 export function calculateTimeAgoShort(date: string | number | Date | null): string {
   if (!date) {
     return "";
   }
 
   const parsedDate = typeof date === "string" ? parseISO(date) : new Date(date);
-  const now = new Date();
-  const diffInSeconds = (now.getTime() - parsedDate.getTime()) / 1000;
-
-  if (diffInSeconds < 60) {
-    return `${Math.floor(diffInSeconds)}s`;
-  }
-
-  const diffInMinutes = diffInSeconds / 60;
-  if (diffInMinutes < 60) {
-    return `${Math.floor(diffInMinutes)}m`;
-  }
-
-  const diffInHours = diffInMinutes / 60;
-  if (diffInHours < 24) {
-    return `${Math.floor(diffInHours)}h`;
-  }
-
-  const diffInDays = diffInHours / 24;
-  if (diffInDays < 30) {
-    return `${Math.floor(diffInDays)}d`;
-  }
-
-  const diffInMonths = diffInDays / 30;
-  if (diffInMonths < 12) {
-    return `${Math.floor(diffInMonths)}mo`;
-  }
-
-  const diffInYears = diffInMonths / 12;
-  return `${Math.floor(diffInYears)}y`;
+  const diffInSeconds = (Date.now() - parsedDate.getTime()) / 1000;
+  const step = SHORT_TIME_UNITS.find(({ seconds }) => diffInSeconds >= seconds) ?? SHORT_TIME_UNITS[5];
+  const count = Math.floor(diffInSeconds / step.seconds);
+  if (isEnglishDateLanguage()) return `${count}${step.letter} ago`;
+  return new Intl.RelativeTimeFormat(getDateLanguage(), { style: "short" }).format(-count, step.unit);
 }
 
 // Date Validation Helpers
@@ -284,7 +282,7 @@ export const getDate = (date: string | Date | undefined | null): Date | undefine
   try {
     if (!date || date === "") return;
 
-    if (typeof date !== "string" && !(date instanceof String)) return date;
+    if (typeof date !== "string") return date;
 
     const [yearString, monthString, dayString] = date.substring(0, 10).split("-");
     const year = parseInt(yearString);
@@ -400,7 +398,7 @@ export const generateDateArray = (startDate: string | Date, endDate: string | Da
   const dateArray = [];
 
   // Use a while loop to generate dates between the range
-  while (start <= end) {
+  while (start.getTime() <= end.getTime()) {
     // Push the current date (converted to ISO string for consistency)
     dateArray.push({
       date: new Date(start).toISOString().split("T")[0],
@@ -500,16 +498,18 @@ export const formatDateRange = (
 
   // If only start date is provided
   if (parsedStartDate && !parsedEndDate) {
-    return format(parsedStartDate, "MMM dd, yyyy");
+    return renderFormattedDate(parsedStartDate) ?? "";
   }
 
   // If only end date is provided
   if (!parsedStartDate && parsedEndDate) {
-    return format(parsedEndDate, "MMM dd, yyyy");
+    return renderFormattedDate(parsedEndDate) ?? "";
   }
 
   // If both dates are provided
   if (parsedStartDate && parsedEndDate) {
+    if (!isEnglishDateLanguage()) return formatDateSpan(parsedStartDate, parsedEndDate);
+
     const startYear = parsedStartDate.getFullYear();
     const startMonth = parsedStartDate.getMonth();
     const endYear = parsedEndDate.getFullYear();

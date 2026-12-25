@@ -25,7 +25,12 @@
       "priority_issue": "Item kerja prioritas",
       "assignees": "Penugasan",
       "issue_burndown": "Burndown item kerja",
-      "labels": "Label"
+      "labels": "Label",
+      "closed": "{done}/{total} item kerja ditutup",
+      "cancelled_not_counted": "Item kerja yang dibatalkan, tidak dihitung di sini: {count}",
+      "pending_work_items": "Item kerja yang belum selesai: {count}",
+      "pending_points": "Poin yang belum selesai: {count}",
+      "no_label": "Tanpa label"
     },
     "upcoming_cycle": {
       "label": "Siklus mendatang"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "Anda sudah memiliki siklus pada tanggal yang diberikan, jika Anda ingin membuat siklus draf, Anda dapat melakukannya dengan menghapus kedua tanggal tersebut."
         }
+      },
+      "create": {
+        "success": {
+          "description": "Siklus telah dibuat."
+        },
+        "failed": {
+          "description": "Siklus tidak dapat dibuat. Silakan coba lagi."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "Siklus telah dihapus."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Siklus diarsipkan"
+        },
+        "failed": {
+          "description": "Siklus tidak dapat diarsipkan. Silakan coba lagi."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "Tidak ada siklus aktif",
         "description": "Siklus aktif mencakup periode apa pun yang mencakup tanggal hari ini dalam rentangnya. Temukan kemajuan dan detail siklus aktif di sini."
       }
-    }
+    },
+    "toggle_sidebar": "Alihkan bilah samping",
+    "completed_not_editable": "Siklus yang sudah selesai tidak dapat diedit.",
+    "not_found": {
+      "title": "Siklus tidak ditemukan",
+      "description": "Siklus ini tidak ada atau telah dihapus.",
+      "button": "Lihat siklus lain"
+    },
+    "delete": {
+      "title": "Hapus siklus",
+      "content": "Apakah Anda yakin ingin menghapus siklus \"{name}\"? Semua yang termasuk dalam siklus ini akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan."
+    },
+    "archive": {
+      "title": "Arsipkan siklus {name}",
+      "content": "Apakah Anda yakin ingin mengarsipkan siklus ini? Anda dapat memulihkannya nanti."
+    },
+    "transfer": {
+      "title": "Transfer item kerja",
+      "search": "Cari siklus",
+      "no_target": "Tidak ada siklus yang sedang berjalan atau akan datang. Buat siklus terlebih dahulu, lalu transfer item kerja.",
+      "success": "Item kerja telah ditransfer.",
+      "failed": "Item kerja tidak dapat ditransfer. Silakan coba lagi.",
+      "fetch_failed": "Detail siklus tidak dapat dimuat."
+    },
+    "archive_only_completed": "Hanya siklus yang selesai yang dapat diarsipkan"
   },
   "project_views": {
     "delete_view": {
       "title": "Apakah Anda yakin ingin menghapus tampilan ini?",
       "content": "Jika Anda mengonfirmasi, semua opsi pengurutan, filter, dan tampilan + tata letak yang telah Anda pilih untuk tampilan ini akan dihapus secara permanen tanpa cara untuk memulihkannya."
+    },
+    "untitled": "Tanpa judul",
+    "toasts": {
+      "create_success": "Tampilan telah dibuat.",
+      "create_error": "Tampilan tidak dapat dibuat. Silakan coba lagi.",
+      "update_success": "Tampilan telah diperbarui.",
+      "update_error": "Tampilan tidak dapat diperbarui. Silakan coba lagi.",
+      "delete_success": "Tampilan telah dihapus.",
+      "delete_error": "Tampilan tidak dapat dihapus. Silakan coba lagi.",
+      "not_found": {
+        "title": "Tampilan tidak ditemukan",
+        "message": "Tampilan ini sudah tidak ada, sehingga tidak dapat diperbarui."
+      }
+    },
+    "not_found_page": {
+      "description": "Tampilan ini tidak ada, atau Anda tidak memiliki izin untuk membukanya.",
+      "button": "Lihat tampilan lain"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Tanggal jatuh tempo",
       "created_at": "Tanggal dibuat",
       "manual": "Manual"
-    }
+    },
+    "archive_only_closed": "Hanya modul yang selesai atau dibatalkan yang dapat diarsipkan"
   },
   "project_members": {
     "full_name": "Nama lengkap",

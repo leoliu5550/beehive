@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Recusar item de trabalho"
+        "title": "Recusar item de trabalho",
+        "question": "Recusar o item de trabalho {name}? Esta ação não pode ser desfeita."
       },
       "delete": {
         "title": "Excluir item de trabalho",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Aberto",
       "closed": "Fechado"
+    },
+    "previous_item": "Item de trabalho anterior",
+    "next_item": "Próximo item de trabalho",
+    "duplicate_of": "Duplicado de",
+    "closed_empty": {
+      "title": "Ainda não há solicitações fechadas",
+      "description": "Os itens de trabalho aceitos e recusados aparecerão aqui."
     }
   }
 }

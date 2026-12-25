@@ -32,6 +32,14 @@ docker compose -f docker-compose-test.yml up \
 - `--abort-on-container-exit` stops the dependency services as soon as `api-tests` exits.
 - `--exit-code-from api-tests` propagates pytest's exit code so this works in CI.
 
+### In parallel
+
+`pytest -n 4` spreads the tests over four processes, each with its own databases in Postgres and Redis (so 16 processes at most). Any other arguments still work.
+
+```bash
+docker compose -f docker-compose-test.yml run --rm --build api-tests pytest -n 4
+```
+
 ### Filtered runs
 
 Use `docker compose run` to override the default `pytest` command. Anything you pass after the service name replaces that command, so start it with `pytest`.

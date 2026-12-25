@@ -13,6 +13,7 @@ export const PROJECT_OVERVIEW_COLUMNS = [
   "in_progress",
   "overdue",
   "due_this_week",
+  "unassigned",
   "week_hours",
 ] as const;
 

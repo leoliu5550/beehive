@@ -5,9 +5,9 @@
  */
 
 import { useState } from "react";
-import { format } from "date-fns";
-import { Calendar } from "@makeplane/propel/components/calendar";
+import { formatDateSpan, formatDateToken, isEnglishDateLanguage } from "@plane/utils";
 import type { DateSelectCommonProps } from "./date-select-shell";
+import { LocalizedCalendar } from "./localized-calendar";
 import { DateSelectShell } from "./date-select-shell";
 import { buildDisabledMatchers, DEFAULT_DATE_FORMAT_TOKEN } from "./date-select.utils";
 
@@ -78,10 +78,13 @@ function mergeRangeLabel(range: DateRangeValue, from: string, to: string, format
   const joined = from && to ? `${from} - ${to}` : from || to;
   if (!range.from || !range.to || !from || !to) return joined;
   if (range.from.getFullYear() !== range.to.getFullYear()) return joined;
+  // MERGE_TOKENS is English: other languages put the shared parts elsewhere
+  if (formatToken === DEFAULT_DATE_FORMAT_TOKEN && !isEnglishDateLanguage())
+    return formatDateSpan(range.from, range.to);
   const tokens = MERGE_TOKENS[formatToken];
   if (!tokens) return joined;
   const pair = range.from.getMonth() === range.to.getMonth() ? tokens.sameMonth : tokens.sameYear;
-  return `${format(range.from, pair.from)} - ${format(range.to, pair.to)}`;
+  return `${formatDateToken(range.from, pair.from)} - ${formatDateToken(range.to, pair.to)}`;
 }
 
 /**
@@ -118,8 +121,8 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
   const draft = draftState?.valueKey === valueKey ? draftState.range : null;
   const setDraft = (range: DateRangeValue | null) => setDraftState(range ? { range, valueKey } : null);
   // derived values
-  const from = value.from ? format(value.from, formatToken) : "";
-  const to = value.to ? format(value.to, formatToken) : "";
+  const from = value.from ? formatDateToken(value.from, formatToken) : "";
+  const to = value.to ? formatDateToken(value.to, formatToken) : "";
   const joined = from && to ? `${from} - ${to}` : from || to;
   const formatted = props.formatLabel
     ? props.formatLabel(value, { from, to })
@@ -151,7 +154,7 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
         handleOpenChange(false);
       }}
     >
-      <Calendar
+      <LocalizedCalendar
         mode="range"
         selected={shown.from ? { from: shown.from, to: shown.to ?? undefined } : undefined}
         defaultMonth={value.from ?? defaultMonth}

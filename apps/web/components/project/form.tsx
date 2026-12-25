@@ -185,7 +185,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
       setToast({
         type: "error",
         title: t("toast.error"),
-        message: error instanceof Error ? error.message : "Failed to process cover image",
+        message: t("project_cover_not_saved"),
       });
       setIsLoading(false);
       return;

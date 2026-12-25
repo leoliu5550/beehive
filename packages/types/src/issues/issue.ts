@@ -142,22 +142,30 @@ export type TIssuesResponse = {
   total_results: number;
 };
 
+/** `assignee_ids` replaces the people, `add_label_ids` adds to the labels, and an empty date takes the date away. */
 export type TBulkIssueProperties = Pick<
   TIssue,
-  | "state_id"
-  | "priority"
-  | "label_ids"
-  | "assignee_ids"
-  | "start_date"
-  | "target_date"
-  | "module_ids"
-  | "cycle_id"
-  | "estimate_point"
->;
+  "state_id" | "priority" | "assignee_ids" | "start_date" | "target_date"
+> & {
+  add_label_ids: string[];
+};
 
 export type TBulkOperationsPayload = {
   issue_ids: string[];
   properties: Partial<TBulkIssueProperties>;
+};
+
+/** What one of the changed work items looks like now: only the properties that were sent, and what follows from them. */
+export type TBulkUpdatedIssue = Pick<TIssue, "id" | "updated_at"> &
+  Partial<
+    Pick<TIssue, "state_id" | "priority" | "assignee_ids" | "label_ids" | "start_date" | "target_date" | "completed_at">
+  >;
+
+/** Why none of the work items was changed. `issue_ids` are those at fault. */
+export type TBulkUpdateError = {
+  code: string;
+  error: string;
+  issue_ids: string[];
 };
 
 export type TWorkItemWidgets = "sub-work-items" | "relations" | "links" | "attachments";

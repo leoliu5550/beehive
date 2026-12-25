@@ -37,13 +37,7 @@ import {
 import { ISSUE_PRIORITIES } from "@plane/constants";
 import type { TIssue, IIssueDisplayProperties, TIssuePriorities } from "@plane/types";
 // ui
-import {
-  getDate,
-  renderFormattedDate,
-  renderFormattedPayloadDate,
-  generateWorkItemLink,
-  getIssueDueDateClassName,
-} from "@plane/utils";
+import { getDate, renderFormattedDate, renderFormattedPayloadDate, generateWorkItemLink } from "@plane/utils";
 // components
 import { CycleSelect } from "@/components/dropdowns/cycle/cycle-select";
 import { EstimateSelect, getEstimatePointDisplayValue } from "@/components/dropdowns/estimate/estimate-select";
@@ -61,6 +55,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { useDueDateStatus } from "@/hooks/use-due-date-status";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local components
@@ -130,6 +125,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
 
   // derived values
   const stateDetails = getStateById(issue.state_id);
+  const { className: dueDateClassName, text: dueDateStatus } = useDueDateStatus(issue.target_date, stateDetails?.group);
   const subIssueCount = issue?.sub_issues_count ?? 0;
 
   const issueOperations = useMemo(
@@ -238,7 +234,6 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
 
   const minDate = getDate(issue.start_date);
   const maxDate = getDate(issue.target_date);
-  const dueDateClassName = getIssueDueDateClassName(issue.target_date, stateDetails?.group);
   const none = t("common.none");
   const isShown = (key: keyof IIssueDisplayProperties) => !!displayProperties[key];
 
@@ -321,6 +316,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         onChange={handleDateRangeUpdate}
         icon={<StartDateOutline />}
         mergeDates
+        statusText={dueDateStatus}
         disabled={isReadOnly}
         tooltipHeading={t("project_cycles.date_range")}
         weekStartsOn={userProfile?.start_of_the_week}
@@ -387,6 +383,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         minDate={minDate}
         placeholder={t("common.order_by.due_date")}
         icon={<DueDateOutline />}
+        statusText={dueDateStatus}
         disabled={isReadOnly}
         tooltipHeading={t("common.order_by.due_date")}
         weekStartsOn={userProfile?.start_of_the_week}

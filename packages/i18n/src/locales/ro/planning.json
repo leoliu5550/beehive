@@ -53,7 +53,17 @@
       "filter": "Filtrează după numele proiectului",
       "empty_title": "Niciun proiect de afișat",
       "empty_description": "Proiectele la care participați apar aici.",
-      "join": "Alătură-te proiectului {name}"
+      "join": "Alătură-te proiectului {name}",
+      "unassigned": "Neatribuite",
+      "show_items": "{project}: {kind}, {count}. Afișează activitățile",
+      "items_total": "Total: {count}",
+      "items_first": "Sunt afișate doar primele {shown} din {total}",
+      "not_in_project": "Nu participați la acest proiect, așa că vedeți doar titlurile, persoanele și termenele.",
+      "open_in_project": "Deschide în proiect",
+      "open_error": "Activitățile nu au putut fi deschise",
+      "items_load_error": "Activitățile nu au putut fi încărcate.",
+      "no_items": "Momentan nu există astfel de activități.",
+      "no_due_date": "Fără termen"
     },
     "form": {
       "edit_title": "Editează orele planificate",

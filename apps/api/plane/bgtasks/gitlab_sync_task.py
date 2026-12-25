@@ -112,25 +112,35 @@ def sync_gitlab_mapping(project_sync_id):
         active_mappings().filter(pk=project_sync_id).update(last_error="\n".join(errors[:5])[:2000], **result)
 
 
-@shared_task(bind=True)
-def push_work_item_to_gitlab(self, project_sync_id, issue_id):
+def _push(task, project_sync_id, what, push):
+    """Have push(syncer) send work items, or try again later"""
     with mapping_lock(project_sync_id) as lock:
         if lock:
             syncer = _syncer(project_sync_id, lock)
             if syncer:
                 try:
-                    syncer.sync_work_item(issue_id)
+                    push(syncer)
                 except Exception as e:
                     # The next sync of the mapping tries again, and reports it
-                    logger.warning(f"GitLab sync: work item {issue_id} was not pushed: {type(e).__name__}")
+                    logger.warning(f"GitLab sync: {what} was not pushed: {type(e).__name__}")
             return
     # Another sync is running. A long one is not waited for: the next one finds the change.
-    if self.request.retries < PUSH_RETRIES:
-        raise self.retry(countdown=PUSH_RETRY_SECONDS, max_retries=PUSH_RETRIES)
+    if task.request.retries < PUSH_RETRIES:
+        raise task.retry(countdown=PUSH_RETRY_SECONDS, max_retries=PUSH_RETRIES)
 
 
-def queue_gitlab_push(project_id, issue_id, actor_id):
-    """Queue the push of a changed work item, unless the change came from GitLab. Never raises."""
+@shared_task(bind=True)
+def push_work_item_to_gitlab(self, project_sync_id, issue_id):
+    _push(self, project_sync_id, f"work item {issue_id}", lambda syncer: syncer.sync_work_item(issue_id))
+
+
+@shared_task(bind=True)
+def push_work_items_to_gitlab(self, project_sync_id, issue_ids):
+    """Several that were changed at once. One task each would keep each other waiting for the lock."""
+    _push(self, project_sync_id, "a part of the work items", lambda syncer: syncer.sync_work_items(issue_ids))
+
+
+def _queue_push(task, project_id, what, actor_id):
     try:
         project_sync_id = (
             active_mappings()
@@ -140,6 +150,17 @@ def queue_gitlab_push(project_id, issue_id, actor_id):
             .first()
         )
         if project_sync_id:
-            push_work_item_to_gitlab.apply_async((str(project_sync_id), str(issue_id)), countdown=PUSH_DELAY_SECONDS)
+            task.apply_async((str(project_sync_id), what), countdown=PUSH_DELAY_SECONDS)
     except Exception as e:
         log_exception(e)
+
+
+def queue_gitlab_push(project_id, issue_id, actor_id):
+    """Queue the push of a changed work item, unless the change came from GitLab. Never raises."""
+    _queue_push(push_work_item_to_gitlab, project_id, str(issue_id), actor_id)
+
+
+def queue_gitlab_pushes(project_id, issue_ids, actor_id):
+    """The same for work items that were changed together"""
+    if issue_ids:
+        _queue_push(push_work_items_to_gitlab, project_id, [str(issue_id) for issue_id in issue_ids], actor_id)

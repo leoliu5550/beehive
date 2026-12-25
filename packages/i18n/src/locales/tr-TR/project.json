@@ -25,7 +25,12 @@
       "priority_issue": "Öncelikli iş öğeleri",
       "assignees": "Atananlar",
       "issue_burndown": "İş öğesi burndown",
-      "labels": "Etiketler"
+      "labels": "Etiketler",
+      "closed": "Kapatılan iş öğeleri: {done}/{total}",
+      "cancelled_not_counted": "Burada sayılmayan iptal edilmiş iş öğeleri: {count}",
+      "pending_work_items": "Bekleyen iş öğeleri: {count}",
+      "pending_points": "Bekleyen puanlar: {count}",
+      "no_label": "Etiket yok"
     },
     "upcoming_cycle": {
       "label": "Yaklaşan döngü"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "Belirtilen tarihlerde zaten bir döngünüz var, taslak bir döngü oluşturmak istiyorsanız, her iki tarihi de kaldırarak oluşturabilirsiniz."
         }
+      },
+      "create": {
+        "success": {
+          "description": "Döngü oluşturuldu."
+        },
+        "failed": {
+          "description": "Döngü oluşturulamadı. Lütfen tekrar deneyin."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "Döngü silindi."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Döngü arşivlendi"
+        },
+        "failed": {
+          "description": "Döngü arşivlenemedi. Lütfen tekrar deneyin."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "Aktif döngü yok",
         "description": "Aktif bir döngü, bugünün tarihini içeren herhangi bir dönemi kapsar. Aktif döngünün ilerleme ve detaylarını burada bulabilirsiniz."
       }
-    }
+    },
+    "toggle_sidebar": "Kenar çubuğunu aç/kapat",
+    "completed_not_editable": "Tamamlanan döngüler düzenlenemez.",
+    "not_found": {
+      "title": "Döngü bulunamadı",
+      "description": "Bu döngü mevcut değil veya silinmiş.",
+      "button": "Diğer döngülere bakın"
+    },
+    "delete": {
+      "title": "Döngüyü sil",
+      "content": "\"{name}\" döngüsünü silmek istediğinizden emin misiniz? Döngüye ait her şey kalıcı olarak kaldırılacak. Bu işlem geri alınamaz."
+    },
+    "archive": {
+      "title": "{name} döngüsünü arşivle",
+      "content": "Bu döngüyü arşivlemek istediğinizden emin misiniz? Daha sonra geri yükleyebilirsiniz."
+    },
+    "transfer": {
+      "title": "İş öğelerini aktar",
+      "search": "Döngü ara",
+      "no_target": "Geçerli veya yaklaşan bir döngü yok. Önce bir döngü oluşturun, ardından iş öğelerini aktarın.",
+      "success": "İş öğeleri aktarıldı.",
+      "failed": "İş öğeleri aktarılamadı. Lütfen tekrar deneyin.",
+      "fetch_failed": "Döngü ayrıntıları yüklenemedi."
+    },
+    "archive_only_completed": "Yalnızca tamamlanmış döngüler arşivlenebilir"
   },
   "project_views": {
     "delete_view": {
       "title": "Bu görünümü silmek istediğinizden emin misiniz?",
       "content": "Onaylarsanız, bu görünüm için seçtiğiniz tüm sıralama, filtreleme ve görüntüleme seçenekleri + düzen kalıcı olarak silinecek ve geri yükleme imkanı olmayacaktır."
+    },
+    "untitled": "Adsız",
+    "toasts": {
+      "create_success": "Görünüm oluşturuldu.",
+      "create_error": "Görünüm oluşturulamadı. Lütfen tekrar deneyin.",
+      "update_success": "Görünüm güncellendi.",
+      "update_error": "Görünüm güncellenemedi. Lütfen tekrar deneyin.",
+      "delete_success": "Görünüm silindi.",
+      "delete_error": "Görünüm silinemedi. Lütfen tekrar deneyin.",
+      "not_found": {
+        "title": "Görünüm bulunamadı",
+        "message": "Bu görünüm artık mevcut olmadığı için güncellenemedi."
+      }
+    },
+    "not_found_page": {
+      "description": "Bu görünüm mevcut değil veya açma izniniz yok.",
+      "button": "Diğer görünümlere bakın"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Son tarih",
       "created_at": "Oluşturulma tarihi",
       "manual": "Manuel"
-    }
+    },
+    "archive_only_closed": "Yalnızca tamamlanmış veya iptal edilmiş modüller arşivlenebilir"
   },
   "project_members": {
     "full_name": "Ad soyad",

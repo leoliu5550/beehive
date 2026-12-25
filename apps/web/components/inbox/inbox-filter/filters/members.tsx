@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import type { TInboxIssueFilterMemberKeys } from "@plane/types";
 // components
 import { MemberFilterSubmenu } from "@/components/common/filters/member-filter-submenu";
@@ -19,7 +20,9 @@ type Props = {
 };
 
 export const FilterMember = observer(function FilterMember(props: Props) {
-  const { filterKey, label = "Members", memberIds } = props;
+  // translation
+  const { t } = useTranslation();
+  const { filterKey, label = t("common.members"), memberIds } = props;
   // hooks
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
   // derived values

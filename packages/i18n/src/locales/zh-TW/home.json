@@ -22,10 +22,6 @@
         "title": "讓 Beehive 成為您的。",
         "description": "選擇您的圖片、配色及其他個人化設定。",
         "cta": "立即個人化"
-      },
-      "widgets": {
-        "title": "沒有小工具很安靜，開啟它們吧",
-        "description": "看起來您的所有小工具都已關閉。現在\n啟用它們以提升您的體驗！"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "重新排序小工具時發生錯誤。"
     },
     "manage_widgets": "管理小工具",
-    "title": "首頁"
+    "title": "首頁",
+    "my_work": {
+      "title": "我的工作",
+      "this_week": "本週",
+      "empty": "沒有逾期的工作，本週也沒有要到期的。",
+      "show_all": "所有指派給我的工作事項",
+      "show_more": "再顯示 {count} 項",
+      "load_error": "無法載入您的工作事項。"
+    },
+    "my_projects": {
+      "title": "我主持的專案"
+    },
+    "company": {
+      "title": "公司概況",
+      "most_overdue": "逾期最多的專案",
+      "none_overdue": "沒有專案有逾期的工作事項。"
+    }
   }
 }

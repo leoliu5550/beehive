@@ -9,6 +9,7 @@ import { useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { ChevronRightOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
 import { SPREADSHEET_SELECT_GROUP } from "@plane/constants";
 // plane helpers
 import { useOutsideClickDetector } from "@plane/hooks";
@@ -186,6 +187,8 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
     selectionHelpers,
     isEpic = false,
   } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // states
   const [isMenuActive, setIsMenuActive] = useState(false);
   // refs
@@ -244,7 +247,6 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
 
   const disableUserActions = !canEditProperties(issueDetail.project_id ?? undefined);
   const subIssuesCount = issueDetail?.sub_issues_count ?? 0;
-  const isIssueSelected = selectionHelpers.getIsEntitySelected(issueDetail.id);
   const projectIdentifier = getProjectIdentifierById(issueDetail.project_id);
 
   const canSelectIssues = !disableUserActions && !selectionHelpers.isSelectionDisabled;
@@ -309,20 +311,15 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
               })}
             >
               {/* select checkbox */}
-              {projectId && canSelectIssues && (
+              {projectId && canSelectIssues && nestingLevel === 0 && (
                 <Tooltip
-                  label="Only work items within the current project can be selected."
+                  label={t("issue.select.other_project")}
                   layout="stacked"
                   disabled={issueDetail.project_id === projectId}
                 >
                   <div className="absolute left-0.5 mr-1 grid w-4 flex-shrink-0 place-items-center">
                     <MultipleSelectEntityAction
-                      className={cn(
-                        "pointer-events-none opacity-0 transition-opacity group-hover/list-block:pointer-events-auto group-hover/list-block:opacity-100",
-                        {
-                          "pointer-events-auto opacity-100": isIssueSelected,
-                        }
-                      )}
+                      label={t("issue.select.item", { name: issueDetail.name })}
                       groupId={SPREADSHEET_SELECT_GROUP}
                       id={issueDetail.id}
                       selectionHelpers={selectionHelpers}

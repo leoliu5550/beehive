@@ -184,6 +184,7 @@
       "miscellaneous": "기타",
       "preferences": "환경 설정",
       "help": "도움말"
-    }
+    },
+    "clear_context": "컨텍스트 지우기(Backspace)"
   }
 }

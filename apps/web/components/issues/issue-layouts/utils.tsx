@@ -105,12 +105,16 @@ export const isWorkspaceLevel = (type: EIssuesStoreType) =>
     ? true
     : false;
 
+type TTranslate = (key: string) => string;
+
 type TGetGroupByColumns = {
   groupBy: GroupByColumnTypes | null;
   includeNone: boolean;
   isWorkspaceLevel: boolean;
   isEpic?: boolean;
   projectId?: string;
+  /** Words of the groups that the app itself names, such as the priorities. */
+  t: TTranslate;
 };
 
 // NOTE: Type of groupBy is different compared to what's being passed from the components.
@@ -122,13 +126,14 @@ export const getGroupByColumns = ({
   isWorkspaceLevel,
   isEpic = false,
   projectId,
+  t,
 }: TGetGroupByColumns): IGroupByColumn[] | undefined => {
   // If no groupBy is specified and includeNone is true, return "All Issues" group
   if (!groupBy && includeNone) {
     return [
       {
         id: "All Issues",
-        name: `All ${isEpic ? "Epics" : "work items"}`,
+        name: t(isEpic ? "common.epics" : "default_global_view.all_issues"),
         payload: {},
         icon: undefined,
       },
@@ -141,7 +146,7 @@ export const getGroupByColumns = ({
   // Map of group by options to their corresponding column getter functions
   const groupByColumnMap: Record<
     GroupByColumnTypes,
-    ({ isWorkspaceLevel, projectId }: TGetColumns) => IGroupByColumn[] | undefined
+    ({ isWorkspaceLevel, projectId, t }: TGetColumns) => IGroupByColumn[] | undefined
   > = {
     project: getProjectColumns,
     cycle: getCycleColumns,
@@ -156,7 +161,7 @@ export const getGroupByColumns = ({
   };
 
   // Get and return the columns for the specified group by option
-  return groupByColumnMap[groupBy]?.({ isWorkspaceLevel, projectId });
+  return groupByColumnMap[groupBy]?.({ isWorkspaceLevel, projectId, t });
 };
 
 const getProjectColumns = (): IGroupByColumn[] | undefined => {
@@ -182,7 +187,7 @@ const getProjectColumns = (): IGroupByColumn[] | undefined => {
     .filter((column) => column !== undefined) as IGroupByColumn[];
 };
 
-const getCycleColumns = (): IGroupByColumn[] | undefined => {
+const getCycleColumns = ({ t }: TGetColumns): IGroupByColumn[] | undefined => {
   const { currentProjectDetails } = store.projectRoot.project;
   // Check for the current project details
   if (!currentProjectDetails || !currentProjectDetails?.id) return;
@@ -200,19 +205,19 @@ const getCycleColumns = (): IGroupByColumn[] | undefined => {
       icon: <CycleGroupIcon cycleGroup={cycleStatus} className="h-3.5 w-3.5" />,
       payload: { cycle_id: cycle.id },
       isDropDisabled,
-      dropErrorMessage: isDropDisabled ? "Work item cannot be moved to completed cycles" : undefined,
+      dropErrorMessage: isDropDisabled ? t("issue.move.completed_cycle") : undefined,
     });
   });
   cycles.push({
     id: "None",
-    name: "None",
+    name: t("common.none"),
     icon: <CyclesOutline className="h-3.5 w-3.5" />,
     payload: {},
   });
   return cycles;
 };
 
-const getModuleColumns = (): IGroupByColumn[] | undefined => {
+const getModuleColumns = ({ t }: TGetColumns): IGroupByColumn[] | undefined => {
   // get current project details
   const { currentProjectDetails } = store.projectRoot.project;
   if (!currentProjectDetails || !currentProjectDetails?.id) return;
@@ -232,7 +237,7 @@ const getModuleColumns = (): IGroupByColumn[] | undefined => {
   });
   modules.push({
     id: "None",
-    name: "None",
+    name: t("common.none"),
     icon: <ModuleOutline className="h-3.5 w-3.5" />,
     payload: {},
   });
@@ -256,12 +261,12 @@ const getStateColumns = ({ projectId }: TGetColumns): IGroupByColumn[] | undefin
   }));
 };
 
-const getStateGroupColumns = (): IGroupByColumn[] => {
+const getStateGroupColumns = ({ t }: TGetColumns): IGroupByColumn[] => {
   const stateGroups = STATE_GROUPS;
   // map state groups to group by columns
   return Object.values(stateGroups).map((stateGroup) => ({
     id: stateGroup.key,
-    name: stateGroup.label,
+    name: t(`workspace_projects.state.${stateGroup.key}`),
     icon: (
       <div className="size-4 rounded-full">
         <StateGroupIcon stateGroup={stateGroup.key} size={EIconSize.LG} />
@@ -271,23 +276,23 @@ const getStateGroupColumns = (): IGroupByColumn[] => {
   }));
 };
 
-const getPriorityColumns = (): IGroupByColumn[] => {
+const getPriorityColumns = ({ t }: TGetColumns): IGroupByColumn[] => {
   const priorities = ISSUE_PRIORITIES;
   // map priorities to group by columns
   return priorities.map((priority) => ({
     id: priority.key,
-    name: priority.title,
+    name: t(priority.key),
     icon: <PriorityIcon priority={priority?.key} />,
     payload: { priority: priority.key },
   }));
 };
 
-const getLabelsColumns = ({ isWorkspaceLevel }: TGetColumns): IGroupByColumn[] => {
+const getLabelsColumns = ({ isWorkspaceLevel, t }: TGetColumns): IGroupByColumn[] => {
   const { workspaceLabels, projectLabels } = store.label;
   // map labels to group by columns
   const labels = [
     ...(isWorkspaceLevel ? workspaceLabels || [] : projectLabels || []),
-    { id: "None", name: "None", color: "#666" },
+    { id: "None", name: t("common.none"), color: "#666" },
   ];
   // map labels to group by columns
   return labels.map((label) => ({
@@ -300,7 +305,7 @@ const getLabelsColumns = ({ isWorkspaceLevel }: TGetColumns): IGroupByColumn[] =
   }));
 };
 
-const getAssigneeColumns = ({ isWorkspaceLevel, projectId }: TGetColumns): IGroupByColumn[] | undefined => {
+const getAssigneeColumns = ({ isWorkspaceLevel, projectId, t }: TGetColumns): IGroupByColumn[] | undefined => {
   // store values
   const { getUserDetails } = store.memberRoot;
   // derived values
@@ -327,7 +332,7 @@ const getAssigneeColumns = ({ isWorkspaceLevel, projectId }: TGetColumns): IGrou
     });
   });
   if (includeNone) {
-    assigneeColumns.push({ id: "None", name: "None", icon: <Avatar size="xs" />, payload: {} });
+    assigneeColumns.push({ id: "None", name: t("common.none"), icon: <Avatar size="xs" />, payload: {} });
   }
 
   return assigneeColumns;
@@ -727,7 +732,8 @@ export function getApproximateCardHeight(displayProperties: IIssueDisplayPropert
  */
 export const getBlockViewDetails = (
   block: { start_date: string | undefined | null; target_date: string | undefined | null } | undefined | null,
-  backgroundColor: string
+  backgroundColor: string,
+  t: (key: string, params?: Record<string, unknown>) => string
 ) => {
   const isBlockVisibleOnChart = block?.start_date || block?.target_date;
   const isBlockComplete = block?.start_date && block?.target_date;
@@ -739,14 +745,14 @@ export const getBlockViewDetails = (
 
   if (isBlockVisibleOnChart && !isBlockComplete) {
     if (block?.start_date) {
-      message = `From ${renderFormattedDate(block.start_date)}`;
+      message = t("issue.dates.from", { date: renderFormattedDate(block.start_date) });
       blockStyle.maskImage = `linear-gradient(to right, ${backgroundColor} 50%, transparent 95%)`;
     } else if (block?.target_date) {
-      message = `Till ${renderFormattedDate(block.target_date)}`;
+      message = t("issue.dates.until", { date: renderFormattedDate(block.target_date) });
       blockStyle.maskImage = `linear-gradient(to left, ${backgroundColor} 50%, transparent 95%)`;
     }
   } else if (isBlockComplete) {
-    message = `${renderFormattedDate(block?.start_date)} to ${renderFormattedDate(block?.target_date)}`;
+    message = `${renderFormattedDate(block?.start_date)} – ${renderFormattedDate(block?.target_date)}`;
   }
 
   return {
@@ -820,7 +826,10 @@ export type TGetScopeMemberIdsResult = {
   includeNone: boolean;
 };
 
-export const getScopeMemberIds = ({ isWorkspaceLevel, projectId }: TGetColumns): TGetScopeMemberIdsResult => {
+export const getScopeMemberIds = ({
+  isWorkspaceLevel,
+  projectId,
+}: Omit<TGetColumns, "t">): TGetScopeMemberIdsResult => {
   // store values
   const { workspaceMemberIds } = store.memberRoot.workspace;
   const { projectMemberIds } = store.memberRoot.project;

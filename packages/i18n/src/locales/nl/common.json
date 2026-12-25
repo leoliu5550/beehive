@@ -192,7 +192,6 @@
   "start_date": "Startdatum",
   "end_date": "Einddatum",
   "due_date": "Vervaldatum",
-  "target_date": "Streefdatum",
   "estimate": "Inschatting",
   "change_parent_issue": "Bovenliggend werkitem wijzigen",
   "remove_parent_issue": "Bovenliggend werkitem verwijderen",
@@ -496,7 +495,40 @@
       "created_on_date": "Aangemaakt op {date}",
       "priority": "Prioriteit: {value}"
     },
-    "locked": "Vergrendeld"
+    "locked": "Vergrendeld",
+    "date_picker": {
+      "previous_month": "Vorige maand",
+      "next_month": "Volgende maand",
+      "previous_year": "Vorig jaar",
+      "next_year": "Volgend jaar",
+      "previous_years": "Vorige 12 jaar",
+      "next_years": "Volgende 12 jaar",
+      "choose_month": "Maand kiezen",
+      "choose_year": "Jaar kiezen",
+      "today": "Vandaag, {date}",
+      "selected": "{date}, geselecteerd"
+    },
+    "calendar": {
+      "month_layout": "Maandweergave",
+      "week_layout": "Weekweergave",
+      "week_number": "Week {number}",
+      "week_number_short": "W{number}",
+      "current": "Huidig"
+    },
+    "apply": "Toepassen",
+    "bot_name": "{name} (bot)",
+    "reaction_added": "Reactie toegevoegd",
+    "reaction_removed": "Reactie verwijderd",
+    "count": "Aantal",
+    "updated_date": "Bijwerkdatum",
+    "permission_denied": "Geen toestemming",
+    "exported_by": "Geëxporteerd door {name}",
+    "progress_chart": {
+      "remaining": "Resterend",
+      "ideal": "Ideaal tempo"
+    },
+    "suspended": "Geschorst",
+    "days": "{count, plural, one {# dag} other {# dagen}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Er kan maar één bestand tegelijk worden geüpload.",
     "file_size_limit": "Bestand moet {size}MB of kleiner zijn.",
     "drag_and_drop": "Sleep en zet ergens neer om te uploaden",
-    "delete": "Bijlage verwijderen"
+    "delete": "Bijlage verwijderen",
+    "uploaded_by_on": "Geüpload door {name} op {date}",
+    "upload_progress": "Uploadvoortgang",
+    "percent_done": "{percent}% klaar",
+    "invalid_file": "Dit bestandstype is niet toegestaan of het bestand is groter dan {size} MB.",
+    "drop_here": "Laat hier los…",
+    "uploading": "Uploaden…",
+    "click_or_drag": "Klik of sleep een bestand hierheen",
+    "delete_question": "Bijlage {name} verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "uploaded": "Bijlage geüpload",
+    "removed": "Bijlage verwijderd",
+    "not_removed": "De bijlage kon niet worden verwijderd"
   },
   "label": {
     "select": "Labels toevoegen",
@@ -585,9 +628,10 @@
     "subscribed": "Geabonneerd"
   },
   "description_versions": {
-    "last_edited_by": "Laatst bewerkt door",
     "previously_edited_by": "Eerder bewerkt door",
-    "edited_by": "Bewerkt door"
+    "edited_by": "Bewerkt door",
+    "edited_at": "Laatst bewerkt: {time}",
+    "edited_by_at": "Laatst bewerkt: {name}, {time}"
   },
   "customize_navigation": "Navigatie aanpassen",
   "personal": "Persoonlijk",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Geëxporteerd door",
+      "on": "Geëxporteerd op",
+      "format": "Formaat"
+    },
+    "status": {
+      "queued": "In de wacht",
+      "processing": "Bezig",
+      "completed": "Voltooid",
+      "failed": "Mislukt",
+      "expired": "Verlopen"
     }
   },
   "labels_count": "{count, plural, one {# label} other {# labels}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Filter verwijderen",
       "invalid": "Ongeldig filter",
-      "invalid_tooltip": "Deze filtervoorwaarde is niet meer geldig. De eigenschap is mogelijk verwijderd of je toegang ertoe is gewijzigd."
+      "invalid_tooltip": "Deze filtervoorwaarde is niet meer geldig. De eigenschap is mogelijk verwijderd of je toegang ertoe is gewijzigd.",
+      "all_applied": "Alle filters zijn in gebruik",
+      "not_supported": "Dit filter kan hier niet worden gebruikt"
     },
     "operators": {
       "is": "is",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Abonnee"
+    },
+    "values": {
+      "yes": "Ja",
+      "no": "Nee",
+      "selected": "{count} geselecteerd"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Systeembeheerder",
       "description": "Kan GitLab instellen voor dit project"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Aangepast",
+    "after": "Na {date}",
+    "before": "Voor {date}",
+    "yesterday": "Gisteren",
+    "last_7_days": "Afgelopen 7 dagen",
+    "last_30_days": "Afgelopen 30 dagen",
+    "1_week_from_now": "Over 1 week",
+    "2_weeks_from_now": "Over 2 weken",
+    "1_month_from_now": "Over 1 maand",
+    "2_months_from_now": "Over 2 maanden",
+    "1_week_ago": "1 week geleden",
+    "2_weeks_ago": "2 weken geleden",
+    "1_month_ago": "1 maand geleden"
+  },
+  "project_cover_not_saved": "De omslagafbeelding kon niet worden geüpload. Kies een andere of probeer het opnieuw."
 }

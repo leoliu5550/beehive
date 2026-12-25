@@ -97,23 +97,25 @@ export const FilterItem = observer(function FilterItem<P extends TFilterProperty
       />
 
       {/* Operator section */}
-      <Select<(typeof operatorOptions)[number]>
-        getValues={() => operatorOptions}
-        value={operatorOptions.find((option) => option.value === condition.operator) ?? null}
-        onChange={(operator) => handleOperatorChange(operator as TAllAvailableOperatorsForDisplay)}
-        disabled={isOperatorSelectionDisabled}
-        getOptionValue={(option) => option.value}
-        getOptionLabel={(option) => option.label}
-        pinSelected={false}
-        placeholder={filterConfig.label}
-      >
-        {/* A pill segment of the condition, chevron-less like the segments either side of it. */}
-        <Select.Trigger variant="pill-lg" appendIcon={null} className="max-w-none text-body-xs-regular">
-          {selectedOperatorLabelI18nKey
-            ? t(selectedOperatorLabelI18nKey)
-            : filterConfig.getLabelForOperator(selectedOperatorOption)}
-        </Select.Trigger>
-      </Select>
+      {!selectedOperatorFieldConfig?.isOperatorHidden && (
+        <Select<(typeof operatorOptions)[number]>
+          getValues={() => operatorOptions}
+          value={operatorOptions.find((option) => option.value === condition.operator) ?? null}
+          onChange={(operator) => handleOperatorChange(operator as TAllAvailableOperatorsForDisplay)}
+          disabled={isOperatorSelectionDisabled}
+          getOptionValue={(option) => option.value}
+          getOptionLabel={(option) => option.label}
+          pinSelected={false}
+          placeholder={filterConfig.label}
+        >
+          {/* A pill segment of the condition, chevron-less like the segments either side of it. */}
+          <Select.Trigger variant="pill-lg" appendIcon={null} className="max-w-none text-body-xs-regular">
+            {selectedOperatorLabelI18nKey
+              ? t(selectedOperatorLabelI18nKey)
+              : filterConfig.getLabelForOperator(selectedOperatorOption)}
+          </Select.Trigger>
+        </Select>
+      )}
 
       {/* Value section */}
       {selectedOperatorFieldConfig && (

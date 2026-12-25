@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Werkitem afwijzen"
+        "title": "Werkitem afwijzen",
+        "question": "Werkitem {name} afwijzen? Dit kan niet ongedaan worden gemaakt."
       },
       "delete": {
         "title": "Werkitem verwijderen",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Open",
       "closed": "Gesloten"
+    },
+    "previous_item": "Vorig werkitem",
+    "next_item": "Volgend werkitem",
+    "duplicate_of": "Duplicaat van",
+    "closed_empty": {
+      "title": "Nog geen gesloten verzoeken",
+      "description": "Geaccepteerde en afgewezen werkitems verschijnen hier."
     }
   }
 }

@@ -82,7 +82,9 @@
         "title": "Activitate recentă",
         "button": "Descarcă activitatea de azi",
         "button_loading": "Se descarcă"
-      }
+      },
+      "completion": "Procent finalizat",
+      "open": "Deschise"
     },
     "actions": {
       "profile": "Profil",
@@ -120,6 +122,7 @@
       "scope": "Include doar proiectele din care faceți și dumneavoastră parte.",
       "no_projects": "Nu faceți parte din proiectele acestei persoane, de aceea nu vedeți activități.",
       "nothing": "În proiectele din care faceți parte nu există activități ale acestei persoane."
-    }
+    },
+    "week_start_updated": "Prima zi a săptămânii a fost actualizată"
   }
 }

@@ -15,26 +15,31 @@ import { calculateTimeAgo, cn } from "@plane/utils";
 import { useUserDetails } from "@/hooks/use-user-details";
 // local imports
 import { DescriptionVersionsDropdownItem } from "./dropdown-item";
-import type { TDescriptionVersionEntityInformation } from "./root";
 
 type Props = {
   disabled: boolean;
-  entityInformation: TDescriptionVersionEntityInformation;
   onVersionClick: (versionId: string) => void;
   versions: TDescriptionVersion[] | undefined;
 };
 
 export const DescriptionVersionsDropdown = observer(function DescriptionVersionsDropdown(props: Props) {
-  const { disabled, entityInformation, onVersionClick, versions } = props;
+  const { disabled, onVersionClick, versions } = props;
   // derived values
   const latestVersion = versions?.[0];
   const latestVersionOwner = useUserDetails(latestVersion?.owned_by, latestVersion?.owned_by_detail);
-  const lastUpdatedAt = latestVersion?.created_at ?? entityInformation.createdAt;
-  const lastUpdatedByUserDisplayName = latestVersion?.owned_by
-    ? latestVersionOwner?.display_name
-    : entityInformation.createdByDisplayName;
   // translation
   const { t } = useTranslation();
+  // nothing to say while nobody has edited the description
+  if (!latestVersion) return null;
+
+  const time = calculateTimeAgo(latestVersion.created_at);
+  // nobody is named when it is not known who edited
+  const editedText = latestVersion.owned_by
+    ? t("description_versions.edited_by_at", {
+        name: latestVersionOwner?.display_name || t("common.deactivated_user"),
+        time,
+      })
+    : t("description_versions.edited_at", { time });
 
   return (
     <Menu>
@@ -54,11 +59,7 @@ export const DescriptionVersionsDropdown = observer(function DescriptionVersions
           <span className="grid size-4 flex-shrink-0 place-items-center">
             <HistoryOutline className="size-3.5" />
           </span>
-          <p className="text-caption-sm-regular">
-            {t("description_versions.last_edited_by")}{" "}
-            <span className="font-medium">{lastUpdatedByUserDisplayName || t("common.deactivated_user")}</span>{" "}
-            {calculateTimeAgo(lastUpdatedAt)}
-          </p>
+          <p className="text-caption-sm-regular">{editedText}</p>
         </div>
         {!disabled && <ChevronDownOutline className="size-4 flex-shrink-0" />}
       </MenuTrigger>

@@ -53,7 +53,17 @@
       "filter": "Lọc theo tên dự án",
       "empty_title": "Không có dự án để hiển thị",
       "empty_description": "Các dự án bạn tham gia sẽ hiển thị ở đây.",
-      "join": "Tham gia {name}"
+      "join": "Tham gia {name}",
+      "unassigned": "Chưa giao",
+      "show_items": "{project}: {kind}, {count}. Hiển thị mục công việc",
+      "items_total": "Tổng cộng: {count}",
+      "items_first": "Chỉ liệt kê {shown} mục đầu tiên trong tổng số {total}",
+      "not_in_project": "Bạn không tham gia dự án này nên chỉ thấy tiêu đề, người phụ trách và ngày đến hạn.",
+      "open_in_project": "Mở trong dự án",
+      "open_error": "Không thể mở các mục công việc",
+      "items_load_error": "Không thể tải các mục công việc.",
+      "no_items": "Hiện không có mục công việc nào như vậy.",
+      "no_due_date": "Không có ngày đến hạn"
     },
     "form": {
       "edit_title": "Chỉnh sửa giờ đã lên kế hoạch",

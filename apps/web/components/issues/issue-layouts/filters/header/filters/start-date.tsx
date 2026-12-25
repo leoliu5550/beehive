@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 // constants
+import { useTranslation } from "@plane/i18n";
 import { DATE_AFTER_FILTER_OPTIONS } from "@plane/constants";
 // components
 import { DateFilterSubmenu, isCustomDateFilterValue } from "@/components/common/filters/date-filter-submenu";
@@ -17,10 +18,12 @@ type Props = {
 
 export const FilterStartDate = observer(function FilterStartDate(props: Props) {
   const { appliedFilters, handleUpdate } = props;
+  // translation
+  const { t } = useTranslation();
 
   return (
     <DateFilterSubmenu
-      label="Start date"
+      label={t("start_date")}
       options={DATE_AFTER_FILTER_OPTIONS}
       appliedFilters={appliedFilters}
       onToggleOption={handleUpdate}

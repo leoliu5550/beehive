@@ -5,6 +5,7 @@
  */
 
 import type { TLogoProps } from "./common";
+import type { TStateGroups } from "./state";
 
 /** A calendar date as `YYYY-MM-DD`. It has no time and no time zone. */
 export type TPlainDate = string;
@@ -151,6 +152,8 @@ export type TProjectOverview = TPlanningProject & {
   in_progress: number;
   overdue: number;
   due_this_week: number;
+  /** Not done, and nobody is assigned. */
+  unassigned: number;
   /** Hours planned for people this week. */
   week_hours: number;
   /** Hours of this week that nobody is assigned to yet. */
@@ -162,4 +165,39 @@ export type TProjectsOverview = {
   /** Monday to Sunday. */
   week: { start: TPlainDate; end: TPlainDate };
   projects: TProjectOverview[];
+};
+
+/** The numbers of a project that can be opened as a list. */
+export type TProjectItemsKind = "overdue" | "due_this_week" | "in_progress" | "unassigned";
+
+/** What everybody who sees the numbers of a project may know about its work items. */
+export type TOverviewWorkItem = {
+  id: string;
+  sequence_id: number;
+  name: string;
+  target_date: TPlainDate | null;
+  /** `null` when the state is gone. */
+  state: { name: string; group: TStateGroups; color: string } | null;
+  assignees: { id: string; display_name: string; avatar_url: string | null }[];
+};
+
+export type TProjectItems = {
+  kind: TProjectItemsKind;
+  /** The number of all, also when `items` has only the first ones. */
+  total: number;
+  items: TOverviewWorkItem[];
+};
+
+export type TMyWorkItem = TOverviewWorkItem & {
+  project: { id: string; name: string; identifier: string; logo_props: TLogoProps };
+};
+
+export type TMyWorkItemsGroup = { total: number; items: TMyWorkItem[] };
+
+/** The open work items of the user that are late or due until Sunday. */
+export type TMyWorkItems = {
+  today: TPlainDate;
+  overdue: TMyWorkItemsGroup;
+  today_items: TMyWorkItemsGroup;
+  this_week: TMyWorkItemsGroup;
 };

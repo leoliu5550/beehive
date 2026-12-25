@@ -7,11 +7,11 @@
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // constants
+import { useTranslation } from "@plane/i18n";
 import { SPREADSHEET_SELECT_GROUP } from "@plane/constants";
 // ui
 import type { IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
 // components
-import { cn } from "@plane/utils";
 import { MultipleSelectGroupAction } from "@/components/core/multiple-select";
 import { SpreadsheetColumnsToggle } from "@/components/issues/spreadsheet-columns-toggle";
 // hooks
@@ -42,10 +42,11 @@ export const SpreadsheetHeader = observer(function SpreadsheetHeader(props: Prop
     selectionHelpers,
     isEpic = false,
   } = props;
+  // translation
+  const { t } = useTranslation();
   // router
   const { projectId } = useParams();
   // derived values
-  const isGroupSelectionEmpty = selectionHelpers.isGroupSelected(SPREADSHEET_SELECT_GROUP) === "empty";
   // auth
   const canSelectIssues = canEditProperties(projectId?.toString()) && !selectionHelpers.isSelectionDisabled;
 
@@ -63,18 +64,13 @@ export const SpreadsheetHeader = observer(function SpreadsheetHeader(props: Prop
               {canSelectIssues && (
                 <div className="absolute left-0.5 flex w-4 flex-shrink-0 items-center">
                   <MultipleSelectGroupAction
-                    className={cn(
-                      "pointer-events-none size-3.5 opacity-0 !outline-none group-hover/list-header:pointer-events-auto group-hover/list-header:opacity-100",
-                      {
-                        "pointer-events-auto opacity-100": !isGroupSelectionEmpty,
-                      }
-                    )}
+                    label={t("issue.select.select_all")}
                     groupID={SPREADSHEET_SELECT_GROUP}
                     selectionHelpers={selectionHelpers}
                   />
                 </div>
               )}
-              <span className="text-body-xs-medium">{`${isEpic ? "Epics" : "Work items"}`}</span>
+              <span className="text-body-xs-medium">{`${isEpic ? t("common.epics") : t("common.work_items")}`}</span>
             </div>
           </div>
         </th>

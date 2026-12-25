@@ -14,26 +14,34 @@
       "press_enter": "Presiona 'Enter' para agregar otro elemento de trabajo",
       "label": "Agregar elemento de trabajo",
       "cycle": {
-        "failed": "No se pudo agregar el elemento de trabajo al ciclo. Por favor, inténtalo de nuevo."
+        "failed": "No se pudo agregar el elemento de trabajo al ciclo. Por favor, inténtalo de nuevo.",
+        "success": "Elementos de trabajo añadidos al ciclo"
       },
       "assignee": "Agregar asignados",
       "parent": "Agregar elemento de trabajo padre",
       "sub_issue": "Agregar sub-elemento de trabajo",
       "relation": "Agregar relación",
       "link": "Agregar enlace",
-      "existing": "Agregar elemento de trabajo existente"
+      "existing": "Agregar elemento de trabajo existente",
+      "module": {
+        "success": "Elementos de trabajo añadidos al módulo",
+        "failed": "No se pudieron añadir los elementos de trabajo al módulo. Inténtalo de nuevo."
+      },
+      "due_date": "Añadir fecha de vencimiento"
     },
     "remove": {
       "label": "Eliminar elemento de trabajo",
       "cycle": {
         "loading": "Eliminando elemento de trabajo del ciclo",
         "success": "Elemento de trabajo eliminado del ciclo correctamente.",
-        "failed": "No se pudo eliminar el elemento de trabajo del ciclo. Por favor, inténtalo de nuevo."
+        "failed": "No se pudo eliminar el elemento de trabajo del ciclo. Por favor, inténtalo de nuevo.",
+        "label": "Quitar del ciclo"
       },
       "module": {
         "loading": "Eliminando elemento de trabajo del módulo",
         "success": "Elemento de trabajo eliminado del módulo correctamente.",
-        "failed": "No se pudo eliminar el elemento de trabajo del módulo. Por favor, inténtalo de nuevo."
+        "failed": "No se pudo eliminar el elemento de trabajo del módulo. Por favor, inténtalo de nuevo.",
+        "label": "Quitar del módulo"
       },
       "parent": {
         "label": "Eliminar elemento de trabajo padre"
@@ -62,7 +70,8 @@
       "extra": {
         "show_sub_issues": "Mostrar sub-elementos",
         "show_empty_groups": "Mostrar grupos vacíos"
-      }
+      },
+      "sub_group_by": "Subagrupar por"
     },
     "layouts": {
       "ordered_by_label": "Este diseño está ordenado por",
@@ -152,7 +161,8 @@
       "relates_to": "Se relaciona con",
       "duplicate": "Duplicados",
       "blocked_by": "Bloqueado por",
-      "blocking": "Bloqueando"
+      "blocking": "Bloqueando",
+      "add_related": "Añadir elementos de trabajo relacionados"
     },
     "copy_link": "Copiar enlace del elemento de trabajo",
     "delete": {
@@ -181,7 +191,10 @@
       "empty": "No hay elementos de trabajo seleccionados",
       "add_selected": "Agregar elementos seleccionados",
       "select_all": "Seleccionar todo",
-      "deselect_all": "Deseleccionar todo"
+      "deselect_all": "Deseleccionar todo",
+      "item": "Seleccionar {name}",
+      "group": "Seleccionar todo en {name}",
+      "other_project": "Solo se pueden seleccionar elementos de trabajo de este proyecto."
     },
     "open_in_full_screen": "Abrir elemento de trabajo en pantalla completa",
     "vote": {
@@ -216,7 +229,6 @@
     },
     "activity": {
       "set_state": "cambió el estado a {state}.",
-      "set_state_for": "cambió el estado de {item} a {state}.",
       "gitlab_sync_on": "activó la sincronización con GitLab.",
       "gitlab_sync_off": "desactivó la sincronización con GitLab.",
       "gitlab_sync_on_for": "activó la sincronización de {item} con GitLab.",
@@ -239,8 +251,117 @@
           "removed": "indicó que {issue} y {other} ya no son duplicados."
         },
         "this_item": "este elemento de trabajo"
+      },
+      "text": {
+        "created": "creó este elemento de trabajo.",
+        "created_via": "creó este elemento de trabajo mediante {value}.",
+        "assigned_to_you": "creó este elemento de trabajo y te lo asignó.",
+        "deleted": "eliminó este elemento de trabajo.",
+        "updated": "actualizó este elemento de trabajo.",
+        "converted_to_epic": "convirtió este elemento de trabajo en un epic.",
+        "converted_to_work_item": "convirtió este epic en un elemento de trabajo.",
+        "assignee_set": "asignó a {value}.",
+        "assignee_removed": "quitó a {value} de los asignados.",
+        "label_set": "añadió la etiqueta {value}.",
+        "label_removed": "quitó la etiqueta {value}.",
+        "parent_set": "estableció {value} como elemento padre.",
+        "parent_removed": "quitó el elemento padre {value}.",
+        "start_date_set": "estableció la fecha de inicio en {value}.",
+        "start_date_removed": "quitó la fecha de inicio.",
+        "due_date_set": "estableció la fecha de vencimiento en {value}.",
+        "due_date_removed": "quitó la fecha de vencimiento.",
+        "estimate_set": "estableció la estimación en {value}.",
+        "estimate_removed": "quitó la estimación.",
+        "cycle_added": "añadió este elemento de trabajo al ciclo {value}.",
+        "cycle_changed": "movió este elemento de trabajo al ciclo {value}.",
+        "cycle_removed": "quitó este elemento de trabajo del ciclo {value}.",
+        "module_added": "añadió este elemento de trabajo al módulo {value}.",
+        "module_changed": "movió este elemento de trabajo al módulo {value}.",
+        "module_removed": "quitó este elemento de trabajo del módulo {value}.",
+        "name": "cambió el título a {value}.",
+        "priority": "cambió la prioridad a {value}.",
+        "description": "actualizó la descripción.",
+        "commented": "comentó.",
+        "attachment_added": "subió un archivo adjunto.",
+        "attachment_removed": "quitó un archivo adjunto.",
+        "archived": "archivó este elemento de trabajo.",
+        "restored": "restauró este elemento de trabajo.",
+        "intake_declined": "rechazó este elemento de trabajo en Intake.",
+        "intake_snoozed": "pospuso este elemento de trabajo.",
+        "intake_accepted": "aceptó este elemento de trabajo desde Intake.",
+        "intake_duplicate": "rechazó este elemento de trabajo en Intake por estar duplicado.",
+        "intake_updated": "actualizó el estado de Intake de este elemento de trabajo.",
+        "link_added": "añadió el enlace {value}.",
+        "link_changed": "actualizó el enlace {value}.",
+        "link_removed": "quitó el enlace {value}."
+      },
+      "deleted_item": "un elemento de trabajo eliminado",
+      "commented_ago": "Comentó {time}"
+    },
+    "due_date_status": {
+      "overdue": "{count, plural, one {Vencido hace # día} other {Vencido hace # días}}",
+      "today": "Vence hoy"
+    },
+    "bulk": {
+      "title": "Cambiar los elementos de trabajo seleccionados",
+      "selected": "Seleccionados: {count}",
+      "clear_property": "Vaciar una propiedad",
+      "no_start_date": "Sin fecha de inicio",
+      "no_due_date": "Sin fecha de vencimiento",
+      "limit": "Puedes cambiar hasta {max} elementos de trabajo a la vez.",
+      "updated": "Elementos de trabajo cambiados: {count}",
+      "archived": "Elementos de trabajo archivados: {count}",
+      "deleted": "Elementos de trabajo eliminados: {count}",
+      "delete_title": "¿Eliminar los elementos de trabajo seleccionados ({count})?",
+      "delete_text": "También se eliminarán sus subelementos de trabajo, comentarios y archivos adjuntos. Esta acción no se puede deshacer.",
+      "archive_title": "¿Archivar los elementos de trabajo seleccionados ({count})?",
+      "archive_text": "Podrás restaurarlos más tarde desde los archivos del proyecto.",
+      "problem": {
+        "title": "No se ha cambiado nada",
+        "not_archivable": "Solo se pueden archivar los elementos de trabajo completados o cancelados. Estos no lo están:",
+        "start_after_due_date": "La fecha de inicio sería posterior a la de vencimiento en estos elementos de trabajo:",
+        "issues_not_found": "Algunos elementos de trabajo ya no están en este proyecto o se han archivado o eliminado. Recarga la página y vuelve a seleccionarlos.",
+        "invalid_assignees": "No a todas las personas elegidas se les puede asignar trabajo en este proyecto.",
+        "invalid_state": "El estado elegido ya no forma parte de este proyecto.",
+        "invalid_labels": "Una de las etiquetas elegidas ya no forma parte de este proyecto.",
+        "unknown": "Algo ha salido mal. Inténtalo de nuevo.",
+        "more": "y {count} más"
       }
-    }
+    },
+    "move": {
+      "not_possible": "No se puede mover el elemento de trabajo",
+      "not_allowed": "No tienes permiso para mover este elemento de trabajo.",
+      "grouping": "La agrupación actual no permite arrastrar elementos de trabajo.",
+      "manual_only": "Los elementos de trabajo solo se pueden arrastrar con el orden manual.",
+      "drop_to_delete": "Suelta aquí para eliminar el elemento de trabajo",
+      "completed_cycle": "No se pueden mover elementos de trabajo a un ciclo completado."
+    },
+    "view_empty": {
+      "title": "Los elementos de trabajo de esta vista aparecerán aquí",
+      "description": "Por ahora ningún elemento de trabajo coincide con esta vista."
+    },
+    "view_missing": {
+      "title": "La vista no existe",
+      "description": "Esta vista no existe o no tienes permiso para verla."
+    },
+    "dates": {
+      "due_before_start": "La fecha de vencimiento no puede ser anterior a la de inicio.",
+      "from": "Desde el {date}",
+      "until": "Hasta el {date}"
+    },
+    "sub_item_count": "{count, plural, one {# subelemento de trabajo} other {# subelementos de trabajo}}",
+    "project_count": "Elementos de trabajo en este proyecto: {count}",
+    "click_to_copy": "Haz clic para copiar",
+    "saved": "Guardado",
+    "editor_busy": "El texto aún se está procesando. Espera un momento.",
+    "draft_question": {
+      "title": "¿Guardar este borrador?",
+      "description": "Puedes guardar este elemento de trabajo en Borradores y retomarlo más tarde."
+    },
+    "link_added_by": "Añadido {time} por {name}",
+    "no_siblings": "No hay elementos de trabajo del mismo nivel",
+    "search_results": "Resultados de búsqueda de «{query}»:",
+    "search_whole_workspace": "Buscar en todos los proyectos"
   },
   "sub_work_item": {
     "update": {

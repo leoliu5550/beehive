@@ -9,6 +9,7 @@ import { isEqual, cloneDeep } from "lodash-es";
 import { observer } from "mobx-react";
 // plane imports
 import { EUserPermissionsLevel } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { IProjectView, TWorkItemFilterExpression } from "@plane/types";
 import { EUserProjectRoles, EViewAccess } from "@plane/types";
@@ -42,6 +43,8 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
   // states
   const [isCreateViewModalOpen, setIsCreateViewModalOpen] = useState(false);
   const [createViewPayload, setCreateViewPayload] = useState<Partial<IProjectView> | null>(null);
+  // plane hooks
+  const { t } = useTranslation();
   // hooks
   const { getProjectById } = useProject();
   const { getViewById, updateView } = useProjectView();
@@ -54,6 +57,14 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
   } = useMember();
   const { getProjectModuleIds } = useModule();
   const { getProjectStateIds } = useProjectState();
+  // `t` changes on every render, the texts do not: only the texts can be dependencies below
+  const untitledLabel = t("project_views.untitled");
+  const notFoundTitle = t("project_views.toasts.not_found.title");
+  const notFoundMessage = t("project_views.toasts.not_found.message");
+  const successTitle = t("toast.success");
+  const updateSuccessMessage = t("project_views.toasts.update_success");
+  const errorTitle = t("toast.error");
+  const updateErrorMessage = t("project_views.toasts.update_error");
   // derived values
   const hasProjectMemberLevelPermissions = allowPermissions(
     [EUserProjectRoles.ADMIN, EUserProjectRoles.MEMBER],
@@ -107,12 +118,12 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
 
   const getDefaultViewDetailPayload: () => Partial<IProjectView> = useCallback(
     () => ({
-      name: viewDetails ? `${viewDetails?.name} 2` : "Untitled",
+      name: viewDetails ? `${viewDetails?.name} 2` : untitledLabel,
       description: viewDetails ? viewDetails.description : "",
       logo_props: viewDetails ? viewDetails.logo_props : undefined,
       access: viewDetails ? viewDetails.access : EViewAccess.PUBLIC,
     }),
-    [viewDetails]
+    [viewDetails, untitledLabel]
   );
 
   const getViewFilterPayload: (filterExpression: TWorkItemFilterExpression) => Partial<IProjectView> = useCallback(
@@ -140,8 +151,8 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
       if (!viewDetails) {
         setToast({
           type: "error",
-          title: "We couldn't find the view",
-          message: "The view you're trying to update doesn't exist.",
+          title: notFoundTitle,
+          message: notFoundMessage,
         });
 
         return;
@@ -154,19 +165,31 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
         .then(() => {
           setToast({
             type: "success",
-            title: "Success!",
-            message: "Your view has been updated successfully.",
+            title: successTitle,
+            message: updateSuccessMessage,
           });
         })
         .catch(() => {
           setToast({
             type: "error",
-            title: "Error!",
-            message: "Your view could not be updated. Please try again.",
+            title: errorTitle,
+            message: updateErrorMessage,
           });
         });
     },
-    [viewDetails, updateView, workspaceSlug, projectId, getViewFilterPayload]
+    [
+      viewDetails,
+      updateView,
+      workspaceSlug,
+      projectId,
+      getViewFilterPayload,
+      notFoundTitle,
+      notFoundMessage,
+      successTitle,
+      updateSuccessMessage,
+      errorTitle,
+      updateErrorMessage,
+    ]
   );
 
   const saveViewOptions = useMemo(

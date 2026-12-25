@@ -91,9 +91,16 @@ export type TIssueParams =
 export type TCalendarLayouts = "month" | "week";
 
 /**
+ * Filters that are only true or false. The server takes them without an operator, such as `{"is_overdue": true}`.
+ */
+export const WORK_ITEM_FILTER_FLAG_KEYS = ["is_overdue", "is_unassigned"] as const;
+export type TWorkItemFilterFlag = (typeof WORK_ITEM_FILTER_FLAG_KEYS)[number];
+
+/**
  * Keys for the work item filter properties
  */
 export const WORK_ITEM_FILTER_PROPERTY_KEYS = [
+  ...WORK_ITEM_FILTER_FLAG_KEYS,
   "state_group",
   "priority",
   "start_date",
@@ -115,7 +122,7 @@ export type TWorkItemFilterProperty = (typeof WORK_ITEM_FILTER_PROPERTY_KEYS)[nu
 export type TWorkItemFilterConditionKey = `${TWorkItemFilterProperty}__${TSupportedOperators}`;
 
 export type TWorkItemFilterConditionData = Partial<{
-  [K in TWorkItemFilterConditionKey]: string | boolean | number;
+  [K in TWorkItemFilterConditionKey | TWorkItemFilterFlag]: string | boolean | number;
 }>;
 
 export type TWorkItemFilterAndGroup = {

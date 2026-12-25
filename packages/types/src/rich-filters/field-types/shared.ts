@@ -16,11 +16,13 @@ export type TNegativeOperatorConfig = { allowNegative: true; negOperatorLabel?: 
 /**
  * Base filter configuration shared by all filter types.
  * - operatorLabel: Label to use for the operator
+ * - isOperatorHidden: Whether the filter reads better without the operator, such as "Overdue: yes"
  * - negativeOperatorConfig: Configuration for negative operators
  */
 export type TBaseFilterFieldConfig = {
   isOperatorEnabled?: boolean;
   operatorLabel?: string;
+  isOperatorHidden?: boolean;
 } & TNegativeOperatorConfig;
 
 /**

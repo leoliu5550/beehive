@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useEffectEvent, useState, useRef } from "react";
 import { Combobox, ComboboxItem, ComboboxList } from "@makeplane/propel/components/combobox";
 import { Dialog, DialogContent, DialogTitle } from "@makeplane/propel/components/dialog";
 import { CloseOutline, NewTabOutline } from "@makeplane/propel/icons";
@@ -136,8 +136,10 @@ export function ExistingIssuesListModal(props: Props) {
     }
   }, [isOpen, issues, selectedWorkItemIds]);
 
+  const onSearch = useEffectEvent(handleSearch);
+
   useEffect(() => {
-    handleSearch();
+    onSearch();
   }, [debouncedSearchTerm, isOpen, isWorkspaceLevel, projectId, workspaceSlug]);
 
   const filteredIssues = issues.filter((issue) => !shouldHideIssue?.(issue));
@@ -186,7 +188,7 @@ export function ExistingIssuesListModal(props: Props) {
             {workspaceLevelToggle && (
               <>
                 <span className="h-5 border-s border-subtle" aria-hidden />
-                <Tooltip label="Toggle workspace level search" disabled={isMobile}>
+                <Tooltip label={t("issue.search_whole_workspace")} disabled={isMobile}>
                   <div className="flex flex-shrink-0 items-center gap-2 text-body-xs-regular text-secondary">
                     <Switch
                       size="md"
@@ -236,16 +238,9 @@ export function ExistingIssuesListModal(props: Props) {
             </SelectionDialogSelected>
           )}
           <SelectionDialogList>
-            {/* TODO: Translate here */}
             {searchTerm !== "" && (
               <h5 className="px-3 py-1 text-body-xs-regular text-secondary">
-                Search results for{" "}
-                <span className="text-primary">
-                  {'"'}
-                  {searchTerm}
-                  {'"'}
-                </span>{" "}
-                in project:
+                {t("issue.search_results", { query: searchTerm })}
               </h5>
             )}
 

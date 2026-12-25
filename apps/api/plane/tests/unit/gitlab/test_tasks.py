@@ -15,6 +15,8 @@ from plane.bgtasks.gitlab_sync_task import (
     PUSH_RETRIES,
     mapping_lock,
     push_work_item_to_gitlab,
+    push_work_items_to_gitlab,
+    queue_gitlab_pushes,
     queue_gitlab_syncs,
     sync_gitlab_mapping,
 )
@@ -201,6 +203,50 @@ class TestPush:
         assert gitlab.writes == []
 
 
+class TestPushTogether:
+    """Of work items that were changed at once"""
+
+    def test_one_that_fails_does_not_keep_the_others(self, gitlab, mapping, new_work_item, mocker):
+        issues = [new_work_item(f"Item {number}") for number in range(3)]
+        create = gitlab.create_issue
+
+        def create_issue(*args, **kwargs):
+            if "Item 1" in str((args, kwargs)):
+                raise GitlabError("no")
+            return create(*args, **kwargs)
+
+        mocker.patch.object(gitlab, "create_issue", side_effect=create_issue)
+        push_work_items_to_gitlab(str(mapping.id), [str(issue.id) for issue in issues])
+        assert sorted(issue["title"] for issue in gitlab.all_issues.values()) == ["Item 0", "Item 2"]
+
+    def test_stops_when_the_mapping_is_turned_off(self, gitlab, mapping, new_work_item, mocker):
+        issues = [new_work_item() for _ in range(3)]
+        create = gitlab.create_issue
+
+        def create_issue(*args, **kwargs):
+            GitlabProjectSync.objects.filter(pk=mapping.pk).update(is_active=False)
+            return create(*args, **kwargs)
+
+        mocker.patch.object(gitlab, "create_issue", side_effect=create_issue)
+        push_work_items_to_gitlab(str(mapping.id), [str(issue.id) for issue in issues])
+        assert len(gitlab.all_issues) == 1
+
+    def test_waits_for_the_lock(self, engine, mapping, mocker):
+        mocker.patch.object(push_work_items_to_gitlab, "retry", return_value=Retry())
+        with mapping_lock(mapping.id), pytest.raises(Retry):
+            push_work_items_to_gitlab(str(mapping.id), [str(uuid4())])
+        engine.sync_work_items.assert_not_called()
+
+    def test_queue(self, mapping, project, create_user, bot, mocker):
+        queued = mocker.patch.object(push_work_items_to_gitlab, "apply_async")
+        issue_id = uuid4()
+        queue_gitlab_pushes(project.id, [], create_user.id)
+        queue_gitlab_pushes(project.id, [issue_id], bot.id)
+        queued.assert_not_called()
+        queue_gitlab_pushes(project.id, [issue_id], create_user.id)
+        queued.assert_called_once_with((str(mapping.id), [str(issue_id)]), countdown=3)
+
+
 class TestHook:
     """The end of issue_activity"""
 
@@ -236,6 +282,20 @@ class TestHook:
         push.assert_called_once_with((str(mapping.id), str(issue.id)), countdown=3)
         # Which is what the poll goes by, should the push be lost
         assert Issue.objects.get(pk=issue.pk).updated_at > before
+
+    def test_not_when_the_caller_sees_to_it(self, push, mapping, new_work_item, create_user):
+        issue = new_work_item()
+        issue_activity(
+            type="issue.activity.updated",
+            requested_data="{}",
+            current_instance="{}",
+            issue_id=str(issue.id),
+            actor_id=str(create_user.id),
+            project_id=str(issue.project_id),
+            epoch=1,
+            gitlab_push=False,
+        )
+        push.assert_not_called()
 
     def test_changes_by_the_bot_are_not(self, push, mapping, new_work_item, bot):
         self.record(new_work_item(), bot)

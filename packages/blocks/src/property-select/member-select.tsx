@@ -10,6 +10,7 @@ import { AvatarGroup } from "@makeplane/propel/components/avatar-group";
 import type { AvatarGroupSize } from "@makeplane/propel/components/avatar-group";
 import { Badge } from "@makeplane/propel/components/badge";
 import { AssigneeOutline, DeactivatedUserOutline, UserAltOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
 import type { TPaginatedResponse } from "@plane/types";
 import { Select } from "../select/select";
 import type { SelectPaginationParams, SelectTooltip, SelectTriggerSize, SelectVariant } from "../select/types";
@@ -162,6 +163,8 @@ function triggerLabel(
  * selection never materialises hundreds of avatar nodes.
  */
 export function MemberSelect(props: MemberSelectProps) {
+  // translation
+  const { t } = useTranslation();
   const {
     getValues,
     disabled = false,
@@ -174,7 +177,7 @@ export function MemberSelect(props: MemberSelectProps) {
     filterOption,
     testId,
     tabIndex,
-    suspendedLabel = "Suspended",
+    suspendedLabel = t("common.suspended"),
     multipleLabel,
   } = props;
   const clearable = !props.multiple && !!props.clearable;

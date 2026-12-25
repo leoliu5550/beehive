@@ -12,6 +12,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { ChevronRightOutline } from "@makeplane/propel/icons";
 // types
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { TIssue, IIssueDisplayProperties, TIssueMap } from "@plane/types";
@@ -76,6 +77,8 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
     canDrag,
     isEpic = false,
   } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // ref
   const issueRef = useRef<HTMLDivElement | null>(null);
   // router
@@ -224,10 +227,8 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
           if (!isDraggingAllowed) {
             setToast({
               type: "warning",
-              title: "Cannot move work item",
-              message: !canEditIssueProperties
-                ? "You are not allowed to move this work item"
-                : "Drag and drop is disabled for the current grouping",
+              title: t("issue.move.not_possible"),
+              message: !canEditIssueProperties ? t("issue.move.not_allowed") : t("issue.move.grouping"),
             });
           }
         }}
@@ -236,20 +237,15 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
           <div className="flex flex-grow items-center gap-0.5 truncate">
             <div ref={leadingRef} className="flex items-center gap-1" style={isSubIssue ? { marginLeft } : {}}>
               {/* select checkbox */}
-              {projectId && canSelectIssues && !isEpic && (
+              {projectId && canSelectIssues && !isEpic && !isSubIssue && (
                 <Tooltip
-                  label="Only work items within the current project can be selected."
+                  label={t("issue.select.other_project")}
                   layout="stacked"
                   disabled={issue.project_id === projectId}
                 >
                   <div className="absolute left-0.5 grid w-4 flex-shrink-0 place-items-center">
                     <MultipleSelectEntityAction
-                      className={cn(
-                        "pointer-events-none opacity-0 transition-opacity group-hover/list-block:pointer-events-auto group-hover/list-block:opacity-100",
-                        {
-                          "pointer-events-auto opacity-100": isIssueSelected,
-                        }
-                      )}
+                      label={t("issue.select.item", { name: issue.name })}
                       groupId={groupId}
                       id={issue.id}
                       selectionHelpers={selectionHelpers}

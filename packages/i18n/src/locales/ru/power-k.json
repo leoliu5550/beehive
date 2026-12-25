@@ -184,6 +184,7 @@
       "miscellaneous": "Прочее",
       "preferences": "Настройки",
       "help": "Помощь"
-    }
+    },
+    "clear_context": "Очистить контекст (Backspace)"
   }
 }

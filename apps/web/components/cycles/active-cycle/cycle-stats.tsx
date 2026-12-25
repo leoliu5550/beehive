@@ -119,28 +119,34 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
 
                       if (!issue) return null;
 
+                      const openIssue = () => {
+                        if (issue.id) {
+                          setPeekIssue({
+                            workspaceSlug,
+                            projectId,
+                            issueId: issue.id,
+                            isArchived: !!issue.archived_at,
+                          });
+                          handleFiltersUpdate([{ property: "priority", operator: "in", value: ["urgent", "high"] }]);
+                        }
+                      };
+
                       return (
                         <div
                           key={issue.id}
-                          className="group flex cursor-pointer items-center justify-between gap-2 rounded-md p-1 hover:bg-layer-1"
-                          onClick={() => {
-                            if (issue.id) {
-                              setPeekIssue({
-                                workspaceSlug,
-                                projectId,
-                                issueId: issue.id,
-                                isArchived: !!issue.archived_at,
-                              });
-                              handleFiltersUpdate([
-                                { property: "priority", operator: "in", value: ["urgent", "high"] },
-                              ]);
-                            }
-                          }}
+                          className="group relative flex items-center justify-between gap-2 rounded-md p-1 hover:bg-layer-1"
                         >
                           <div className="flex w-full min-w-24 flex-grow items-center gap-1.5 truncate">
                             <IssueIdentifier issueId={issue.id} projectId={projectId} size="xs" variant="secondary" />
-                            <Tooltip label={`Title: ${issue.name}`} layout="stacked" align="start">
-                              <span className="truncate text-body-xs-regular text-primary">{issue.name}</span>
+                            <Tooltip label={`${t("common.title")}: ${issue.name}`} layout="stacked" align="start">
+                              {/* the button's ::after covers the row, so a click anywhere on it opens the work item */}
+                              <button
+                                type="button"
+                                onClick={openIssue}
+                                className="cursor-pointer truncate text-body-xs-regular text-primary after:absolute after:inset-0 after:rounded-md focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent-strong focus-visible:after:ring-inset"
+                              >
+                                {issue.name}
+                              </button>
                             </Tooltip>
                           </div>
                           <PriorityIcon priority={issue.priority} />
@@ -155,8 +161,8 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
                               tooltip
                             />
                             {issue.target_date && (
-                              <Tooltip label={`Target Date: ${renderFormattedDate(issue.target_date) ?? ""}`}>
-                                <div className="flex h-full cursor-pointer items-center gap-1.5 truncate rounded-sm bg-layer-1 px-2 py-0.5 text-caption-md-regular group-hover:bg-layer-1-hover">
+                              <Tooltip label={`${t("due_date")}: ${renderFormattedDate(issue.target_date) ?? ""}`}>
+                                <div className="relative z-[1] flex h-full cursor-default items-center gap-1.5 truncate rounded-sm bg-layer-1 px-2 py-0.5 text-caption-md-regular group-hover:bg-layer-1-hover">
                                   <CompletedAtOutline className="h-3 w-3 flex-shrink-0" />
                                   <span className="truncate text-caption-sm-regular">
                                     {renderFormattedDateWithoutYear(issue.target_date)}
@@ -196,7 +202,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
           <div className="vertical-scrollbar scrollbar-sm flex h-52 w-full flex-col gap-1 overflow-y-auto text-secondary">
             {cycle && !isEmpty(cycle.distribution) ? (
               cycle?.distribution?.assignees && cycle.distribution.assignees.length > 0 ? (
-                cycle.distribution?.assignees?.map((assignee, index) => {
+                cycle.distribution?.assignees?.map((assignee) => {
                   if (assignee.assignee_id)
                     return (
                       <SingleProgressStats
@@ -227,11 +233,11 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
                   else
                     return (
                       <SingleProgressStats
-                        key={`unassigned-${index}`}
+                        key="unassigned"
                         title={
                           <div className="flex items-center gap-2">
                             <div className="h-5 w-5 rounded-full border-2 border-subtle bg-layer-1">
-                              <img src={userImage} height="100%" width="100%" className="rounded-full" alt="User" />
+                              <img src={userImage} height="100%" width="100%" className="rounded-full" alt="" />
                             </div>
                             <span>{t("no_assignee")}</span>
                           </div>
@@ -259,9 +265,9 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
           <div className="vertical-scrollbar scrollbar-sm flex h-52 w-full flex-col gap-1 overflow-y-auto text-secondary">
             {cycle && !isEmpty(cycle.distribution) ? (
               cycle?.distribution?.labels && cycle.distribution.labels.length > 0 ? (
-                cycle.distribution.labels?.map((label, index) => (
+                cycle.distribution.labels?.map((label) => (
                   <SingleProgressStats
-                    key={label.label_id ?? `no-label-${index}`}
+                    key={label.label_id ?? "no-label"}
                     title={
                       <div className="flex items-center gap-2 truncate">
                         <span
@@ -271,7 +277,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
                           }}
                         />
                         <span className="truncate text-caption-sm-regular text-ellipsis">
-                          {label.label_name ?? "No labels"}
+                          {label.label_name ?? t("project_cycles.active_cycle.no_label")}
                         </span>
                       </div>
                     }

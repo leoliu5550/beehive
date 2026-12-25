@@ -6,7 +6,7 @@
 
 import { ChevronDownOutline, FilterOutline } from "@makeplane/propel/icons";
 import { Button } from "@makeplane/propel/elements/button";
-// plane imports
+import { useTranslation } from "@plane/i18n";
 // components
 import { FiltersDropdown } from "@/components/issues/issue-layouts/filters";
 // hooks
@@ -17,14 +17,16 @@ import { InboxIssueOrderByDropdown } from "./sorting/order-by";
 
 const smallButton = <FilterOutline className="size-3" />;
 
-const largeButton = (
-  <Button variant="secondary" size="sm" stretch="auto" render={<span />}>
-    <FilterOutline className="size-3" />
-    <span className="sr-only @min-[21rem]:not-sr-only">Filters</span>
-    <ChevronDownOutline className="size-3" />
-  </Button>
-);
 export function FiltersRoot() {
+  // plane hooks
+  const { t } = useTranslation();
+  const largeButton = (
+    <Button variant="secondary" size="sm" stretch="auto" render={<span />}>
+      <FilterOutline className="size-3" />
+      <span className="sr-only @min-[21rem]:not-sr-only">{t("common.filters")}</span>
+      <ChevronDownOutline className="size-3" />
+    </Button>
+  );
   const windowSize = useSize();
 
   return (

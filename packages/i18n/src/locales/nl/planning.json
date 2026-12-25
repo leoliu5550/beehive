@@ -53,7 +53,17 @@
       "filter": "Filteren op projectnaam",
       "empty_title": "Geen projecten om te tonen",
       "empty_description": "Projecten waaraan u deelneemt, verschijnen hier.",
-      "join": "Deelnemen aan {name}"
+      "join": "Deelnemen aan {name}",
+      "unassigned": "Niet toegewezen",
+      "show_items": "{project}: {kind}, {count}. Werkitems tonen",
+      "items_total": "Totaal: {count}",
+      "items_first": "Alleen de eerste {shown} van {total} worden getoond",
+      "not_in_project": "U neemt niet deel aan dit project, dus u ziet alleen titels, personen en einddatums.",
+      "open_in_project": "Openen in het project",
+      "open_error": "De werkitems konden niet worden geopend",
+      "items_load_error": "De werkitems konden niet worden geladen.",
+      "no_items": "Er zijn op dit moment geen werkitems van deze soort.",
+      "no_due_date": "Geen einddatum"
     },
     "form": {
       "edit_title": "Geplande uren bewerken",

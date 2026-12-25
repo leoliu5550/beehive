@@ -184,6 +184,7 @@
       "miscellaneous": "Divers",
       "preferences": "Préférences",
       "help": "Aide"
-    }
+    },
+    "clear_context": "Effacer le contexte (Retour arrière)"
   }
 }

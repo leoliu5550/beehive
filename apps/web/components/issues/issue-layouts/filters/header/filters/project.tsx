@@ -5,6 +5,7 @@
  */
 
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 // components
 import { FilterSubmenu } from "@/components/common/filters/filter-submenu";
@@ -18,6 +19,8 @@ type Props = {
 
 export const FilterProjects = observer(function FilterProjects(props: Props) {
   const { appliedFilters, handleUpdate } = props;
+  // translation
+  const { t } = useTranslation();
   // store hooks
   const { getProjectById, joinedProjectIds } = useProject();
   // derived values
@@ -39,7 +42,7 @@ export const FilterProjects = observer(function FilterProjects(props: Props) {
 
   return (
     <FilterSubmenu
-      label="Project"
+      label={t("common.project")}
       options={options}
       appliedFilters={appliedFilters}
       onToggle={handleUpdate}

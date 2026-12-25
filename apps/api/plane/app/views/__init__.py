@@ -17,7 +17,7 @@ from .project.invite import (
     ProjectJoinEndpoint,
 )
 
-from .project.overview import WorkspaceProjectsOverviewEndpoint
+from .project.overview import ProjectOverviewItemsEndpoint, WorkspaceProjectsOverviewEndpoint
 
 from .project.member import (
     ProjectMemberViewSet,
@@ -48,6 +48,8 @@ from .workspace.base import (
 from .workspace.draft import WorkspaceDraftIssueViewSet
 
 from .workspace.home import WorkspaceHomePreferenceViewSet
+
+from .workspace.my_work_items import WorkspaceMyWorkItemsEndpoint
 
 from .workspace.favorite import (
     WorkspaceFavoriteEndpoint,

@@ -19,6 +19,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { ISearchIssueResponse, IUser } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
 import { Loader } from "@plane/blocks/skeleton";
+import { BULK_UPDATE_LIMIT, getBulkProblemKey, getBulkUpdateProblem } from "@plane/utils";
 // assets
 import darkIssuesAsset from "@/app/assets/empty-state/search/issues-dark.webp?url";
 import lightIssuesAsset from "@/app/assets/empty-state/search/issues-light.webp?url";
@@ -91,6 +92,8 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
     },
   });
 
+  const isTooMany = watch("delete_issue_ids").length > BULK_UPDATE_LIMIT;
+
   const handleClose = () => {
     setQuery("");
     reset();
@@ -103,8 +106,8 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
     if (!data.delete_issue_ids || data.delete_issue_ids.length === 0) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Please select at least one work item.",
+        title: t("common.error.label"),
+        message: t("issue.select.error"),
       });
       return;
     }
@@ -115,16 +118,17 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Work items deleted successfully!",
+          title: t("common.success"),
+          message: t("inbox_issue.modals.delete.success"),
         });
         handleClose();
+        return;
       })
-      .catch(() =>
+      .catch((error) =>
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Something went wrong. Please try again.",
+          title: t("common.error.label"),
+          message: t(getBulkProblemKey(getBulkUpdateProblem(error).reason), { max: BULK_UPDATE_LIMIT }),
         })
       );
   };
@@ -133,7 +137,9 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
     issues.length > 0 ? (
       <div className="p-2">
         {query === "" && (
-          <h2 className="mt-4 mb-2 px-3 text-caption-sm-semibold text-primary">Select work items to delete</h2>
+          <h2 className="mt-4 mb-2 px-3 text-caption-sm-semibold text-primary">
+            {t("power_k.actions_commands.bulk_delete_work_items")}
+          </h2>
         )}
         <ComboboxList aria-label={t("power_k.actions_commands.bulk_delete_work_items")}>
           {issues.map((issue) => (
@@ -206,14 +212,20 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
           </Combobox>
           {issues.length > 0 && (
             <DialogActions>
-              <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+              {isTooMany && (
+                <span role="status" className="mr-auto text-body-xs-regular text-danger-primary">
+                  {t("issue.bulk.limit", { max: BULK_UPDATE_LIMIT })}
+                </span>
+              )}
+              <Button variant="secondary" size="md" stretch="auto" label={t("common.cancel")} onClick={handleClose} />
               <Button
                 variant="danger"
                 size="md"
                 stretch="auto"
-                label={isSubmitting ? "Deleting..." : "Delete selected work items"}
+                label={isSubmitting ? t("deleting") : t("power_k.actions_commands.bulk_delete_work_items")}
                 onClick={() => void handleSubmit(handleDelete)()}
                 loading={isSubmitting}
+                disabled={isTooMany}
               />
             </DialogActions>
           )}

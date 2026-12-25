@@ -5,6 +5,9 @@
 """Custom roles: making and assigning them, the log and the notifications, and the last platform admin and lead."""
 
 import threading
+import time
+from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 from django.db import IntegrityError, connection, connections, transaction
@@ -12,6 +15,8 @@ from django.test.utils import CaptureQueriesContext
 
 from plane.app.permissions import Right, has_right, rights_of
 from plane.db.models import (
+    DirectoryGroup,
+    DirectoryGroupRole,
     Notification,
     Profile,
     Project,
@@ -24,6 +29,7 @@ from plane.db.models import (
     WorkspaceRole,
 )
 from plane.tests.company import EVERYBODY, allowed
+from plane.utils.workspace_roles import lock_memberships
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -494,6 +500,32 @@ class TestAtOnce:
         assert codes in ([200, 409], [204, 400])
         gone = not WorkspaceRole.objects.filter(pk=role.pk).exists()
         assert (company.member("otto").custom_role_id is None) == gone
+
+    def test_a_role_is_deleted_while_a_group_gets_it(self, company):
+        """Who saves the groups locks the workspace, not the role"""
+        role = WorkspaceRole.objects.create(workspace=company.workspace, name="Spare", rights=ALL)
+        ada, locked = company.app("ada"), threading.Event()
+        # The first request loads the URLs, which would take longer than the groups are locked
+        ada.get(f"{company.root}/roles/")
+
+        def save_groups():
+            with transaction.atomic():
+                lock_memberships(id=company.workspace.id)
+                locked.set()
+                time.sleep(0.5)
+                group = DirectoryGroup.objects.create(
+                    workspace=company.workspace, object_guid=uuid4(), name="Group", dn="CN=Group"
+                )
+                DirectoryGroupRole.objects.create(
+                    workspace=company.workspace, group=group, kind="custom", custom_role=role
+                )
+            return SimpleNamespace(status_code=200)
+
+        def delete():
+            locked.wait(timeout=10)
+            return ada.delete(f"{company.root}/roles/{role.id}/")
+
+        assert at_once(save_groups, delete) == [200, 409]
 
 
 class TestLog:

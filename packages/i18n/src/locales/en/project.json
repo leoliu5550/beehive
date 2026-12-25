@@ -25,7 +25,12 @@
       "priority_issue": "Priority work items",
       "assignees": "Assignees",
       "issue_burndown": "Work item burndown",
-      "labels": "Labels"
+      "labels": "Labels",
+      "closed": "{done}/{total} work items closed",
+      "cancelled_not_counted": "Cancelled work items, not counted here: {count}",
+      "pending_work_items": "Pending work items: {count}",
+      "pending_points": "Pending points: {count}",
+      "no_label": "No label"
     },
     "upcoming_cycle": {
       "label": "Upcoming cycle"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "You already have a cycle on the given dates, if you want to create a draft cycle, you can do that by removing both the dates."
         }
+      },
+      "create": {
+        "success": {
+          "description": "The cycle has been created."
+        },
+        "failed": {
+          "description": "The cycle could not be created. Please try again."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "The cycle has been deleted."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Cycle archived"
+        },
+        "failed": {
+          "description": "The cycle could not be archived. Please try again."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "No active cycle",
         "description": "An active cycle includes any period that encompasses today's date within its range. Find the progress and details of the active cycle here."
       }
-    }
+    },
+    "toggle_sidebar": "Toggle sidebar",
+    "completed_not_editable": "Completed cycles cannot be edited.",
+    "not_found": {
+      "title": "Cycle not found",
+      "description": "This cycle does not exist or has been deleted.",
+      "button": "See other cycles"
+    },
+    "delete": {
+      "title": "Delete cycle",
+      "content": "Are you sure you want to delete the cycle \"{name}\"? Everything that belongs to the cycle will be permanently removed. This cannot be undone."
+    },
+    "archive": {
+      "title": "Archive cycle {name}",
+      "content": "Are you sure you want to archive this cycle? You can restore it later."
+    },
+    "transfer": {
+      "title": "Transfer work items",
+      "search": "Search for a cycle",
+      "no_target": "There is no current or upcoming cycle. Create one first, then transfer the work items to it.",
+      "success": "The work items have been transferred.",
+      "failed": "The work items could not be transferred. Please try again.",
+      "fetch_failed": "The cycle details could not be loaded."
+    },
+    "archive_only_completed": "Only completed cycles can be archived"
   },
   "project_views": {
     "delete_view": {
       "title": "Are you sure you want to delete this view?",
       "content": "If you confirm, all the sort, filter, and display options + the layout you have chosen for this view will be permanently deleted without any way to restore them."
+    },
+    "untitled": "Untitled",
+    "toasts": {
+      "create_success": "The view has been created.",
+      "create_error": "The view could not be created. Please try again.",
+      "update_success": "The view has been updated.",
+      "update_error": "The view could not be updated. Please try again.",
+      "delete_success": "The view has been deleted.",
+      "delete_error": "The view could not be deleted. Please try again.",
+      "not_found": {
+        "title": "View not found",
+        "message": "This view no longer exists, so it could not be updated."
+      }
+    },
+    "not_found_page": {
+      "description": "This view does not exist, or you do not have permission to open it.",
+      "button": "See other views"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Due date",
       "created_at": "Created date",
       "manual": "Manual"
-    }
+    },
+    "archive_only_closed": "Only completed or cancelled modules can be archived"
   },
   "project_members": {
     "full_name": "Full name",

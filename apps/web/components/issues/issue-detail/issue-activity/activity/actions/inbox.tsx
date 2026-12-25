@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 import { IntakeOutline } from "@makeplane/propel/icons";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
+import { WorkItemActivityText } from "@/components/issues/activity-text";
 import { IssueActivityBlockComponent } from "./";
 // icons
 
@@ -23,21 +24,6 @@ export const IssueInboxActivity = observer(function IssueInboxActivity(props: TI
 
   const activity = getActivityById(activityId);
 
-  const getInboxActivityMessage = () => {
-    switch (activity?.verb) {
-      case "-1":
-        return "declined this work item from intake.";
-      case "0":
-        return "snoozed this work item.";
-      case "1":
-        return "accepted this work item from intake.";
-      case "2":
-        return "declined this work item from intake by marking a duplicate work item.";
-      default:
-        return "updated intake work item status.";
-    }
-  };
-
   if (!activity) return <></>;
   return (
     <IssueActivityBlockComponent
@@ -45,7 +31,7 @@ export const IssueInboxActivity = observer(function IssueInboxActivity(props: TI
       activityId={activityId}
       ends={ends}
     >
-      <>{getInboxActivityMessage()}</>
+      <WorkItemActivityText activity={activity} workspaceSlug={activity.workspace_detail?.slug} />
     </IssueActivityBlockComponent>
   );
 });

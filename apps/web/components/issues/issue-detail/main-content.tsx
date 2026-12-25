@@ -23,7 +23,6 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useUser } from "@/hooks/store/user";
 import useReloadConfirmations from "@/hooks/use-reload-confirmation";
 import useSize from "@/hooks/use-window-size";
-import { useWorkItemCreatorName } from "@/hooks/use-user-details";
 // services
 import { WorkItemVersionService } from "@/services/issue";
 // local imports
@@ -67,7 +66,6 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
   const { setShowAlert } = useReloadConfirmations(isSubmitting === "submitting");
   // derived values
   const issue = issueId ? getIssueById(issueId) : undefined;
-  const createdByName = useWorkItemCreatorName(issue);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -203,8 +201,6 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             <DescriptionVersionsRoot
               className="shrink-0"
               entityInformation={{
-                createdAt: issue.created_at ? new Date(issue.created_at) : new Date(),
-                createdByDisplayName: createdByName,
                 id: issueId,
                 isRestoreDisabled: !isEditable || isArchived,
               }}

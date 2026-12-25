@@ -4,6 +4,15 @@ What people who use or run Beehive notice, newest first. Add a line for each suc
 
 The Git history has every change, with its author and date.
 
+- 2026-12-25: The numbers in the "Project overview" lead to the work items behind them: what is overdue, due this week or in progress, and, new, what nobody is assigned to. Whoever sees the numbers of a project without being in it gets the titles, states, people and due dates of these work items, and nothing else. For a confidential GitLab issue they get its number instead of its title.
+- 2026-12-25: Lists of work items can be filtered by "Overdue" and "Unassigned", also in saved views.
+- 2026-12-25: The home page starts with your work: what is late, due today and due this week, over all of your projects. Below it, project leads see how their projects are doing, and people who may see the project overview get the state of the company in short. Quick links, recents and stickies stay, and can still be hidden.
+- 2026-12-25: Several work items can be changed at once. Tick them in the list or the spreadsheet, and set their state, priority, assignees, labels, start and due date in the bar at the bottom, or archive or delete them. Either all of them change or none, and Beehive names those that stand in the way. History, notifications, webhooks and GitLab follow as if they were changed one by one. Work items deleted together now also take their sub-work items with them, as a single one does.
+- 2026-12-25: Dates, people and states are no longer cut off on the page of a work item in smaller windows. Lists show the due date unless you chose otherwise, and say in words when it has passed.
+- 2026-12-25: In Chinese, work items have one name everywhere, dates and times are written the Chinese way, and the history, comments, search, intake, export and personal pages are translated.
+- 2026-12-25: Beehive no longer calls the last editor of something a deactivated user when nobody has edited it yet.
+- 2026-12-25: The states of a new project have Chinese names when whoever creates it uses Beehive in Traditional Chinese. If the project syncs with GitLab, the labels for its states get these names too. Existing projects do not change.
+- 2026-12-25: Cycles and views are on in new projects. Existing projects do not change.
 - 2026-12-25: The preview of the Active Directory groups also lists the people who are in none of the chosen groups but stay, and because of which projects.
 - 2026-12-25: Groups with nobody in them can no longer be chosen to lead a project. Beehive says so at once, also when a project is created, instead of leaving the project without a lead.
 - 2026-12-25: In Chinese, the relations of work items say the right direction: which items have to be done first, and which ones wait for this one. Notification emails also tell which items block this one, and when such a relation is removed.

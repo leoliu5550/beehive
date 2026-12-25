@@ -4,10 +4,12 @@
 
 import pytest
 from rest_framework import status
+from rest_framework.test import APIClient
 import uuid
 from django.utils import timezone
 
 from plane.db.models import (
+    Profile,
     Project,
     ProjectMember,
     ProjectUserProperty,
@@ -95,6 +97,51 @@ class TestProjectAPIPost(TestProjectBase):
         expected_states = ["Backlog", "Todo", "In Progress", "Done", "Cancelled"]
         state_names = list(states.values_list("name", flat=True))
         assert set(state_names) == set(expected_states)
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("is_public_api", [False, True])
+    @pytest.mark.parametrize(
+        "language, names",
+        [
+            ("zh-TW", ["待規劃", "待處理", "進行中", "已完成", "已取消"]),
+            ("en", ["Backlog", "Todo", "In Progress", "Done", "Cancelled"]),
+            ("ja", ["Backlog", "Todo", "In Progress", "Done", "Cancelled"]),
+            (None, ["Backlog", "Todo", "In Progress", "Done", "Cancelled"]),
+        ],
+    )
+    def test_states_are_named_in_the_language_of_the_creator(
+        self, session_client, api_token, workspace, create_user, language, names, is_public_api
+    ):
+        Profile.objects.filter(user=create_user).delete()
+        if language:
+            Profile.objects.create(user=create_user, language=language)
+        url, client = self.get_project_url(workspace.slug), session_client
+        if is_public_api:
+            client = APIClient()
+            client.credentials(HTTP_X_API_KEY=api_token.token)
+            url = url.replace("/api/", "/api/v1/", 1)
+        assert client.post(url, {"name": "New", "identifier": "NEW"}, format="json").status_code == 201
+        states = State.all_state_objects.filter(project__name="New").order_by("sequence")
+        # Triage is looked up by its name
+        assert list(states.values_list("name", flat=True)) == [*names, "Triage"]
+        assert list(states.values_list("group", "default")) == [
+            ("backlog", True),
+            ("unstarted", False),
+            ("started", False),
+            ("completed", False),
+            ("cancelled", False),
+            ("triage", False),
+        ]
+        assert set(states.values_list("workspace_id", "created_by_id")) == {(workspace.id, create_user.id)}
+
+    @pytest.mark.django_db
+    def test_cycles_and_views_are_on_unless_turned_off(self, session_client, workspace):
+        url = self.get_project_url(workspace.slug)
+        session_client.post(url, {"name": "New", "identifier": "NEW"}, format="json")
+        off = {"name": "Off", "identifier": "OFF", "cycle_view": False, "issue_views_view": False}
+        session_client.post(url, off, format="json")
+        found = Project.objects.order_by("name").values_list("name", "cycle_view", "issue_views_view", "module_view")
+        assert list(found) == [("New", True, True, False), ("Off", False, False, False)]
 
     @pytest.mark.django_db
     def test_create_project_with_project_lead(self, session_client, workspace, create_user):

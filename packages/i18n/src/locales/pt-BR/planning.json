@@ -53,7 +53,17 @@
       "filter": "Filtrar por nome do projeto",
       "empty_title": "Nenhum projeto para mostrar",
       "empty_description": "Os projetos de que você participa aparecem aqui.",
-      "join": "Participar de {name}"
+      "join": "Participar de {name}",
+      "unassigned": "Não atribuídos",
+      "show_items": "{project}: {kind}, {count}. Mostrar itens de trabalho",
+      "items_total": "Total: {count}",
+      "items_first": "Somente os primeiros {shown} de {total} são listados",
+      "not_in_project": "Você não participa deste projeto, por isso vê apenas títulos, pessoas e datas de vencimento.",
+      "open_in_project": "Abrir no projeto",
+      "open_error": "Não foi possível abrir os itens de trabalho",
+      "items_load_error": "Não foi possível carregar os itens de trabalho.",
+      "no_items": "No momento, não há itens de trabalho deste tipo.",
+      "no_due_date": "Sem data de vencimento"
     },
     "form": {
       "edit_title": "Editar horas planejadas",

@@ -14,26 +14,34 @@
       "press_enter": "Apasă 'Enter' pentru a adăuga o altă activitate",
       "label": "Adaugă activitate",
       "cycle": {
-        "failed": "Activitatea nu a putut fi adăugată în ciclu. Te rugăm să încerci din nou."
+        "failed": "Activitatea nu a putut fi adăugată în ciclu. Te rugăm să încerci din nou.",
+        "success": "Activitățile au fost adăugate în ciclu"
       },
       "assignee": "Adaugă responsabili",
       "parent": "Adaugă activitate părinte",
       "sub_issue": "Adaugă sub-activitate",
       "relation": "Adaugă relație",
       "link": "Adaugă link",
-      "existing": "Adaugă activitate existentă"
+      "existing": "Adaugă activitate existentă",
+      "module": {
+        "success": "Activitățile au fost adăugate în modul",
+        "failed": "Activitățile nu au putut fi adăugate în modul. Încearcă din nou."
+      },
+      "due_date": "Adaugă data limită"
     },
     "remove": {
       "label": "Elimină activitatea",
       "cycle": {
         "loading": "Se elimină activitatea din ciclu",
         "success": "Activitatea a fost eliminată din ciclu cu succes.",
-        "failed": "Activitatea nu a putut fi eliminată din ciclu. Te rugăm să încerci din nou."
+        "failed": "Activitatea nu a putut fi eliminată din ciclu. Te rugăm să încerci din nou.",
+        "label": "Scoate din ciclu"
       },
       "module": {
         "loading": "Se elimină activitatea din modul",
         "success": "Activitatea a fost eliminată din modul cu succes.",
-        "failed": "Activitatea nu a putut fi eliminată din modul. Te rugăm să încerci din nou."
+        "failed": "Activitatea nu a putut fi eliminată din modul. Te rugăm să încerci din nou.",
+        "label": "Scoate din modul"
       },
       "parent": {
         "label": "Elimină activitatea părinte"
@@ -62,7 +70,8 @@
       "extra": {
         "show_sub_issues": "Afișează sub-activitățile",
         "show_empty_groups": "Afișează grupurile goale"
-      }
+      },
+      "sub_group_by": "Subgrupează după"
     },
     "layouts": {
       "ordered_by_label": "Această vizualizare este ordonată după",
@@ -152,7 +161,8 @@
       "relates_to": "Este legată de",
       "duplicate": "Duplicate",
       "blocked_by": "Blocată de",
-      "blocking": "Blochează"
+      "blocking": "Blochează",
+      "add_related": "Adaugă activități conexe"
     },
     "copy_link": "Copiază link-ul activității",
     "delete": {
@@ -181,7 +191,10 @@
       "empty": "Nicio activitate selectată",
       "add_selected": "Adaugă activitățile selectate",
       "select_all": "Selectează tot",
-      "deselect_all": "Deselează tot"
+      "deselect_all": "Deselează tot",
+      "item": "Selectează {name}",
+      "group": "Selectează tot din {name}",
+      "other_project": "Pot fi selectate doar activitățile din acest proiect."
     },
     "open_in_full_screen": "Deschide activitatea pe tot ecranul",
     "vote": {
@@ -216,7 +229,6 @@
     },
     "activity": {
       "set_state": "a setat starea la {state}.",
-      "set_state_for": "a setat starea activității {item} la {state}.",
       "gitlab_sync_on": "a activat sincronizarea GitLab.",
       "gitlab_sync_off": "a dezactivat sincronizarea GitLab.",
       "gitlab_sync_on_for": "a activat sincronizarea GitLab pentru {item}.",
@@ -239,8 +251,117 @@
           "removed": "a indicat că {issue} și {other} nu mai sunt duplicate."
         },
         "this_item": "această activitate"
+      },
+      "text": {
+        "created": "a creat această activitate.",
+        "created_via": "a creat această activitate prin {value}.",
+        "assigned_to_you": "a creat această activitate și ți-a atribuit-o.",
+        "deleted": "a șters această activitate.",
+        "updated": "a actualizat această activitate.",
+        "converted_to_epic": "a transformat această activitate într-o sarcină majoră.",
+        "converted_to_work_item": "a transformat această sarcină majoră într-o activitate.",
+        "assignee_set": "a atribuit activitatea către {value}.",
+        "assignee_removed": "a eliminat atribuirea către {value}.",
+        "label_set": "a adăugat eticheta {value}.",
+        "label_removed": "a eliminat eticheta {value}.",
+        "parent_set": "a setat {value} ca părinte.",
+        "parent_removed": "a eliminat părintele {value}.",
+        "start_date_set": "a setat data de început la {value}.",
+        "start_date_removed": "a eliminat data de început.",
+        "due_date_set": "a setat data limită la {value}.",
+        "due_date_removed": "a eliminat data limită.",
+        "estimate_set": "a setat estimarea la {value}.",
+        "estimate_removed": "a eliminat estimarea.",
+        "cycle_added": "a adăugat această activitate în ciclul {value}.",
+        "cycle_changed": "a mutat această activitate în ciclul {value}.",
+        "cycle_removed": "a scos această activitate din ciclul {value}.",
+        "module_added": "a adăugat această activitate în modulul {value}.",
+        "module_changed": "a mutat această activitate în modulul {value}.",
+        "module_removed": "a scos această activitate din modulul {value}.",
+        "name": "a schimbat titlul în {value}.",
+        "priority": "a setat prioritatea la {value}.",
+        "description": "a actualizat descrierea.",
+        "commented": "a comentat.",
+        "attachment_added": "a încărcat un atașament.",
+        "attachment_removed": "a eliminat un atașament.",
+        "archived": "a arhivat această activitate.",
+        "restored": "a restaurat această activitate.",
+        "intake_declined": "a respins această activitate în Intake.",
+        "intake_snoozed": "a amânat această activitate.",
+        "intake_accepted": "a acceptat această activitate din Intake.",
+        "intake_duplicate": "a respins această activitate în Intake ca duplicat.",
+        "intake_updated": "a actualizat starea Intake a acestei activități.",
+        "link_added": "a adăugat linkul {value}.",
+        "link_changed": "a actualizat linkul {value}.",
+        "link_removed": "a eliminat linkul {value}."
+      },
+      "deleted_item": "o activitate ștearsă",
+      "commented_ago": "A comentat {time}"
+    },
+    "due_date_status": {
+      "overdue": "{count, plural, one {Întârziere de # zi} few {Întârziere de # zile} other {Întârziere de # de zile}}",
+      "today": "Termen astăzi"
+    },
+    "bulk": {
+      "title": "Modifică activitățile selectate",
+      "selected": "Selectate: {count}",
+      "clear_property": "Golește o proprietate",
+      "no_start_date": "Fără dată de început",
+      "no_due_date": "Fără dată limită",
+      "limit": "Poți modifica cel mult {max} de activități odată.",
+      "updated": "Activități modificate: {count}",
+      "archived": "Activități arhivate: {count}",
+      "deleted": "Activități șterse: {count}",
+      "delete_title": "Ștergi activitățile selectate ({count})?",
+      "delete_text": "Subactivitățile, comentariile și atașamentele lor vor fi șterse și ele. Acțiunea nu poate fi anulată.",
+      "archive_title": "Arhivezi activitățile selectate ({count})?",
+      "archive_text": "Le poți restaura mai târziu din arhiva proiectului.",
+      "problem": {
+        "title": "Nu s-a modificat nimic",
+        "not_archivable": "Doar activitățile finalizate sau anulate pot fi arhivate. Acestea nu sunt:",
+        "start_after_due_date": "Data de început ar fi după data limită a acestor activități:",
+        "issues_not_found": "Unele activități nu mai sunt în acest proiect sau au fost arhivate ori șterse. Reîncarcă pagina și selectează din nou.",
+        "invalid_assignees": "Nu tuturor persoanelor alese li se poate atribui muncă în acest proiect.",
+        "invalid_state": "Starea aleasă nu mai face parte din acest proiect.",
+        "invalid_labels": "Una dintre etichetele alese nu mai face parte din acest proiect.",
+        "unknown": "Ceva nu a mers bine. Încearcă din nou.",
+        "more": "și încă {count}"
       }
-    }
+    },
+    "move": {
+      "not_possible": "Activitatea nu poate fi mutată",
+      "not_allowed": "Nu ai permisiunea să muți această activitate.",
+      "grouping": "Cu gruparea actuală, activitățile nu pot fi trase.",
+      "manual_only": "Activitățile pot fi trase doar când sunt sortate manual.",
+      "drop_to_delete": "Trage aici pentru a șterge activitatea",
+      "completed_cycle": "Activitățile nu pot fi mutate într-un ciclu finalizat."
+    },
+    "view_empty": {
+      "title": "Activitățile din această vizualizare vor apărea aici",
+      "description": "Momentan nicio activitate nu corespunde acestei vizualizări."
+    },
+    "view_missing": {
+      "title": "Vizualizarea nu există",
+      "description": "Această vizualizare nu există sau nu ai permisiunea să o vezi."
+    },
+    "dates": {
+      "due_before_start": "Data limită nu poate fi înaintea datei de început.",
+      "from": "Din {date}",
+      "until": "Până la {date}"
+    },
+    "sub_item_count": "{count, plural, one {# subactivitate} few {# subactivități} other {# de subactivități}}",
+    "project_count": "Activități în acest proiect: {count}",
+    "click_to_copy": "Clic pentru a copia",
+    "saved": "Salvat",
+    "editor_busy": "Textul este încă în curs de procesare. Așteaptă un moment.",
+    "draft_question": {
+      "title": "Salvezi această ciornă?",
+      "description": "Poți salva această activitate în Ciorne și poți reveni la ea mai târziu."
+    },
+    "link_added_by": "Adăugat {time} de {name}",
+    "no_siblings": "Nicio activitate la același nivel",
+    "search_results": "Rezultatele căutării pentru „{query}”:",
+    "search_whole_workspace": "Caută în toate proiectele"
   },
   "sub_work_item": {
     "update": {

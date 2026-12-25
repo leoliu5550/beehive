@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Odmietnuť pracovnú položku"
+        "title": "Odmietnuť pracovnú položku",
+        "question": "Odmietnuť pracovnú položku {name}? Túto akciu nemožno vrátiť späť."
       },
       "delete": {
         "title": "Zmazať pracovnú položku",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Otvorené",
       "closed": "Uzavreté"
+    },
+    "previous_item": "Predchádzajúca pracovná položka",
+    "next_item": "Ďalšia pracovná položka",
+    "duplicate_of": "Duplicitné s",
+    "closed_empty": {
+      "title": "Zatiaľ žiadne uzavreté požiadavky",
+      "description": "Tu sa zobrazia prijaté a odmietnuté pracovné položky."
     }
   }
 }

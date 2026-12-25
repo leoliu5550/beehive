@@ -192,7 +192,6 @@
   "start_date": "Data de início",
   "end_date": "Data de término",
   "due_date": "Data de vencimento",
-  "target_date": "Data alvo",
   "estimate": "Estimativa",
   "change_parent_issue": "Alterar item de trabalho pai",
   "remove_parent_issue": "Remover item de trabalho pai",
@@ -496,7 +495,40 @@
       "created_on_date": "Criado em {date}",
       "priority": "Prioridade: {value}"
     },
-    "locked": "Bloqueado"
+    "locked": "Bloqueado",
+    "date_picker": {
+      "previous_month": "Mês anterior",
+      "next_month": "Próximo mês",
+      "previous_year": "Ano anterior",
+      "next_year": "Próximo ano",
+      "previous_years": "12 anos anteriores",
+      "next_years": "Próximos 12 anos",
+      "choose_month": "Escolher o mês",
+      "choose_year": "Escolher o ano",
+      "today": "Hoje, {date}",
+      "selected": "{date}, selecionado"
+    },
+    "calendar": {
+      "month_layout": "Visualização por mês",
+      "week_layout": "Visualização por semana",
+      "week_number": "Semana {number}",
+      "week_number_short": "S{number}",
+      "current": "Atual"
+    },
+    "apply": "Aplicar",
+    "bot_name": "{name} (bot)",
+    "reaction_added": "Reação adicionada",
+    "reaction_removed": "Reação removida",
+    "count": "Quantidade",
+    "updated_date": "Data de atualização",
+    "permission_denied": "Permissão negada",
+    "exported_by": "Exportado por {name}",
+    "progress_chart": {
+      "remaining": "Restante",
+      "ideal": "Ritmo ideal"
+    },
+    "suspended": "Suspenso",
+    "days": "{count, plural, one {# dia} many {# dias} other {# dias}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Apenas um arquivo pode ser enviado por vez.",
     "file_size_limit": "O arquivo deve ter {size}MB ou menos.",
     "drag_and_drop": "Arraste e solte em qualquer lugar para enviar",
-    "delete": "Excluir anexo"
+    "delete": "Excluir anexo",
+    "uploaded_by_on": "Enviado por {name} em {date}",
+    "upload_progress": "Progresso do envio",
+    "percent_done": "{percent}% concluído",
+    "invalid_file": "Este tipo de arquivo não é aceito ou tem mais de {size} MB.",
+    "drop_here": "Solte aqui…",
+    "uploading": "Enviando…",
+    "click_or_drag": "Clique ou arraste um arquivo para cá",
+    "delete_question": "Excluir o anexo {name}? Esta ação não pode ser desfeita.",
+    "uploaded": "Anexo enviado",
+    "removed": "Anexo removido",
+    "not_removed": "Não foi possível remover o anexo"
   },
   "label": {
     "select": "Selecionar etiqueta",
@@ -585,9 +628,10 @@
     "subscribed": "Inscrito"
   },
   "description_versions": {
-    "last_edited_by": "Última edição por",
     "previously_edited_by": "Anteriormente editado por",
-    "edited_by": "Editado por"
+    "edited_by": "Editado por",
+    "edited_at": "Última edição: {time}",
+    "edited_by_at": "Última edição: {name}, {time}"
   },
   "customize_navigation": "Personalizar navegação",
   "personal": "Pessoal",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Exportado por",
+      "on": "Data da exportação",
+      "format": "Formato"
+    },
+    "status": {
+      "queued": "Aguardando",
+      "processing": "Em andamento",
+      "completed": "Concluído",
+      "failed": "Falhou",
+      "expired": "Expirado"
     }
   },
   "labels_count": "{count, plural, one {# etiqueta} many {# etiquetas} other {# etiquetas}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Remover filtro",
       "invalid": "Filtro inválido",
-      "invalid_tooltip": "Esta condição de filtro não é mais válida. A propriedade pode ter sido excluída ou seu acesso a ela pode ter mudado."
+      "invalid_tooltip": "Esta condição de filtro não é mais válida. A propriedade pode ter sido excluída ou seu acesso a ela pode ter mudado.",
+      "all_applied": "Todos os filtros estão em uso",
+      "not_supported": "Este filtro não pode ser usado aqui"
     },
     "operators": {
       "is": "é",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Inscrito"
+    },
+    "values": {
+      "yes": "Sim",
+      "no": "Não",
+      "selected": "Seleção: {count}"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Engenheiro de sistemas",
       "description": "Pode configurar o GitLab para este projeto"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Personalizado",
+    "after": "Depois de {date}",
+    "before": "Antes de {date}",
+    "yesterday": "Ontem",
+    "last_7_days": "Últimos 7 dias",
+    "last_30_days": "Últimos 30 dias",
+    "1_week_from_now": "Em 1 semana",
+    "2_weeks_from_now": "Em 2 semanas",
+    "1_month_from_now": "Em 1 mês",
+    "2_months_from_now": "Em 2 meses",
+    "1_week_ago": "Há 1 semana",
+    "2_weeks_ago": "Há 2 semanas",
+    "1_month_ago": "Há 1 mês"
+  },
+  "project_cover_not_saved": "Não foi possível enviar a imagem de capa. Escolha outra ou tente novamente."
 }

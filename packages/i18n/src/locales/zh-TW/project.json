@@ -25,7 +25,12 @@
       "priority_issue": "優先順序工作事項",
       "assignees": "指派對象",
       "issue_burndown": "工作事項燃盡",
-      "labels": "標籤"
+      "labels": "標籤",
+      "closed": "已結束 {done}/{total} 個工作事項",
+      "cancelled_not_counted": "已取消、未計入此處的工作事項：{count}",
+      "pending_work_items": "未完成的工作事項：{count}",
+      "pending_points": "未完成的點數：{count}",
+      "no_label": "無標籤"
     },
     "upcoming_cycle": {
       "label": "即將到來的週期"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "給定日期範圍內已有週期，如果您要建立草稿週期，可以移除兩個日期來執行此操作。"
         }
+      },
+      "create": {
+        "success": {
+          "description": "週期已建立。"
+        },
+        "failed": {
+          "description": "無法建立週期。請再試一次。"
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "週期已刪除。"
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "週期已封存"
+        },
+        "failed": {
+          "description": "無法封存週期。請再試一次。"
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "沒有使用中的週期",
         "description": "使用中的週期包括任何期間內包含今天日期的週期。在這裡找到使用中週期的進度和詳細資訊。"
       }
-    }
+    },
+    "toggle_sidebar": "切換側邊欄",
+    "completed_not_editable": "已完成的週期無法編輯。",
+    "not_found": {
+      "title": "找不到週期",
+      "description": "這個週期不存在或已被刪除。",
+      "button": "查看其他週期"
+    },
+    "delete": {
+      "title": "刪除週期",
+      "content": "您確定要刪除週期「{name}」嗎？所有屬於這個週期的資料都會永久移除，而且無法復原。"
+    },
+    "archive": {
+      "title": "封存週期 {name}",
+      "content": "您確定要封存這個週期嗎？之後可以再還原。"
+    },
+    "transfer": {
+      "title": "轉移工作事項",
+      "search": "搜尋週期",
+      "no_target": "目前沒有進行中或即將到來的週期。請先建立週期，再轉移工作事項。",
+      "success": "工作事項已轉移。",
+      "failed": "無法轉移工作事項。請再試一次。",
+      "fetch_failed": "無法載入週期詳細資訊。"
+    },
+    "archive_only_completed": "只有已完成的週期可以封存"
   },
   "project_views": {
     "delete_view": {
       "title": "您確定要刪除此檢視嗎？",
       "content": "如果您確認，您為此檢視選擇的所有排序、篩選和顯示選項 + 版面配置將被永久刪除，無法恢復。"
+    },
+    "untitled": "未命名",
+    "toasts": {
+      "create_success": "檢視已建立。",
+      "create_error": "無法建立檢視。請再試一次。",
+      "update_success": "檢視已更新。",
+      "update_error": "無法更新檢視。請再試一次。",
+      "delete_success": "檢視已刪除。",
+      "delete_error": "無法刪除檢視。請再試一次。",
+      "not_found": {
+        "title": "找不到檢視",
+        "message": "這個檢視已不存在，因此無法更新。"
+      }
+    },
+    "not_found_page": {
+      "description": "這個檢視不存在，或您沒有權限開啟。",
+      "button": "查看其他檢視"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "截止日期",
       "created_at": "建立日期",
       "manual": "手動"
-    }
+    },
+    "archive_only_closed": "只有已完成或已取消的模組可以封存"
   },
   "project_members": {
     "full_name": "全名",

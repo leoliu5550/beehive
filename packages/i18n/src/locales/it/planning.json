@@ -53,7 +53,17 @@
       "filter": "Filtra per nome del progetto",
       "empty_title": "Nessun progetto da mostrare",
       "empty_description": "Qui compaiono i progetti a cui partecipa.",
-      "join": "Unisciti a {name}"
+      "join": "Unisciti a {name}",
+      "unassigned": "Non assegnati",
+      "show_items": "{project}: {kind}, {count}. Mostra elementi di lavoro",
+      "items_total": "Totale: {count}",
+      "items_first": "Sono elencati solo i primi {shown} di {total}",
+      "not_in_project": "Non partecipa a questo progetto, quindi vede solo titoli, persone e scadenze.",
+      "open_in_project": "Apri nel progetto",
+      "open_error": "Impossibile aprire gli elementi di lavoro",
+      "items_load_error": "Impossibile caricare gli elementi di lavoro.",
+      "no_items": "Al momento non ci sono elementi di lavoro di questo tipo.",
+      "no_due_date": "Nessuna scadenza"
     },
     "form": {
       "edit_title": "Modifica ore pianificate",

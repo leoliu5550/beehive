@@ -184,6 +184,7 @@
       "miscellaneous": "其他",
       "preferences": "偏好設定",
       "help": "說明"
-    }
+    },
+    "clear_context": "清除範圍（Backspace）"
   }
 }

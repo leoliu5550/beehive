@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 // ui
+import { useTranslation } from "@plane/i18n";
 import { MODULE_STATUS } from "@plane/constants";
 import { ModuleStatusIcon } from "@plane/blocks/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
@@ -26,6 +27,8 @@ type Props = {
 
 export const ModuleGanttBlock = observer(function ModuleGanttBlock(props: Props) {
   const { moduleId } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // router
   const router = useAppRouter();
   const { workspaceSlug } = useParams();
@@ -38,8 +41,12 @@ export const ModuleGanttBlock = observer(function ModuleGanttBlock(props: Props)
 
   const { message, blockStyle } = getBlockViewDetails(
     moduleDetails,
-    MODULE_STATUS.find((s) => s.value === moduleDetails?.status)?.color ?? ""
+    MODULE_STATUS.find((s) => s.value === moduleDetails?.status)?.color ?? "",
+    t
   );
+
+  const openModule = () =>
+    router.push(`/${workspaceSlug?.toString()}/projects/${moduleDetails?.project_id}/modules/${moduleDetails?.id}`);
 
   return (
     <Tooltip
@@ -48,23 +55,20 @@ export const ModuleGanttBlock = observer(function ModuleGanttBlock(props: Props)
       align="start"
       disabled={isMobile}
     >
-      <div
+      <button
+        type="button"
         className="relative flex h-full w-full cursor-pointer items-center rounded-sm"
         style={blockStyle}
-        onClick={() =>
-          router.push(
-            `/${workspaceSlug?.toString()}/projects/${moduleDetails?.project_id}/modules/${moduleDetails?.id}`
-          )
-        }
+        onClick={openModule}
       >
-        <div className="absolute top-0 left-0 h-full w-full bg-surface-1/50" />
-        <div
-          className="sticky w-auto truncate overflow-hidden px-2.5 py-1 text-body-xs-regular text-primary"
+        <span className="absolute top-0 left-0 h-full w-full bg-surface-1/50" />
+        <span
+          className="sticky block w-auto truncate overflow-hidden px-2.5 py-1 text-body-xs-regular text-primary"
           style={{ left: `${SIDEBAR_WIDTH}px` }}
         >
           {moduleDetails?.name}
-        </div>
-      </div>
+        </span>
+      </button>
     </Tooltip>
   );
 });

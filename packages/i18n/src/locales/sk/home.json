@@ -22,10 +22,6 @@
         "title": "Prispôsobte si Beehive.",
         "description": "Vyberte si obrázok, farby a ďalšie.",
         "cta": "Prispôsobiť teraz"
-      },
-      "widgets": {
-        "title": "Je ticho bez widgetov, zapnite ich",
-        "description": "Vyzerá to, že všetky vaše widgety sú vypnuté. Zapnite ich\npre lepší zážitok!"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "Pri presúvaní widgetu došlo k chybe."
     },
     "manage_widgets": "Spravovať widgety",
-    "title": "Domov"
+    "title": "Domov",
+    "my_work": {
+      "title": "Moja práca",
+      "this_week": "Neskôr tento týždeň",
+      "empty": "Nič nie je po termíne a nič nemá termín tento týždeň.",
+      "show_all": "Všetky pracovné položky priradené mne",
+      "show_more": "Zobraziť ďalšie: {count}",
+      "load_error": "Vaše pracovné položky sa nepodarilo načítať."
+    },
+    "my_projects": {
+      "title": "Projekty, ktoré vediem"
+    },
+    "company": {
+      "title": "Firma v skratke",
+      "most_overdue": "Projekty s najviac pracovnými položkami po termíne",
+      "none_overdue": "Žiadny projekt nemá pracovné položky po termíne."
+    }
   }
 }

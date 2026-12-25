@@ -14,26 +14,34 @@
       "press_enter": "Press 'Enter' to add another work item",
       "label": "Add work item",
       "cycle": {
-        "failed": "Work item could not be added to the cycle. Please try again."
+        "failed": "Work item could not be added to the cycle. Please try again.",
+        "success": "Work items added to the cycle"
       },
       "assignee": "Add assignees",
       "parent": "Add parent work item",
       "sub_issue": "Add sub-work item",
       "relation": "Add relation",
       "link": "Add link",
-      "existing": "Add existing work item"
+      "existing": "Add existing work item",
+      "module": {
+        "success": "Work items added to the module",
+        "failed": "The work items could not be added to the module. Please try again."
+      },
+      "due_date": "Add due date"
     },
     "remove": {
       "label": "Remove work item",
       "cycle": {
         "loading": "Removing work item from the cycle",
         "success": "Work item removed from the cycle successfully.",
-        "failed": "Work item could not be removed from the cycle. Please try again."
+        "failed": "Work item could not be removed from the cycle. Please try again.",
+        "label": "Remove from cycle"
       },
       "module": {
         "loading": "Removing work item from the module",
         "success": "Work item removed from the module successfully.",
-        "failed": "Work item could not be removed from the module. Please try again."
+        "failed": "Work item could not be removed from the module. Please try again.",
+        "label": "Remove from module"
       },
       "parent": {
         "label": "Remove parent work item"
@@ -62,7 +70,8 @@
       "extra": {
         "show_sub_issues": "Show sub-work items",
         "show_empty_groups": "Show empty groups"
-      }
+      },
+      "sub_group_by": "Sub-group by"
     },
     "layouts": {
       "ordered_by_label": "This layout is ordered by",
@@ -152,7 +161,8 @@
       "relates_to": "Relates to",
       "duplicate": "Duplicates",
       "blocked_by": "Blocked by",
-      "blocking": "Blocking"
+      "blocking": "Blocking",
+      "add_related": "Add related work items"
     },
     "copy_link": "Copy work item link",
     "delete": {
@@ -181,7 +191,10 @@
       "empty": "No work items selected",
       "add_selected": "Add selected work items",
       "select_all": "Select all",
-      "deselect_all": "Deselect all"
+      "deselect_all": "Deselect all",
+      "item": "Select {name}",
+      "group": "Select all in {name}",
+      "other_project": "Only work items of this project can be selected."
     },
     "open_in_full_screen": "Open work item in full screen",
     "vote": {
@@ -216,7 +229,6 @@
     },
     "activity": {
       "set_state": "set the state to {state}.",
-      "set_state_for": "set the state to {state} for {item}.",
       "gitlab_sync_on": "turned GitLab sync on.",
       "gitlab_sync_off": "turned GitLab sync off.",
       "gitlab_sync_on_for": "turned GitLab sync on for {item}.",
@@ -239,8 +251,117 @@
           "removed": "marked {issue} and {other} as no longer duplicates."
         },
         "this_item": "this work item"
+      },
+      "text": {
+        "created": "created this work item.",
+        "created_via": "created this work item via {value}.",
+        "assigned_to_you": "created this work item and assigned it to you.",
+        "deleted": "deleted this work item.",
+        "updated": "updated this work item.",
+        "converted_to_epic": "turned this work item into an epic.",
+        "converted_to_work_item": "turned this epic into a work item.",
+        "assignee_set": "assigned {value}.",
+        "assignee_removed": "took {value} off the assignees.",
+        "label_set": "added the label {value}.",
+        "label_removed": "removed the label {value}.",
+        "parent_set": "set the parent to {value}.",
+        "parent_removed": "removed the parent {value}.",
+        "start_date_set": "set the start date to {value}.",
+        "start_date_removed": "removed the start date.",
+        "due_date_set": "set the due date to {value}.",
+        "due_date_removed": "removed the due date.",
+        "estimate_set": "set the estimate to {value}.",
+        "estimate_removed": "removed the estimate.",
+        "cycle_added": "added this work item to the cycle {value}.",
+        "cycle_changed": "moved this work item to the cycle {value}.",
+        "cycle_removed": "took this work item out of the cycle {value}.",
+        "module_added": "added this work item to the module {value}.",
+        "module_changed": "moved this work item to the module {value}.",
+        "module_removed": "took this work item out of the module {value}.",
+        "name": "changed the title to {value}.",
+        "priority": "set the priority to {value}.",
+        "description": "updated the description.",
+        "commented": "commented.",
+        "attachment_added": "uploaded an attachment.",
+        "attachment_removed": "removed an attachment.",
+        "archived": "archived this work item.",
+        "restored": "restored this work item.",
+        "intake_declined": "declined this work item in Intake.",
+        "intake_snoozed": "snoozed this work item.",
+        "intake_accepted": "accepted this work item from Intake.",
+        "intake_duplicate": "declined this work item in Intake as a duplicate.",
+        "intake_updated": "updated the Intake status of this work item.",
+        "link_added": "added the link {value}.",
+        "link_changed": "updated the link {value}.",
+        "link_removed": "removed the link {value}."
+      },
+      "deleted_item": "a deleted work item",
+      "commented_ago": "Commented {time}"
+    },
+    "due_date_status": {
+      "overdue": "{count, plural, one {Overdue by # day} other {Overdue by # days}}",
+      "today": "Due today"
+    },
+    "bulk": {
+      "title": "Change the selected work items",
+      "selected": "{count} selected",
+      "clear_property": "Empty a property",
+      "no_start_date": "No start date",
+      "no_due_date": "No due date",
+      "limit": "You can change up to {max} work items at a time.",
+      "updated": "Work items changed: {count}",
+      "archived": "Work items archived: {count}",
+      "deleted": "Work items deleted: {count}",
+      "delete_title": "Delete the selected work items ({count})?",
+      "delete_text": "Their sub-work items, comments and attachments are deleted too. This can't be undone.",
+      "archive_title": "Archive the selected work items ({count})?",
+      "archive_text": "You can restore them later from the project's archives.",
+      "problem": {
+        "title": "Nothing was changed",
+        "not_archivable": "Only completed or cancelled work items can be archived. These are neither:",
+        "start_after_due_date": "The start date would be after the due date of these work items:",
+        "issues_not_found": "Some work items are no longer in this project, or were archived or deleted. Reload the page and select again.",
+        "invalid_assignees": "Not everybody you chose can be assigned work in this project.",
+        "invalid_state": "The chosen state is no longer part of this project.",
+        "invalid_labels": "One of the chosen labels is no longer part of this project.",
+        "unknown": "Something went wrong. Please try again.",
+        "more": "and {count} more"
       }
-    }
+    },
+    "move": {
+      "not_possible": "Cannot move work item",
+      "not_allowed": "You are not allowed to move this work item.",
+      "grouping": "Work items cannot be dragged with the current grouping.",
+      "manual_only": "Work items can only be dragged when they are sorted manually.",
+      "drop_to_delete": "Drop here to delete the work item",
+      "completed_cycle": "Work items cannot be moved to a completed cycle."
+    },
+    "view_empty": {
+      "title": "The work items of this view will appear here",
+      "description": "No work item matches this view at the moment."
+    },
+    "view_missing": {
+      "title": "View does not exist",
+      "description": "This view does not exist, or you don't have permission to see it."
+    },
+    "dates": {
+      "due_before_start": "The due date cannot be before the start date.",
+      "from": "From {date}",
+      "until": "Until {date}"
+    },
+    "sub_item_count": "{count, plural, one {# sub-work item} other {# sub-work items}}",
+    "project_count": "Work items in this project: {count}",
+    "click_to_copy": "Click to copy",
+    "saved": "Saved",
+    "editor_busy": "The text is still being processed. Please wait a moment.",
+    "draft_question": {
+      "title": "Save this draft?",
+      "description": "You can save this work item to Drafts and come back to it later."
+    },
+    "link_added_by": "Added {time} by {name}",
+    "no_siblings": "No sibling work items",
+    "search_results": "Search results for “{query}”:",
+    "search_whole_workspace": "Search in all projects"
   },
   "sub_work_item": {
     "update": {

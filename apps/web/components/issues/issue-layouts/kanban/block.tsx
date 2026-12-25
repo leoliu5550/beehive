@@ -12,6 +12,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane helpers
 import { MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
 import { useOutsideClickDetector } from "@plane/hooks";
 // types
 import { setToast } from "@plane/blocks/toast";
@@ -159,6 +160,8 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
     shouldRenderByDefault,
     isEpic = false,
   } = props;
+  // translation
+  const { t } = useTranslation();
 
   const cardRef = useRef<HTMLAnchorElement | null>(null);
   // router
@@ -253,10 +256,8 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           else {
             setToast({
               type: "warning",
-              title: "Cannot move work item",
-              message: !canEditIssueProperties
-                ? "You are not allowed to move this work item"
-                : "Drag and drop is disabled for the current grouping",
+              title: t("issue.move.not_possible"),
+              message: !canEditIssueProperties ? t("issue.move.not_allowed") : t("issue.move.grouping"),
             });
           }
         }}

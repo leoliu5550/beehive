@@ -27,8 +27,10 @@ import { useProjectsOverview } from "@/hooks/use-planning";
 // local imports
 import { PlanningLoadError } from "../load-error";
 import { usePlanningFormat } from "../use-planning-format";
+import { ProjectItemsDialog } from "./items-dialog";
 import { ProjectsOverviewSums } from "./sums";
 import { getProjectLinkId, ProjectsOverviewTable } from "./table";
+import type { TOpenedProjectItems } from "./values";
 
 /** Up to this many projects are found at a glance, without a filter. */
 const MAX_WITHOUT_FILTER = 8;
@@ -44,6 +46,7 @@ export function ProjectsOverviewRoot(props: Props) {
   const [sort, setSort] = useState<TProjectOverviewSort>(DEFAULT_PROJECT_OVERVIEW_SORT);
   const [query, setQuery] = useState("");
   const [projectToJoin, setProjectToJoin] = useState<TProjectOverview | null>(null);
+  const [openedItems, setOpenedItems] = useState<TOpenedProjectItems | null>(null);
   const [joinedProjectId, setJoinedProjectId] = useState<string | null>(null);
   // plane hooks
   const { t } = useTranslation();
@@ -127,6 +130,7 @@ export function ProjectsOverviewRoot(props: Props) {
             sort={sort}
             onSort={(column) => setSort(getNextProjectOverviewSort(sort, column))}
             onJoin={setProjectToJoin}
+            onOpenItems={setOpenedItems}
           />
         ) : (
           <div role="status">
@@ -138,6 +142,14 @@ export function ProjectsOverviewRoot(props: Props) {
           </div>
         )}
       </div>
+      {openedItems && (
+        <ProjectItemsDialog
+          {...openedItems}
+          workspaceSlug={workspaceSlug}
+          dates={data}
+          onClose={() => setOpenedItems(null)}
+        />
+      )}
       {projectToJoin && (
         <JoinProjectModal
           isOpen

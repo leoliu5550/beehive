@@ -7,6 +7,7 @@
 import { useMemo } from "react";
 // plane imports
 import { EstimateOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
 import type { TPaginatedResponse } from "@plane/types";
 // local imports
 import type { SelectPaginationParams, SelectTooltip, SelectVariant } from "../select/types";
@@ -52,13 +53,15 @@ export type EstimateSelectProps = {
  * estimate-specific markup (formatting, e.g. time-based estimates, is resolved by the client).
  */
 export function EstimateSelect(props: EstimateSelectProps) {
+  // translation
+  const { t } = useTranslation();
   const {
     getValues,
     value,
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search estimates...",
+    searchPlaceholder = t("common.search.label"),
     onClose,
     variant,
     className,

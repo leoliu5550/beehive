@@ -18,6 +18,9 @@ import { useTimeLineChartStore } from "@/hooks/use-timeline-chart";
 import { BLOCK_HEIGHT, SIDEBAR_WIDTH } from "../constants";
 import { ChartAddBlock } from "../helpers";
 
+/** Further than any timeline reaches. */
+const UNLIMITED_MARGIN = 1_000_000;
+
 type Props = {
   blockId: string;
   showAllBlocks: boolean;
@@ -44,18 +47,11 @@ export const BlockRow = observer(function BlockRow(props: Props) {
     const timelineBlock = document.getElementById(`gantt-block-${block?.id}`);
     if (!timelineBlock || !intersectionRoot) return;
 
-    setIsBlockHiddenOnLeft(
-      !!block.position?.marginLeft &&
-        !!block.position?.width &&
-        intersectionRoot.scrollLeft > block.position.marginLeft + block.position.width
-    );
-
     // Observe if the block is visible on the chart
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           setIsHidden(!entry.isIntersecting);
-          setIsBlockHiddenOnLeft(entry.boundingClientRect.right < (entry.rootBounds?.left ?? 0));
         });
       },
       {
@@ -64,10 +60,24 @@ export const BlockRow = observer(function BlockRow(props: Props) {
       }
     );
 
+    // A scroll can jump from one side of the block to the other without showing it, and the observer above says
+    // nothing then. This one looks at everything from the sidebar to the right, so only a block on the left is outside.
+    const leftSideObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => setIsBlockHiddenOnLeft(!entry.isIntersecting));
+      },
+      {
+        root: intersectionRoot,
+        rootMargin: `${UNLIMITED_MARGIN}px ${UNLIMITED_MARGIN}px ${UNLIMITED_MARGIN}px -${SIDEBAR_WIDTH}px`,
+      }
+    );
+
     intersectionObserver.observe(timelineBlock);
+    leftSideObserver.observe(timelineBlock);
 
     return () => {
-      intersectionObserver.unobserve(timelineBlock);
+      intersectionObserver.disconnect();
+      leftSideObserver.disconnect();
     };
   }, [block]);
 

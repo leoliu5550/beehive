@@ -5,6 +5,7 @@
  */
 
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 import type { IIssueLabel } from "@plane/types";
 // components
 import { FilterSubmenu } from "@/components/common/filters/filter-submenu";
@@ -17,6 +18,8 @@ type Props = {
 
 export const FilterLabels = observer(function FilterLabels(props: Props) {
   const { labels } = props;
+  // translation
+  const { t } = useTranslation();
   // hooks
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
   // derived values
@@ -34,6 +37,12 @@ export const FilterLabels = observer(function FilterLabels(props: Props) {
     );
 
   return (
-    <FilterSubmenu label="Label" options={options} appliedFilters={filterValue} onToggle={handleToggle} searchable />
+    <FilterSubmenu
+      label={t("common.label")}
+      options={options}
+      appliedFilters={filterValue}
+      onToggle={handleToggle}
+      searchable
+    />
   );
 });

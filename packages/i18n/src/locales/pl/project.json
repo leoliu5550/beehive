@@ -25,7 +25,12 @@
       "priority_issue": "Elementy o wysokim priorytecie",
       "assignees": "Przypisani",
       "issue_burndown": "Burndown elementów pracy",
-      "labels": "Etykiety"
+      "labels": "Etykiety",
+      "closed": "Zamknięte elementy pracy: {done}/{total}",
+      "cancelled_not_counted": "Anulowane elementy pracy, których tu nie wliczono: {count}",
+      "pending_work_items": "Nieukończone elementy pracy: {count}",
+      "pending_points": "Nieukończone punkty: {count}",
+      "no_label": "Bez etykiety"
     },
     "upcoming_cycle": {
       "label": "Nadchodzący cykl"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "Cykl o tych datach już istnieje. Aby mieć szkic, usuń daty."
         }
+      },
+      "create": {
+        "success": {
+          "description": "Cykl został utworzony."
+        },
+        "failed": {
+          "description": "Nie udało się utworzyć cyklu. Spróbuj ponownie."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "Cykl został usunięty."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Cykl zarchiwizowany"
+        },
+        "failed": {
+          "description": "Nie udało się zarchiwizować cyklu. Spróbuj ponownie."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "Brak aktywnego cyklu",
         "description": "Aktywny cykl obejmuje aktualną datę. Będzie wyświetlany tutaj."
       }
-    }
+    },
+    "toggle_sidebar": "Przełącz panel boczny",
+    "completed_not_editable": "Zakończonych cykli nie można edytować.",
+    "not_found": {
+      "title": "Nie znaleziono cyklu",
+      "description": "Ten cykl nie istnieje lub został usunięty.",
+      "button": "Zobacz inne cykle"
+    },
+    "delete": {
+      "title": "Usuń cykl",
+      "content": "Czy na pewno usunąć cykl „{name}”? Wszystko, co należy do cyklu, zostanie trwale usunięte. Tej operacji nie można cofnąć."
+    },
+    "archive": {
+      "title": "Archiwizuj cykl {name}",
+      "content": "Czy na pewno zarchiwizować ten cykl? Można go później przywrócić."
+    },
+    "transfer": {
+      "title": "Przenieś elementy pracy",
+      "search": "Szukaj cyklu",
+      "no_target": "Nie ma bieżącego ani nadchodzącego cyklu. Najpierw utwórz cykl, a potem przenieś do niego elementy pracy.",
+      "success": "Elementy pracy zostały przeniesione.",
+      "failed": "Nie udało się przenieść elementów pracy. Spróbuj ponownie.",
+      "fetch_failed": "Nie udało się wczytać szczegółów cyklu."
+    },
+    "archive_only_completed": "Można archiwizować tylko ukończone cykle"
   },
   "project_views": {
     "delete_view": {
       "title": "Czy na pewno chcesz usunąć ten widok?",
       "content": "Jeśli potwierdzisz, wszystkie opcje sortowania, filtrowania i wyświetlania + układ, który wybrałeś dla tego widoku, zostaną trwale usunięte bez możliwości przywrócenia."
+    },
+    "untitled": "Bez tytułu",
+    "toasts": {
+      "create_success": "Widok został utworzony.",
+      "create_error": "Nie udało się utworzyć widoku. Spróbuj ponownie.",
+      "update_success": "Widok został zaktualizowany.",
+      "update_error": "Nie udało się zaktualizować widoku. Spróbuj ponownie.",
+      "delete_success": "Widok został usunięty.",
+      "delete_error": "Nie udało się usunąć widoku. Spróbuj ponownie.",
+      "not_found": {
+        "title": "Nie znaleziono widoku",
+        "message": "Ten widok już nie istnieje, dlatego nie można go zaktualizować."
+      }
+    },
+    "not_found_page": {
+      "description": "Ten widok nie istnieje lub nie ma uprawnień do jego otwarcia.",
+      "button": "Zobacz inne widoki"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Termin",
       "created_at": "Data utworzenia",
       "manual": "Ręcznie"
-    }
+    },
+    "archive_only_closed": "Można archiwizować tylko ukończone lub anulowane moduły"
   },
   "project_members": {
     "full_name": "Imię i nazwisko",

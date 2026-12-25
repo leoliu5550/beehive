@@ -192,7 +192,6 @@
   "start_date": "Fecha de inicio",
   "end_date": "Fecha de fin",
   "due_date": "Fecha de vencimiento",
-  "target_date": "Fecha objetivo",
   "estimate": "Estimación",
   "change_parent_issue": "Cambiar elemento de trabajo padre",
   "remove_parent_issue": "Eliminar elemento de trabajo padre",
@@ -496,7 +495,40 @@
       "created_on_date": "Creado el {date}",
       "priority": "Prioridad: {value}"
     },
-    "locked": "Bloqueado"
+    "locked": "Bloqueado",
+    "date_picker": {
+      "previous_month": "Mes anterior",
+      "next_month": "Mes siguiente",
+      "previous_year": "Año anterior",
+      "next_year": "Año siguiente",
+      "previous_years": "12 años anteriores",
+      "next_years": "12 años siguientes",
+      "choose_month": "Elegir el mes",
+      "choose_year": "Elegir el año",
+      "today": "Hoy, {date}",
+      "selected": "{date}, seleccionado"
+    },
+    "calendar": {
+      "month_layout": "Vista de mes",
+      "week_layout": "Vista de semana",
+      "week_number": "Semana {number}",
+      "week_number_short": "S{number}",
+      "current": "Actual"
+    },
+    "apply": "Aplicar",
+    "bot_name": "{name} (bot)",
+    "reaction_added": "Reacción añadida",
+    "reaction_removed": "Reacción eliminada",
+    "count": "Cantidad",
+    "updated_date": "Fecha de actualización",
+    "permission_denied": "Permiso denegado",
+    "exported_by": "Exportado por {name}",
+    "progress_chart": {
+      "remaining": "Restante",
+      "ideal": "Ritmo ideal"
+    },
+    "suspended": "Suspendido",
+    "days": "{count, plural, one {# día} other {# días}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "Solo se puede subir un archivo a la vez.",
     "file_size_limit": "El archivo debe tener {size}MB o menos de tamaño.",
     "drag_and_drop": "Arrastra y suelta en cualquier lugar para subir",
-    "delete": "Eliminar archivo adjunto"
+    "delete": "Eliminar archivo adjunto",
+    "uploaded_by_on": "Subido por {name} el {date}",
+    "upload_progress": "Progreso de la subida",
+    "percent_done": "{percent} % completado",
+    "invalid_file": "Este tipo de archivo no se admite o supera los {size} MB.",
+    "drop_here": "Suelta aquí…",
+    "uploading": "Subiendo…",
+    "click_or_drag": "Haz clic o arrastra un archivo aquí",
+    "delete_question": "¿Eliminar el archivo adjunto {name}? Esta acción no se puede deshacer.",
+    "uploaded": "Archivo adjunto subido",
+    "removed": "Archivo adjunto eliminado",
+    "not_removed": "No se pudo eliminar el archivo adjunto"
   },
   "label": {
     "select": "Seleccionar etiqueta",
@@ -585,9 +628,10 @@
     "subscribed": "Suscritos"
   },
   "description_versions": {
-    "last_edited_by": "Última edición por",
     "previously_edited_by": "Editado anteriormente por",
-    "edited_by": "Editado por"
+    "edited_by": "Editado por",
+    "edited_at": "Última edición: {time}",
+    "edited_by_at": "Última edición: {name}, {time}"
   },
   "customize_navigation": "Personalizar navegación",
   "personal": "Personal",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "Exportado por",
+      "on": "Fecha de exportación",
+      "format": "Formato"
+    },
+    "status": {
+      "queued": "En espera",
+      "processing": "En curso",
+      "completed": "Completado",
+      "failed": "Error",
+      "expired": "Caducado"
     }
   },
   "labels_count": "{count, plural, one {# etiqueta} other {# etiquetas}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "Quitar filtro",
       "invalid": "Filtro inválido",
-      "invalid_tooltip": "Esta condición de filtro ya no es válida. Es posible que la propiedad se haya eliminado o que su acceso a ella haya cambiado."
+      "invalid_tooltip": "Esta condición de filtro ya no es válida. Es posible que la propiedad se haya eliminado o que su acceso a ella haya cambiado.",
+      "all_applied": "Todos los filtros están en uso",
+      "not_supported": "Este filtro no se puede usar aquí"
     },
     "operators": {
       "is": "es",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "Suscriptor"
+    },
+    "values": {
+      "yes": "Sí",
+      "no": "No",
+      "selected": "Selección: {count}"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "Ingeniero de sistemas",
       "description": "Puede configurar GitLab para este proyecto"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "Personalizado",
+    "after": "Después del {date}",
+    "before": "Antes del {date}",
+    "yesterday": "Ayer",
+    "last_7_days": "Últimos 7 días",
+    "last_30_days": "Últimos 30 días",
+    "1_week_from_now": "En 1 semana",
+    "2_weeks_from_now": "En 2 semanas",
+    "1_month_from_now": "En 1 mes",
+    "2_months_from_now": "En 2 meses",
+    "1_week_ago": "Hace 1 semana",
+    "2_weeks_ago": "Hace 2 semanas",
+    "1_month_ago": "Hace 1 mes"
+  },
+  "project_cover_not_saved": "No se pudo subir la imagen de portada. Elige otra o inténtalo de nuevo."
 }

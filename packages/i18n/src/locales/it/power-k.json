@@ -184,6 +184,7 @@
       "miscellaneous": "Varie",
       "preferences": "Preferenze",
       "help": "Aiuto"
-    }
+    },
+    "clear_context": "Cancella contesto (Backspace)"
   }
 }

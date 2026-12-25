@@ -10,12 +10,13 @@ import { MembersOutline } from "@makeplane/propel/icons";
 // hooks;
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
-import { IssueActivityBlockComponent, IssueLink } from "./";
+import { WorkItemActivityText } from "@/components/issues/activity-text";
+import { IssueActivityBlockComponent } from "./";
 
-type TIssueAssigneeActivity = { activityId: string; showIssue?: boolean; ends: "top" | "bottom" | undefined };
+type TIssueAssigneeActivity = { activityId: string; ends: "top" | "bottom" | undefined };
 
 export const IssueAssigneeActivity = observer(function IssueAssigneeActivity(props: TIssueAssigneeActivity) {
-  const { activityId, ends, showIssue = true } = props;
+  const { activityId, ends } = props;
   // hooks
   const {
     activity: { getActivityById },
@@ -30,19 +31,7 @@ export const IssueAssigneeActivity = observer(function IssueAssigneeActivity(pro
       activityId={activityId}
       ends={ends}
     >
-      <>
-        {activity.old_value === "" ? `added a new assignee ` : `removed the assignee `}
-        <a
-          href={`/${activity.workspace_detail?.slug}/profile/${activity.new_identifier ?? activity.old_identifier}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center font-medium text-primary capitalize hover:underline"
-        >
-          {activity.new_value && activity.new_value !== "" ? activity.new_value : activity.old_value}
-        </a>
-        {showIssue && (activity.old_value === "" ? ` to ` : ` from `)}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+      <WorkItemActivityText activity={activity} workspaceSlug={activity.workspace_detail?.slug} />
     </IssueActivityBlockComponent>
   );
 });

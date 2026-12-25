@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 import { CircularProgress } from "@makeplane/propel/components/circular-progress";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 // components
+import { useTranslation } from "@plane/i18n";
 import { getFileExtension } from "@plane/utils";
 import { getFileIcon } from "@/components/icons";
 // helpers
@@ -24,6 +25,8 @@ type Props = {
 export const IssueAttachmentsUploadItem = observer(function IssueAttachmentsUploadItem(props: Props) {
   // props
   const { uploadStatus } = props;
+  // translation
+  const { t } = useTranslation();
   // derived values
   const fileName = uploadStatus.name;
   const fileExtension = getFileExtension(uploadStatus.name ?? "");
@@ -41,9 +44,16 @@ export const IssueAttachmentsUploadItem = observer(function IssueAttachmentsUplo
       </div>
       <div className="flex flex-shrink-0 items-center gap-2">
         <span className="flex-shrink-0">
-          <CircularProgress value={uploadStatus.progress} size="md" variant="brand" aria-label="Upload progress" />
+          <CircularProgress
+            value={uploadStatus.progress}
+            size="md"
+            variant="brand"
+            aria-label={t("attachment.upload_progress")}
+          />
         </span>
-        <div className="flex-shrink-0 text-body-xs-medium">{uploadStatus.progress}% done</div>
+        <div className="flex-shrink-0 text-body-xs-medium">
+          {t("attachment.percent_done", { percent: uploadStatus.progress })}
+        </div>
       </div>
     </div>
   );

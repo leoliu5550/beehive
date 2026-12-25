@@ -6,9 +6,11 @@ import copy
 
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 from django_filters import FilterSet, filters
 
 from plane.db.models import Issue
+from plane.utils.work_item_conditions import is_overdue, is_unassigned
 
 
 class UUIDInFilter(filters.BaseInFilter, filters.UUIDFilter):
@@ -17,6 +19,14 @@ class UUIDInFilter(filters.BaseInFilter, filters.UUIDFilter):
 
 class CharInFilter(filters.BaseInFilter, filters.CharFilter):
     pass
+
+
+class YesNoFilter(filters.TypedChoiceFilter):
+    """true or false. Unlike BooleanFilter it refuses anything else, instead of finding everything then."""
+
+    def __init__(self, *args, **kwargs):
+        choices = [(value, value) for value in ("true", "True", "false", "False")]
+        super().__init__(*args, choices=choices, coerce=lambda value: value.lower() == "true", **kwargs)
 
 
 class DateCSVRangeFilter(filters.BaseCSVFilter, filters.DateFilter):
@@ -156,6 +166,9 @@ class IssueFilterSet(BaseFilterSet):
 
     is_archived = filters.BooleanFilter(method="filter_is_archived")
 
+    is_overdue = YesNoFilter(method="filter_is_overdue")
+    is_unassigned = YesNoFilter(method="filter_is_unassigned")
+
     state_group = filters.CharFilter(field_name="state__group")
     state_group__in = CharInFilter(field_name="state__group", lookup_expr="in")
 
@@ -209,6 +222,13 @@ class IssueFilterSet(BaseFilterSet):
         if value in (False, "false", "False", 0, "0"):
             return Q(archived_at__isnull=True)
         return Q()  # No filter
+
+    def filter_is_overdue(self, queryset, name, value):
+        condition = is_overdue(timezone.localdate())
+        return condition if value else ~condition
+
+    def filter_is_unassigned(self, queryset, name, value):
+        return is_unassigned() if value else ~is_unassigned()
 
     # Filter methods with soft delete exclusion for relations
 

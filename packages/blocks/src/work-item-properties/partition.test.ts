@@ -28,7 +28,7 @@ const partition = (items: PropertyPartitionItem[], budget: number | null) =>
 describe("getWorkItemPropertyHidePriority", () => {
   it("ranks keys by their position in the hide order", () => {
     expect(getWorkItemPropertyHidePriority("state")).toBe(0);
-    expect(getWorkItemPropertyHidePriority("labels")).toBeLessThan(getWorkItemPropertyHidePriority("due_date"));
+    expect(getWorkItemPropertyHidePriority("due_date")).toBeLessThan(getWorkItemPropertyHidePriority("labels"));
     expect(getWorkItemPropertyHidePriority("link")).toBe(WORK_ITEM_PROPERTY_HIDE_ORDER.length - 1);
   });
 

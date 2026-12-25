@@ -11,6 +11,7 @@ import type {
   TIssueParams,
   IIssueDisplayProperties,
   TBulkOperationsPayload,
+  TBulkUpdatedIssue,
   TIssue,
   TIssueActivity,
   TIssueLink,
@@ -336,9 +337,14 @@ export class IssueService extends APIService {
       });
   }
 
-  async bulkOperations(workspaceSlug: string, projectId: string, data: TBulkOperationsPayload): Promise<any> {
-    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bulk-operation-issues/`, data)
-      .then(async (response) => response?.data)
+  /** Changes all of the work items or, when one of them is refused, none. Throws a `TBulkUpdateError`. */
+  async bulkUpdateIssues(
+    workspaceSlug: string,
+    projectId: string,
+    data: TBulkOperationsPayload
+  ): Promise<TBulkUpdatedIssue[]> {
+    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bulk-update-issues/`, data)
+      .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;
       });

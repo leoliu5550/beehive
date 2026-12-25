@@ -9,12 +9,13 @@ import { AlignLeftOutline } from "@makeplane/propel/icons";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
-import { IssueActivityBlockComponent, IssueLink } from "./";
+import { WorkItemActivityText } from "@/components/issues/activity-text";
+import { IssueActivityBlockComponent } from "./";
 
-type TIssueDescriptionActivity = { activityId: string; showIssue?: boolean; ends: "top" | "bottom" | undefined };
+type TIssueDescriptionActivity = { activityId: string; ends: "top" | "bottom" | undefined };
 
 export const IssueDescriptionActivity = observer(function IssueDescriptionActivity(props: TIssueDescriptionActivity) {
-  const { activityId, showIssue = true, ends } = props;
+  const { activityId, ends } = props;
   // hooks
   const {
     activity: { getActivityById },
@@ -29,11 +30,7 @@ export const IssueDescriptionActivity = observer(function IssueDescriptionActivi
       activityId={activityId}
       ends={ends}
     >
-      <>
-        updated the description
-        {showIssue ? ` of ` : ``}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+      <WorkItemActivityText activity={activity} workspaceSlug={activity.workspace_detail?.slug} />
     </IssueActivityBlockComponent>
   );
 });

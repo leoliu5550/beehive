@@ -25,7 +25,12 @@
       "priority_issue": "Vysoce prioritní položky",
       "assignees": "Přiřazení",
       "issue_burndown": "Burndown pracovních položek",
-      "labels": "Štítky"
+      "labels": "Štítky",
+      "closed": "Uzavřené pracovní položky: {done}/{total}",
+      "cancelled_not_counted": "Zrušené pracovní položky, které se zde nepočítají: {count}",
+      "pending_work_items": "Nedokončené pracovní položky: {count}",
+      "pending_points": "Nedokončené body: {count}",
+      "no_label": "Bez štítku"
     },
     "upcoming_cycle": {
       "label": "Nadcházející cyklus"
@@ -85,6 +90,27 @@
         "error": {
           "already_exists": "Cyklus s těmito daty již existuje. Pro koncept odstraňte data."
         }
+      },
+      "create": {
+        "success": {
+          "description": "Cyklus byl vytvořen."
+        },
+        "failed": {
+          "description": "Cyklus se nepodařilo vytvořit. Zkuste to prosím znovu."
+        }
+      },
+      "delete": {
+        "success": {
+          "description": "Cyklus byl smazán."
+        }
+      },
+      "archive": {
+        "success": {
+          "title": "Cyklus archivován"
+        },
+        "failed": {
+          "description": "Cyklus se nepodařilo archivovat. Zkuste to prosím znovu."
+        }
       }
     },
     "empty_state": {
@@ -96,12 +122,53 @@
         "title": "Žádný aktivní cyklus",
         "description": "Aktivní cyklus zahrnuje dnešní datum. Sledujte jeho průběh zde."
       }
-    }
+    },
+    "toggle_sidebar": "Přepnout postranní panel",
+    "completed_not_editable": "Dokončené cykly nelze upravovat.",
+    "not_found": {
+      "title": "Cyklus nenalezen",
+      "description": "Tento cyklus neexistuje nebo byl smazán.",
+      "button": "Zobrazit jiné cykly"
+    },
+    "delete": {
+      "title": "Smazat cyklus",
+      "content": "Opravdu chcete smazat cyklus „{name}“? Vše, co k cyklu patří, bude trvale odstraněno. Tuto akci nelze vrátit zpět."
+    },
+    "archive": {
+      "title": "Archivovat cyklus {name}",
+      "content": "Opravdu chcete archivovat tento cyklus? Později ho můžete obnovit."
+    },
+    "transfer": {
+      "title": "Převést pracovní položky",
+      "search": "Hledat cyklus",
+      "no_target": "Není k dispozici žádný aktuální ani nadcházející cyklus. Nejprve ho vytvořte a poté převeďte pracovní položky.",
+      "success": "Pracovní položky byly převedeny.",
+      "failed": "Pracovní položky se nepodařilo převést. Zkuste to prosím znovu.",
+      "fetch_failed": "Podrobnosti cyklu se nepodařilo načíst."
+    },
+    "archive_only_completed": "Archivovat lze jen dokončené cykly"
   },
   "project_views": {
     "delete_view": {
       "title": "Opravdu chcete smazat tento pohled?",
       "content": "Pokud potvrdíte, všechny možnosti řazení, filtrování a zobrazení + rozvržení, které jste vybrali pro tento pohled, budou trvale odstraněny a nelze je obnovit."
+    },
+    "untitled": "Bez názvu",
+    "toasts": {
+      "create_success": "Pohled byl vytvořen.",
+      "create_error": "Pohled se nepodařilo vytvořit. Zkuste to prosím znovu.",
+      "update_success": "Pohled byl aktualizován.",
+      "update_error": "Pohled se nepodařilo aktualizovat. Zkuste to prosím znovu.",
+      "delete_success": "Pohled byl smazán.",
+      "delete_error": "Pohled se nepodařilo smazat. Zkuste to prosím znovu.",
+      "not_found": {
+        "title": "Pohled nenalezen",
+        "message": "Tento pohled už neexistuje, proto ho nebylo možné aktualizovat."
+      }
+    },
+    "not_found_page": {
+      "description": "Tento pohled neexistuje nebo nemáte oprávnění ho otevřít.",
+      "button": "Zobrazit jiné pohledy"
     }
   },
   "project_issues": {
@@ -184,7 +251,8 @@
       "due_date": "Termín",
       "created_at": "Datum vytvoření",
       "manual": "Ručně"
-    }
+    },
+    "archive_only_closed": "Archivovat lze jen dokončené nebo zrušené moduly"
   },
   "project_members": {
     "full_name": "Celé jméno",

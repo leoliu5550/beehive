@@ -14,26 +14,34 @@
       "press_enter": "按 'Enter' 以新增另一個工作事項",
       "label": "新增工作事項",
       "cycle": {
-        "failed": "無法將工作事項新增到週期。請再試一次。"
+        "failed": "無法將工作事項新增到週期。請再試一次。",
+        "success": "工作事項已加入週期"
       },
       "assignee": "新增指派對象",
       "parent": "新增父工作事項",
       "sub_issue": "新增子工作事項",
       "relation": "新增關聯",
       "link": "新增連結",
-      "existing": "新增現有工作事項"
+      "existing": "新增現有工作事項",
+      "module": {
+        "success": "工作事項已加入模組",
+        "failed": "無法將工作事項加入模組，請再試一次。"
+      },
+      "due_date": "新增截止日期"
     },
     "remove": {
       "label": "移除工作事項",
       "cycle": {
         "loading": "正在從週期移除工作事項",
         "success": "已成功從週期移除工作事項。",
-        "failed": "無法從週期移除工作事項。請再試一次。"
+        "failed": "無法從週期移除工作事項。請再試一次。",
+        "label": "移出週期"
       },
       "module": {
         "loading": "正在從模組移除工作事項",
         "success": "已成功從模組移除工作事項。",
-        "failed": "無法從模組移除工作事項。請再試一次。"
+        "failed": "無法從模組移除工作事項。請再試一次。",
+        "label": "移出模組"
       },
       "parent": {
         "label": "移除父工作事項"
@@ -62,7 +70,8 @@
       "extra": {
         "show_sub_issues": "顯示子工作事項",
         "show_empty_groups": "顯示空群組"
-      }
+      },
+      "sub_group_by": "子分組依據"
     },
     "layouts": {
       "ordered_by_label": "此版面配置依據以下條件排序",
@@ -152,7 +161,8 @@
       "relates_to": "相關項目",
       "duplicate": "重複的項目",
       "blocked_by": "要先完成的項目",
-      "blocking": "等這項完成的項目"
+      "blocking": "等這項完成的項目",
+      "add_related": "新增相關工作事項"
     },
     "copy_link": "複製工作事項連結",
     "delete": {
@@ -181,7 +191,10 @@
       "empty": "未選擇工作事項",
       "add_selected": "新增已選取的工作事項",
       "select_all": "全選",
-      "deselect_all": "取消全選"
+      "deselect_all": "取消全選",
+      "item": "選取 {name}",
+      "group": "選取「{name}」的全部項目",
+      "other_project": "只能選取此專案的工作事項。"
     },
     "open_in_full_screen": "以全螢幕開啟工作事項",
     "vote": {
@@ -216,7 +229,6 @@
     },
     "activity": {
       "set_state": "將狀態設為 {state}。",
-      "set_state_for": "將 {item} 的狀態設為 {state}。",
       "gitlab_sync_on": "開啟了 GitLab 同步。",
       "gitlab_sync_off": "關閉了 GitLab 同步。",
       "gitlab_sync_on_for": "開啟了 {item} 的 GitLab 同步。",
@@ -239,8 +251,117 @@
           "removed": "取消了{issue}與 {other} 的重複標記。"
         },
         "this_item": "此工作事項"
+      },
+      "text": {
+        "created": "建立了此工作事項。",
+        "created_via": "透過 {value} 建立了此工作事項。",
+        "assigned_to_you": "建立了此工作事項並指派給您。",
+        "deleted": "刪除了此工作事項。",
+        "updated": "更新了此工作事項。",
+        "converted_to_epic": "將此工作事項轉換為史詩。",
+        "converted_to_work_item": "將此史詩轉換為工作事項。",
+        "assignee_set": "將 {value} 加為指派對象。",
+        "assignee_removed": "將 {value} 從指派對象中移除。",
+        "label_set": "新增了標籤 {value}。",
+        "label_removed": "移除了標籤 {value}。",
+        "parent_set": "將父工作事項設為 {value}。",
+        "parent_removed": "移除了父工作事項 {value}。",
+        "start_date_set": "將開始日期設為 {value}。",
+        "start_date_removed": "移除了開始日期。",
+        "due_date_set": "將截止日期設為 {value}。",
+        "due_date_removed": "移除了截止日期。",
+        "estimate_set": "將評估設為 {value}。",
+        "estimate_removed": "移除了評估。",
+        "cycle_added": "將此工作事項加入週期 {value}。",
+        "cycle_changed": "將此工作事項移至週期 {value}。",
+        "cycle_removed": "將此工作事項移出週期 {value}。",
+        "module_added": "將此工作事項加入模組 {value}。",
+        "module_changed": "將此工作事項移至模組 {value}。",
+        "module_removed": "將此工作事項移出模組 {value}。",
+        "name": "將標題改為 {value}。",
+        "priority": "將優先順序設為 {value}。",
+        "description": "更新了描述。",
+        "commented": "留言了。",
+        "attachment_added": "上傳了附件。",
+        "attachment_removed": "移除了附件。",
+        "archived": "封存了此工作事項。",
+        "restored": "還原了此工作事項。",
+        "intake_declined": "在 Intake 中拒絕了此工作事項。",
+        "intake_snoozed": "延後了此工作事項。",
+        "intake_accepted": "從 Intake 接受了此工作事項。",
+        "intake_duplicate": "在 Intake 中以重複為由拒絕了此工作事項。",
+        "intake_updated": "更新了此工作事項的 Intake 狀態。",
+        "link_added": "新增了連結 {value}。",
+        "link_changed": "更新了連結 {value}。",
+        "link_removed": "移除了連結 {value}。"
+      },
+      "deleted_item": "已刪除的工作事項",
+      "commented_ago": "{time}留言"
+    },
+    "due_date_status": {
+      "overdue": "{count, plural, one {已逾期 # 天} other {已逾期 # 天}}",
+      "today": "今天到期"
+    },
+    "bulk": {
+      "title": "變更已選的工作事項",
+      "selected": "已選 {count} 項",
+      "clear_property": "清空欄位",
+      "no_start_date": "無開始日期",
+      "no_due_date": "無截止日期",
+      "limit": "一次最多可變更 {max} 個工作事項。",
+      "updated": "已變更 {count} 個工作事項",
+      "archived": "已封存 {count} 個工作事項",
+      "deleted": "已刪除 {count} 個工作事項",
+      "delete_title": "要刪除已選的 {count} 個工作事項嗎？",
+      "delete_text": "其子工作事項、留言和附件也會一併刪除，且無法復原。",
+      "archive_title": "要封存已選的 {count} 個工作事項嗎？",
+      "archive_text": "之後可以在專案的封存中還原。",
+      "problem": {
+        "title": "沒有變更任何工作事項",
+        "not_archivable": "只有已完成或已取消的工作事項可以封存。以下工作事項還不行：",
+        "start_after_due_date": "以下工作事項的開始日期會晚於截止日期：",
+        "issues_not_found": "有些工作事項已不在此專案中，或已被封存或刪除。請重新整理頁面後再選取。",
+        "invalid_assignees": "您選的人員中，有人無法在此專案中接受指派。",
+        "invalid_state": "您選的狀態已不在此專案中。",
+        "invalid_labels": "您選的標籤中，有的已不在此專案中。",
+        "unknown": "發生錯誤，請再試一次。",
+        "more": "以及其他 {count} 項"
       }
-    }
+    },
+    "move": {
+      "not_possible": "無法移動工作事項",
+      "not_allowed": "您沒有權限移動此工作事項。",
+      "grouping": "目前的分組方式不支援拖曳工作事項。",
+      "manual_only": "只有在手動排序時才能拖曳工作事項。",
+      "drop_to_delete": "拖曳到此處以刪除工作事項",
+      "completed_cycle": "無法將工作事項移到已完成的週期。"
+    },
+    "view_empty": {
+      "title": "此檢視的工作事項會顯示在這裡",
+      "description": "目前沒有工作事項符合此檢視的條件。"
+    },
+    "view_missing": {
+      "title": "檢視不存在",
+      "description": "此檢視不存在，或您沒有權限查看。"
+    },
+    "dates": {
+      "due_before_start": "截止日期不能早於開始日期。",
+      "from": "{date} 起",
+      "until": "到 {date} 為止"
+    },
+    "sub_item_count": "{count, plural, one {# 個子工作事項} other {# 個子工作事項}}",
+    "project_count": "此專案有 {count} 個工作事項",
+    "click_to_copy": "點擊以複製",
+    "saved": "已儲存",
+    "editor_busy": "內容仍在處理中，請稍候。",
+    "draft_question": {
+      "title": "要儲存此草稿嗎？",
+      "description": "您可以將此工作事項儲存到草稿，稍後再繼續。"
+    },
+    "link_added_by": "{name} 於{time}新增",
+    "no_siblings": "沒有同層的工作事項",
+    "search_results": "「{query}」的搜尋結果：",
+    "search_whole_workspace": "搜尋所有專案"
   },
   "sub_work_item": {
     "update": {

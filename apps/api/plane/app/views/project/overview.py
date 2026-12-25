@@ -4,7 +4,6 @@
 
 # Python imports
 from collections import defaultdict
-from datetime import timedelta
 from decimal import Decimal
 
 # Django imports
@@ -17,10 +16,21 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE, Right, allow_permission, has_right
-from plane.db.models import Issue, Project, ProjectMember, ProjectNetwork, StateGroup
+from plane.db.models import (
+    GitlabIssueSync,
+    Issue,
+    Project,
+    ProjectMember,
+    ProjectNetwork,
+    StateGroup,
+    WorkspaceMember,
+)
 from plane.utils.directory_groups import is_managed_by_directory
 from plane.utils.resource_planning import days_in_range, in_range, open_bookings, project_leads, taken_bookings
+from plane.utils.work_item_conditions import by_due_date, overview_kinds, week_of, work_item_row
 from ..base import BaseAPIView
+
+MAX_ITEMS = 100
 
 
 def overview_projects(slug, user):
@@ -40,18 +50,15 @@ def overview_projects(slug, user):
     )
 
 
-def work_item_counts(project_ids, today, week_end):
+def work_item_counts(project_ids, today):
     """The numbers of work items by project id, without projects that have none"""
-    is_done = Q(state__group__in=[StateGroup.COMPLETED.value, StateGroup.CANCELLED.value])
     rows = (
         Issue.issue_objects.filter(project_id__in=project_ids)
         .values("project_id")
         .annotate(
             total=Count("id", filter=~Q(state__group=StateGroup.CANCELLED.value)),
             completed=Count("id", filter=Q(state__group=StateGroup.COMPLETED.value)),
-            in_progress=Count("id", filter=Q(state__group=StateGroup.STARTED.value)),
-            overdue=Count("id", filter=~is_done & Q(target_date__lt=today)),
-            due_this_week=Count("id", filter=~is_done & Q(target_date__range=(today, week_end))),
+            **{kind: Count("id", filter=condition) for kind, condition in overview_kinds(today).items()},
         )
     )
     return {row.pop("project_id"): row for row in rows}
@@ -72,8 +79,7 @@ class WorkspaceProjectsOverviewEndpoint(BaseAPIView):
     def get(self, request, slug):
         # In the timezone of the user, which TimezoneMixin has activated
         today = timezone.localdate()
-        week_start = today - timedelta(days=today.weekday())
-        week_end = week_start + timedelta(days=6)
+        week_start, week_end = week_of(today)
 
         projects = list(
             overview_projects(slug, request.user)
@@ -89,8 +95,8 @@ class WorkspaceProjectsOverviewEndpoint(BaseAPIView):
         project_ids = [project.id for project in projects]
         may_join_private = has_right(request.user, slug, Right.PROJECTS_JOIN)
         leads = project_leads(projects)
-        counts = work_item_counts(project_ids, today, week_end)
-        no_work_items = {"total": 0, "completed": 0, "in_progress": 0, "overdue": 0, "due_this_week": 0}
+        counts = work_item_counts(project_ids, today)
+        no_work_items = {"total": 0, "completed": 0, **dict.fromkeys(overview_kinds(today), 0)}
         week_hours = planned_hours(taken_bookings(slug), project_ids, week_start, week_end)
         week_open_hours = planned_hours(open_bookings(slug), project_ids, week_start, week_end)
 
@@ -121,3 +127,41 @@ class WorkspaceProjectsOverviewEndpoint(BaseAPIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class ProjectOverviewItemsEndpoint(BaseAPIView):
+    """
+    The work items behind a number of the overview, for exactly those who see the number. They need not be in the
+    project, so they get what work_item_row has and nothing else.
+    """
+
+    def get(self, request, slug, project_id):
+        # The same people as above, but nobody else learns whether there is such a project
+        may_open_overview = WorkspaceMember.objects.filter(
+            workspace__slug=slug, member=request.user, role__gte=ROLE.MEMBER.value, is_active=True
+        ).exists()
+        project = overview_projects(slug, request.user).filter(id=project_id).first() if may_open_overview else None
+        if project is None:
+            return Response({"error": "The required object does not exist."}, status=status.HTTP_404_NOT_FOUND)
+
+        kind = request.query_params.get("kind")
+        kinds = overview_kinds(timezone.localdate())
+        if kind not in kinds:
+            return Response({"error": f"kind must be one of {', '.join(kinds)}"}, status=status.HTTP_400_BAD_REQUEST)
+
+        work_items = Issue.issue_objects.filter(kinds[kind], project_id=project.id)
+        rows = [work_item_row(work_item) for work_item in by_due_date(work_items)[:MAX_ITEMS]]
+        self.hide_confidential_titles(project, rows)
+        return Response({"kind": kind, "total": work_items.count(), "items": rows}, status=status.HTTP_200_OK)
+
+    def hide_confidential_titles(self, project, rows):
+        """GitLab shows the title of a confidential issue to few people, so who is not in the project gets its number"""
+        if ProjectMember.objects.filter(project=project, member=self.request.user, is_active=True).exists():
+            return
+        confidential = GitlabIssueSync.objects.filter(
+            project=project, is_confidential=True, issue_id__in=[row["id"] for row in rows]
+        )
+        hidden = {str(issue_id) for issue_id in confidential.values_list("issue_id", flat=True)}
+        for row in rows:
+            if row["id"] in hidden:
+                row["name"] = f"{project.identifier}-{row['sequence_id']}"

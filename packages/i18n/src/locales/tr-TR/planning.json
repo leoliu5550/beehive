@@ -53,7 +53,17 @@
       "filter": "Proje adına göre filtrele",
       "empty_title": "Gösterilecek proje yok",
       "empty_description": "Katıldığınız projeler burada görünür.",
-      "join": "Katıl: {name}"
+      "join": "Katıl: {name}",
+      "unassigned": "Atanmamış",
+      "show_items": "{project}: {kind}, {count}. İş öğelerini göster",
+      "items_total": "Toplam: {count}",
+      "items_first": "{total} öğeden yalnızca ilk {shown} tanesi listeleniyor",
+      "not_in_project": "Bu projeye katılmadığınız için yalnızca başlıkları, kişileri ve bitiş tarihlerini görürsünüz.",
+      "open_in_project": "Projede aç",
+      "open_error": "İş öğeleri açılamadı",
+      "items_load_error": "İş öğeleri yüklenemedi.",
+      "no_items": "Şu anda böyle bir iş öğesi yok.",
+      "no_due_date": "Bitiş tarihi yok"
     },
     "form": {
       "edit_title": "Planlanan saatleri düzenle",

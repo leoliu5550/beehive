@@ -192,7 +192,6 @@
   "start_date": "開始日期",
   "end_date": "結束日期",
   "due_date": "截止日期",
-  "target_date": "目標日期",
   "estimate": "評估",
   "change_parent_issue": "變更父工作事項",
   "remove_parent_issue": "移除父工作事項",
@@ -496,7 +495,40 @@
       "created_on_date": "建立於 {date}",
       "priority": "優先順序：{value}"
     },
-    "locked": "已鎖定"
+    "locked": "已鎖定",
+    "date_picker": {
+      "previous_month": "上個月",
+      "next_month": "下個月",
+      "previous_year": "上一年",
+      "next_year": "下一年",
+      "previous_years": "前 12 年",
+      "next_years": "後 12 年",
+      "choose_month": "選擇月份",
+      "choose_year": "選擇年份",
+      "today": "今天，{date}",
+      "selected": "{date}，已選取"
+    },
+    "calendar": {
+      "month_layout": "以月顯示",
+      "week_layout": "以週顯示",
+      "week_number": "第 {number} 週",
+      "week_number_short": "第 {number} 週",
+      "current": "目前"
+    },
+    "apply": "套用",
+    "bot_name": "{name}（機器人）",
+    "reaction_added": "已加上回應",
+    "reaction_removed": "已移除回應",
+    "count": "數量",
+    "updated_date": "更新日期",
+    "permission_denied": "沒有權限",
+    "exported_by": "由 {name} 匯出",
+    "progress_chart": {
+      "remaining": "剩餘",
+      "ideal": "理想進度"
+    },
+    "suspended": "已停權",
+    "days": "{count, plural, one {# 天} other {# 天}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "一次只能上傳一個檔案。",
     "file_size_limit": "檔案大小必須小於或等於 {size}MB。",
     "drag_and_drop": "拖曳到任何位置以上傳",
-    "delete": "刪除附件"
+    "delete": "刪除附件",
+    "uploaded_by_on": "{name} 於 {date} 上傳",
+    "upload_progress": "上傳進度",
+    "percent_done": "已完成 {percent}%",
+    "invalid_file": "檔案類型不符，或大小超過 {size} MB。",
+    "drop_here": "拖曳到此處…",
+    "uploading": "上傳中…",
+    "click_or_drag": "點擊或將檔案拖曳到此處",
+    "delete_question": "要刪除附件 {name} 嗎？此操作無法復原。",
+    "uploaded": "附件已上傳",
+    "removed": "附件已移除",
+    "not_removed": "無法移除附件"
   },
   "label": {
     "select": "選擇標籤",
@@ -585,9 +628,10 @@
     "subscribed": "已訂閱"
   },
   "description_versions": {
-    "last_edited_by": "最後編輯者",
     "previously_edited_by": "先前編輯者",
-    "edited_by": "編輯者"
+    "edited_by": "編輯者",
+    "edited_at": "最後編輯於{time}",
+    "edited_by_at": "{name} 最後編輯於{time}"
   },
   "customize_navigation": "自訂導覽",
   "personal": "個人",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "匯出者",
+      "on": "匯出日期",
+      "format": "格式"
+    },
+    "status": {
+      "queued": "等待中",
+      "processing": "處理中",
+      "completed": "已完成",
+      "failed": "失敗",
+      "expired": "已過期"
     }
   },
   "labels_count": "{count, plural, one {# 個標籤} other {# 個標籤}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "移除篩選條件",
       "invalid": "無效的篩選條件",
-      "invalid_tooltip": "此篩選條件已失效。該屬性可能已被刪除，或您對它的存取權限可能已變更。"
+      "invalid_tooltip": "此篩選條件已失效。該屬性可能已被刪除，或您對它的存取權限可能已變更。",
+      "all_applied": "所有篩選條件都已使用",
+      "not_supported": "這裡無法使用此篩選條件"
     },
     "operators": {
       "is": "是",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "訂閱者"
+    },
+    "values": {
+      "yes": "是",
+      "no": "否",
+      "selected": "已選 {count} 個"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "系統工程師",
       "description": "可以設定此專案的 GitLab"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "自訂",
+    "after": "{date} 之後",
+    "before": "{date} 之前",
+    "yesterday": "昨天",
+    "last_7_days": "過去 7 天",
+    "last_30_days": "過去 30 天",
+    "1_week_from_now": "1 週後",
+    "2_weeks_from_now": "2 週後",
+    "1_month_from_now": "1 個月後",
+    "2_months_from_now": "2 個月後",
+    "1_week_ago": "1 週前",
+    "2_weeks_ago": "2 週前",
+    "1_month_ago": "1 個月前"
+  },
+  "project_cover_not_saved": "無法上傳封面圖片，請換一張或再試一次。"
 }

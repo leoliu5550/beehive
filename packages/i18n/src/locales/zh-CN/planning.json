@@ -53,7 +53,17 @@
       "filter": "按项目名称筛选",
       "empty_title": "没有可显示的项目",
       "empty_description": "您参与的项目会显示在这里。",
-      "join": "加入 {name}"
+      "join": "加入 {name}",
+      "unassigned": "未分配",
+      "show_items": "{project}：{kind} {count} 项，显示工作项",
+      "items_total": "共 {count} 项",
+      "items_first": "仅列出前 {shown} 项，共 {total} 项",
+      "not_in_project": "您不在此项目中，只能看到标题、负责人和截止日期。",
+      "open_in_project": "在项目中打开",
+      "open_error": "无法打开工作项",
+      "items_load_error": "无法加载工作项。",
+      "no_items": "目前没有此类工作项。",
+      "no_due_date": "没有截止日期"
     },
     "form": {
       "edit_title": "编辑预排工时",

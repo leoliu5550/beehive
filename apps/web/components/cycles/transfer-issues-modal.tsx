@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
 import { IconButton } from "@makeplane/propel/components/icon-button";
+import { CYCLE_STATUS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import { EIssuesStoreType } from "@plane/types";
@@ -51,19 +52,19 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
     if (!workspaceSlug || !projectId || !cycleId) return;
 
     await transferIssuesFromCycle(workspaceSlug.toString(), projectId.toString(), cycleId.toString(), payload)
-      .then(async () => {
+      .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Work items have been transferred successfully",
+          title: t("toast.success"),
+          message: t("project_cycles.transfer.success"),
         });
-        await getCycleDetails(payload.new_cycle_id);
+        return getCycleDetails(payload.new_cycle_id);
       })
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Unable to transfer work items. Please try again.",
+          title: t("toast.error"),
+          message: t("project_cycles.transfer.failed"),
         });
       });
   };
@@ -77,8 +78,8 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
     await Promise.all(cyclesFetch).catch((error) => {
       setToast({
         type: "error",
-        title: "Error",
-        message: error.error || "Unable to fetch cycle details",
+        title: t("toast.error"),
+        message: error.error || t("project_cycles.transfer.fetch_failed"),
       });
     });
   };
@@ -109,14 +110,15 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Transfer work items</DialogTitle>
+              <DialogTitle>{t("project_cycles.transfer.title")}</DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <div className="flex items-center gap-2 border-b border-subtle pb-3">
             <SearchOutline className="size-4 shrink-0 text-placeholder" />
             <input
               className="w-full bg-transparent text-body-xs-regular outline-none placeholder:text-placeholder"
-              placeholder="Search for a cycle..."
+              placeholder={t("project_cycles.transfer.search")}
+              aria-label={t("project_cycles.transfer.search")}
               onChange={(e) => setQuery(e.target.value)}
               value={query}
             />
@@ -129,6 +131,9 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
                     const cycleDetails = getCycleById(optionId);
 
                     if (!cycleDetails) return;
+
+                    const cycleStatus = cycleDetails.status?.toLowerCase();
+                    const statusDetails = CYCLE_STATUS.find((status) => status.value === cycleStatus);
 
                     return (
                       <button
@@ -145,9 +150,9 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
                         <CyclesOutline className="size-4 shrink-0 text-tertiary" />
                         <div className="flex w-full items-center justify-between gap-2 truncate">
                           <span className="truncate">{cycleDetails?.name}</span>
-                          {cycleDetails.status && (
-                            <span className="flex shrink-0 items-center rounded-sm bg-layer-1 px-1.5 text-caption-sm-regular text-tertiary capitalize">
-                              {cycleDetails.status.toLocaleLowerCase()}
+                          {statusDetails && (
+                            <span className="flex shrink-0 items-center rounded-sm bg-layer-1 px-1.5 text-caption-sm-regular text-tertiary">
+                              {t(statusDetails.i18n_title)}
                             </span>
                           )}
                         </div>
@@ -157,13 +162,11 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
                 ) : (
                   <div className="flex w-full items-center justify-center gap-2 p-5 text-body-xs-regular">
                     <WarningCircleOutline className="size-4 shrink-0 text-secondary" />
-                    <span className="text-center text-secondary">
-                      You don’t have any current cycle. Please create one to transfer the work items.
-                    </span>
+                    <span className="text-center text-secondary">{t("project_cycles.transfer.no_target")}</span>
                   </div>
                 )
               ) : (
-                <p className="text-center text-secondary">Loading...</p>
+                <p className="text-center text-secondary">{t("common.loading")}</p>
               )}
             </div>
           </DialogBody>

@@ -192,7 +192,6 @@
   "start_date": "开始日期",
   "end_date": "结束日期",
   "due_date": "截止日期",
-  "target_date": "目标日期",
   "estimate": "估算",
   "change_parent_issue": "更改父工作项",
   "remove_parent_issue": "移除父工作项",
@@ -496,7 +495,40 @@
       "created_on_date": "创建于 {date}",
       "priority": "优先级：{value}"
     },
-    "locked": "已锁定"
+    "locked": "已锁定",
+    "date_picker": {
+      "previous_month": "上个月",
+      "next_month": "下个月",
+      "previous_year": "上一年",
+      "next_year": "下一年",
+      "previous_years": "前 12 年",
+      "next_years": "后 12 年",
+      "choose_month": "选择月份",
+      "choose_year": "选择年份",
+      "today": "今天，{date}",
+      "selected": "{date}，已选中"
+    },
+    "calendar": {
+      "month_layout": "按月显示",
+      "week_layout": "按周显示",
+      "week_number": "第 {number} 周",
+      "week_number_short": "第 {number} 周",
+      "current": "当前"
+    },
+    "apply": "应用",
+    "bot_name": "{name}（机器人）",
+    "reaction_added": "已添加回应",
+    "reaction_removed": "已移除回应",
+    "count": "数量",
+    "updated_date": "更新日期",
+    "permission_denied": "没有权限",
+    "exported_by": "由 {name} 导出",
+    "progress_chart": {
+      "remaining": "剩余",
+      "ideal": "理想进度"
+    },
+    "suspended": "已停用",
+    "days": "{count, plural, one {# 天} other {# 天}}"
   },
   "form": {
     "title": {
@@ -533,7 +565,18 @@
     "only_one_file_allowed": "一次只能上传一个文件。",
     "file_size_limit": "文件大小必须小于或等于 {size}MB。",
     "drag_and_drop": "拖放到任意位置以上传",
-    "delete": "删除附件"
+    "delete": "删除附件",
+    "uploaded_by_on": "{name} 于 {date} 上传",
+    "upload_progress": "上传进度",
+    "percent_done": "已完成 {percent}%",
+    "invalid_file": "文件类型不符，或大小超过 {size} MB。",
+    "drop_here": "拖到此处…",
+    "uploading": "上传中…",
+    "click_or_drag": "点击或将文件拖到此处",
+    "delete_question": "要删除附件 {name} 吗？此操作无法恢复。",
+    "uploaded": "附件已上传",
+    "removed": "附件已移除",
+    "not_removed": "无法移除附件"
   },
   "label": {
     "select": "选择标签",
@@ -585,9 +628,10 @@
     "subscribed": "已订阅"
   },
   "description_versions": {
-    "last_edited_by": "最后编辑者",
     "previously_edited_by": "之前编辑者",
-    "edited_by": "编辑者"
+    "edited_by": "编辑者",
+    "edited_at": "最后编辑于{time}",
+    "edited_by_at": "{name} 最后编辑于{time}"
   },
   "customize_navigation": "自定义导航",
   "personal": "个人",
@@ -610,6 +654,18 @@
     },
     "json": {
       "title": "JSON"
+    },
+    "columns": {
+      "by": "导出者",
+      "on": "导出日期",
+      "format": "格式"
+    },
+    "status": {
+      "queued": "等待中",
+      "processing": "处理中",
+      "completed": "已完成",
+      "failed": "失败",
+      "expired": "已过期"
     }
   },
   "labels_count": "{count, plural, one {# 个标签} other {# 个标签}}",
@@ -623,7 +679,9 @@
     "filter_item": {
       "remove": "移除筛选条件",
       "invalid": "无效的筛选条件",
-      "invalid_tooltip": "此筛选条件已失效。该属性可能已被删除，或您对它的访问权限可能已更改。"
+      "invalid_tooltip": "此筛选条件已失效。该属性可能已被删除，或您对它的访问权限可能已更改。",
+      "all_applied": "所有筛选条件均已使用",
+      "not_supported": "此处无法使用该筛选条件"
     },
     "operators": {
       "is": "是",
@@ -632,6 +690,11 @@
     },
     "properties": {
       "subscriber": "订阅者"
+    },
+    "values": {
+      "yes": "是",
+      "no": "否",
+      "selected": "已选 {count} 个"
     }
   },
   "project_role_details": {
@@ -648,5 +711,21 @@
       "title": "系统工程师",
       "description": "可以设置此项目的 GitLab"
     }
-  }
+  },
+  "date_filters": {
+    "custom": "自定义",
+    "after": "{date} 之后",
+    "before": "{date} 之前",
+    "yesterday": "昨天",
+    "last_7_days": "过去 7 天",
+    "last_30_days": "过去 30 天",
+    "1_week_from_now": "1 周后",
+    "2_weeks_from_now": "2 周后",
+    "1_month_from_now": "1 个月后",
+    "2_months_from_now": "2 个月后",
+    "1_week_ago": "1 周前",
+    "2_weeks_ago": "2 周前",
+    "1_month_ago": "1 个月前"
+  },
+  "project_cover_not_saved": "无法上传封面图片，请换一张或重试。"
 }

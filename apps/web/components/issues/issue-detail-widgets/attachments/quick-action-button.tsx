@@ -11,6 +11,7 @@ import { useDropzone } from "react-dropzone";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { AddOutline } from "@makeplane/propel/icons";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { TIssueServiceType } from "@plane/types";
 // hooks
@@ -34,6 +35,8 @@ type Props = {
 
 export const IssueAttachmentActionButton = observer(function IssueAttachmentActionButton(props: Props) {
   const { workspaceSlug, projectId, issueId, customButton, tooltip, disabled = false, issueServiceType } = props;
+  // translation
+  const { t } = useTranslation();
   // state
   const [isLoading, setIsLoading] = useState(false);
   // store hooks
@@ -66,8 +69,8 @@ export const IssueAttachmentActionButton = observer(function IssueAttachmentActi
           .catch(() => {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "File could not be attached. Try uploading again.",
+              title: t("common.error.label"),
+              message: t("attachment.error"),
             });
           })
           .finally(() => {
@@ -80,15 +83,15 @@ export const IssueAttachmentActionButton = observer(function IssueAttachmentActi
 
       setToast({
         type: "error",
-        title: "Error!",
+        title: t("common.error.label"),
         message:
           totalAttachedFiles > 1
-            ? "Only one file can be uploaded at a time."
-            : `File must be of ${maxFileSize / 1024 / 1024}MB or less in size.`,
+            ? t("attachment.only_one_file_allowed")
+            : t("attachment.file_size_limit", { size: maxFileSize / 1024 / 1024 }),
       });
       return;
     },
-    [attachmentOperations, maxFileSize, workspaceSlug, handleFetchPropertyActivities, setLastWidgetAction]
+    [attachmentOperations, maxFileSize, workspaceSlug, handleFetchPropertyActivities, setLastWidgetAction, t]
   );
 
   const { getRootProps, getInputProps, open } = useDropzone({
@@ -113,16 +116,9 @@ export const IssueAttachmentActionButton = observer(function IssueAttachmentActi
   }
 
   return (
-    <div
-      onClick={(e) => {
-        // TODO: Remove extra div and move event propagation to button
-        e.stopPropagation();
-      }}
-    >
-      <button {...getRootProps()} type="button" disabled={disabled}>
-        <input {...getInputProps()} />
-        <AddOutline className="size-3.5" />
-      </button>
-    </div>
+    <button {...getRootProps({ onClick: (e) => e.stopPropagation() })} type="button" disabled={disabled}>
+      <input {...getInputProps()} />
+      <AddOutline className="size-3.5" />
+    </button>
   );
 });

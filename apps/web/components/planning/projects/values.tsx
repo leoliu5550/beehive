@@ -8,9 +8,13 @@
 import { Icon } from "@makeplane/propel/components/icon";
 import { WarningTriangleOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
+import type { TProjectItemsKind, TProjectOverview } from "@plane/types";
 import { cn } from "@plane/utils";
 // local imports
 import { usePlanningFormat } from "../use-planning-format";
+
+/** The number whose work items are shown. */
+export type TOpenedProjectItems = { project: TProjectOverview; kind: TProjectItemsKind };
 
 /** A number that steps back when there is nothing to count. */
 export function Count(props: { count: number }) {
@@ -33,6 +37,40 @@ export function OverdueCount(props: { count: number }) {
       <Icon icon={WarningTriangleOutline} tint="danger" />
       {format.number(count)}
     </span>
+  );
+}
+
+type ItemsCountProps = {
+  project: TProjectOverview;
+  kind: TProjectItemsKind;
+  onOpen: (opened: TOpenedProjectItems) => void;
+};
+
+/** A number that opens the list of the work items it counts. */
+export function ItemsCount(props: ItemsCountProps) {
+  const { project, kind, onOpen } = props;
+  // plane hooks
+  const { t } = useTranslation();
+  // hooks
+  const format = usePlanningFormat();
+  // derived values
+  const count = project[kind];
+
+  if (!count) return <Count count={0} />;
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-label={t("planning.projects.show_items", {
+        project: project.name,
+        kind: t(`planning.projects.${kind}`),
+        count: format.number(count),
+      })}
+      className="-mx-2 cursor-pointer rounded-md px-2 py-1 underline decoration-dotted underline-offset-4 outline-none hover:bg-layer-transparent-hover hover:decoration-solid focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-inset"
+      onClick={() => onOpen({ project, kind })}
+    >
+      {kind === "overdue" ? <OverdueCount count={count} /> : <Count count={count} />}
+    </button>
   );
 }
 

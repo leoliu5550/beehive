@@ -13,8 +13,7 @@ import { ChevronLeftOutline, ChevronRightOutline } from "@makeplane/propel/icons
 //hooks
 // icons
 // constants
-import { getDate } from "@plane/utils";
-import { MONTHS_LIST } from "@plane/constants";
+import { formatDateToken, formatMonthSpan, getDate } from "@plane/utils";
 import { useCalendarView } from "@/hooks/store/use-calendar-view";
 import type { ICycleIssuesFilter } from "@/store/issue/cycle";
 import type { IModuleIssuesFilter } from "@/store/issue/module";
@@ -34,30 +33,22 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
   const calendarLayout = issuesFilterStore.issueFilters?.displayFilters?.calendar?.layout ?? "month";
 
   const { activeMonthDate } = issueCalendarView.calendarFilters;
+  const monthsOfYear = Array.from({ length: 12 }, (_, month) => new Date(activeMonthDate.getFullYear(), month, 1));
 
   const getWeekLayoutHeader = (): string => {
     const allDaysOfActiveWeek = issueCalendarView.allDaysOfActiveWeek;
 
-    if (!allDaysOfActiveWeek) return "Week view";
-
-    const daysList = Object.keys(allDaysOfActiveWeek);
+    const daysList = Object.keys(allDaysOfActiveWeek ?? {});
 
     const firstDay = getDate(daysList[0]);
     const lastDay = getDate(daysList[daysList.length - 1]);
 
-    if (!firstDay || !lastDay) return "Week view";
+    if (!firstDay || !lastDay) return "";
 
     if (firstDay.getMonth() === lastDay.getMonth() && firstDay.getFullYear() === lastDay.getFullYear())
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].title} ${firstDay.getFullYear()}`;
+      return formatDateToken(firstDay, "MMMM yyyy");
 
-    if (firstDay.getFullYear() !== lastDay.getFullYear()) {
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].shortTitle} ${firstDay.getFullYear()} - ${
-        MONTHS_LIST[lastDay.getMonth() + 1].shortTitle
-      } ${lastDay.getFullYear()}`;
-    } else
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].shortTitle} - ${
-        MONTHS_LIST[lastDay.getMonth() + 1].shortTitle
-      } ${lastDay.getFullYear()}`;
+    return formatMonthSpan(firstDay, lastDay);
   };
 
   const handleDateChange = (date: Date) => {
@@ -75,9 +66,7 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
             type="button"
             className="rounded-xs text-h5-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           >
-            {calendarLayout === "month"
-              ? `${MONTHS_LIST[activeMonthDate.getMonth() + 1].title} ${activeMonthDate.getFullYear()}`
-              : getWeekLayoutHeader()}
+            {calendarLayout === "month" ? formatDateToken(activeMonthDate, "MMMM yyyy") : getWeekLayoutHeader()}
           </button>
         }
       />
@@ -107,17 +96,14 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
             />
           </div>
           <div className="grid grid-cols-4 items-stretch justify-items-stretch gap-4 pt-3">
-            {Object.values(MONTHS_LIST).map((month, index) => (
+            {monthsOfYear.map((month) => (
               <Toggle
-                key={month.shortTitle}
+                key={month.getMonth()}
                 size="xs"
-                label={month.shortTitle}
-                aria-label={`${month.title} ${activeMonthDate.getFullYear()}`}
-                pressed={activeMonthDate.getMonth() === index}
-                onClick={() => {
-                  const newDate = new Date(activeMonthDate.getFullYear(), index, 1);
-                  handleDateChange(newDate);
-                }}
+                label={formatDateToken(month, "MMM")}
+                aria-label={formatDateToken(month, "MMMM yyyy")}
+                pressed={activeMonthDate.getMonth() === month.getMonth()}
+                onClick={() => handleDateChange(month)}
               />
             ))}
           </div>

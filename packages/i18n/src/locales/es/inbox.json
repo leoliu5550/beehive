@@ -24,7 +24,8 @@
     },
     "modals": {
       "decline": {
-        "title": "Rechazar elemento de trabajo"
+        "title": "Rechazar elemento de trabajo",
+        "question": "¿Rechazar el elemento de trabajo {name}? Esta acción no se puede deshacer."
       },
       "delete": {
         "title": "Eliminar elemento de trabajo",
@@ -66,6 +67,13 @@
     "tabs": {
       "open": "Abiertos",
       "closed": "Cerrados"
+    },
+    "previous_item": "Elemento de trabajo anterior",
+    "next_item": "Elemento de trabajo siguiente",
+    "duplicate_of": "Duplicado de",
+    "closed_empty": {
+      "title": "Aún no hay solicitudes cerradas",
+      "description": "Aquí aparecerán los elementos de trabajo aceptados y rechazados."
     }
   }
 }

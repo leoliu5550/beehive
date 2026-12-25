@@ -8,6 +8,7 @@ import React from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { CyclesOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
 import type { ICycle } from "@plane/types";
 // local imports
 import { PowerKMenuBuilder } from "./builder";
@@ -19,6 +20,8 @@ type Props = {
 };
 
 export const PowerKCyclesMenu = observer(function PowerKCyclesMenu({ cycles, onSelect, value }: Props) {
+  // translation
+  const { t } = useTranslation();
   return (
     <PowerKMenuBuilder
       items={cycles}
@@ -28,7 +31,7 @@ export const PowerKCyclesMenu = observer(function PowerKCyclesMenu({ cycles, onS
       getLabel={(cycle) => cycle.name}
       isSelected={(cycle) => value === cycle.id}
       onSelect={onSelect}
-      emptyText="No cycles found"
+      emptyText={t("power_k.search_menu.no_results")}
     />
   );
 });

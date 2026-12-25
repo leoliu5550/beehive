@@ -8,6 +8,7 @@ import React from "react";
 import { observer } from "mobx-react";
 import { RefreshOutline } from "@makeplane/propel/icons";
 // types
+import { useTranslation } from "@plane/i18n";
 import type { TNameDescriptionLoader } from "@plane/types";
 
 type Props = {
@@ -16,6 +17,8 @@ type Props = {
 
 export const NameDescriptionUpdateStatus = observer(function NameDescriptionUpdateStatus(props: Props) {
   const { isSubmitting } = props;
+  // translation
+  const { t } = useTranslation();
 
   return (
     <>
@@ -28,7 +31,7 @@ export const NameDescriptionUpdateStatus = observer(function NameDescriptionUpda
           <RefreshOutline className="size-3.5 animate-spin text-tertiary" />
         )}
         <span className="text-body-xs-regular text-tertiary">
-          {isSubmitting === "submitting" ? "Saving..." : "Saved"}
+          {isSubmitting === "submitting" ? t("saving") : t("issue.saved")}
         </span>
       </div>
     </>

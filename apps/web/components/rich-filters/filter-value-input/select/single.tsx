@@ -75,7 +75,7 @@ export const SingleSelectFilterValueInput = observer(function SingleSelectFilter
       getOptionDescription={(option) => option.description}
       getOptionDisabled={(option) => !!option.disabled}
       disabled={isDisabled}
-      emptyMessage={loading ? t("common.loading") : undefined}
+      emptyMessage={t(loading ? "common.loading" : "common.search.no_matching_results")}
       defaultOpen={!condition.value}
     >
       {/* A pill segment of the condition, like the operator segment beside it. */}

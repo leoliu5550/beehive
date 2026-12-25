@@ -13,7 +13,7 @@ import { DueDateOutline, StartDateOutline } from "@makeplane/propel/icons";
 import type { DateRangeValue } from "@plane/blocks/property-select";
 import { DateRangeSelect, DateSelect } from "@plane/blocks/property-select";
 import type { IIssueDisplayProperties, TIssue } from "@plane/types";
-import { getDate, getIssueDueDateClassName, renderFormattedPayloadDate } from "@plane/utils";
+import { getDate, renderFormattedPayloadDate } from "@plane/utils";
 // components
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
@@ -24,6 +24,7 @@ import { WithDisplayPropertiesHOC } from "@/components/issues/issue-layouts/prop
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
+import { useDueDateStatus } from "@/hooks/use-due-date-status";
 
 type Props = {
   workspaceSlug: string;
@@ -42,17 +43,17 @@ type Props = {
   issue: TIssue;
 };
 
+const handleEventPropagation = (e: SyntheticEvent<HTMLDivElement>) => {
+  e.stopPropagation();
+  e.preventDefault();
+};
+
 export const SubIssuesListItemProperties = observer(function SubIssuesListItemProperties(props: Props) {
   const { workspaceSlug, parentIssueId, issueId, canEdit, updateSubIssue, displayProperties, issue } = props;
   const { t } = useTranslation();
   const { getStateById } = useProjectState();
   const { areEstimateEnabledByProjectId } = useProjectEstimates();
   const { data: userProfile } = useUserProfile();
-
-  const handleEventPropagation = (e: SyntheticEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    e.preventDefault();
-  };
 
   const handleStartDate = (date: Date | null) => {
     if (issue.project_id) {
@@ -81,10 +82,7 @@ export const SubIssuesListItemProperties = observer(function SubIssuesListItemPr
 
   //derived values
   const stateDetails = useMemo(() => getStateById(issue.state_id), [getStateById, issue.state_id]);
-  const dueDateClassName = useMemo(
-    () => getIssueDueDateClassName(issue.target_date, stateDetails?.group),
-    [issue.target_date, stateDetails?.group]
-  );
+  const { className: dueDateClassName, text: dueDateStatus } = useDueDateStatus(issue.target_date, stateDetails?.group);
   // date range is enabled only when both dates are available and both dates are enabled
   const isDateRangeEnabled: boolean = Boolean(
     issue.start_date && issue.target_date && displayProperties?.start_date && displayProperties?.due_date
@@ -151,6 +149,7 @@ export const SubIssuesListItemProperties = observer(function SubIssuesListItemPr
             icon={<StartDateOutline />}
             clearable
             className={dueDateClassName}
+            statusText={dueDateStatus}
             disabled={!canEdit}
             showTooltip
             tooltipHeading={t("project_cycles.date_range")}
@@ -199,6 +198,7 @@ export const SubIssuesListItemProperties = observer(function SubIssuesListItemPr
           placeholder={t("common.order_by.due_date")}
           icon={<DueDateOutline />}
           className={dueDateClassName}
+          statusText={dueDateStatus}
           clearable
           disabled={!canEdit}
           showTooltip

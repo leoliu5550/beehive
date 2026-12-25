@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+export * from "./activity";
 export * from "./base";
+export * from "./bulk";
 export * from "./modal";
 export * from "./state";

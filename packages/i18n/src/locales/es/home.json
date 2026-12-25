@@ -22,10 +22,6 @@
         "title": "Haz Beehive tuyo.",
         "description": "Elige tu foto, colores y más.",
         "cta": "Personalizar ahora"
-      },
-      "widgets": {
-        "title": "Está Silencioso Sin Widgets, Actívalos",
-        "description": "Parece que todos tus widgets están desactivados. ¡Actívalos\nahora para mejorar tu experiencia!"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "Ocurrió un error al reordenar el widget."
     },
     "manage_widgets": "Gestionar widgets",
-    "title": "Inicio"
+    "title": "Inicio",
+    "my_work": {
+      "title": "Mi trabajo",
+      "this_week": "Más adelante esta semana",
+      "empty": "No hay nada vencido ni nada que venza esta semana.",
+      "show_all": "Todos los elementos de trabajo asignados a mí",
+      "show_more": "Mostrar {count} más",
+      "load_error": "No se pudieron cargar sus elementos de trabajo."
+    },
+    "my_projects": {
+      "title": "Proyectos que dirijo"
+    },
+    "company": {
+      "title": "La empresa de un vistazo",
+      "most_overdue": "Proyectos con más elementos de trabajo vencidos",
+      "none_overdue": "Ningún proyecto tiene elementos de trabajo vencidos."
+    }
   }
 }

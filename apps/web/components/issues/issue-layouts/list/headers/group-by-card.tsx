@@ -17,7 +17,6 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 // components
-import { cn } from "@plane/utils";
 import { ExistingIssuesListModal } from "@/components/core/modals/existing-issues-list-modal";
 import { MultipleSelectGroupAction } from "@/components/core/multiple-select";
 import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
@@ -68,7 +67,6 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
   // derived values
   const renderExistingIssueModal = moduleId || cycleId;
   const existingIssuesListModalPayload = moduleId ? { module: moduleId.toString() } : { cycle: true };
-  const isGroupSelectionEmpty = selectionHelpers.isGroupSelected(groupID) === "empty";
   // auth
   const canSelectIssues = canEditProperties(projectId?.toString()) && !selectionHelpers.isSelectionDisabled;
 
@@ -82,14 +80,14 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
 
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Work items added to the cycle successfully.",
+        title: t("common.success"),
+        message: t("issue.add.cycle.success"),
       });
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Selected work items could not be added to the cycle. Please try again.",
+        title: t("common.error.label"),
+        message: t("issue.add.cycle.failed"),
       });
     }
   };
@@ -100,12 +98,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
         {canSelectIssues && (
           <div className="absolute left-0.5 flex w-4 flex-shrink-0 items-center">
             <MultipleSelectGroupAction
-              className={cn(
-                "pointer-events-none size-3.5 opacity-0 !outline-none group-focus-within/list-header:pointer-events-auto group-focus-within/list-header:opacity-100 group-hover/list-header:pointer-events-auto group-hover/list-header:opacity-100",
-                {
-                  "pointer-events-auto opacity-100": !isGroupSelectionEmpty,
-                }
-              )}
+              label={t("issue.select.group", { name: title })}
               groupID={groupID}
               selectionHelpers={selectionHelpers}
               disabled={count === 0}
@@ -143,13 +136,13 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
               />
               <MenuContent side="bottom" align="start">
                 <MenuItem
-                  label="Create work item"
+                  label={t("create_work_item")}
                   onClick={() => {
                     setIsOpen(true);
                   }}
                 />
                 <MenuItem
-                  label="Add an existing work item"
+                  label={t("issue.add.existing")}
                   onClick={() => {
                     setOpenExistingIssueListModal(true);
                   }}

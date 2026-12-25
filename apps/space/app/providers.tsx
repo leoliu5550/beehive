@@ -6,11 +6,15 @@
 
 import { ThemeProvider } from "next-themes";
 // components
-import { TranslationProvider } from "@plane/i18n";
+import { onLanguageChange, TranslationProvider } from "@plane/i18n";
+import { setDateLanguage } from "@plane/utils";
 import { AppProgressBar } from "@/lib/b-progress";
 import { InstanceProvider } from "@/lib/instance-provider";
 import { StoreProvider } from "@/lib/store-provider";
 import { ToastProvider } from "@/lib/toast-provider";
+
+// Dates are written in the language of the texts around them
+onLanguageChange(setDateLanguage);
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (

@@ -12,6 +12,7 @@ export * from "./color";
 export * from "./comment";
 export * from "./common";
 export * from "./cycle";
+export * from "./date-language";
 export * from "./datetime";
 export * from "./distribution-update";
 export * from "./editor";

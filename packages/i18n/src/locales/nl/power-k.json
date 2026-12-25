@@ -184,6 +184,7 @@
       "miscellaneous": "Diversen",
       "preferences": "Voorkeuren",
       "help": "Help"
-    }
+    },
+    "clear_context": "Context wissen (Backspace)"
   }
 }

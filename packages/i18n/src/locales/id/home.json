@@ -22,10 +22,6 @@
         "title": "Jadikan Beehive milik Anda.",
         "description": "Pilih gambar Anda, warna, dan lainnya.",
         "cta": "Personalisasi sekarang"
-      },
-      "widgets": {
-        "title": "Sepi Tanpa Widget, Nyalakan Mereka",
-        "description": "Sepertinya semua widget Anda dimatikan. Aktifkan sekarang untuk meningkatkan pengalaman Anda!"
       }
     },
     "quick_links": {
@@ -59,6 +55,22 @@
       "reordering_failed": "Kesalahan terjadi saat mengurutkan ulang widget."
     },
     "manage_widgets": "Kelola widget",
-    "title": "Beranda"
+    "title": "Beranda",
+    "my_work": {
+      "title": "Pekerjaan saya",
+      "this_week": "Nanti minggu ini",
+      "empty": "Tidak ada yang terlambat dan tidak ada yang jatuh tempo minggu ini.",
+      "show_all": "Semua item kerja yang ditugaskan kepada saya",
+      "show_more": "Tampilkan {count} lagi",
+      "load_error": "Item kerja Anda tidak dapat dimuat."
+    },
+    "my_projects": {
+      "title": "Proyek yang saya pimpin"
+    },
+    "company": {
+      "title": "Sekilas perusahaan",
+      "most_overdue": "Proyek dengan item kerja terlambat terbanyak",
+      "none_overdue": "Tidak ada proyek dengan item kerja yang terlambat."
+    }
   }
 }
