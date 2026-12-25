@@ -31,21 +31,6 @@ body {
   @apply font-body bg-canvas text-primary;
 }
 
-/* The bee of the loading screens hovers */
-@theme {
-  --animate-beehive-hover: beehive-hover 1.8s ease-in-out infinite;
-
-  @keyframes beehive-hover {
-    0%,
-    100% {
-      transform: translateY(6%) rotate(-2deg);
-    }
-    50% {
-      transform: translateY(-6%) rotate(2deg);
-    }
-  }
-}
-
 /* emoji icon picker */
 @utility conical-gradient {
   background: conic-gradient(

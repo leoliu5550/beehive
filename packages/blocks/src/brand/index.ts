@@ -6,5 +6,7 @@
 
 // Kept apart from `icons`: the logo imports pictures, which only a bundler can load, and the live server
 // loads `icons` in plain Node.
+export { BeehiveLoader } from "./beehive-loader";
+export type { BeehiveLoaderProps } from "./beehive-loader";
 export { BeehiveLogo } from "./beehive-logo";
 export type { BeehiveLogoProps } from "./beehive-logo";
