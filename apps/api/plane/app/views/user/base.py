@@ -53,6 +53,7 @@ from plane.utils.workspace_roles import lock_memberships, remove_from_workspace
 from plane.bgtasks.user_email_update_task import send_email_update_magic_code, send_email_update_confirmation
 from plane.authentication.rate_limit import AuthenticationThrottle, EmailVerificationThrottle
 from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
+from plane.authentication.utils.local_sign_in_guard import closed_by_directory
 
 
 logger = logging.getLogger("plane")
@@ -145,6 +146,7 @@ class UserEndpoint(BaseViewSet):
 
         return None
 
+    @closed_by_directory()
     def generate_email_verification_code(self, request):
         """
         Generate and send a magic code to the new email address for verification.
@@ -192,6 +194,7 @@ class UserEndpoint(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+    @closed_by_directory()
     def update_email(self, request):
         """
         Verify the magic code and update the user's email address.

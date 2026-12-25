@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 ## Module imports
 from plane.app.serializers import UserSerializer
+from plane.authentication.utils.local_sign_in_guard import closed_by_directory
 from plane.authentication.utils.login import user_login
 from plane.authentication.utils.password import is_password_strong
 from plane.db.models import User
@@ -48,6 +49,7 @@ def csrf_failure(request, reason=""):
 class ChangePasswordEndpoint(APIView):
     throttle_classes = [AuthenticationThrottle]
 
+    @closed_by_directory()
     def post(self, request):
         user = User.objects.get(pk=request.user.id)
 
@@ -99,6 +101,7 @@ class ChangePasswordEndpoint(APIView):
 
 
 class SetUserPasswordEndpoint(APIView):
+    @closed_by_directory()
     @invalidate_cache("/api/users/me/")
     def post(self, request):
         user = User.objects.get(pk=request.user.id)

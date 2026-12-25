@@ -6,6 +6,13 @@ Both are off by default. Their settings are in `apps/api/.env`, which `./setup.s
 
 People sign in with their directory email or user principal name, and their directory password. Local passwords then only work for the instance admin at `/god-mode/`.
 
+The sign-in page then has one form for the company account. Signing up, codes by email, and resetting, setting or changing a password in Beehive are off, and the server refuses them too: whoever is disabled in the directory cannot sign in another way. People cannot change the email address of their account either, as it comes from the directory. Two things are not affected:
+
+- API tokens keep working.
+- Google, GitHub, GitLab and Gitea sign-in, if the instance admin turned them on, do not ask the directory. Turn them off at `/god-mode/` if only the directory should decide.
+
+Somebody who is already signed in stays signed in until their session ends, unless [roles from groups](#roles-from-active-directory-groups) are on. People who forget their password ask whoever runs the directory. The instance admin's own password is reset with `docker compose exec api python manage.py reset_password <email>`.
+
 ```bash
 IS_LDAP_ENABLED=1
 LDAP_SERVER_URL='ldaps://dc01.example.local:636'

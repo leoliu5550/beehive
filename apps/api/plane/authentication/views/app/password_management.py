@@ -28,6 +28,7 @@ from plane.db.models import User
 from plane.license.utils.instance_value import get_configuration_value
 from plane.authentication.utils.host import base_host
 from plane.authentication.utils.account_claim import end_unverified_access
+from plane.authentication.utils.local_sign_in_guard import closed_by_directory
 from plane.authentication.utils.password import forgot_password_email_allowed, is_password_strong
 from plane.authentication.adapter.error import (
     AuthenticationException,
@@ -48,6 +49,7 @@ class ForgotPasswordEndpoint(APIView):
 
     throttle_classes = [AuthenticationThrottle]
 
+    @closed_by_directory()
     def post(self, request):
         email = request.data.get("email")
 
@@ -105,6 +107,7 @@ class ForgotPasswordEndpoint(APIView):
 
 class ResetPasswordEndpoint(View):
     @throttle_auth_redirect(is_app=True)
+    @closed_by_directory(is_app=True)
     def post(self, request, uidb64, token):
         try:
             # Decode the id from the uidb64

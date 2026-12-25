@@ -78,9 +78,12 @@ def throttle_auth_redirect(*, is_app=False, is_space=False, is_admin=False):
         @wraps(post_method)
         def wrapper(self, request, *args, **kwargs):
             if not authentication_throttle_allows(request):
+                email = request.POST.get("email")
                 exc = AuthenticationException(
                     error_code=AUTHENTICATION_ERROR_CODES["RATE_LIMIT_EXCEEDED"],
                     error_message="RATE_LIMIT_EXCEEDED",
+                    # So that the form can keep it filled in, as with other errors
+                    payload={"email": email} if email else {},
                 )
                 url = get_safe_redirect_url(
                     base_url=base_host(request=request, is_app=is_app, is_space=is_space, is_admin=is_admin),

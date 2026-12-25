@@ -15,6 +15,7 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.views import BaseAPIView
+from plane.authentication.provider.credentials.ldap import is_ldap_enabled
 from plane.db.models import Workspace
 from plane.license.api.permissions import InstanceAdminPermission
 from plane.license.api.serializers import InstanceSerializer
@@ -125,6 +126,8 @@ class InstanceEndpoint(BaseAPIView):
         data["is_gitea_enabled"] = IS_GITEA_ENABLED == "1"
         data["is_magic_login_enabled"] = ENABLE_MAGIC_LINK_LOGIN == "1"
         data["is_email_password_enabled"] = ENABLE_EMAIL_PASSWORD == "1"
+        # Cached like the rest: it only changes with a restart of the API, which clears the cache
+        data["is_ldap_enabled"] = is_ldap_enabled()
 
         # Github app name
         data["github_app_name"] = str(GITHUB_APP_NAME)
