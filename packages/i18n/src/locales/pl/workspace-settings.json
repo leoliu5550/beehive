@@ -90,7 +90,9 @@
               "message": "Spróbuj ponownie."
             }
           }
-        }
+        },
+        "scope": "Eksportowane są tylko projekty, w których Pan/Pani uczestniczy. To nie jest kopia zapasowa Beehive.",
+        "no_projects": "Nie uczestniczy Pan/Pani w żadnym projekcie, więc nie ma czego eksportować."
       },
       "webhooks": {
         "description": "Automatyzuj powiadomienia do usług zewnętrznych, gdy wystąpią zdarzenia projektowe.",
@@ -247,7 +249,8 @@
           "NO_ADMIN": "W grupach administratorów platformy nie ma nikogo, więc nikt nie mógłby zarządzać platformą. Wybierz grupę, która ma członków.",
           "NO_LEAD_GROUP": "Wybierz co najmniej jedną grupę dla kierownika projektu.",
           "GROUP_NOT_FOUND": "Nie znaleziono w AD tych grup: {groups}",
-          "role_has_groups": "Grupa AD nadaje tę rolę. Najpierw usuń grupę z roli."
+          "role_has_groups": "Grupa AD nadaje tę rolę. Najpierw usuń grupę z roli.",
+          "NO_LEAD_PERSON": "W tych grupach nikogo nie ma, więc projekt nie miałby kierownika. Najpierw należy dodać osoby do grupy w AD."
         },
         "skipped": {
           "title": "Pominięte osoby",
@@ -267,7 +270,9 @@
           "added": "Uzyskają dostęp",
           "roles": "Osoby dla każdej roli",
           "confirm_change": "Zastosuj zmiany",
-          "confirm_enable": "Włącz"
+          "confirm_enable": "Włącz",
+          "staying": "W żadnej z tych grup, ale zostają",
+          "staying_projects": "Ze względu na projekty: {projects}"
         },
         "project": {
           "description": "Osoby z tych grup należą do projektu. Bez grup członkami zarządza się ręcznie.",
@@ -276,8 +281,10 @@
           "remove_description": "Projekt nie będzie już używać grup AD. Wszyscy członkowie zostaną i odtąd będą zarządzani ręcznie.",
           "step_description": "Opcjonalnie. Jeśli wybierzesz grupy, w projekcie pozostaną tylko osoby z nich. Dotyczy to także Ciebie.",
           "added_by_hand": "Tym projektem zarządzają grupy AD. Kto nie należy do żadnej z nich, opuści go przy następnej synchronizacji.",
-          "no_access": "O składzie tego projektu decydują grupy AD. Poproś dział IT o dodanie Cię do jednej z nich."
-        }
+          "no_access": "O składzie tego projektu decydują grupy AD. Poproś dział IT o dodanie Cię do jednej z nich.",
+          "created_without_groups": "Projekt został utworzony, ale grupy nie są jeszcze ustawione. Należy ponownie wybrać grupy."
+        },
+        "groups_decide_projects": "W projektach z grupami AD to grupy decydują, kto w nich uczestniczy."
       }
     },
     "changes": {

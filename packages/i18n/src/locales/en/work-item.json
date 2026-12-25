@@ -150,7 +150,7 @@
     "assignee_count": "{count, plural, one {# assignee} other {# assignees}}",
     "relation": {
       "relates_to": "Relates to",
-      "duplicate": "Duplicate of",
+      "duplicate": "Duplicates",
       "blocked_by": "Blocked by",
       "blocking": "Blocking"
     },
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "turned GitLab sync on.",
       "gitlab_sync_off": "turned GitLab sync off.",
       "gitlab_sync_on_for": "turned GitLab sync on for {item}.",
-      "gitlab_sync_off_for": "turned GitLab sync off for {item}."
+      "gitlab_sync_off_for": "turned GitLab sync off for {item}.",
+      "relation": {
+        "blocked_by": {
+          "added": "marked {issue} as blocked by {other}.",
+          "removed": "marked {issue} as no longer blocked by {other}."
+        },
+        "blocking": {
+          "added": "marked {issue} as blocking {other}.",
+          "removed": "marked {issue} as no longer blocking {other}."
+        },
+        "relates_to": {
+          "added": "marked {issue} as related to {other}.",
+          "removed": "marked {issue} as no longer related to {other}."
+        },
+        "duplicate": {
+          "added": "marked {issue} and {other} as duplicates.",
+          "removed": "marked {issue} and {other} as no longer duplicates."
+        },
+        "this_item": "this work item"
+      }
     }
   },
   "sub_work_item": {

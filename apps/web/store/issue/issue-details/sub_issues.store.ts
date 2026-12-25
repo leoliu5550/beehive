@@ -142,13 +142,11 @@ export class IssueSubIssuesStore implements IIssueSubIssuesStore {
       ) as string[];
       this.fetchOtherProjectProperties(workspaceSlug, otherProjectIds);
     }
-    if (issueList) {
-      this.rootIssueDetailStore.rootIssueStore.issues.updateIssue(parentIssueId, {
-        sub_issues_count: issueList.length,
-      });
-    }
 
     runInAction(() => {
+      // Not with `updateIssue`: that takes it for a change by this person, and sets the time of the last update to now.
+      const { issuesMap } = this.rootIssueDetailStore.rootIssueStore.issues;
+      if (issueList && issuesMap[parentIssueId]) set(issuesMap, [parentIssueId, "sub_issues_count"], issueList.length);
       set(this.subIssuesStateDistribution, parentIssueId, subIssuesStateDistribution);
       set(
         this.subIssues,
@@ -186,10 +184,10 @@ export class IssueSubIssuesStore implements IIssueSubIssuesStore {
         });
       });
 
-      const issueIds = subIssues.map((issue) => issue.id);
+      const addedIssueIds = subIssues.map((issue) => issue.id);
       update(this.subIssues, [parentIssueId], (issues) => {
-        if (!issues) return issueIds;
-        return concat(issues, issueIds);
+        if (!issues) return addedIssueIds;
+        return concat(issues, addedIssueIds);
       });
     });
 

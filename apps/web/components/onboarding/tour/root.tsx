@@ -11,6 +11,7 @@ import { useParams } from "next/navigation";
 import { Button } from "@makeplane/propel/components/button";
 import { BeehiveLogo } from "@plane/blocks/brand";
 import { useTranslation } from "@plane/i18n";
+import { getFullName } from "@plane/utils";
 import { CloseOutline } from "@makeplane/propel/icons";
 // assets
 import CyclesTour from "@/app/assets/onboarding/cycles.webp?url";
@@ -105,10 +106,14 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
             <div className="flex flex-col overflow-y-auto p-6">
               <h3 className="font-semibold sm:text-h5-regular">
                 {t("onboarding.tour.welcome", {
-                  name: `${currentUser?.first_name ?? ""} ${currentUser?.last_name ?? ""}`.trim(),
+                  name: getFullName(currentUser),
                 })}
               </h3>
-              <p className="mt-3 text-body-xs-regular text-secondary">{t("onboarding.tour.welcome_description")}</p>
+              <p className="mt-3 text-body-xs-regular text-secondary">
+                {canCreateProject
+                  ? t("onboarding.tour.welcome_description")
+                  : t("onboarding.tour.welcome_description_member")}
+              </p>
               <div className="flex h-full items-end">
                 <div className="mt-12 flex items-center gap-6">
                   <Button

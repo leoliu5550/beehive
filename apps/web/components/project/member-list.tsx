@@ -8,6 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
+import { getFullName } from "@plane/utils";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Button } from "@makeplane/propel/components/button";
 import { ExpandableSearch } from "@makeplane/propel/components/expandable-search";
@@ -43,7 +44,9 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
 
     if (!memberDetails?.member || !memberDetails.original_role) return false;
 
-    const fullName = `${memberDetails?.member.first_name} ${memberDetails?.member.last_name}`.toLowerCase();
+    // both ways to write a name, since the full name puts the family name first for some
+    const { first_name, last_name } = memberDetails.member;
+    const fullName = `${getFullName(memberDetails.member)} ${first_name} ${last_name}`.toLowerCase();
     const displayName = memberDetails?.member.display_name.toLowerCase();
 
     return displayName?.includes(searchQuery.toLowerCase()) || fullName.includes(searchQuery.toLowerCase());

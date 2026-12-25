@@ -62,7 +62,8 @@
       "pages": {
         "title": "以頁面記錄",
         "description": "在會議中或一天開始時，使用頁面快速記下筆記。"
-      }
+      },
+      "welcome_description_member": "您可以在這裡查看參加的專案，並更新自己的工作事項。"
     }
   }
 }

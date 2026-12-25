@@ -22,7 +22,7 @@ import { useTranslation } from "@plane/i18n";
 import { getAssignableProjectRoles } from "@plane/services";
 import type { IUser, IWorkspaceMember, TProjectMembership } from "@plane/types";
 import { EUserProjectRoles } from "@plane/types";
-import { getFileURL } from "@plane/utils";
+import { getFileURL, getFullName } from "@plane/utils";
 // components
 import { DirectoryManagedRole } from "@/components/directory/managed-role";
 // hooks
@@ -63,7 +63,8 @@ export function NameColumn(props: NameProps) {
   // plane hooks
   const { t } = useTranslation();
   // derived values
-  const { avatar_url, display_name, email, first_name, id, last_name } = rowData.member;
+  const { avatar_url, display_name, email, id } = rowData.member;
+  const fullName = getFullName(rowData.member);
   const canRemove = canManageMembers && (canManageLeads || rowData.original_role !== EUserProjectRoles.ADMIN);
 
   return (
@@ -73,8 +74,8 @@ export function NameColumn(props: NameProps) {
           <Link href={`/${workspaceSlug}/profile/${id}`} className="flex shrink-0">
             <Avatar size="sm" src={getFileURL(avatar_url ?? "")} alt={display_name || email} />
           </Link>
-          <span className="truncate" title={`${first_name} ${last_name}`}>
-            {first_name} {last_name}
+          <span className="truncate" title={fullName}>
+            {fullName}
           </span>
         </div>
         {!rowData.is_from_directory && (canRemove || id === currentUser?.id) && (

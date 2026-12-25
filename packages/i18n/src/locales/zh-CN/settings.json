@@ -38,7 +38,8 @@
         "states": {
           "sending": "发送中…"
         }
-      }
+      },
+      "name_from_company_account": "姓名由公司账号提供，无法在此处更改。"
     },
     "preferences": {
       "heading": "偏好设置",
@@ -114,6 +115,11 @@
         "title": "尚无工作项",
         "description": "订阅您感兴趣的工作项，在这里跟踪所有这些工作项。"
       }
+    },
+    "others": {
+      "scope": "只包含您也参加的项目。",
+      "no_projects": "您没有参加这位同事的项目，所以看不到工作项。",
+      "nothing": "在您参加的项目中，没有这位同事的工作项。"
     }
   }
 }

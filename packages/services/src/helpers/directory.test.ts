@@ -76,6 +76,7 @@ describe("getDirectoryErrorText", () => {
 
   it("leaves other errors to the caller", () => {
     expect(getDirectoryErrorText({ code: "NO_ADMIN" }, t)).toContain("NO_ADMIN");
+    expect(getDirectoryErrorText({ code: "NO_LEAD_PERSON" }, t)).toContain("NO_LEAD_PERSON");
     expect(getDirectoryErrorText({ code: "LAST_LEAD" }, t)).toBeUndefined();
     expect(getDirectoryErrorText(undefined, t)).toBeUndefined();
   });

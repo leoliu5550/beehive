@@ -126,6 +126,13 @@
       "filter": {
         "title": "Brak pasujących projektów",
         "description": "Nie znaleziono projektów spełniających kryteria.\nUtwórz nowy."
+      },
+      "not_joined": {
+        "title": "Nie uczestniczy Pan/Pani jeszcze w żadnym projekcie",
+        "directory": "O tym, w których projektach się uczestniczy, decydują grupy AD firmy. Prosimy o kontakt z działem IT.",
+        "ask": "O dodanie do projektu należy poprosić kierownika projektu.",
+        "create_or_ask": "Można utworzyć projekt lub poprosić kierownika projektu o dodanie.",
+        "open_overview": "Otwórz przegląd projektów"
       }
     },
     "card": {

@@ -73,6 +73,8 @@ export const useProjectDirectoryForm = (workspaceSlug: string, projectId: string
   // states
   const [draft, setDraft] = useState<TDirectoryMapping<TDirectoryProjectRole>[] | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  /** Why the groups could not be saved, until they are changed. */
+  const [saveError, setSaveError] = useState<string | null>(null);
   // plane hooks
   const { t } = useTranslation();
   // hooks
@@ -91,12 +93,15 @@ export const useProjectDirectoryForm = (workspaceSlug: string, projectId: string
   }));
   const hasGroups = mappings.some(({ groups }) => groups.length > 0);
 
-  const change = (key: string, groups: TDirectoryGroup[]) =>
+  const change = (key: string, groups: TDirectoryGroup[]) => {
+    setSaveError(null);
     setDraft(rows.map((row) => ({ role: row.key, groups: row.key === key ? groups : row.groups })));
+  };
 
   /** Whether it was saved. */
   const save = async (): Promise<boolean> => {
     setIsSaving(true);
+    setSaveError(null);
     try {
       const response = await directoryService.updateProject(workspaceSlug, projectId, getDirectoryPayload(mappings));
       await mutate({ ...data, ...response }, { revalidate: false });
@@ -105,11 +110,7 @@ export const useProjectDirectoryForm = (workspaceSlug: string, projectId: string
       setToast({ type: "success", title: t("workspace_settings.settings.directory.saved") });
       return true;
     } catch (err) {
-      setToast({
-        type: "error",
-        title: t("workspace_settings.settings.directory.save_error"),
-        message: getErrorMessage(err),
-      });
+      setSaveError(getErrorMessage(err));
       return false;
     } finally {
       setIsSaving(false);
@@ -125,8 +126,12 @@ export const useProjectDirectoryForm = (workspaceSlug: string, projectId: string
     isDirty: draft !== null && !areMappingsEqual(draft, saved, (role) => role),
     isLeadMissing: isLeadGroupMissing(mappings),
     isSaving,
+    saveError,
     change,
-    discard: () => setDraft(null),
+    discard: () => {
+      setSaveError(null);
+      setDraft(null);
+    },
     save,
   };
 };

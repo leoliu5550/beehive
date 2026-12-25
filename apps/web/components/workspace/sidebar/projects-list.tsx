@@ -23,6 +23,7 @@ import { Loader } from "@plane/blocks/skeleton";
 import { copyUrlToClipboard, cn, orderJoinedProjects } from "@plane/utils";
 // components
 import { CreateProjectModal } from "@/components/project/create-project-modal";
+import { useIsInNoProject, useNoJoinedProjects } from "@/components/project/no-joined-projects";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
@@ -49,6 +50,9 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
   const { isExtendedProjectSidebarOpened, toggleExtendedProjectSidebar } = useAppTheme();
 
   const { loader, getPartialProjectById, joinedProjectIds: joinedProjects, updateProjectView } = useProject();
+  // hooks
+  const isInNoProject = useIsInNoProject();
+  const noProjects = useNoJoinedProjects();
   // router params
   const { workspaceSlug } = useParams();
   const pathname = usePathname();
@@ -206,6 +210,12 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
                       <Loader.Item key={index} height="28px" />
                     ))}
                   </Loader>
+                )}
+                {isInNoProject && (
+                  <div className="flex flex-col gap-1 px-2 py-1.5 text-body-xs-regular text-tertiary">
+                    <p>{noProjects.title}</p>
+                    <p className="text-caption-md-regular">{noProjects.description}</p>
+                  </div>
                 )}
                 {displayedProjects.map((projectId, index) => (
                   <SidebarProjectsListItem

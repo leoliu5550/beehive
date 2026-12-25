@@ -38,7 +38,8 @@
         "states": {
           "sending": "Đang gửi…"
         }
-      }
+      },
+      "name_from_company_account": "Tên của bạn được lấy từ tài khoản công ty và không thể thay đổi tại đây."
     },
     "preferences": {
       "heading": "Tùy chọn",
@@ -114,6 +115,11 @@
         "title": "Chưa có mục công việc",
         "description": "Đăng ký mục công việc bạn quan tâm, theo dõi tất cả chúng tại đây."
       }
+    },
+    "others": {
+      "scope": "Chỉ bao gồm các dự án mà bạn cũng tham gia.",
+      "no_projects": "Bạn không tham gia dự án của người này nên không thể xem mục công việc.",
+      "nothing": "Trong các dự án bạn tham gia, không có mục công việc nào của người này."
     }
   }
 }

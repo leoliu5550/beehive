@@ -103,6 +103,12 @@ export const canJoinProject = (member: TWorkspaceMembership, project: TJoinableP
   (hasRight(member, "projects.join") ||
     (member?.role === EUserWorkspaceRoles.MEMBER && project?.network === PUBLIC_PROJECT_NETWORK));
 
+/** What somebody who is in no project can do about it: ask the IT department, create a project, or ask a lead. */
+export function getNoProjectHint(member: TWorkspaceMembership): "directory" | "create_or_ask" | "ask" {
+  if (member?.directory_enabled) return "directory";
+  return hasRight(member, "projects.create") ? "create_or_ask" : "ask";
+}
+
 /** Whether the user may choose the groups of any project, also without being in it. Without the sync they do nothing. */
 export const canManageDirectoryGroups = (member: TWorkspaceMembership): boolean =>
   !!member?.directory_enabled && hasRight(member, "projects.create");

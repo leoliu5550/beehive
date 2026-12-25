@@ -13,7 +13,7 @@ import type { MemberOption, MemberSelectVariant } from "@plane/blocks/property-s
 import type { SelectPaginationParams, SelectTooltip, SelectTooltipOverride } from "@plane/blocks/select";
 import { useTranslation } from "@plane/i18n";
 import type { TPaginatedResponse } from "@plane/types";
-import { getFileURL } from "@plane/utils";
+import { getFileURL, getFullName } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
@@ -136,7 +136,9 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
       for (const id of rosterIds ?? []) {
         const member = getUserDetails(id);
         if (!member) continue;
-        const searchText = `${member.display_name} ${member.first_name} ${member.last_name}`.toLowerCase();
+        // both ways to write a name, since the full name puts the family name first for some
+        const searchText =
+          `${member.display_name} ${getFullName(member)} ${member.first_name} ${member.last_name}`.toLowerCase();
         if (query && !searchText.includes(query)) continue;
         // Legacy CE ordering: the current user leads the roster (the block then pins the selected ones).
         if (id === currentUser?.id) results.unshift(toOption(id));

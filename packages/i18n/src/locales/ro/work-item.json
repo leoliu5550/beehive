@@ -150,7 +150,7 @@
     "assignee_count": "{count, plural, one {# responsabil} few {# responsabili} other {# de responsabili}}",
     "relation": {
       "relates_to": "Este legată de",
-      "duplicate": "Duplicată a",
+      "duplicate": "Duplicate",
       "blocked_by": "Blocată de",
       "blocking": "Blochează"
     },
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "a activat sincronizarea GitLab.",
       "gitlab_sync_off": "a dezactivat sincronizarea GitLab.",
       "gitlab_sync_on_for": "a activat sincronizarea GitLab pentru {item}.",
-      "gitlab_sync_off_for": "a dezactivat sincronizarea GitLab pentru {item}."
+      "gitlab_sync_off_for": "a dezactivat sincronizarea GitLab pentru {item}.",
+      "relation": {
+        "blocked_by": {
+          "added": "a indicat că {issue} este blocată de {other}.",
+          "removed": "a indicat că {issue} nu mai este blocată de {other}."
+        },
+        "blocking": {
+          "added": "a indicat că {issue} blochează {other}.",
+          "removed": "a indicat că {issue} nu mai blochează {other}."
+        },
+        "relates_to": {
+          "added": "a indicat că {issue} este legată de {other}.",
+          "removed": "a indicat că {issue} nu mai este legată de {other}."
+        },
+        "duplicate": {
+          "added": "a marcat {issue} și {other} ca duplicate.",
+          "removed": "a indicat că {issue} și {other} nu mai sunt duplicate."
+        },
+        "this_item": "această activitate"
+      }
     }
   },
   "sub_work_item": {

@@ -80,7 +80,7 @@ export function DirectoryPreviewDialog(props: Props) {
   // Otherwise the scroll area gets the focus, with a frame around it. `DialogContent` hands this to the popup, but its
   // type does not know it.
   const focusProps = { initialFocus: cancelRef };
-  const { roles, added, changed, removed, projects, skipped, has_admin } = preview;
+  const { roles, added, changed, removed, projects, staying, skipped, has_admin } = preview;
   const separator = t("workspace_settings.changes.separator");
   const isUserRemoved = removed.some(({ email }) => email.toLowerCase() === currentUserEmail?.toLowerCase());
 
@@ -157,6 +157,20 @@ export function DirectoryPreviewDialog(props: Props) {
                   ))}
                 </dl>
               </section>
+              <PeopleSection
+                title={t(`${KEY}.staying`)}
+                people={staying}
+                renderNote={({ role, projects: reasons }) => (
+                  <>
+                    <p className="text-body-xs-regular break-words text-secondary">{getRoleSnapshotName(role, t)}</p>
+                    {reasons.length > 0 && (
+                      <p className="text-body-xs-regular break-words text-secondary">
+                        {t(`${KEY}.staying_projects`, { projects: reasons.map(({ name }) => name).join(separator) })}
+                      </p>
+                    )}
+                  </>
+                )}
+              />
             </div>
           </DialogBody>
         </DialogMain>

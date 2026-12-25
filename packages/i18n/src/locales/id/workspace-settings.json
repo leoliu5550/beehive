@@ -90,7 +90,9 @@
               "message": "Ekspor tidak berhasil. Silakan coba lagi."
             }
           }
-        }
+        },
+        "scope": "Hanya proyek yang Anda ikuti yang diekspor. Ini bukan cadangan Beehive.",
+        "no_projects": "Anda tidak mengikuti proyek apa pun, jadi tidak ada yang dapat diekspor."
       },
       "webhooks": {
         "description": "Otomatiskan notifikasi ke layanan eksternal saat peristiwa proyek terjadi.",
@@ -247,7 +249,8 @@
           "NO_ADMIN": "Tidak ada orang di grup admin platform, sehingga tidak ada yang dapat mengelola platform. Pilih grup yang memiliki anggota.",
           "NO_LEAD_GROUP": "Pilih setidaknya satu grup untuk pemimpin proyek.",
           "GROUP_NOT_FOUND": "Grup berikut tidak ditemukan di AD: {groups}",
-          "role_has_groups": "Sebuah grup AD memberikan peran ini. Hapus dahulu grup itu dari peran."
+          "role_has_groups": "Sebuah grup AD memberikan peran ini. Hapus dahulu grup itu dari peran.",
+          "NO_LEAD_PERSON": "Tidak ada orang di grup ini, sehingga proyek tidak akan memiliki pemimpin. Tambahkan orang ke grup di AD terlebih dahulu."
         },
         "skipped": {
           "title": "Orang yang dilewati",
@@ -267,7 +270,9 @@
           "added": "Mendapat akses",
           "roles": "Orang untuk setiap peran",
           "confirm_change": "Terapkan perubahan",
-          "confirm_enable": "Aktifkan"
+          "confirm_enable": "Aktifkan",
+          "staying": "Tidak ada di grup ini, tetapi tetap tinggal",
+          "staying_projects": "Karena proyek: {projects}"
         },
         "project": {
           "description": "Orang di grup ini ada di dalam proyek. Tanpa grup, anggota dikelola secara manual.",
@@ -276,8 +281,10 @@
           "remove_description": "Proyek tidak lagi menggunakan grup AD. Semua anggota tetap ada dan mulai sekarang dikelola secara manual.",
           "step_description": "Opsional. Jika Anda memilih grup, hanya orang di dalamnya yang tetap di proyek. Ini juga berlaku untuk Anda.",
           "added_by_hand": "Grup AD mengelola proyek ini. Orang yang tidak ada di grup mana pun akan keluar pada sinkronisasi berikutnya.",
-          "no_access": "Grup AD menentukan siapa yang ada di proyek ini. Minta departemen TI untuk menambahkan Anda ke salah satunya."
-        }
+          "no_access": "Grup AD menentukan siapa yang ada di proyek ini. Minta departemen TI untuk menambahkan Anda ke salah satunya.",
+          "created_without_groups": "Proyek telah dibuat, tetapi grupnya belum diatur. Pilih kembali grupnya."
+        },
+        "groups_decide_projects": "Pada proyek yang memiliki grup AD, grup menentukan siapa yang ikut serta."
       }
     },
     "changes": {

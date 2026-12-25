@@ -150,7 +150,7 @@
     "assignee_count": "{count, plural, one {# изпълнител} other {# изпълнителя}}",
     "relation": {
       "relates_to": "Свързан с",
-      "duplicate": "Дубликат на",
+      "duplicate": "Дубликати",
       "blocked_by": "Блокиран от",
       "blocking": "Блокира"
     },
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "включи синхронизирането с GitLab.",
       "gitlab_sync_off": "изключи синхронизирането с GitLab.",
       "gitlab_sync_on_for": "включи синхронизирането на {item} с GitLab.",
-      "gitlab_sync_off_for": "изключи синхронизирането на {item} с GitLab."
+      "gitlab_sync_off_for": "изключи синхронизирането на {item} с GitLab.",
+      "relation": {
+        "blocked_by": {
+          "added": "посочи, че {issue} е блокиран от {other}.",
+          "removed": "посочи, че {issue} вече не е блокиран от {other}."
+        },
+        "blocking": {
+          "added": "посочи, че {issue} блокира {other}.",
+          "removed": "посочи, че {issue} вече не блокира {other}."
+        },
+        "relates_to": {
+          "added": "посочи, че {issue} е свързан с {other}.",
+          "removed": "посочи, че {issue} вече не е свързан с {other}."
+        },
+        "duplicate": {
+          "added": "отбеляза {issue} и {other} като дубликати.",
+          "removed": "посочи, че {issue} и {other} вече не са дубликати."
+        },
+        "this_item": "този работен елемент"
+      }
     }
   },
   "sub_work_item": {

@@ -7,6 +7,7 @@
 import { useMemo } from "react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
+import { getFullName } from "@plane/utils";
 import type { IUser } from "@plane/types";
 // hooks
 import { useCurrentTime } from "@/hooks/use-current-time";
@@ -45,13 +46,9 @@ export function UserGreetingsView(props: IUserGreetingsView) {
   const hour = currentTime.getHours();
   const greeting = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
 
-  const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(" ");
-
   return (
     <div className="my-6 flex flex-col items-center">
-      <h2 className="text-center text-h4-semibold">
-        {t(GREETING_KEYS[greeting], { name: fullName || user?.display_name })}
-      </h2>
+      <h2 className="text-center text-h4-semibold">{t(GREETING_KEYS[greeting], { name: getFullName(user) })}</h2>
       <h5 className="flex items-center gap-2 font-medium text-placeholder">
         <div>{greeting === "morning" ? "🌤️" : greeting === "afternoon" ? "🌥️" : "🌙️"}</div>
         <div>{formatter.format(currentTime)}</div>

@@ -62,7 +62,8 @@
       "pages": {
         "title": "Dokumentujte na stránkach",
         "description": "Používajte stránky na rýchle poznámky na stretnutí alebo na začiatku dňa."
-      }
+      },
+      "welcome_description_member": "Tu môžete sledovať svoje projekty a aktualizovať svoje pracovné položky."
     }
   }
 }

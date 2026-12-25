@@ -54,7 +54,12 @@ function ExportsPage() {
       >
         <SettingsHeading
           title={t("workspace_settings.settings.exports.heading")}
-          description={t("workspace_settings.settings.exports.description")}
+          description={
+            <>
+              {t("workspace_settings.settings.exports.description")}
+              <span className="mt-1 block">{t("workspace_settings.settings.exports.scope")}</span>
+            </>
+          }
           control={
             <Button
               variant="primary"

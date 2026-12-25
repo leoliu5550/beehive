@@ -38,7 +38,8 @@
         "states": {
           "sending": "Envoi…"
         }
-      }
+      },
+      "name_from_company_account": "Votre nom provient de votre compte d’entreprise et ne peut pas être modifié ici."
     },
     "preferences": {
       "heading": "Préférences",
@@ -114,6 +115,11 @@
         "title": "Aucun élément de travail pour le moment",
         "description": "Abonnez-vous aux éléments de travail qui vous intéressent, suivez-les tous ici."
       }
+    },
+    "others": {
+      "scope": "Inclut uniquement les projets auxquels vous participez aussi.",
+      "no_projects": "Vous ne participez pas aux projets de cette personne, vous ne voyez donc aucun élément de travail.",
+      "nothing": "Dans les projets auxquels vous participez, cette personne n’a aucun élément de travail."
     }
   }
 }

@@ -38,7 +38,8 @@
         "states": {
           "sending": "Mengirim…"
         }
-      }
+      },
+      "name_from_company_account": "Nama Anda berasal dari akun perusahaan dan tidak dapat diubah di sini."
     },
     "preferences": {
       "heading": "Preferensi",
@@ -114,6 +115,11 @@
         "title": "Belum ada item kerja",
         "description": "Langganan item kerja yang Anda minati, lacak semuanya di sini."
       }
+    },
+    "others": {
+      "scope": "Hanya mencakup proyek yang juga Anda ikuti.",
+      "no_projects": "Anda tidak mengikuti proyek orang ini, sehingga Anda tidak dapat melihat item kerja.",
+      "nothing": "Di proyek yang Anda ikuti, tidak ada item kerja milik orang ini."
     }
   }
 }

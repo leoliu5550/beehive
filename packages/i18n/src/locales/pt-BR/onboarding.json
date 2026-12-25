@@ -62,7 +62,8 @@
       "pages": {
         "title": "Documente com páginas",
         "description": "Use páginas para fazer anotações rápidas em uma reunião ou no início do dia."
-      }
+      },
+      "welcome_description_member": "Aqui você pode acompanhar seus projetos e manter seus itens de trabalho em dia."
     }
   }
 }

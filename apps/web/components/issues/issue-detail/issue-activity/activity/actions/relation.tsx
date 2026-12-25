@@ -11,9 +11,9 @@ import type { TIssueRelationTypes } from "@plane/types";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
 import { useTimeLineRelationOptions } from "@/components/relations";
+import { RelationActivityText } from "@/components/relations/activity-text";
 // local helpers
 import { IssueActivityBlockComponent } from "./";
-import { getRelationActivityContent } from "./helpers/activity";
 
 type TIssueRelationActivity = { activityId: string; ends: "top" | "bottom" | undefined };
 
@@ -26,7 +26,6 @@ export const IssueRelationActivity = observer(function IssueRelationActivity(pro
 
   const activity = getActivityById(activityId);
   const ISSUE_RELATION_OPTIONS = useTimeLineRelationOptions();
-  const activityContent = getRelationActivityContent(activity);
 
   if (!activity) return <></>;
   return (
@@ -35,12 +34,7 @@ export const IssueRelationActivity = observer(function IssueRelationActivity(pro
       activityId={activityId}
       ends={ends}
     >
-      {activityContent}
-      {activity.old_value === "" ? (
-        <span className="font-medium text-primary">{activity.new_value}.</span>
-      ) : (
-        <span className="font-medium text-primary">{activity.old_value}.</span>
-      )}
+      <RelationActivityText activity={activity} />
     </IssueActivityBlockComponent>
   );
 });

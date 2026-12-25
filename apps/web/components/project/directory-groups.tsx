@@ -32,12 +32,14 @@ const KEY = "workspace_settings.settings.directory.project";
 
 type TFormProps = {
   workspaceSlug: string;
+  /** What to say when the groups could not be saved. */
+  saveErrorTitle: string;
   form: ReturnType<typeof useProjectDirectoryForm>;
   canEdit: boolean;
 };
 
 function ProjectDirectoryFields(props: TFormProps) {
-  const { workspaceSlug, form, canEdit } = props;
+  const { workspaceSlug, saveErrorTitle, form, canEdit } = props;
   // plane hooks
   const { t } = useTranslation();
 
@@ -58,6 +60,11 @@ function ProjectDirectoryFields(props: TFormProps) {
     );
   return (
     <div className="flex flex-col gap-2">
+      {form.saveError && (
+        <div role="alert">
+          <Banner placement="inline" variant="danger" title={saveErrorTitle} description={form.saveError} />
+        </div>
+      )}
       <DirectoryGroupRows
         workspaceSlug={workspaceSlug}
         rows={form.rows}
@@ -115,7 +122,12 @@ export const ProjectDirectorySection = observer(function ProjectDirectorySection
         title={t("workspace_settings.settings.directory.title")}
         description={t(`${KEY}.description`)}
       />
-      <ProjectDirectoryFields workspaceSlug={workspaceSlug} form={form} canEdit={canEdit} />
+      <ProjectDirectoryFields
+        workspaceSlug={workspaceSlug}
+        saveErrorTitle={t("workspace_settings.settings.directory.save_error")}
+        form={form}
+        canEdit={canEdit}
+      />
       {form.isDirty && (
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -164,7 +176,12 @@ export function ProjectDirectoryStep(props: TStepProps) {
           </DialogHeading>
         </DialogHeader>
         <DialogBody tabIndex={0}>
-          <ProjectDirectoryFields workspaceSlug={workspaceSlug} form={form} canEdit />
+          <ProjectDirectoryFields
+            workspaceSlug={workspaceSlug}
+            saveErrorTitle={t(`${KEY}.created_without_groups`)}
+            form={form}
+            canEdit
+          />
         </DialogBody>
       </DialogMain>
       <DialogActions>

@@ -38,7 +38,8 @@
         "states": {
           "sending": "傳送中…"
         }
-      }
+      },
+      "name_from_company_account": "姓名由公司帳號提供，無法在這裡更改。"
     },
     "preferences": {
       "heading": "偏好設定",
@@ -114,6 +115,11 @@
         "title": "尚無工作事項",
         "description": "訂閱您感興趣的工作事項，在這裡追蹤它們。"
       }
+    },
+    "others": {
+      "scope": "只包含您也參加的專案。",
+      "no_projects": "您沒有參加這位同事的專案，所以看不到工作事項。",
+      "nothing": "在您參加的專案中，沒有這位同事的工作事項。"
     }
   }
 }

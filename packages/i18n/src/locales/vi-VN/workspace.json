@@ -126,6 +126,13 @@
       "filter": {
         "title": "Không có dự án phù hợp",
         "description": "Không phát hiện dự án nào phù hợp với điều kiện tìm kiếm.\nTạo dự án mới."
+      },
+      "not_joined": {
+        "title": "Bạn chưa tham gia dự án nào",
+        "directory": "Các nhóm AD của công ty quyết định bạn tham gia dự án nào. Vui lòng liên hệ bộ phận CNTT.",
+        "ask": "Hãy đề nghị trưởng dự án thêm bạn vào một dự án.",
+        "create_or_ask": "Hãy tạo một dự án hoặc đề nghị trưởng dự án thêm bạn vào.",
+        "open_overview": "Mở tổng quan dự án"
       }
     },
     "card": {

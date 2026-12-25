@@ -21,7 +21,7 @@ import { EditOutline } from "@makeplane/propel/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IUserProfileProjectSegregation } from "@plane/types";
 import { Loader } from "@plane/blocks/skeleton";
-import { cn, renderFormattedDate, getFileURL } from "@plane/utils";
+import { cn, renderFormattedDate, getFileURL, getFullName } from "@plane/utils";
 // components
 import { CoverImage } from "@/components/common/cover-image";
 // hooks
@@ -86,7 +86,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
     window.addEventListener("resize", handleToggleProfileSidebar);
     handleToggleProfileSidebar();
     return () => window.removeEventListener("resize", handleToggleProfileSidebar);
-  }, []);
+  }, [profileSidebarCollapsed, toggleProfileSidebar]);
 
   return (
     <div
@@ -123,18 +123,12 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                 showDefaultWhenEmpty
               />
               <div className="absolute -bottom-7 left-5 flex">
-                <Avatar
-                  size="2xl"
-                  src={getFileURL(userData?.avatar_url ?? "")}
-                  alt={[userData?.first_name, userData?.last_name].filter(Boolean).join(" ") || userData?.display_name}
-                />
+                <Avatar size="2xl" src={getFileURL(userData?.avatar_url ?? "")} alt={getFullName(userData)} />
               </div>
             </div>
             <div className="px-5">
               <div className="mt-10">
-                <h4 className="text-h6-semibold">
-                  {userData?.first_name} {userData?.last_name}
-                </h4>
+                <h4 className="text-h6-semibold">{getFullName(userData)}</h4>
                 <h6 className="text-body-xs-regular text-secondary">({userData?.display_name})</h6>
               </div>
               <div className="mt-6 space-y-5">

@@ -150,7 +150,7 @@
     "assignee_count": "{count, plural, one {# responsável} many {# responsáveis} other {# responsáveis}}",
     "relation": {
       "relates_to": "Relacionado a",
-      "duplicate": "Duplicado de",
+      "duplicate": "Duplicados",
       "blocked_by": "Bloqueado por",
       "blocking": "Bloqueando"
     },
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "ativou a sincronização com o GitLab.",
       "gitlab_sync_off": "desativou a sincronização com o GitLab.",
       "gitlab_sync_on_for": "ativou a sincronização de {item} com o GitLab.",
-      "gitlab_sync_off_for": "desativou a sincronização de {item} com o GitLab."
+      "gitlab_sync_off_for": "desativou a sincronização de {item} com o GitLab.",
+      "relation": {
+        "blocked_by": {
+          "added": "indicou que {issue} está bloqueado por {other}.",
+          "removed": "indicou que {issue} não está mais bloqueado por {other}."
+        },
+        "blocking": {
+          "added": "indicou que {issue} bloqueia {other}.",
+          "removed": "indicou que {issue} não bloqueia mais {other}."
+        },
+        "relates_to": {
+          "added": "indicou que {issue} está relacionado a {other}.",
+          "removed": "indicou que {issue} não está mais relacionado a {other}."
+        },
+        "duplicate": {
+          "added": "marcou {issue} e {other} como duplicados.",
+          "removed": "indicou que {issue} e {other} não são mais duplicados."
+        },
+        "this_item": "este item de trabalho"
+      }
     }
   },
   "sub_work_item": {

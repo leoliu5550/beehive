@@ -126,6 +126,13 @@
       "filter": {
         "title": "Niciun proiect care să corespundă filtrului",
         "description": "Nu s-au găsit proiecte care să corespundă criteriilor aplicate.\n Creează un proiect nou."
+      },
+      "not_joined": {
+        "title": "Nu faceți încă parte din niciun proiect",
+        "directory": "Grupurile AD ale companiei stabilesc din ce proiecte faceți parte. Contactați departamentul IT.",
+        "ask": "Cereți unui responsabil de proiect să vă adauge într-un proiect.",
+        "create_or_ask": "Creați un proiect sau cereți unui responsabil de proiect să vă adauge.",
+        "open_overview": "Deschideți prezentarea generală a proiectelor"
       }
     },
     "card": {

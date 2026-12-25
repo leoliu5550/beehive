@@ -150,7 +150,7 @@
     "assignee_count": "{count, plural, one {# atanan} other {# atanan}}",
     "relation": {
       "relates_to": "İlişkili",
-      "duplicate": "Kopyası",
+      "duplicate": "Kopyalar",
       "blocked_by": "Engellendi",
       "blocking": "Engelliyor"
     },
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "GitLab eşitlemesini açtı.",
       "gitlab_sync_off": "GitLab eşitlemesini kapattı.",
       "gitlab_sync_on_for": "{item} öğesinin GitLab eşitlemesini açtı.",
-      "gitlab_sync_off_for": "{item} öğesinin GitLab eşitlemesini kapattı."
+      "gitlab_sync_off_for": "{item} öğesinin GitLab eşitlemesini kapattı.",
+      "relation": {
+        "blocked_by": {
+          "added": "şunu belirtti: {issue}, {other} tarafından engelleniyor.",
+          "removed": "şunu belirtti: {issue} artık {other} tarafından engellenmiyor."
+        },
+        "blocking": {
+          "added": "şunu belirtti: {issue}, {other} öğesini engelliyor.",
+          "removed": "şunu belirtti: {issue} artık {other} öğesini engellemiyor."
+        },
+        "relates_to": {
+          "added": "şunu belirtti: {issue}, {other} ile ilişkili.",
+          "removed": "şunu belirtti: {issue} artık {other} ile ilişkili değil."
+        },
+        "duplicate": {
+          "added": "şunu belirtti: {issue} ve {other} birbirinin kopyası.",
+          "removed": "şunu belirtti: {issue} ve {other} artık birbirinin kopyası değil."
+        },
+        "this_item": "bu iş öğesi"
+      }
     }
   },
   "sub_work_item": {

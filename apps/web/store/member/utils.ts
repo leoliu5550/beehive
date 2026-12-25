@@ -7,6 +7,7 @@
 // Types and utilities for member filtering
 import type { EUserPermissions, TMemberOrderByOptions } from "@plane/constants";
 import type { IUserLite, TProjectMembership } from "@plane/types";
+import { getFullName } from "@plane/utils";
 
 export interface IMemberFilters {
   order_by?: TMemberOrderByOptions;
@@ -36,11 +37,8 @@ export const getMemberSortKey = (memberDetails: IUserLite, field: string, member
   switch (field) {
     case "display_name":
       return memberDetails.display_name?.toLowerCase() || "";
-    case "full_name": {
-      const firstName = memberDetails.first_name || "";
-      const lastName = memberDetails.last_name || "";
-      return `${firstName} ${lastName}`.toLowerCase().trim();
-    }
+    case "full_name":
+      return getFullName(memberDetails).toLowerCase();
     case "email":
       return memberDetails.email?.toLowerCase() || "";
     case "joining_date": {
@@ -109,7 +107,8 @@ export const sortMembers = <T>(
 
   const { field, direction } = parseOrderKey(orderBy);
 
-  return [...members].sort((a, b) => {
+  const sortedMembers = [...members];
+  sortedMembers.sort((a, b) => {
     const aKey = getMemberKey(a);
     const bKey = getMemberKey(b);
     const aMemberDetails = memberDetailsMap[aKey];
@@ -144,6 +143,7 @@ export const sortMembers = <T>(
 
     return direction === "desc" ? -comparison : comparison;
   });
+  return sortedMembers;
 };
 
 // Specific implementations using the unified functions

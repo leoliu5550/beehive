@@ -38,7 +38,8 @@
         "states": {
           "sending": "Verzenden"
         }
-      }
+      },
+      "name_from_company_account": "Uw naam komt uit uw bedrijfsaccount en kan hier niet worden gewijzigd."
     },
     "preferences": {
       "heading": "Voorkeuren",
@@ -114,6 +115,11 @@
         "title": "Nog geen werkitems",
         "description": "Abonneer je op werkitems die je interesseren en volg ze hier allemaal."
       }
+    },
+    "others": {
+      "scope": "Bevat alleen projecten waarin u ook zit.",
+      "no_projects": "U zit niet in de projecten van deze persoon en ziet daarom geen werkitems.",
+      "nothing": "In de projecten waarin u zit, zijn er geen werkitems van deze persoon."
     }
   }
 }

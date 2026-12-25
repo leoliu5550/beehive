@@ -38,7 +38,8 @@
         "states": {
           "sending": "Wysyłanie…"
         }
-      }
+      },
+      "name_from_company_account": "Imię i nazwisko pochodzą z konta firmowego i nie można ich tutaj zmienić."
     },
     "preferences": {
       "heading": "Preferencje",
@@ -114,6 +115,11 @@
         "title": "Brak subskrybowanych elementów pracy",
         "description": "Subskrybuj interesujące Cię elementy pracy, a pojawią się tutaj."
       }
+    },
+    "others": {
+      "scope": "Obejmuje tylko projekty, w których Pan/Pani także uczestniczy.",
+      "no_projects": "Nie uczestniczy Pan/Pani w projektach tej osoby, dlatego nie widać elementów pracy.",
+      "nothing": "W projektach, w których Pan/Pani uczestniczy, nie ma elementów pracy tej osoby."
     }
   }
 }

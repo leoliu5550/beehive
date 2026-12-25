@@ -14,6 +14,7 @@ import { useTranslation } from "@plane/i18n";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
+import { OtherPersonNote } from "@/components/profile/other-person";
 import { ProfileSidebar } from "@/components/profile/sidebar";
 // constants
 import { USER_PROFILE_PROJECT_SEGREGATION } from "@plane/constants";
@@ -76,8 +77,9 @@ function UseProfileLayout({ params }: Route.ComponentProps) {
             <div className="flex h-full w-full flex-row md:flex-col md:overflow-hidden">
               <div className="flex w-full flex-col md:h-full md:overflow-hidden">
                 <ProfileNavbar isAuthorized={!!isAuthorized} />
+                <OtherPersonNote />
                 {isAuthorized || !isAuthorizedPath ? (
-                  <div className={`h-full w-full overflow-hidden`}>
+                  <div className="min-h-0 w-full flex-1 overflow-hidden">
                     <Outlet />
                   </div>
                 ) : (

@@ -150,7 +150,7 @@
     "assignee_count": "{count, plural, one {# penugas} other {# penugas}}",
     "relation": {
       "relates_to": "Berhubungan dengan",
-      "duplicate": "Duplikat dari",
+      "duplicate": "Duplikat",
       "blocked_by": "Diblokir oleh",
       "blocking": "Memblokir"
     },
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "mengaktifkan sinkronisasi GitLab.",
       "gitlab_sync_off": "menonaktifkan sinkronisasi GitLab.",
       "gitlab_sync_on_for": "mengaktifkan sinkronisasi GitLab untuk {item}.",
-      "gitlab_sync_off_for": "menonaktifkan sinkronisasi GitLab untuk {item}."
+      "gitlab_sync_off_for": "menonaktifkan sinkronisasi GitLab untuk {item}.",
+      "relation": {
+        "blocked_by": {
+          "added": "menandai bahwa {issue} diblokir oleh {other}.",
+          "removed": "menandai bahwa {issue} tidak lagi diblokir oleh {other}."
+        },
+        "blocking": {
+          "added": "menandai bahwa {issue} memblokir {other}.",
+          "removed": "menandai bahwa {issue} tidak lagi memblokir {other}."
+        },
+        "relates_to": {
+          "added": "menandai bahwa {issue} berhubungan dengan {other}.",
+          "removed": "menandai bahwa {issue} tidak lagi berhubungan dengan {other}."
+        },
+        "duplicate": {
+          "added": "menandai {issue} dan {other} sebagai duplikat.",
+          "removed": "menandai bahwa {issue} dan {other} bukan lagi duplikat."
+        },
+        "this_item": "item kerja ini"
+      }
     }
   },
   "sub_work_item": {

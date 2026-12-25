@@ -126,6 +126,13 @@
       "filter": {
         "title": "Nenhum projeto correspondente",
         "description": "Nenhum projeto detectado com os critérios correspondentes.\n Crie um novo projeto em vez disso."
+      },
+      "not_joined": {
+        "title": "Você ainda não participa de nenhum projeto",
+        "directory": "Os grupos do AD da sua empresa definem de quais projetos você participa. Fale com o departamento de TI.",
+        "ask": "Peça a um líder de projeto para adicionar você a um projeto.",
+        "create_or_ask": "Crie um projeto ou peça a um líder de projeto para adicionar você.",
+        "open_overview": "Abrir a visão geral dos projetos"
       }
     },
     "card": {

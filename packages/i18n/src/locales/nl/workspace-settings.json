@@ -90,7 +90,9 @@
               "message": "De export is mislukt. Probeer het opnieuw."
             }
           }
-        }
+        },
+        "scope": "Alleen de projecten waarin u zit, worden geëxporteerd. Dit is geen back-up van Beehive.",
+        "no_projects": "U zit in geen enkel project, dus er is niets om te exporteren."
       },
       "webhooks": {
         "description": "Automatiseer meldingen naar externe services wanneer projectgebeurtenissen plaatsvinden.",
@@ -247,7 +249,8 @@
           "NO_ADMIN": "Er zit niemand in de groepen voor platformbeheerders, zodat niemand het platform zou kunnen beheren. Kies een groep met leden.",
           "NO_LEAD_GROUP": "Kies minstens één groep voor de projectleider.",
           "GROUP_NOT_FOUND": "Deze groepen zijn niet gevonden in AD: {groups}",
-          "role_has_groups": "Een AD-groep geeft deze rol. Verwijder eerst de groep bij de rol."
+          "role_has_groups": "Een AD-groep geeft deze rol. Verwijder eerst de groep bij de rol.",
+          "NO_LEAD_PERSON": "Er zit niemand in deze groepen, dus het project zou geen projectleider hebben. Voeg eerst in AD mensen toe aan de groep."
         },
         "skipped": {
           "title": "Overgeslagen",
@@ -267,7 +270,9 @@
           "added": "Krijgen toegang",
           "roles": "Mensen per rol",
           "confirm_change": "Wijzigingen toepassen",
-          "confirm_enable": "Inschakelen"
+          "confirm_enable": "Inschakelen",
+          "staying": "In geen van deze groepen, maar blijven",
+          "staying_projects": "Vanwege de projecten: {projects}"
         },
         "project": {
           "description": "Wie in deze groepen zit, zit in het project. Zonder groepen worden de leden handmatig beheerd.",
@@ -276,8 +281,10 @@
           "remove_description": "Het project gebruikt geen AD-groepen meer. Alle leden blijven en worden voortaan handmatig beheerd.",
           "step_description": "Optioneel. Als u groepen kiest, blijven alleen de mensen daaruit in het project. Dat geldt ook voor u.",
           "added_by_hand": "AD-groepen beheren dit project. Wie in geen enkele groep zit, verlaat het bij de volgende synchronisatie.",
-          "no_access": "AD-groepen beheren wie in dit project zit. Vraag uw IT-afdeling om u aan een van de groepen toe te voegen."
-        }
+          "no_access": "AD-groepen beheren wie in dit project zit. Vraag uw IT-afdeling om u aan een van de groepen toe te voegen.",
+          "created_without_groups": "Het project is aangemaakt, maar de groepen zijn nog niet ingesteld. Kies de groepen opnieuw."
+        },
+        "groups_decide_projects": "Bij projecten met AD-groepen bepalen de groepen wie erin zit."
       }
     },
     "changes": {

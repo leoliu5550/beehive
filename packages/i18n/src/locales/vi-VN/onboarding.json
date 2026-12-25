@@ -62,7 +62,8 @@
       "pages": {
         "title": "Ghi lại bằng trang",
         "description": "Dùng trang để ghi chú nhanh trong cuộc họp hoặc khi bắt đầu ngày mới."
-      }
+      },
+      "welcome_description_member": "Tại đây, bạn có thể theo dõi các dự án và cập nhật mục công việc của mình."
     }
   }
 }

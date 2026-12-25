@@ -57,6 +57,8 @@ export type TDirectoryPreview = {
   removed: (TDirectoryPerson & { projects_led: string[] })[];
   /** Who leaves a project but stays in the workspace. */
   projects: { project: { id: string; name: string }; removed: TDirectoryPerson[] }[];
+  /** Who is in none of the chosen groups but stays, because of groups of these projects or for another reason. */
+  staying: (TDirectoryPerson & { role: TDirectoryRoleSnapshot; projects: { id: string; name: string }[] })[];
   skipped: TDirectorySkippedPerson[];
   has_admin: boolean;
 };

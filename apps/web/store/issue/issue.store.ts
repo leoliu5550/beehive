@@ -100,7 +100,8 @@ export class IssueStore implements IIssueStore {
   };
 
   /**
-   * @description This method will update the issue in the issuesMap
+   * @description This method will update the issue in the issuesMap after a change by this person, which is why the
+   * time of the last update becomes now. What is only loaded goes through `addIssue`, with the time of the server.
    * @param {string} issueId
    * @param {Partial<TIssue>} issue
    * @returns {void}

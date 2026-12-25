@@ -62,7 +62,8 @@
       "pages": {
         "title": "Dokumentuj na stronach",
         "description": "Używaj stron do szybkiego notowania na spotkaniu lub na początku dnia."
-      }
+      },
+      "welcome_description_member": "Tutaj można śledzić swoje projekty i aktualizować swoje elementy pracy."
     }
   }
 }

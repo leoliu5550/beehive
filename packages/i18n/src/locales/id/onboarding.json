@@ -62,7 +62,8 @@
       "pages": {
         "title": "Dokumentasikan dengan halaman",
         "description": "Gunakan halaman untuk membuat catatan cepat saat rapat atau di awal hari."
-      }
+      },
+      "welcome_description_member": "Di sini Anda dapat memantau proyek dan memperbarui item kerja Anda."
     }
   }
 }

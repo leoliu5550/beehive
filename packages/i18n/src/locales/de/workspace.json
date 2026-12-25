@@ -126,6 +126,13 @@
       "filter": {
         "title": "Keine passenden Projekte",
         "description": "Keine Projekte entsprechen Ihren Kriterien.\nErstellen Sie ein neues."
+      },
+      "not_joined": {
+        "title": "Sie sind noch in keinem Projekt",
+        "directory": "Die AD-Gruppen Ihrer Firma bestimmen, in welchen Projekten Sie sind. Wenden Sie sich an Ihre IT-Abteilung.",
+        "ask": "Bitten Sie eine Projektleitung, Sie zu einem Projekt hinzuzufügen.",
+        "create_or_ask": "Erstellen Sie ein Projekt oder bitten Sie eine Projektleitung, Sie hinzuzufügen.",
+        "open_overview": "Projektübersicht öffnen"
       }
     },
     "card": {

@@ -90,7 +90,9 @@
               "message": "Zkuste to prosím znovu."
             }
           }
-        }
+        },
+        "scope": "Exportují se jen projekty, ve kterých jste. Nejde o zálohu Beehive.",
+        "no_projects": "Nejste v žádném projektu, takže není co exportovat."
       },
       "webhooks": {
         "description": "Automatizujte oznámení externím službám při výskytu událostí projektu.",
@@ -247,7 +249,8 @@
           "NO_ADMIN": "Ve skupinách pro správce platformy nikdo není, takže by platformu nikdo nemohl spravovat. Vyberte skupinu, která má členy.",
           "NO_LEAD_GROUP": "Vyberte alespoň jednu skupinu pro vedoucího projektu.",
           "GROUP_NOT_FOUND": "Tyto skupiny nebyly v AD nalezeny: {groups}",
-          "role_has_groups": "Tuto roli přiděluje skupina AD. Nejprve skupinu z role odeberte."
+          "role_has_groups": "Tuto roli přiděluje skupina AD. Nejprve skupinu z role odeberte.",
+          "NO_LEAD_PERSON": "V těchto skupinách nikdo není, projekt by tedy neměl vedoucího. Nejprve přidejte osoby do skupiny v AD."
         },
         "skipped": {
           "title": "Vynechané osoby",
@@ -267,7 +270,9 @@
           "added": "Získají přístup",
           "roles": "Osoby pro každou roli",
           "confirm_change": "Použít změny",
-          "confirm_enable": "Zapnout"
+          "confirm_enable": "Zapnout",
+          "staying": "V žádné z těchto skupin, ale zůstávají",
+          "staying_projects": "Kvůli projektům: {projects}"
         },
         "project": {
           "description": "Kdo je v těchto skupinách, je v projektu. Bez skupin se členové spravují ručně.",
@@ -276,8 +281,10 @@
           "remove_description": "Projekt už nebude používat skupiny AD. Všichni členové zůstanou a dále se budou spravovat ručně.",
           "step_description": "Volitelné. Pokud vyberete skupiny, v projektu zůstanou jen osoby z nich. Platí to i pro vás.",
           "added_by_hand": "Tento projekt spravují skupiny AD. Kdo není v žádné z nich, při příští synchronizaci jej opustí.",
-          "no_access": "Kdo je v tomto projektu, určují skupiny AD. Požádejte oddělení IT, aby vás do některé z nich přidalo."
-        }
+          "no_access": "Kdo je v tomto projektu, určují skupiny AD. Požádejte oddělení IT, aby vás do některé z nich přidalo.",
+          "created_without_groups": "Projekt byl vytvořen, ale skupiny ještě nejsou nastaveny. Vyberte skupiny znovu."
+        },
+        "groups_decide_projects": "U projektů se skupinami AD určují skupiny, kdo v nich je."
       }
     },
     "changes": {

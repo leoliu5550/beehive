@@ -62,7 +62,8 @@
       "pages": {
         "title": "Documenti con le pagine",
         "description": "Usi le pagine per prendere appunti rapidi durante una riunione o a inizio giornata."
-      }
+      },
+      "welcome_description_member": "Qui può seguire i Suoi progetti e tenere aggiornati i Suoi elementi di lavoro."
     }
   }
 }

@@ -136,12 +136,15 @@ export const ExportForm = observer(function ExportForm(props: Props) {
                     : "",
           }),
         });
-      } catch (_error) {
+      } catch (error) {
         setExportLoading(false);
         setToast({
           type: "error",
           title: t("error"),
-          message: t("workspace_settings.settings.exports.modal.toasts.error.message"),
+          message:
+            (error as { code?: string } | undefined)?.code === "NO_PROJECTS"
+              ? t("workspace_settings.settings.exports.no_projects")
+              : t("workspace_settings.settings.exports.modal.toasts.error.message"),
         });
       }
     } else {

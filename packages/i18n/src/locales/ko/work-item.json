@@ -220,7 +220,26 @@
       "gitlab_sync_on": "님이 GitLab 동기화를 켰습니다.",
       "gitlab_sync_off": "님이 GitLab 동기화를 껐습니다.",
       "gitlab_sync_on_for": "님이 {item}의 GitLab 동기화를 켰습니다.",
-      "gitlab_sync_off_for": "님이 {item}의 GitLab 동기화를 껐습니다."
+      "gitlab_sync_off_for": "님이 {item}의 GitLab 동기화를 껐습니다.",
+      "relation": {
+        "blocked_by": {
+          "added": "님이 {issue}보다 {other}을(를) 먼저 완료하도록 설정했습니다.",
+          "removed": "님이 {issue}보다 {other}을(를) 먼저 완료하지 않아도 되도록 설정했습니다."
+        },
+        "blocking": {
+          "added": "님이 {other}보다 {issue}을(를) 먼저 완료하도록 설정했습니다.",
+          "removed": "님이 {other}보다 {issue}을(를) 먼저 완료하지 않아도 되도록 설정했습니다."
+        },
+        "relates_to": {
+          "added": "님이 {issue}와(과) {other}을(를) 관련 항목으로 설정했습니다.",
+          "removed": "님이 {issue}와(과) {other}의 관련 설정을 해제했습니다."
+        },
+        "duplicate": {
+          "added": "님이 {issue}와(과) {other}을(를) 중복으로 표시했습니다.",
+          "removed": "님이 {issue}와(과) {other}의 중복 표시를 해제했습니다."
+        },
+        "this_item": "이 작업 항목"
+      }
     }
   },
   "sub_work_item": {

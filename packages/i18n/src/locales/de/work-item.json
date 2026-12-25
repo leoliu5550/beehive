@@ -220,7 +220,26 @@
       "gitlab_sync_on": "hat die GitLab-Synchronisierung eingeschaltet.",
       "gitlab_sync_off": "hat die GitLab-Synchronisierung ausgeschaltet.",
       "gitlab_sync_on_for": "hat die GitLab-Synchronisierung für {item} eingeschaltet.",
-      "gitlab_sync_off_for": "hat die GitLab-Synchronisierung für {item} ausgeschaltet."
+      "gitlab_sync_off_for": "hat die GitLab-Synchronisierung für {item} ausgeschaltet.",
+      "relation": {
+        "blocked_by": {
+          "added": "hat festgelegt: {issue} wird durch {other} blockiert.",
+          "removed": "hat festgelegt: {issue} wird nicht mehr durch {other} blockiert."
+        },
+        "blocking": {
+          "added": "hat festgelegt: {issue} blockiert {other}.",
+          "removed": "hat festgelegt: {issue} blockiert {other} nicht mehr."
+        },
+        "relates_to": {
+          "added": "hat festgelegt: {issue} steht in Beziehung zu {other}.",
+          "removed": "hat festgelegt: {issue} steht nicht mehr in Beziehung zu {other}."
+        },
+        "duplicate": {
+          "added": "hat festgelegt: {issue} und {other} sind Duplikate.",
+          "removed": "hat festgelegt: {issue} und {other} sind keine Duplikate mehr."
+        },
+        "this_item": "dieses Arbeitselement"
+      }
     }
   },
   "sub_work_item": {

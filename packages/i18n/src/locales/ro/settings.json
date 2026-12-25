@@ -38,7 +38,8 @@
         "states": {
           "sending": "Se trimite…"
         }
-      }
+      },
+      "name_from_company_account": "Numele provine din contul companiei și nu poate fi modificat aici."
     },
     "preferences": {
       "heading": "Preferințe",
@@ -114,6 +115,11 @@
         "title": "Nicio activitate urmărită",
         "description": "Abonează-te la activitățile care te interesează și urmărește-le pe toate aici."
       }
+    },
+    "others": {
+      "scope": "Include doar proiectele din care faceți și dumneavoastră parte.",
+      "no_projects": "Nu faceți parte din proiectele acestei persoane, de aceea nu vedeți activități.",
+      "nothing": "În proiectele din care faceți parte nu există activități ale acestei persoane."
     }
   }
 }

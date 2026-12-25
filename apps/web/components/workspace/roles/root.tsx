@@ -22,6 +22,7 @@ import { EUserWorkspaceRoles } from "@plane/types";
 // components
 import { SettingsHeading } from "@/components/settings/heading";
 // hooks
+import { useUserPermissions } from "@/hooks/store/user";
 import { usePermissionErrorMessage, useWorkspaceRoles, workspaceRoleService } from "@/hooks/use-workspace-roles";
 // local imports
 import { WorkspaceRoleDialog } from "./role-dialog";
@@ -47,8 +48,14 @@ export const WorkspaceRolesRoot = observer(function WorkspaceRolesRoot(props: Pr
   const { t } = useTranslation();
   // hooks
   const getErrorMessage = usePermissionErrorMessage();
+  // store hooks
+  const { workspaceInfoBySlug } = useUserPermissions();
+  // derived values
+  const isDirectoryEnabled = !!workspaceInfoBySlug(workspaceSlug)?.directory_enabled;
   // data
   const { data: roles, error, mutate } = useWorkspaceRoles(workspaceSlug);
+
+  const groupsDecide = t("workspace_settings.settings.directory.groups_decide_projects");
 
   const refresh = () => {
     void mutate();
@@ -122,7 +129,12 @@ export const WorkspaceRolesRoot = observer(function WorkspaceRolesRoot(props: Pr
             {role.rights.map((right) => (
               <li key={right} className="flex items-start gap-2 text-body-xs-regular text-secondary">
                 <TickOutline className="mt-0.5 size-3.5 shrink-0 text-tertiary" aria-hidden />
-                {WORKSPACE_RIGHTS[right] ? t(WORKSPACE_RIGHTS[right].i18n_title) : right}
+                <span className="min-w-0">
+                  {WORKSPACE_RIGHTS[right] ? t(WORKSPACE_RIGHTS[right].i18n_title) : right}
+                  {right === "projects.join" && isDirectoryEnabled && (
+                    <span className="block text-tertiary">{groupsDecide}</span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
@@ -171,6 +183,7 @@ export const WorkspaceRolesRoot = observer(function WorkspaceRolesRoot(props: Pr
       {edited !== undefined && (
         <WorkspaceRoleDialog
           workspaceSlug={workspaceSlug}
+          isDirectoryEnabled={isDirectoryEnabled}
           role={edited}
           onSaved={refresh}
           onClose={() => setEdited(undefined)}
@@ -200,6 +213,9 @@ export const WorkspaceRolesRoot = observer(function WorkspaceRolesRoot(props: Pr
             <div key={role} className="flex flex-col gap-1 px-4 py-3">
               <dt className="text-body-sm-semibold text-primary">{t(ROLE_DETAILS[role].i18n_title)}</dt>
               <dd className="text-body-xs-regular text-secondary">{t(ROLE_DETAILS[role].i18n_description)}</dd>
+              {role === EUserWorkspaceRoles.ADMIN && isDirectoryEnabled && (
+                <dd className="text-body-xs-regular text-secondary">{groupsDecide}</dd>
+              )}
             </div>
           ))}
         </dl>

@@ -9,6 +9,7 @@ import { useParams } from "next/navigation";
 // components
 import { useTranslation } from "@plane/i18n";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
+import { useOtherPerson } from "@/components/profile/other-person";
 
 // TODO: If projectViewId changes, everything breaks. Figure out a better way to handle this.
 export const ProfileViewEmptyState = observer(function ProfileViewEmptyState() {
@@ -17,7 +18,12 @@ export const ProfileViewEmptyState = observer(function ProfileViewEmptyState() {
   // store hooks
   const { profileViewId } = useParams();
 
+  // hooks
+  const { isOtherPerson, nothingToShow } = useOtherPerson();
+
   if (!profileViewId) return null;
+
+  if (isOtherPerson) return <EmptyStateDetailed assetKey="work-item" title={nothingToShow} />;
 
   return (
     <EmptyStateDetailed

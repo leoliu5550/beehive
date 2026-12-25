@@ -90,7 +90,9 @@
               "message": "L’exportation a échoué. Veuillez réessayer."
             }
           }
-        }
+        },
+        "scope": "Seuls les projets auxquels vous participez sont exportés. Ceci n’est pas une sauvegarde de Beehive.",
+        "no_projects": "Vous ne participez à aucun projet, il n’y a donc rien à exporter."
       },
       "webhooks": {
         "description": "Automatisez les notifications vers des services externes lors d’événements du projet.",
@@ -247,7 +249,8 @@
           "NO_ADMIN": "Il n’y a personne dans les groupes des administrateurs de la plateforme, et personne ne pourrait la gérer. Choisissez un groupe qui a des membres.",
           "NO_LEAD_GROUP": "Choisissez au moins un groupe pour le responsable de projet.",
           "GROUP_NOT_FOUND": "Ces groupes sont introuvables dans AD : {groups}",
-          "role_has_groups": "Un groupe AD attribue ce rôle. Retirez d’abord le groupe du rôle."
+          "role_has_groups": "Un groupe AD attribue ce rôle. Retirez d’abord le groupe du rôle.",
+          "NO_LEAD_PERSON": "Il n’y a personne dans ces groupes, le projet n’aurait donc pas de responsable. Ajoutez d’abord des personnes au groupe dans AD."
         },
         "skipped": {
           "title": "Personnes ignorées",
@@ -267,7 +270,9 @@
           "added": "Obtiennent l’accès",
           "roles": "Personnes pour chaque rôle",
           "confirm_change": "Appliquer les modifications",
-          "confirm_enable": "Activer"
+          "confirm_enable": "Activer",
+          "staying": "Dans aucun de ces groupes, mais restent",
+          "staying_projects": "En raison des projets : {projects}"
         },
         "project": {
           "description": "Les personnes de ces groupes sont dans le projet. Sans groupe, les membres sont gérés à la main.",
@@ -276,8 +281,10 @@
           "remove_description": "Le projet n’utilise plus de groupes AD. Tous les membres restent et sont désormais gérés à la main.",
           "step_description": "Facultatif. Si vous choisissez des groupes, seules leurs personnes restent dans le projet. Cela vaut aussi pour vous.",
           "added_by_hand": "Ce projet est géré par des groupes AD. Une personne qui n’est dans aucun d’eux le quitte à la prochaine synchronisation.",
-          "no_access": "Des groupes AD déterminent qui est dans ce projet. Demandez à votre service informatique de vous ajouter à l’un d’eux."
-        }
+          "no_access": "Des groupes AD déterminent qui est dans ce projet. Demandez à votre service informatique de vous ajouter à l’un d’eux.",
+          "created_without_groups": "Le projet a été créé, mais ses groupes ne sont pas encore définis. Choisissez à nouveau les groupes."
+        },
+        "groups_decide_projects": "Dans les projets qui ont des groupes AD, ce sont les groupes qui déterminent qui participe."
       }
     },
     "changes": {

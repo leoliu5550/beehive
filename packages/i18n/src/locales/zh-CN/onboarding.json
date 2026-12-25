@@ -62,7 +62,8 @@
       "pages": {
         "title": "使用页面记录",
         "description": "在会议中或一天开始时，使用页面快速记下笔记。"
-      }
+      },
+      "welcome_description_member": "您可以在这里查看参加的项目，并更新自己的工作项。"
     }
   }
 }

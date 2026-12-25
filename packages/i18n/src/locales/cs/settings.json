@@ -38,7 +38,8 @@
         "states": {
           "sending": "Odesílání…"
         }
-      }
+      },
+      "name_from_company_account": "Jméno pochází z firemního účtu a nelze ho zde změnit."
     },
     "preferences": {
       "heading": "Předvolby",
@@ -114,6 +115,11 @@
         "title": "Žádné odebírané pracovní položky",
         "description": "Odebírejte pracovní položky, které vás zajímají, a sledujte je zde."
       }
+    },
+    "others": {
+      "scope": "Zahrnuje jen projekty, ve kterých jste i vy.",
+      "no_projects": "Nejste v projektech této osoby, proto nevidíte žádné pracovní položky.",
+      "nothing": "V projektech, ve kterých jste, nejsou žádné pracovní položky této osoby."
     }
   }
 }

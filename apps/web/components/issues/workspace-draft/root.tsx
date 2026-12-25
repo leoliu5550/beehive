@@ -9,14 +9,10 @@ import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
 import { EDraftIssuePaginationType } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
-import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 // components
+import { NoJoinedProjectsEmptyState, useIsInNoProject } from "@/components/project/no-joined-projects";
 import { cn } from "@plane/utils";
 // hooks
-import { useCommandPalette } from "@/hooks/store/use-command-palette";
-import { useProject } from "@/hooks/store/use-project";
-import { useUserPermissions } from "@/hooks/store/user";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { useWorkspaceIssueProperties } from "@/hooks/use-workspace-issue-properties";
 // components
@@ -30,15 +26,9 @@ type TWorkspaceDraftIssuesRoot = {
 
 export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRoot(props: TWorkspaceDraftIssuesRoot) {
   const { workspaceSlug } = props;
-  // plane hooks
-  const { t } = useTranslation();
   // hooks
   const { loader, paginationInfo, fetchIssues, issueIds } = useWorkspaceDraftIssues();
-  const { workspaceProjectIds } = useProject();
-  const { toggleCreateProjectModal } = useCommandPalette();
-  const { hasRight } = useUserPermissions();
-  // derived values
-  const canCreateProject = hasRight(workspaceSlug, "projects.create");
+  const isInNoProject = useIsInNoProject();
 
   //swr hook for fetching issue properties
   useWorkspaceIssueProperties(workspaceSlug);
@@ -60,28 +50,7 @@ export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRo
     return <WorkspaceDraftIssuesLoader items={14} />;
   }
 
-  if (workspaceProjectIds?.length === 0)
-    return (
-      <EmptyStateDetailed
-        title={t("workspace_projects.empty_state.no_projects.title")}
-        description={t("workspace_projects.empty_state.no_projects.description")}
-        assetKey="project"
-        assetClassName="size-40"
-        actions={
-          canCreateProject
-            ? [
-                {
-                  label: t("workspace_projects.empty_state.no_projects.primary_button.text"),
-                  onClick: () => {
-                    toggleCreateProjectModal(true);
-                  },
-                  variant: "primary",
-                },
-              ]
-            : undefined
-        }
-      />
-    );
+  if (isInNoProject) return <NoJoinedProjectsEmptyState />;
 
   if (issueIds.length <= 0) return <WorkspaceDraftEmptyState />;
 

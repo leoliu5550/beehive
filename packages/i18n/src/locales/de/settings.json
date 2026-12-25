@@ -38,7 +38,8 @@
         "states": {
           "sending": "Wird gesendet…"
         }
-      }
+      },
+      "name_from_company_account": "Der Name stammt aus dem Firmenkonto und kann hier nicht geändert werden."
     },
     "preferences": {
       "heading": "Einstellungen",
@@ -114,6 +115,11 @@
         "title": "Keine abonnierten Arbeitselemente",
         "description": "Abonnieren Sie die Arbeitselemente, die Sie interessieren, und verfolgen Sie sie hier."
       }
+    },
+    "others": {
+      "scope": "Enthält nur Projekte, in denen auch Sie sind.",
+      "no_projects": "Sie sind in keinem Projekt dieser Person und sehen daher keine Arbeitselemente.",
+      "nothing": "In Ihren Projekten gibt es keine Arbeitselemente dieser Person."
     }
   }
 }

@@ -62,7 +62,8 @@
       "pages": {
         "title": "Document with pages",
         "description": "Use pages to take quick notes in a meeting or at the start of the day."
-      }
+      },
+      "welcome_description_member": "Here you can follow your projects and keep your work items up to date."
     }
   }
 }

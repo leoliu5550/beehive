@@ -149,10 +149,10 @@
     "description_load_failed": "無法載入描述。",
     "assignee_count": "{count, plural, one {# 位指派對象} other {# 位指派對象}}",
     "relation": {
-      "relates_to": "與此相關",
-      "duplicate": "此項重複",
-      "blocked_by": "被此阻礙",
-      "blocking": "阻礙此項"
+      "relates_to": "相關項目",
+      "duplicate": "重複的項目",
+      "blocked_by": "要先完成的項目",
+      "blocking": "等這項完成的項目"
     },
     "copy_link": "複製工作事項連結",
     "delete": {
@@ -220,7 +220,26 @@
       "gitlab_sync_on": "開啟了 GitLab 同步。",
       "gitlab_sync_off": "關閉了 GitLab 同步。",
       "gitlab_sync_on_for": "開啟了 {item} 的 GitLab 同步。",
-      "gitlab_sync_off_for": "關閉了 {item} 的 GitLab 同步。"
+      "gitlab_sync_off_for": "關閉了 {item} 的 GitLab 同步。",
+      "relation": {
+        "blocked_by": {
+          "added": "設定要先完成 {other}，才能進行{issue}。",
+          "removed": "設定不必等 {other} 完成，就能進行{issue}。"
+        },
+        "blocking": {
+          "added": "設定要先完成{issue}，才能進行 {other}。",
+          "removed": "設定不必等{issue}完成，就能進行 {other}。"
+        },
+        "relates_to": {
+          "added": "將{issue}與 {other} 設為相關。",
+          "removed": "取消了{issue}與 {other} 的關聯。"
+        },
+        "duplicate": {
+          "added": "將{issue}與 {other} 標記為重複。",
+          "removed": "取消了{issue}與 {other} 的重複標記。"
+        },
+        "this_item": "此工作事項"
+      }
     }
   },
   "sub_work_item": {
