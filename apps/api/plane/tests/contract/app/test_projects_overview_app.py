@@ -17,6 +17,7 @@ from freezegun import freeze_time
 from rest_framework.test import APIClient
 
 from plane.db.models import (
+    CalendarDay,
     FileAsset,
     Issue,
     Project,
@@ -340,7 +341,7 @@ class TestToday:
         add_item(case_a, target_date=SUNDAY), add_item(case_a, target_date=NEXT_MONDAY)
         # The project's own timezone does not matter
         Project.objects.filter(id=case_a.id).update(timezone="Pacific/Auckland")
-        book(case_a, start_date=SUNDAY, end_date=SUNDAY, weekdays=[7], hours_per_day=1)
+        book(case_a, start_date=SUNDAY, end_date=SUNDAY, weekdays=[7], hours_per_day=1, is_overtime=True)
         book(case_a, start_date=NEXT_MONDAY, end_date=NEXT_MONDAY, hours_per_day=2)
         gm.user_timezone = zone
         gm.save()
@@ -360,7 +361,16 @@ class TestHours:
             ({"start_date": date(2026, 12, 1), "end_date": date(2027, 2, 28)}, 40),
             ({"start_date": date(2026, 12, 1), "end_date": TUESDAY}, 16),
             ({"start_date": date(2027, 1, 8), "end_date": date(2027, 2, 28)}, 8),
-            ({"start_date": date(2026, 12, 1), "end_date": date(2027, 2, 28), "weekdays": [1, 7]}, 16),
+            ({"start_date": date(2026, 12, 1), "end_date": date(2027, 2, 28), "weekdays": [1, 7]}, 8),
+            (
+                {
+                    "start_date": date(2026, 12, 1),
+                    "end_date": date(2027, 2, 28),
+                    "weekdays": [1, 7],
+                    "is_overtime": True,
+                },
+                16,
+            ),
             ({"hours_per_day": 0.25, "weekdays": [1, 2, 3]}, 0.75),
             # Only days that are not of this week, or not worked on
             ({"start_date": date(2026, 12, 28), "end_date": date(2027, 1, 3), "weekdays": [1, 2, 3, 4, 5, 6, 7]}, 0),
@@ -385,6 +395,16 @@ class TestHours:
             assert (found["week_hours"], found["week_open_hours"]) == (25, 10)
         found = numbers(case_b, gm)
         assert (found["week_hours"], found["week_open_hours"]) == (20, 25)
+
+    def test_with_a_holiday_and_a_worked_saturday(self, workspace, gm, case_a):
+        user = person(workspace)
+        join(case_a, user)
+        for day, kind in ((TUESDAY, "off"), (date(2027, 1, 9), "working")):
+            CalendarDay.objects.create(workspace=workspace, date=day, kind=kind)
+        book(case_a, user, end_date=SUNDAY, weekdays=[1, 2, 6, 7])
+        book(case_a, user, end_date=TUESDAY, hours_per_day=1, is_overtime=True)
+        # Monday and Saturday, and two hours of overtime
+        assert numbers(case_a, gm)["week_hours"] == 18
 
     @pytest.mark.parametrize("left", [ProjectMember, WorkspaceMember])
     def test_of_people_who_left(self, workspace, gm, case_a, left):

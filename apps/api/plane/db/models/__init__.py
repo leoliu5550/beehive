@@ -78,6 +78,7 @@ from .state import State, StateGroup, DEFAULT_STATES
 from .user import Account, Profile, User, BotTypeEnum
 from .view import IssueView
 from .webhook import Webhook, WebhookLog
+from .work_calendar import Absence, CalendarDay, WorkCalendar
 from .workspace import (
     Workspace,
     WorkspaceBaseModel,

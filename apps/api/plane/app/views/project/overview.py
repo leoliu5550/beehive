@@ -27,6 +27,7 @@ from plane.db.models import (
 )
 from plane.utils.directory_groups import is_managed_by_directory
 from plane.utils.resource_planning import days_in_range, in_range, open_bookings, project_leads, taken_bookings
+from plane.utils.work_calendar import load_calendar
 from plane.utils.work_item_conditions import by_due_date, overview_kinds, week_of, work_item_row
 from ..base import BaseAPIView
 
@@ -64,11 +65,11 @@ def work_item_counts(project_ids, today):
     return {row.pop("project_id"): row for row in rows}
 
 
-def planned_hours(queryset, project_ids, start, end):
-    """The hours of the bookings from start to end, by project id"""
+def planned_hours(queryset, project_ids, start, end, calendar):
+    """The hours of the bookings from start to end, ordinary ones and overtime, by project id"""
     hours = defaultdict(Decimal)
     for booking in in_range(queryset, start, end).filter(project_id__in=project_ids):
-        hours[booking.project_id] += booking.hours_per_day * len(days_in_range(booking, start, end))
+        hours[booking.project_id] += booking.hours_per_day * len(days_in_range(booking, start, end, calendar))
     return hours
 
 
@@ -97,8 +98,9 @@ class WorkspaceProjectsOverviewEndpoint(BaseAPIView):
         leads = project_leads(projects)
         counts = work_item_counts(project_ids, today)
         no_work_items = {"total": 0, "completed": 0, **dict.fromkeys(overview_kinds(today), 0)}
-        week_hours = planned_hours(taken_bookings(slug), project_ids, week_start, week_end)
-        week_open_hours = planned_hours(open_bookings(slug), project_ids, week_start, week_end)
+        calendar = load_calendar(slug, week_start, week_end)
+        week_hours = planned_hours(taken_bookings(slug), project_ids, week_start, week_end, calendar)
+        week_open_hours = planned_hours(open_bookings(slug), project_ids, week_start, week_end, calendar)
 
         return Response(
             {

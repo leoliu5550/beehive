@@ -8,7 +8,8 @@ that took it. "Case A" is the project under test, "Case B" somebody else's."""
 
 import json
 import threading
-from datetime import date
+from datetime import date, time, timedelta
+from time import sleep
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -19,7 +20,16 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from plane.app.views.resource_booking import base as views
-from plane.db.models import Project, ProjectMember, ResourceBooking, Workspace, WorkspaceMember
+from plane.db.models import (
+    Absence,
+    CalendarDay,
+    Project,
+    ProjectMember,
+    ResourceBooking,
+    WorkCalendar,
+    Workspace,
+    WorkspaceMember,
+)
 from plane.tests.factories import UserFactory
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -106,6 +116,10 @@ def overview(plan, **params):
     response = plan.gm.get(f"/api/workspaces/{plan.slug}/bookings/overview/", query)
     assert response.status_code == 200, response.data
     return json.loads(response.content)
+
+
+def row_of(plan, user):
+    return next(row for row in overview(plan)["members"] if row["member_id"] == str(user.id))
 
 
 def assert_nothing_of_b_but_its_name(response, plan, *booked):
@@ -265,6 +279,7 @@ class TestCreate:
                 "hours_per_day": 8.0,
                 "note": "Two endpoints",
                 "is_forced": False,
+                "is_overtime": False,
                 "is_member_active": True,
                 "created_by": str(plan.pm_a.id),
             }
@@ -348,6 +363,8 @@ class TestConflicts:
                 {
                     "date": day,
                     "taken_hours": 8.0,
+                    "available_hours": 8.0,
+                    "absent_hours": 0.0,
                     "free_hours": 0.0,
                     "requested_hours": 8.0,
                     "taken_by": taken_by,
@@ -558,6 +575,7 @@ class TestAvailability:
                 "conflict_count": 0,
                 "conflicts": [],
                 "taken": [],
+                "absent": [],
             },
             {
                 "member_id": str(plan.wang.id),
@@ -568,6 +586,8 @@ class TestAvailability:
                     {
                         "date": "2027-01-06",
                         "taken_hours": 6.0,
+                        "available_hours": 8.0,
+                        "absent_hours": 0.0,
                         "free_hours": 2.0,
                         "requested_hours": 4.0,
                         "taken_by": [{**case_b, "hours": 6.0}],
@@ -580,8 +600,10 @@ class TestAvailability:
                         "end_date": "2027-01-08",
                         "weekdays": [3],
                         "hours_per_day": 6.0,
+                        "is_overtime": False,
                     }
                 ],
+                "absent": [],
             },
         ]
 
@@ -615,6 +637,7 @@ class TestOverview:
         guest = person(plan.workspace, role=5)
         data = overview(plan)
         assert data["daily_limit"] == 8
+        assert data["calendar"] == {"daily_hours": 8.0, "weekdays": [1, 2, 3, 4, 5], "days": []}
         assert [(project["name"], project["identifier"]) for project in data["projects"]] == [
             ("Case A", "AAA"),
             ("Case B", "BBB"),
@@ -631,17 +654,21 @@ class TestOverview:
         assert wang == {
             "member_id": str(plan.wang.id),
             "days": {
-                "2027-01-04": {"hours": 2.5, "by_project": {a: 2.5}},
-                "2027-01-05": {"hours": 8.5, "by_project": {a: 2.5, b: 6.0}},
+                "2027-01-04": {"hours": 2.5, "by_project": {a: 2.5}, "overtime_by_project": {}},
+                "2027-01-05": {"hours": 8.5, "by_project": {a: 2.5, b: 6.0}, "overtime_by_project": {}},
             },
+            "time": {},
             "total_hours": 11.0,
+            "overtime_hours": 0.0,
             "capacity_hours": 40,
         }
         assert members[str(plan.pm_a.id)] == {
             "member_id": str(plan.pm_a.id),
             "bookings": [],
             "days": {},
+            "time": {},
             "total_hours": 0.0,
+            "overtime_hours": 0.0,
             "capacity_hours": 40,
         }
         assert [row["id"] for row in data["open_positions"]] == [str(position.id)]
@@ -679,9 +706,292 @@ class TestMine:
                 "end_date": "2027-01-08",
                 "weekdays": [1, 2, 3, 4, 5],
                 "hours_per_day": 8.0,
+                "is_overtime": False,
             }
         ]
         assert client.get(url, {"from": "2027-01-09"}).data == []
+
+
+def special(plan, day, kind="off", name=""):
+    return CalendarDay.objects.create(workspace=plan.workspace, date=day, kind=kind, name=name)
+
+
+def away(plan, start=date(2027, 1, 4), end=None, start_time=None, end_time=None, member=None):
+    return Absence.objects.create(
+        workspace=plan.workspace,
+        member=member or plan.wang,
+        start_date=start,
+        end_date=end or start,
+        start_time=start_time,
+        end_time=end_time,
+    )
+
+
+SATURDAY = {"start_date": "2027-01-09", "end_date": "2027-01-09", "weekdays": [6]}
+
+
+class TestWorkingDays:
+    def test_a_booking_over_a_holiday(self, plan):
+        """The holiday is no part of it, so another project has no conflict there either"""
+        special(plan, date(2027, 1, 5), name="Holiday")
+        assert post(plan.as_pm_b, plan.b, plan.wang).status_code == 201
+        conflict = post(plan.as_pm_a, plan.a, plan.wang)
+        assert conflict.data["conflict_count"] == 4
+        assert "2027-01-05" not in {day["date"] for day in conflict.data["conflicts"]}
+        assert "2027-01-05" not in row_of(plan, plan.wang)["days"]
+        assert row_of(plan, plan.wang)["total_hours"] == row_of(plan, plan.wang)["capacity_hours"] == 32
+
+    @pytest.mark.parametrize("is_open", [False, True])
+    def test_no_working_day(self, plan, is_open):
+        special(plan, date(2027, 1, 8), name="Founding day")
+        days = {"start_date": "2027-01-08", "end_date": "2027-01-10", "weekdays": [5, 6, 7]}
+        who = (None,) if is_open else (plan.wang,)
+        refused = post(plan.as_pm_a, plan.a, *who, title="Tester", **days)
+        assert refused.status_code == 409
+        assert isinstance(refused.data.pop("error"), str)
+        assert refused.data == {
+            "code": "NO_WORKING_DAY",
+            "days_off": [
+                {"date": "2027-01-08", "name": "Founding day"},
+                {"date": "2027-01-09", "name": ""},
+                {"date": "2027-01-10", "name": ""},
+            ],
+        }
+        # The answer to the question
+        created = post(plan.as_pm_a, plan.a, *who, title="Tester", is_overtime=True, **days)
+        assert created.status_code == 201 and created.data[0]["is_overtime"] is True
+        booking = ResourceBooking.objects.get()
+        assert patch(plan.as_pm_a, booking, is_overtime=False).data["code"] == "NO_WORKING_DAY"
+        assert patch(plan.as_pm_a, booking, note="x").status_code == 200
+
+    def test_no_more_than_31_days_off(self, plan):
+        days = {"weekdays": [6, 7], "end_date": "2027-12-31"}
+        assert len(post(plan.as_pm_a, plan.a, plan.wang, **days).data["days_off"]) == 31
+
+    def test_a_worked_saturday(self, plan):
+        special(plan, date(2027, 1, 9), kind="working", name="Moved")
+        assert post(plan.as_pm_b, plan.b, plan.wang, **SATURDAY).status_code == 201
+        assert post(plan.as_pm_a, plan.a, plan.wang, **SATURDAY).data["code"] == "BOOKING_CONFLICT"
+        row = row_of(plan, plan.wang)
+        assert row["days"]["2027-01-09"]["hours"] == 8 and row["capacity_hours"] == 48
+        data = overview(plan)["calendar"]
+        assert data["days"] == [{"date": "2027-01-09", "kind": "working", "name": "Moved"}]
+
+    def test_other_daily_hours(self, plan):
+        WorkCalendar.objects.create(workspace=plan.workspace, day_end=time(16))
+        refused = post(plan.as_pm_a, plan.a, plan.wang)
+        assert (refused.data["code"], refused.data["daily_limit"]) == ("BOOKING_CONFLICT", 6)
+        assert refused.data["conflicts"][0]["available_hours"] == 6
+        assert post(plan.as_pm_a, plan.a, plan.wang, hours_per_day=6).status_code == 201
+        # Without hours, a whole day is asked for
+        rows = availability(plan.as_pm_a, plan.a)
+        assert rows[str(plan.pm_a.id)]["is_available"] and not rows[str(plan.wang.id)]["is_available"]
+        data = overview(plan)
+        assert (data["daily_limit"], data["calendar"]["daily_hours"]) == (6, 6)
+        assert row_of(plan, plan.wang)["capacity_hours"] == 30
+
+    def test_availability_on_days_off(self, plan):
+        rows = availability(plan.as_pm_a, plan.a, **{"from": "2027-01-09", "to": "2027-01-10", "weekdays": "6,7"})
+        assert rows[str(plan.wang.id)]["conflicts"] == [] and rows[str(plan.wang.id)]["free_hours_min"] == 0
+
+
+class TestOvertime:
+    def test_on_a_weekend(self, plan):
+        assert post(plan.as_pm_a, plan.a, plan.wang, is_overtime=True, hours_per_day=4, **SATURDAY).status_code == 201
+        row = row_of(plan, plan.wang)
+        assert row["days"] == {
+            "2027-01-09": {"hours": 0.0, "by_project": {}, "overtime_by_project": {str(plan.a.id): 4.0}}
+        }
+        assert row["time"] == {"2027-01-09": {"available_hours": 0.0, "absent_hours": 0.0, "overtime_hours": 4.0}}
+        assert (row["total_hours"], row["overtime_hours"], row["capacity_hours"]) == (0, 4, 40)
+
+    def test_on_a_working_day_it_takes_no_ordinary_hours(self, plan):
+        monday = {"weekdays": [1]}
+        assert post(plan.as_pm_b, plan.b, plan.wang, is_overtime=True, hours_per_day=3, **monday).status_code == 201
+        found = availability(plan.as_pm_a, plan.a)[str(plan.wang.id)]
+        assert found["is_available"] and found["free_hours_min"] == 8
+        assert [(row["project_name"], row["is_overtime"]) for row in found["taken"]] == [("Case B", True)]
+        assert post(plan.as_pm_a, plan.a, plan.wang).status_code == 201
+        row = row_of(plan, plan.wang)
+        assert row["days"]["2027-01-04"] == {
+            "hours": 8.0,
+            "by_project": {str(plan.a.id): 8.0},
+            "overtime_by_project": {str(plan.b.id): 3.0},
+        }
+        assert row["time"] == {"2027-01-04": {"available_hours": 8.0, "absent_hours": 0.0, "overtime_hours": 3.0}}
+        # Also found by the project of the overtime
+        one = overview(plan, project_id=str(plan.b.id))["members"]
+        assert [member["member_id"] for member in one] == [str(plan.wang.id)]
+        # Overtime on top of a full day needs no confirmation, by any lead
+        assert post(plan.as_pm_a, plan.a, plan.wang, is_overtime=True, hours_per_day=2).status_code == 201
+
+    def test_at_most_24_hours_a_day(self, plan):
+        assert post(plan.as_pm_b, plan.b, plan.wang).status_code == 201
+        overtime = {"is_overtime": True, "end_date": "2027-01-10", "weekdays": [1, 2, 3, 4, 5, 6, 7]}
+        refused = post(plan.as_pm_a, plan.a, plan.wang, hours_per_day=16.25, **overtime)
+        assert (refused.status_code, refused.data["code"]) == (400, "TOO_MANY_HOURS")
+        assert post(plan.as_pm_a, plan.a, plan.wang, hours_per_day=16, **overtime).status_code == 201
+        # It is the same day for ordinary hours, also for who may book over the limit
+        forced = post(plan.gm, plan.a, plan.wang, hours_per_day=1, force=True)
+        assert (forced.status_code, forced.data["code"]) == (400, "TOO_MANY_HOURS")
+        booking = ResourceBooking.objects.get(is_overtime=True)
+        assert patch(plan.as_pm_a, booking, hours_per_day=15).status_code == 200
+        assert patch(plan.as_pm_a, booking, hours_per_day=17).data["code"] == "TOO_MANY_HOURS"
+
+    def test_from_ordinary_to_overtime_and_back(self, plan):
+        book(plan.b, plan.wang)
+        booking = book(plan.a, plan.wang, is_forced=True)
+        changed = patch(plan.as_pm_a, booking, is_overtime=True)
+        assert (changed.data["is_overtime"], changed.data["is_forced"]) == (True, False)
+        assert patch(plan.as_pm_a, booking, is_overtime=False).data["code"] == "BOOKING_CONFLICT"
+
+    def test_in_the_other_lists(self, plan):
+        book(plan.a, plan.wang, is_overtime=True)
+        mine = client_for(plan.wang).get(f"/api/workspaces/{plan.slug}/bookings/me/").data
+        assert mine[0]["is_overtime"] and plan.as_pm_a.get(bookings_url(plan.a)).data[0]["is_overtime"]
+
+
+class TestAbsences:
+    def test_only_too_much_because_somebody_is_away(self, plan):
+        away(plan, date(2027, 1, 5), None, time(9), time(12))
+        book(plan.b, plan.wang, hours_per_day=2)
+        refused = post(plan.as_pm_a, plan.a, plan.wang, hours_per_day=6)
+        data = json.loads(refused.content)
+        assert refused.status_code == 409 and isinstance(data.pop("error"), str)
+        assert data == {
+            "code": "BOOKING_ABSENCE",
+            "daily_limit": 8,
+            "conflict_count": 1,
+            "conflicts": [
+                {
+                    "date": "2027-01-05",
+                    "taken_hours": 2.0,
+                    "available_hours": 5.0,
+                    "absent_hours": 3.0,
+                    "free_hours": 3.0,
+                    "requested_hours": 6.0,
+                    "taken_by": [
+                        {"project_name": "Case B", "managers": ["Lin"], "is_this_project": False, "hours": 2.0}
+                    ],
+                }
+            ],
+        }
+        # force is for the limit
+        assert post(plan.gm, plan.a, plan.wang, hours_per_day=6, force=True).data["code"] == "BOOKING_ABSENCE"
+        confirmed = post(plan.as_pm_a, plan.a, plan.wang, hours_per_day=6, accept_absence=True)
+        assert confirmed.status_code == 201 and confirmed.data[0]["is_forced"] is False
+
+    def test_the_limit_comes_first(self, plan):
+        away(plan, date(2027, 1, 4))
+        book(plan.b, plan.wang, weekdays=[2])
+        refused = post(plan.as_pm_a, plan.a, plan.wang, accept_absence=True)
+        assert (refused.data["code"], refused.data["conflict_count"]) == ("BOOKING_CONFLICT", 2)
+        assert post(plan.as_pm_a, plan.a, plan.wang, accept_absence=True, force=True).status_code == 403
+        assert post(plan.gm, plan.a, plan.wang, force=True).data[0]["is_forced"] is True
+
+    def test_what_still_fits(self, plan):
+        away(plan, date(2027, 1, 4), date(2027, 1, 8), time(13), time(18))
+        assert post(plan.as_pm_a, plan.a, plan.wang, hours_per_day=3).status_code == 201
+        found = availability(plan.as_pm_a, plan.a, hours_per_day=1)[str(plan.wang.id)]
+        assert (found["is_available"], found["free_hours_min"]) == (False, 0)
+
+    def test_overtime_does_not_ask(self, plan):
+        away(plan)
+        assert post(plan.as_pm_a, plan.a, plan.wang, is_overtime=True).status_code == 201
+
+    def test_editing_asks_only_if_the_time_changes(self, plan):
+        booking = book(plan.a, plan.wang)
+        away(plan)
+        assert patch(plan.as_pm_a, booking, title="x", hours_per_day=8).status_code == 200
+        assert patch(plan.as_pm_a, booking, hours_per_day=7).data["code"] == "BOOKING_ABSENCE"
+        assert patch(plan.as_pm_a, booking, hours_per_day=7, accept_absence=True).status_code == 200
+
+    def test_overview(self, plan):
+        special(plan, date(2027, 1, 6))
+        # Over lunch, twice, and on a day off
+        away(plan, date(2027, 1, 5), date(2027, 1, 6), time(11), time(14))
+        away(plan, date(2027, 1, 5), None, time(13), time(15))
+        away(plan, date(2027, 1, 9))
+        row = row_of(plan, plan.wang)
+        assert row["time"] == {"2027-01-05": {"available_hours": 5.0, "absent_hours": 3.0, "overtime_hours": 0.0}}
+        assert row["capacity_hours"] == 29 and row["days"] == {}
+
+
+class TestRestore:
+    def restore(self, client, booking, **data):
+        return client.post(f"{bookings_url(booking.project, booking.id)}restore/", data, format="json")
+
+    def deleted(self, plan, booking, ago=timedelta(minutes=1)):
+        ResourceBooking.objects.filter(pk=booking.id).update(deleted_at=timezone.now() - ago)
+        return booking
+
+    def test_takes_back_a_deletion(self, plan):
+        booking = book(plan.a, plan.wang, title="API", note="x")
+        assert self.restore(plan.as_pm_a, booking).status_code == 404
+        before = plan.as_pm_a.get(bookings_url(plan.a)).data[0]
+        assert plan.as_pm_a.delete(bookings_url(plan.a, booking.id)).status_code == 204
+        restored = self.restore(plan.as_pm_a, booking)
+        assert restored.status_code == 200
+        assert {**restored.data, "updated_at": None} == {**before, "updated_at": None}
+        assert ResourceBooking.objects.get().id == booking.id
+        assert self.restore(plan.as_pm_a, booking).status_code == 404
+
+    def test_a_late_task_does_not_delete_it_again(self, plan, monkeypatch):
+        from plane.bgtasks.deletion_task import soft_delete_related_objects
+
+        started = []
+        monkeypatch.setattr(soft_delete_related_objects, "delay", lambda *args, **kwargs: started.append(args))
+        booking = book(plan.a, plan.wang)
+        assert plan.as_pm_a.delete(bookings_url(plan.a, booking.id)).status_code == 204
+        assert started == []
+
+    def test_open_position(self, plan):
+        assert self.restore(plan.as_pm_a, self.deleted(plan, book(plan.a))).status_code == 200
+
+    def test_only_for_an_hour(self, plan):
+        old = self.deleted(plan, book(plan.a), timedelta(minutes=61))
+        assert self.restore(plan.as_pm_a, old).status_code == 404
+        assert self.restore(plan.as_pm_a, self.deleted(plan, book(plan.a), timedelta(minutes=59))).status_code == 200
+
+    def test_who(self, plan):
+        booking = self.deleted(plan, book(plan.a, plan.wang))
+        for user in (plan.wang, plan.pm_b, person(plan.workspace, role=5)):
+            assert self.restore(client_for(user), booking).status_code == 403
+        theirs = f"{bookings_url(plan.b, booking.id)}restore/"
+        assert plan.as_pm_b.post(theirs, {}, format="json").status_code == 404
+        assert self.restore(plan.gm, booking).status_code == 200
+
+    def test_the_same_checks_as_a_new_one(self, plan):
+        booking = self.deleted(plan, book(plan.a, plan.wang))
+        theirs = book(plan.b, plan.wang)
+        assert self.restore(plan.as_pm_a, booking).data["code"] == "BOOKING_CONFLICT"
+        assert self.restore(plan.as_pm_a, booking, force=True).status_code == 403
+        theirs.delete()
+        away(plan)
+        assert self.restore(plan.as_pm_a, booking).data["code"] == "BOOKING_ABSENCE"
+        assert not ResourceBooking.objects.exists()
+        assert self.restore(plan.as_pm_a, booking, accept_absence=True).status_code == 200
+
+    def test_not_on_days_that_became_holidays(self, plan):
+        booking = self.deleted(plan, book(plan.a, plan.wang, weekdays=[1]))
+        special(plan, date(2027, 1, 4))
+        assert self.restore(plan.as_pm_a, booking).data["code"] == "NO_WORKING_DAY"
+
+    @pytest.mark.parametrize("model", [ProjectMember, WorkspaceMember])
+    def test_not_of_a_person_who_left(self, plan, model):
+        booking = self.deleted(plan, book(plan.a, plan.wang))
+        model.objects.filter(member=plan.wang).update(is_active=False)
+        refused = self.restore(plan.as_pm_a, booking)
+        assert (refused.status_code, refused.data["code"]) == (400, "NOT_PROJECT_MEMBER")
+        assert not ResourceBooking.objects.exists()
+
+    def test_not_of_a_project_that_is_gone(self, plan):
+        booking = self.deleted(plan, book(plan.a, plan.wang))
+        Project.objects.filter(pk=plan.a.id).update(archived_at=timezone.now())
+        assert self.restore(plan.gm, booking).data["code"] == "PROJECT_ARCHIVED"
+        Project.objects.filter(pk=plan.a.id).update(deleted_at=timezone.now())
+        assert self.restore(plan.gm, booking).status_code == 404
+        assert not ResourceBooking.objects.exists()
 
 
 def test_the_number_of_queries_does_not_grow_with_people(plan):
@@ -689,6 +999,8 @@ def test_the_number_of_queries_does_not_grow_with_people(plan):
         (plan.as_pm_a, bookings_url(plan.a)),
         (plan.as_pm_a, f"{bookings_url(plan.a)}availability/?from=2027-01-04&to=2027-03-31"),
         (plan.gm, f"/api/workspaces/{plan.slug}/bookings/overview/?from=2027-01-04&to=2027-03-31"),
+        (plan.gm, f"/api/workspaces/{plan.slug}/absences/?from=2027-01-04&to=2027-03-31"),
+        (plan.as_pm_a, f"/api/workspaces/{plan.slug}/absences/?from=2027-01-04&to=2027-03-31"),
     ]
 
     def add_people(number):
@@ -696,6 +1008,10 @@ def test_the_number_of_queries_does_not_grow_with_people(plan):
             user = person(plan.workspace)
             join(plan.a, user), join(plan.b, user)
             book(plan.a, user, weekdays=[1, 2]), book(plan.b, user, hours_per_day=6)
+            book(plan.a, user, weekdays=[6], end_date=date(2027, 2, 28), is_overtime=True)
+            Absence.objects.create(
+                workspace=plan.workspace, member=user, start_date=date(2027, 1, 5), end_date=date(2027, 1, 6)
+            )
 
     def queries():
         counts = []
@@ -753,6 +1069,45 @@ def test_two_bookings_of_one_person_at_the_same_moment(plan, monkeypatch, fills_
         thread.join(timeout=30)
     assert len(statuses) == 2 and statuses.count(409) == 1
     assert ResourceBooking.objects.filter(member=plan.wang).count() == 1
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_booking_and_an_absence_at_the_same_moment(plan, monkeypatch):
+    """Whoever comes second is told of the other: the booking asks, or the absence names the booking"""
+    saving = threading.Event()
+    check = views.availability
+
+    def check_slowly(*args, **kwargs):
+        found = check(*args, **kwargs)
+        saving.set()
+        # Time enough for the absence, if nothing held it back
+        sleep(1)
+        return found
+
+    monkeypatch.setattr(views, "availability", check_slowly)
+    answers = {}
+
+    def run(name, request):
+        try:
+            answers[name] = request()
+        finally:
+            connections.close_all()
+
+    def enter():
+        saving.wait(timeout=10)
+        body = {"start_date": "2027-01-04", "end_date": "2027-01-04"}
+        return client_for(plan.wang).post(f"/api/workspaces/{plan.slug}/absences/", body, format="json")
+
+    threads = [
+        threading.Thread(target=run, args=("booking", lambda: post(plan.as_pm_a, plan.a, plan.wang))),
+        threading.Thread(target=run, args=("absence", enter)),
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=30)
+    assert answers["booking"].status_code == answers["absence"].status_code == 201
+    assert [row["project_name"] for row in answers["absence"].data["collisions"]] == ["Case A"]
 
 
 def test_deleting_a_project_deletes_its_bookings(plan):

@@ -261,9 +261,18 @@ from .workspace.role import WorkspaceChangesEndpoint, WorkspaceRoleEndpoint, Wor
 from .resource_booking.base import (
     ProjectBookingAvailabilityEndpoint,
     ProjectBookingEndpoint,
+    ProjectBookingRestoreEndpoint,
     ProjectBookingsEndpoint,
     WorkspaceBookingOverviewEndpoint,
     WorkspaceMyBookingsEndpoint,
+)
+
+from .work_calendar.absence import AbsenceEndpoint, AbsencesEndpoint
+from .work_calendar.calendar import (
+    CalendarDayEndpoint,
+    CalendarDaysEndpoint,
+    CalendarImportEndpoint,
+    WorkCalendarEndpoint,
 )
 
 from .error_404 import custom_404_view

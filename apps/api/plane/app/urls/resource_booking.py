@@ -7,6 +7,7 @@ from django.urls import path
 from plane.app.views import (
     ProjectBookingAvailabilityEndpoint,
     ProjectBookingEndpoint,
+    ProjectBookingRestoreEndpoint,
     ProjectBookingsEndpoint,
     WorkspaceBookingOverviewEndpoint,
     WorkspaceMyBookingsEndpoint,
@@ -23,6 +24,11 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/bookings/<uuid:pk>/",
         ProjectBookingEndpoint.as_view(),
         name="project-booking",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/bookings/<uuid:pk>/restore/",
+        ProjectBookingRestoreEndpoint.as_view(),
+        name="project-booking-restore",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/bookings/availability/",

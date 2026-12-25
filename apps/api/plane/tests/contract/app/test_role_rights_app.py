@@ -502,6 +502,7 @@ class TestPlanning:
             "weekdays": [1, 2, 3, 4, 5],
             "hours_per_day": 6.0,
             "is_forced": False,
+            "is_overtime": False,
             "is_member_active": True,
             "created_by": None,
             "created_at": None,
@@ -567,7 +568,13 @@ class TestPlanning:
             "hours_per_day": 9,
             "force": True,
         }
-        allowed({"ada", "dora", "finn"}, lambda name: company.app(name).post(url, data, format="json"))
+
+        def book_alone(name):
+            # Three times nine hours are more than a day has
+            ResourceBooking.objects.all().delete()
+            return company.app(name).post(url, data, format="json")
+
+        allowed({"ada", "dora", "finn"}, book_alone)
 
     def test_a_member_learns_which_project_and_no_more(self, company, other):
         book(other, company.max)

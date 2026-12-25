@@ -11,7 +11,8 @@ from rest_framework import serializers
 # Module imports
 from plane.db.models import ResourceBooking
 from plane.db.models.resource_booking import get_default_weekdays
-from plane.utils.resource_planning import MAX_BOOKING_DAYS, matching_days
+from plane.utils.resource_planning import MAX_BOOKING_DAYS
+from plane.utils.work_calendar import matching_days
 from .base import BaseSerializer
 
 
@@ -36,6 +37,7 @@ class ResourceBookingSerializer(BaseSerializer):
             "hours_per_day",
             "note",
             "is_forced",
+            "is_overtime",
             "is_member_active",
             "created_by",
             "created_at",
@@ -81,12 +83,20 @@ class BookingPatternSerializer(serializers.Serializer):
         return attrs
 
 
-class ResourceBookingWriteSerializer(BookingPatternSerializer):
+class BookingConfirmationSerializer(serializers.Serializer):
+    """What somebody confirms after they were asked"""
+
+    # Save over the daily limit
+    force = serializers.BooleanField(default=False)
+    # Save although the person is away
+    accept_absence = serializers.BooleanField(default=False)
+
+
+class ResourceBookingWriteSerializer(BookingConfirmationSerializer, BookingPatternSerializer):
     member_id = serializers.UUIDField(allow_null=True, required=False)
     title = serializers.CharField(max_length=255, allow_blank=True, required=False)
     note = serializers.CharField(allow_blank=True, required=False)
-    # Save over the daily limit
-    force = serializers.BooleanField(default=False)
+    is_overtime = serializers.BooleanField(required=False)
     # That many open positions
     count = serializers.IntegerField(min_value=1, max_value=20, default=1)
 
