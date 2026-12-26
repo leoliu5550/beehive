@@ -6,6 +6,7 @@
 
 import { clone, set } from "lodash-es";
 import { makeObservable, observable, runInAction, action } from "mobx";
+import { isPlanningChange } from "@plane/services";
 import type {
   TInboxIssue,
   TInboxIssueStatus,
@@ -16,6 +17,7 @@ import type {
 import { EInboxIssueStatus } from "@plane/types";
 import { renderFormattedPayloadDate } from "@plane/utils";
 // helpers
+import { refreshPlanning } from "@/helpers/planning-cache";
 // services
 import { InboxIssueService } from "@/services/inbox";
 import { IssueService } from "@/services/issue";
@@ -137,6 +139,7 @@ export class InboxIssueStore implements IInboxIssueStore {
       if (status === EInboxIssueStatus.ACCEPTED) {
         const updatedIssue = { ...this.issue, ...inboxIssue.issue };
         this.store.issue.issues.addIssue([updatedIssue]);
+        void refreshPlanning(this.workspaceSlug);
       }
     } catch {
       runInAction(() => set(this, "status", previousData.status));
@@ -245,6 +248,7 @@ export class InboxIssueStore implements IInboxIssueStore {
         set(this.issue, issueKey, issue[issueKey]);
       });
       await this.issueService.patchIssue(this.workspaceSlug, this.projectId, this.issue.id, issue);
+      if (isPlanningChange(issue)) void refreshPlanning(this.workspaceSlug);
       if (issue.cycle_id) {
         await this.store.issue.issueDetail.addIssueToCycle(this.workspaceSlug, this.projectId, issue.cycle_id, [
           this.issue.id,

@@ -11,6 +11,9 @@ import type {
   TBookingSchedule,
   TMyWorkItems,
   TPlainDate,
+  TPlannedWork,
+  TPlannedWorkCheck,
+  TPlannedWorkCheckPayload,
   TPlanningOverview,
   TProjectItems,
   TProjectItemsKind,
@@ -106,6 +109,33 @@ export class PlanningService extends APIService {
         exclude,
       },
     })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  /** The work items of a project that take time in the range, and those that lack something for it. */
+  async getPlannedWork(
+    workspaceSlug: string,
+    projectId: string,
+    from: TPlainDate,
+    to: TPlainDate
+  ): Promise<TPlannedWork> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/planned-work/`, { params: { from, to } })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  /** What the hours and dates of a work item would mean for the planning. Saves nothing. */
+  async checkPlannedWork(
+    workspaceSlug: string,
+    projectId: string,
+    data: TPlannedWorkCheckPayload
+  ): Promise<TPlannedWorkCheck> {
+    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/planned-work/check/`, data)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data || error;

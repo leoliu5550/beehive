@@ -17,6 +17,9 @@ export const getUpdateFormDataForReset = (projectId: string | null | undefined, 
   priority: formData.priority,
   start_date: formData.start_date,
   target_date: formData.target_date,
+  estimated_hours: formData.estimated_hours,
+  is_overtime: formData.is_overtime,
+  wanted_role: formData.wanted_role,
 });
 
 export const convertWorkItemDataToSearchResponse = (

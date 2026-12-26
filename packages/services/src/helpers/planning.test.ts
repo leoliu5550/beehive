@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
   TBookingConflictDay,
   TBookingSchedule,
+  TPlannedWorkItem,
   TPlanningCalendar,
   TPlanningDay,
   TPlanningTime,
@@ -31,6 +32,7 @@ import {
   getLoad,
   getLongestRun,
   getOverviewColumns,
+  getPlannedHours,
   getPosition,
   getProjectShares,
   getScheduleProblems,
@@ -44,6 +46,7 @@ import {
   isBookedOn,
   isOnlyAbsence,
   isScheduleChanged,
+  isTitleOfRole,
   isWithoutWorkingDay,
   isWorkingDay,
   mergeConflictDays,
@@ -54,6 +57,7 @@ import {
   sumDays,
   toLocalDate,
   toPlainDate,
+  withExactHours,
 } from "./planning";
 
 const schedule = (data: Partial<TBookingSchedule> = {}): TBookingSchedule => ({
@@ -271,6 +275,67 @@ describe("bookings", () => {
       [5, 5],
     ]);
     expect(getWeekdayRuns([])).toEqual([]);
+  });
+});
+
+describe("isTitleOfRole", () => {
+  it("finds the role within the title", () => {
+    expect(isTitleOfRole("Second System Engineer", "System engineer")).toBe(true);
+    expect(isTitleOfRole("系統工程師（夜間）", "系統工程師")).toBe(true);
+    expect(isTitleOfRole("", "System engineer")).toBe(false);
+  });
+});
+
+describe("work items", () => {
+  const workItem = (data: Partial<TPlannedWorkItem> = {}): TPlannedWorkItem => ({
+    ...schedule({ weekdays: [1, 2, 3, 4, 5, 6, 7], hours_per_day: 4 }),
+    id: "item",
+    project_id: "project",
+    sequence_id: 17,
+    name: "Test the printers",
+    member_id: "ana",
+    wanted_role: "",
+    hours: 20,
+    is_overtime: false,
+    is_completed: false,
+    is_member_active: true,
+    ...data,
+  });
+  const booking = (data: Partial<TBookingSchedule> = {}) => ({ ...schedule(data), is_overtime: false });
+  const getHours = (bookings: ReturnType<typeof booking>[], items: TPlannedWorkItem[]) =>
+    getPlannedHours(bookings, items, "2027-01-04", "2027-01-10", CALENDAR);
+
+  it("count with their hours when nothing is booked", () => {
+    expect(getHours([], [workItem()])).toEqual({ hours: 20, overtime: 0 });
+    expect(getHours([booking()], [])).toEqual({ hours: 40, overtime: 0 });
+  });
+
+  it("are covered by a booking of the same project, and the larger one counts on each day", () => {
+    expect(getHours([booking()], [workItem()])).toEqual({ hours: 40, overtime: 0 });
+    // Monday and Tuesday have 2 booked hours, less than the 4 of the work item
+    expect(getHours([booking({ weekdays: [1, 2], hours_per_day: 2 })], [workItem()]).hours).toBe(20);
+    // Monday has 6 booked hours, and the other four days have the 4 of the work item
+    expect(getHours([booking({ weekdays: [1], hours_per_day: 6 })], [workItem()]).hours).toBe(6 + 4 * 4);
+    // together the two work items have more than the booking
+    expect(getHours([booking({ hours_per_day: 6 })], [workItem(), workItem({ id: "other" })]).hours).toBe(40);
+  });
+
+  it("compare overtime with overtime only", () => {
+    const overtime = workItem({ is_overtime: true, end_date: "2027-01-10", hours: 28 });
+    expect(getHours([booking()], [overtime])).toEqual({ hours: 40, overtime: 28 });
+    expect(getHours([{ ...booking(), is_overtime: true }], [overtime]).overtime).toBe(5 * 8 + 2 * 4);
+  });
+
+  it("have all of their hours, although a third of 10 cannot be written", () => {
+    const range = { from: "2027-01-04", to: "2027-01-10" };
+    const third = workItem({ end_date: "2027-01-06", hours: 10, hours_per_day: 3.33 });
+    expect(getHours([], withExactHours([third], range, CALENDAR)).hours).toBeCloseTo(10, 10);
+    // completed on the second day: the hours of a day stay as they were
+    const completed = workItem({ end_date: "2027-01-05", hours: 10, hours_per_day: 3.33, is_completed: true });
+    expect(withExactHours([completed], range, CALENDAR)).toEqual([completed]);
+    // the days before the range are not known
+    const early = workItem({ start_date: "2027-01-01" });
+    expect(withExactHours([early], range, CALENDAR)).toEqual([early]);
   });
 });
 

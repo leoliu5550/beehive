@@ -11,6 +11,7 @@ import { useParams } from "next/navigation";
 // icons
 import { Icon } from "@makeplane/propel/components/icon";
 import {
+  ClockOutline,
   AssigneeOutline,
   CyclesOutline,
   DueDateOutline,
@@ -35,6 +36,8 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
+import { EstimatedHoursSelect } from "@/components/issues/hours/estimated-hours-select";
+import { usePlanningFormat } from "@/components/planning/use-planning-format";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useCycle } from "@/hooks/store/use-cycle";
@@ -83,6 +86,7 @@ export const DraftIssueProperties = observer(function DraftIssueProperties(props
   const { getCycleNameById } = useCycle();
   const { getStateById } = useProjectState();
   const { data: userProfile } = useUserProfile();
+  const format = usePlanningFormat();
   const projectDetails = getProjectById(issue.project_id);
 
   // router
@@ -152,6 +156,9 @@ export const DraftIssueProperties = observer(function DraftIssueProperties(props
     updateIssue(issue.project_id, issue.id, {
       target_date: date ? (renderFormattedPayloadDate(date) ?? undefined) : undefined,
     });
+
+  const handleEstimatedHours = (hours: number | null) =>
+    issue?.project_id && updateIssue && updateIssue(issue.project_id, issue.id, { estimated_hours: hours });
 
   const handleEstimate = (value: string | null) =>
     issue?.project_id && updateIssue && updateIssue(issue.project_id, issue.id, { estimate_point: value });
@@ -315,6 +322,23 @@ export const DraftIssueProperties = observer(function DraftIssueProperties(props
         none
       ),
       editor: ({ onEditorClose }) => renderDueDate(getDatePropertyEditorProps(onEditorClose)),
+    },
+  });
+
+  // estimated hours
+  const renderHours = (extra: TDatePropertyEditorProps) => (
+    <EstimatedHoursSelect value={issue.estimated_hours} onChange={handleEstimatedHours} variant="pill-md" {...extra} />
+  );
+  entries.push({
+    key: "estimated_hours",
+    hidePriority: getWorkItemPropertyHidePriority("estimated_hours"),
+    measureKey: issue.estimated_hours ? `${issue.estimated_hours}` : undefined,
+    chip: chipShell(renderHours({})),
+    menuRow: {
+      icon: <Icon icon={ClockOutline} />,
+      label: t("issue.hours.label"),
+      preview: issue.estimated_hours ? format.hours(issue.estimated_hours) : none,
+      editor: ({ onEditorClose }) => renderHours(getDatePropertyEditorProps(onEditorClose)),
     },
   });
 

@@ -27,7 +27,25 @@
     "inactive": "已不在此项目中",
     "assign": "指派人员",
     "nothing_planned": "暂无安排",
-    "empty_description": "为人员安排工时，或先预排工时，之后再指派人员。",
+    "empty": {
+      "title": "这段时间尚无安排",
+      "work_items": "为工作项设置负责人、开始日期、截止日期和预计工时，就会自动排入这里。",
+      "bookings": "或点击“安排工时”，为人员预留时间，也可以先预排，之后再指派。"
+    },
+    "work_items": {
+      "booking": "预排工时",
+      "item": "工作项",
+      "completed": "已完成",
+      "in_total": "共 {hours} 小时",
+      "larger_counts": "同一个人在同一个项目的同一天，预排工时和工作项不会相加，以较大者计算。",
+      "unscheduled": "尚未排入",
+      "unscheduled_description": "这些工作项还没有排入人力排期。点击即可补上缺少的内容。",
+      "no_hours": "缺少预计工时",
+      "no_start": "缺少开始日期",
+      "no_due": "缺少截止日期",
+      "no_dates": "缺少开始日期和截止日期",
+      "days_off": "只有假日"
+    },
     "taken_by": "已被 {project} 占用",
     "overview": {
       "all_projects": "所有项目",

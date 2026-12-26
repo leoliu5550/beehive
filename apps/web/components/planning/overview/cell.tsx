@@ -13,7 +13,7 @@ import { cn } from "@plane/utils";
 // local imports
 import { usePlanningFormat } from "../use-planning-format";
 import type { TCell, TCellItem } from "./use-cell-texts";
-import { sumItems, useCellTexts } from "./use-cell-texts";
+import { useCellTexts } from "./use-cell-texts";
 
 const MAX_CHIPS = 3;
 
@@ -100,24 +100,24 @@ type Props = TCell & {
 
 /** The time of a person in a day or a week, or the open positions of a project. */
 export function OverviewCell(props: Props) {
-  const { label, items, load, isHoursLeft, isOpenPosition, isToday, isDayOff, onOpen } = props;
+  const { label, items, load, planned, isHoursLeft, isOpenPosition, isToday, isDayOff, onOpen } = props;
   // plane hooks
   const { t } = useTranslation();
   // hooks
   const format = usePlanningFormat();
   const texts = useCellTexts();
   // derived values
-  const cell = { items, load };
+  const cell = { items, load, planned };
   const away = texts.getAway(load);
   const shownCount = items.length > MAX_CHIPS ? MAX_CHIPS - 1 : items.length;
   const details = [...new Set([...(isHoursLeft ? texts.getLeftLines(cell) : []), ...texts.getDetails(cell)])];
 
   const renderHoursLeft = () => {
     if (load) return <HoursLeft load={load} />;
-    if (items.length === 0) return null;
+    if (items.length === 0 || !planned) return null;
     return (
       <span className="w-full rounded-sm border border-dashed border-strong px-1 py-0.5 text-caption-md-medium break-words text-secondary tabular-nums">
-        {format.planned(sumItems(items))}
+        {format.planned(planned)}
       </span>
     );
   };

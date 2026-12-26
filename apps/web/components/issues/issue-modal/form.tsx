@@ -38,6 +38,7 @@ import {
   getTabIndex,
 } from "@plane/utils";
 // components
+import { FormHoursDetails } from "@/components/issues/hours/form-hours-details";
 import {
   IssueDefaultProperties,
   IssueDescriptionEditor,
@@ -434,7 +435,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 onClose={onClose}
               />
             </DialogBody>
-            <div className="shrink-0">
+            <div className="flex shrink-0 flex-col gap-3">
               <IssueDefaultProperties
                 control={control}
                 id={data?.id}
@@ -450,6 +451,17 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 gitlabSync={gitlabSync}
                 onGitlabSyncChange={(enabled) => projectId && setGitlabSyncChoice({ projectId, enabled })}
               />
+              {workspaceSlug && projectId && (
+                <FormHoursDetails
+                  // the people and their time belong to the project
+                  key={projectId}
+                  control={control}
+                  workspaceSlug={workspaceSlug.toString()}
+                  projectId={projectId}
+                  issueId={isDraft ? undefined : data?.id}
+                  onChange={handleFormChange}
+                />
+              )}
             </div>
           </DialogMain>
           {showActionButtons && (

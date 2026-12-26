@@ -10,14 +10,7 @@ import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
 import type { TLoad, TOverviewScale } from "@plane/services";
 import { getDatesInRange, getLoad, hasMonthLabel, isHoursLeftScale, isWorkingDay } from "@plane/services";
-import type {
-  TPlainDate,
-  TPlanningCalendar,
-  TPlanningColumn,
-  TPlanningMember,
-  TPlanningProject,
-  TResourceBooking,
-} from "@plane/types";
+import type { TPlainDate, TPlanningCalendar, TPlanningColumn, TPlanningMember } from "@plane/types";
 import { cn } from "@plane/utils";
 // local imports
 import { PlanningColumnLabel } from "../column-label";
@@ -25,8 +18,8 @@ import { PersonName, usePersonName } from "../person-name";
 import { usePlanningFormat } from "../use-planning-format";
 import { OverviewCell } from "./cell";
 import { LoadBadge } from "./load-badge";
-import type { TGetProject } from "./use-cell-texts";
-import { getOpenItems, getPersonItems, sumItems } from "./use-cell-texts";
+import type { TGetProject, TOpenProject } from "./use-cell-texts";
+import { getOpenCell, getPersonItems } from "./use-cell-texts";
 
 const LOAD_WIDTH = 136;
 const DAY_OFF_WIDTH = 72;
@@ -65,8 +58,8 @@ type Props = {
   getDayNames: (column: TPlanningColumn) => string[];
   today: TPlainDate;
   people: TOverviewPerson[];
-  /** Projects with open positions. */
-  openPositions: { project: TPlanningProject; bookings: TResourceBooking[] }[];
+  /** Projects with open positions, or work items that nobody is assigned to. */
+  openPositions: TOpenProject[];
   getProject: TGetProject;
   /** Without a column, for the whole period. */
   onOpenPerson: (memberId: string, column?: TPlanningColumn) => void;
@@ -175,38 +168,44 @@ export const OverviewTable = observer(function OverviewTable(props: Props) {
               <span className="sticky left-0 inline-block px-3 py-1.5">{t("planning.open_positions")}</span>
             </th>
           </tr>
-          {openPositions.map(({ project, bookings }) => (
-            <tr key={project.id}>
-              <th scope="row" className={nameClassName}>
-                <button
-                  type="button"
-                  className={nameButtonClassName}
-                  title={project.name}
-                  onClick={() => onOpenPositions(project.id)}
-                >
-                  <span aria-hidden className={cn("size-2 shrink-0 rounded-full", getProject(project.id).color.dot)} />
-                  <span className="truncate">{project.name}</span>
-                </button>
-              </th>
-              {days.map(({ column, label, isToday, isDayOff }) => (
-                <OverviewCell
-                  key={column.from}
-                  label={`${project.name}, ${label}`}
-                  items={getOpenItems(bookings, column, calendar, getProject)}
-                  isHoursLeft={isHoursLeft}
-                  isOpenPosition
-                  isToday={isToday}
-                  isDayOff={isDayOff}
-                  onOpen={() => onOpenPositions(project.id, column)}
-                />
-              ))}
-              <td className={loadClassName}>
-                <span className="text-body-xs-regular text-secondary">
-                  {format.planned(sumItems(getOpenItems(bookings, range, calendar, getProject)))}
-                </span>
-              </td>
-            </tr>
-          ))}
+          {openPositions.map((openProject) => {
+            const { project } = openProject;
+            return (
+              <tr key={project.id}>
+                <th scope="row" className={nameClassName}>
+                  <button
+                    type="button"
+                    className={nameButtonClassName}
+                    title={project.name}
+                    onClick={() => onOpenPositions(project.id)}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn("size-2 shrink-0 rounded-full", getProject(project.id).color.dot)}
+                    />
+                    <span className="truncate">{project.name}</span>
+                  </button>
+                </th>
+                {days.map(({ column, label, isToday, isDayOff }) => (
+                  <OverviewCell
+                    key={column.from}
+                    label={`${project.name}, ${label}`}
+                    {...getOpenCell(openProject, column, calendar, getProject)}
+                    isHoursLeft={isHoursLeft}
+                    isOpenPosition
+                    isToday={isToday}
+                    isDayOff={isDayOff}
+                    onOpen={() => onOpenPositions(project.id, column)}
+                  />
+                ))}
+                <td className={loadClassName}>
+                  <span className="text-body-xs-regular text-secondary">
+                    {format.planned(getOpenCell(openProject, range, calendar, getProject).planned)}
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       )}
       <tbody>

@@ -27,7 +27,25 @@
     "inactive": "No longer in this project",
     "assign": "Assign person",
     "nothing_planned": "Nothing planned",
-    "empty_description": "Plan hours for a person, or for a position that is filled later.",
+    "empty": {
+      "title": "Nothing planned in this period",
+      "work_items": "Give a work item an assignee, a start and due date and estimated hours. It then appears here by itself.",
+      "bookings": "Or click “Plan hours” to reserve time for a person, or for a position that is filled later."
+    },
+    "work_items": {
+      "booking": "Planned hours",
+      "item": "Work item",
+      "completed": "Completed",
+      "in_total": "{hours} h in total",
+      "larger_counts": "For the same person, project and day, planned hours and work items are not added up: the larger one counts.",
+      "unscheduled": "Not scheduled yet",
+      "unscheduled_description": "These work items take no time in the planning yet. Open one to add what is missing.",
+      "no_hours": "Estimated hours missing",
+      "no_start": "Start date missing",
+      "no_due": "Due date missing",
+      "no_dates": "Start and due date missing",
+      "days_off": "Only days off"
+    },
     "taken_by": "Taken by {project}",
     "overview": {
       "all_projects": "All projects",

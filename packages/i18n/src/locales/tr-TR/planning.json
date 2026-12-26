@@ -27,7 +27,25 @@
     "inactive": "Artık bu projede değil",
     "assign": "Kişi ata",
     "nothing_planned": "Planlanmış bir şey yok",
-    "empty_description": "Bir kişi için veya daha sonra doldurulacak bir pozisyon için saat planlayın.",
+    "empty": {
+      "title": "Bu dönemde planlanan bir şey yok",
+      "work_items": "Bir iş öğesine atanan kişi, başlangıç tarihi, son tarih ve öngörülen saat girin. Öğe burada kendiliğinden görünür.",
+      "bookings": "Ya da bir kişiye veya daha sonra doldurulacak bir pozisyona zaman ayırmak için “Saat planla” düğmesine tıklayın."
+    },
+    "work_items": {
+      "booking": "Planlanan saatler",
+      "item": "İş öğesi",
+      "completed": "Tamamlandı",
+      "in_total": "toplam {hours} sa.",
+      "larger_counts": "Aynı kişi, proje ve gün için planlanan saatler ve iş öğeleri toplanmaz: büyük olan sayılır.",
+      "unscheduled": "Henüz planlanmadı",
+      "unscheduled_description": "Bu iş öğeleri planlamada henüz zaman almıyor. Eksik olanı eklemek için birini açın.",
+      "no_hours": "Öngörülen saat eksik",
+      "no_start": "Başlangıç tarihi eksik",
+      "no_due": "Son tarih eksik",
+      "no_dates": "Başlangıç tarihi ve son tarih eksik",
+      "days_off": "Yalnızca tatil günleri"
+    },
     "taken_by": "Dolu: {project}",
     "overview": {
       "all_projects": "Tüm projeler",

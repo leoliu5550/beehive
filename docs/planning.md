@@ -2,7 +2,10 @@
 
 English | [繁體中文](./zh-TW/planning.md)
 
-Planned hours say who works on which project, on which days, for how many hours. This way everybody sees at once whether somebody is still free. They are independent of work items: a work item says **what** is to be done, planned hours say **who has time** for a project.
+Planned hours say who works on which project, on which days, for how many hours. This way everybody sees at once whether somebody is still free. There are two ways to fill the planning, and they work together:
+
+- **Work items** with an assignee, a start date, a due date and estimated hours appear by themselves. See [From work items](#from-work-items).
+- **Planned hours** reserve time for a project, also before there are work items. See [Plan hours](#plan-hours).
 
 Before you begin, a platform admin enters the [working hours and holidays](./holidays-and-absence.md).
 
@@ -35,7 +38,33 @@ Each colour stands for a project, and the number for the hours on this day.
 
 - Red (2) means that somebody has too much. Here they are away for a day in a week that is full.
 - **Full** (3) means that no hours are left.
-- **Open positions** at the top are hours that nobody has been chosen for yet.
+- **Open positions** at the top are hours that nobody has been chosen for yet, from planned hours and from work items.
+
+## From work items
+
+You do not have to enter anything twice. Give a [work item](./work-items.md) four things:
+
+1. an **assignee**,
+2. a **start date**,
+3. a **due date**,
+4. **Estimated hours**: how long it takes all assignees together.
+
+Beehive spreads the hours evenly over the working days: 16 hours from Monday to Thursday are 4 hours on each day. The work item shows this at once, and says what is still missing. If somebody has too little time, it warns you, but you can save it anyway.
+
+- **Several assignees** have an equal part of the hours each. With **Adjust** you give everybody their own, and with **Split equally** you go back.
+- **Nobody assigned yet:** the hours appear under **Open positions**. Tick **Wanted: system engineer** if it has to be one.
+- **Only days off:** Beehive asks whether the hours count as overtime. You can take this back in the work item.
+- **Done:** the hours of the past stay, and the days after it are free. Cancelled and archived work items take no time.
+- **Parts of a larger work item:** the parent and its sub-work items each count with their own hours. Enter the hours either in the parent or in its parts, otherwise they count twice.
+
+In the planning of a project, work items have a thick edge, an icon and their number. Click on one to open it. **Not scheduled yet** at the top lists the work items that lack hours or a date.
+
+### Work items and planned hours together
+
+For the same person, project and day, both are not added up: **the larger one counts**. Overtime is compared with overtime only.
+
+> [!NOTE]
+> Lisa has 6 planned hours for the project on Monday, and a work item with 4 hours on this day. Together that is 6 hours: the work item is done in the time that is reserved. With a second work item of 4 hours it is 8.
 
 ## Plan hours
 
@@ -52,7 +81,7 @@ Project leads can do this for their projects, and roles with "Plan hours in all 
 Saved something wrong? Click **Undo** in the message that appears.
 
 > [!TIP]
-> You do not know yet who will do it? Enter a role such as "Backend engineer" and choose **Assign later**. This makes an open position. It takes nobody's time. Choose the person later with **Assign person**.
+> You do not know yet who will do it? Enter a role such as "Backend engineer" and choose **Assign later**. This makes an open position. It takes nobody's time. Choose the person later with **Assign person**. If the position is called "System engineer", the system engineers are at the top of the list.
 
 The person has to be in the project. Guests cannot be planned.
 

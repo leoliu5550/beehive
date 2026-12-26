@@ -17,6 +17,7 @@ import {
 } from "@plane/utils";
 // components
 import { GitlabSyncActivityText } from "@/components/gitlab/sync-activity-text";
+import { usePlanningFormat } from "@/components/planning/use-planning-format";
 import { RelationActivityText } from "@/components/relations/activity-text";
 
 type Props = {
@@ -45,6 +46,9 @@ export function WorkItemActivityText(props: Props) {
   // plane hooks
   const { t } = useTranslation();
 
+  // hooks
+  const format = usePlanningFormat();
+
   if (isRelationActivity(activity)) return <RelationActivityText activity={activity} issue={item} />;
   if (activity.field === "gitlab_sync")
     return <GitlabSyncActivityText isOn={activity.new_value === "on"} item={item} />;
@@ -69,6 +73,7 @@ export function WorkItemActivityText(props: Props) {
   const getValueText = () => {
     if (!value) return "";
     if (valueType === "date") return renderFormattedDate(value) ?? value;
+    if (valueType === "hours") return format.hours(Number(value));
     if (valueType === "minutes") return convertMinutesToHoursMinutesString(Number(value));
     if (valueType === "priority") {
       const priority = value.toLowerCase();

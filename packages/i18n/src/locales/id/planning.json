@@ -27,7 +27,25 @@
     "inactive": "Tidak lagi di proyek ini",
     "assign": "Tugaskan orang",
     "nothing_planned": "Belum ada rencana",
-    "empty_description": "Rencanakan jam untuk seseorang, atau untuk posisi yang akan diisi nanti.",
+    "empty": {
+      "title": "Tidak ada rencana pada periode ini",
+      "work_items": "Beri item kerja seorang penugas, tanggal mulai, tanggal jatuh tempo, dan perkiraan jam kerja. Item itu akan muncul di sini dengan sendirinya.",
+      "bookings": "Atau klik “Rencanakan jam” untuk menyisihkan waktu bagi seseorang, atau bagi posisi yang diisi nanti."
+    },
+    "work_items": {
+      "booking": "Jam terencana",
+      "item": "Item Kerja",
+      "completed": "Selesai",
+      "in_total": "total {hours} jam",
+      "larger_counts": "Untuk orang, proyek, dan hari yang sama, jam terencana dan item kerja tidak dijumlahkan: yang lebih besar yang dihitung.",
+      "unscheduled": "Belum dijadwalkan",
+      "unscheduled_description": "Item kerja ini belum memakai waktu dalam perencanaan. Buka salah satu untuk melengkapi yang kurang.",
+      "no_hours": "Perkiraan jam kerja belum ada",
+      "no_start": "Tanggal mulai belum ada",
+      "no_due": "Tanggal jatuh tempo belum ada",
+      "no_dates": "Tanggal mulai dan jatuh tempo belum ada",
+      "days_off": "Hanya hari libur"
+    },
     "taken_by": "Terpakai oleh {project}",
     "overview": {
       "all_projects": "Semua proyek",

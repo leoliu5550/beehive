@@ -27,7 +27,25 @@
     "inactive": "Už není v tomto projektu",
     "assign": "Přiřadit osobu",
     "nothing_planned": "Nic není naplánováno",
-    "empty_description": "Naplánujte hodiny pro osobu nebo pro pozici, která bude obsazena později.",
+    "empty": {
+      "title": "V tomto období není nic naplánováno",
+      "work_items": "Zadejte u pracovní položky přiřazenou osobu, datum začátku, termín a odhadované hodiny. Pak se zde objeví sama.",
+      "bookings": "Nebo klikněte na „Naplánovat hodiny“ a vyhraďte čas osobě nebo pozici, která se obsadí později."
+    },
+    "work_items": {
+      "booking": "Naplánované hodiny",
+      "item": "Pracovní položka",
+      "completed": "Dokončeno",
+      "in_total": "celkem {hours} h",
+      "larger_counts": "U stejné osoby, projektu a dne se naplánované hodiny a pracovní položky nesčítají: počítá se větší hodnota.",
+      "unscheduled": "Zatím nezařazeno",
+      "unscheduled_description": "Tyto pracovní položky zatím v plánování nezabírají čas. Otevřete je a doplňte, co chybí.",
+      "no_hours": "Chybí odhadované hodiny",
+      "no_start": "Chybí datum začátku",
+      "no_due": "Chybí termín",
+      "no_dates": "Chybí datum začátku a termín",
+      "days_off": "Jen volné dny"
+    },
     "taken_by": "Obsazeno projektem {project}",
     "overview": {
       "all_projects": "Všechny projekty",

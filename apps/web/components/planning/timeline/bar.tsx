@@ -19,7 +19,7 @@ import { usePlanningFormat } from "../use-planning-format";
 
 export const LANE_HEIGHT = 32;
 // up to so many days, only the name of the project that took them is legible
-const NARROW_DAYS = 2;
+export const NARROW_DAYS = 2;
 
 type Props = {
   /** A booking of this project, or time that another project took. */
@@ -31,7 +31,7 @@ type Props = {
   onOpen: (booking: TResourceBooking) => void;
 };
 
-const getStyle = (visible: TPlanningColumn, range: TPlanningColumn, lane: number) => {
+export const getBarStyle = (visible: TPlanningColumn, range: TPlanningColumn, lane: number) => {
   const { left, width } = getPosition(visible, range);
   return { left: `${left}%`, width: `${width}%`, top: lane * LANE_HEIGHT + 4, height: LANE_HEIGHT - 4 };
 };
@@ -58,7 +58,7 @@ export function AbsenceBar(props: AbsenceBarProps) {
   const isNarrow = getDayDifference(visible.from, visible.to) < NARROW_DAYS;
 
   return (
-    <div role="img" aria-label={details} title={details} className="absolute" style={getStyle(visible, range, lane)}>
+    <div role="img" aria-label={details} title={details} className="absolute" style={getBarStyle(visible, range, lane)}>
       <span
         aria-hidden
         className={cn(
@@ -91,7 +91,7 @@ export const TimelineBar = observer(function TimelineBar(props: Props) {
   if (runs.length === 0) return null;
   // from the first booked day to the last one
   const visible = { from: runs[0].from, to: runs[runs.length - 1].to };
-  const style = getStyle(visible, range, lane);
+  const style = getBarStyle(visible, range, lane);
   const labelRun = getLongestRun(runs);
   const isNarrow =
     scale === "day" && labelRun !== undefined && getDayDifference(labelRun.from, labelRun.to) < NARROW_DAYS;

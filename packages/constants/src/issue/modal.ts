@@ -22,4 +22,8 @@ export const DEFAULT_WORK_ITEM_FORM_VALUES: Partial<TIssue> = {
   module_ids: null,
   start_date: null,
   target_date: null,
+  estimated_hours: null,
+  is_overtime: false,
+  wanted_role: "",
+  hour_shares: {},
 };

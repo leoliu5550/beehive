@@ -23,6 +23,8 @@ import type {
   TBulkOperationsPayload,
 } from "@plane/types";
 import { getCurrentDateTimeInISO, convertToISODateString } from "@plane/utils";
+// helpers
+import { refreshPlanning } from "@/helpers/planning-cache";
 // services
 import workspaceDraftService from "@/services/issue/workspace_draft.service";
 // types
@@ -237,7 +239,7 @@ export class WorkspaceDraftIssues implements IWorkspaceDraftIssues {
           const newIssueIds = issueIds.filter((issueId) => !existingIssueIds.includes(issueId));
           this.addIssue(results);
           // issue map update
-          update(this.issueMapIds, [workspaceSlug], (existingIssueIds = []) => [...newIssueIds, ...existingIssueIds]);
+          update(this.issueMapIds, [workspaceSlug], (currentIssueIds = []) => [...newIssueIds, ...currentIssueIds]);
           this.loader = undefined;
         } else {
           this.loader = "empty-state";
@@ -341,6 +343,7 @@ export class WorkspaceDraftIssues implements IWorkspaceDraftIssues {
       this.loader = "move";
 
       const response = await workspaceDraftService.moveIssue(workspaceSlug, issueId, payload);
+      void refreshPlanning(workspaceSlug);
       runInAction(() => {
         // Remove the issue from the issueMapIds
         this.issueMapIds[workspaceSlug] = (this.issueMapIds[workspaceSlug] || []).filter((id) => id !== issueId);

@@ -27,7 +27,25 @@
     "inactive": "Nicht mehr in diesem Projekt",
     "assign": "Person zuweisen",
     "nothing_planned": "Nichts geplant",
-    "empty_description": "Planen Sie Stunden für eine Person oder für eine Position, die später besetzt wird.",
+    "empty": {
+      "title": "In diesem Zeitraum ist nichts geplant",
+      "work_items": "Geben Sie einem Arbeitselement eine zugewiesene Person, ein Start- und ein Fälligkeitsdatum und den geplanten Aufwand. Dann erscheint es hier von selbst.",
+      "bookings": "Oder klicken Sie auf „Stunden planen“, um Zeit für eine Person oder für eine später zu besetzende Position zu reservieren."
+    },
+    "work_items": {
+      "booking": "Geplante Stunden",
+      "item": "Arbeitselement",
+      "completed": "Abgeschlossen",
+      "in_total": "insgesamt {hours} Std.",
+      "larger_counts": "Für dieselbe Person, dasselbe Projekt und denselben Tag werden geplante Stunden und Arbeitselemente nicht addiert: Der größere Wert zählt.",
+      "unscheduled": "Noch nicht eingeplant",
+      "unscheduled_description": "Diese Arbeitselemente belegen in der Planung noch keine Zeit. Öffnen Sie eines, um das Fehlende zu ergänzen.",
+      "no_hours": "Geplanter Aufwand fehlt",
+      "no_start": "Startdatum fehlt",
+      "no_due": "Fälligkeitsdatum fehlt",
+      "no_dates": "Start- und Fälligkeitsdatum fehlen",
+      "days_off": "Nur freie Tage"
+    },
     "taken_by": "Belegt durch {project}",
     "overview": {
       "all_projects": "Alle Projekte",

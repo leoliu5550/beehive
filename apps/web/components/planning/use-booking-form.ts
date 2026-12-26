@@ -17,6 +17,7 @@ import {
   isBookedOn,
   isOnlyAbsence,
   isScheduleChanged,
+  isTitleOfRole,
   isWithoutWorkingDay,
   getDatesInRange,
 } from "@plane/services";
@@ -41,6 +42,7 @@ import {
   isTooManyHours,
   planningService,
   useBookingAvailability,
+  usePlannedWork,
   useRefreshPlanning,
 } from "@/hooks/use-planning";
 import { useWorkCalendar } from "@/hooks/use-work-calendar";
@@ -174,6 +176,17 @@ export const useBookingForm = (params: Params) => {
   const selected = people?.find((person) => person.member_id === draft.memberId);
   const answerKey = `${scheduleKey}${draft.memberId}${draft.isOvertime}`;
 
+  // an open position is for a system engineer when it is called so, or without a title when such work waits then
+  const { data: openWork } = usePlannedWork(
+    workspaceSlug,
+    target.mode === "assign" && !target.booking.title ? target.booking.project_id : null,
+    { from: schedule.start_date, to: schedule.end_date }
+  );
+  const isForSystemEngineer =
+    target.mode === "assign" &&
+    (isTitleOfRole(target.booking.title, t("project_role_details.system_engineer.title")) ||
+      (openWork?.items ?? []).some((item) => !item.member_id && item.wanted_role === "system_engineer"));
+
   // which of the days are worked
   const { data: loadedCalendar, isLoading: isCalendarLoading } = useWorkCalendar(
     isAskable ? workspaceSlug : undefined,
@@ -282,6 +295,8 @@ export const useBookingForm = (params: Params) => {
     isAttempted,
     isScheduleValid,
     people,
+    /** Then those who can be one come first. */
+    isForSystemEngineer,
     peopleError,
     isChecking,
     calendar,

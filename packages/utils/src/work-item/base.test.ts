@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getIssueDaysOverdue } from "./base";
+import { getComputedDisplayProperties, getIssueDaysOverdue } from "./base";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -28,5 +28,13 @@ describe("getIssueDaysOverdue", () => {
     expect(getIssueDaysOverdue(null, "started")).toBeUndefined();
     expect(getIssueDaysOverdue("2026-12-01", "completed")).toBeUndefined();
     expect(getIssueDaysOverdue("2026-12-01", "cancelled")).toBeUndefined();
+  });
+});
+
+describe("getComputedDisplayProperties", () => {
+  it("shows a property that is newer than the saved choice", () => {
+    const saved = { key: true, due_date: false };
+    expect(getComputedDisplayProperties(saved)).toMatchObject({ due_date: false, estimated_hours: true });
+    expect(getComputedDisplayProperties({ ...saved, estimated_hours: false }).estimated_hours).toBe(false);
   });
 });

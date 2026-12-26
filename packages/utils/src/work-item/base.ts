@@ -321,6 +321,8 @@ export const getComputedDisplayProperties = (
   assignee: displayProperties?.assignee ?? true,
   start_date: displayProperties?.start_date ?? true,
   due_date: displayProperties?.due_date ?? true,
+  // whoever chose their properties before it existed sees it too
+  estimated_hours: displayProperties?.estimated_hours ?? true,
   labels: displayProperties?.labels ?? true,
   priority: displayProperties?.priority ?? true,
   state: displayProperties?.state ?? true,

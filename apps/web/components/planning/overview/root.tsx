@@ -25,12 +25,21 @@ import {
   shiftOverview,
   sortByFreeHours,
   toPlainDate,
+  withExactHours,
 } from "@plane/services";
-import type { TAbsence, TPlanningColumn, TResourceBooking } from "@plane/types";
-import { cn } from "@plane/utils";
+import type {
+  TAbsence,
+  TBookingSchedule,
+  TOvertime,
+  TPlannedWorkItem,
+  TPlanningColumn,
+  TResourceBooking,
+} from "@plane/types";
+import { cn, generateWorkItemLink } from "@plane/utils";
 // components
 import { AbsenceDialog } from "@/components/absence/absence-dialog";
 // hooks
+import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 import { usePlanningOverview } from "@/hooks/use-planning";
 // local imports
@@ -47,8 +56,8 @@ import { usePlanningFormat } from "../use-planning-format";
 import { PersonAbsences } from "./person-absences";
 import { ProjectShares } from "./project-shares";
 import { OverviewTable } from "./table";
-import type { TCell } from "./use-cell-texts";
-import { getOpenItems, getPersonItems, sumItems, useCellTexts } from "./use-cell-texts";
+import type { TCell, TOpenProject } from "./use-cell-texts";
+import { getOpenCell, getPersonItems, useCellTexts } from "./use-cell-texts";
 
 const SCALES: TOverviewScale[] = ["week", "month", "four_weeks", "eight_weeks"];
 const STATUSES: TLoadStatus[] = ["over", "full", "partial", "free", "none"];
@@ -80,6 +89,7 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
   const { t } = useTranslation();
   // store hooks
   const { canOpenTeamOverview, getProjectAbilities } = useUserPermissions();
+  const { joinedProjectIds } = useProject();
   // hooks
   const format = usePlanningFormat();
   const getPersonName = usePersonName();
@@ -99,6 +109,7 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
 
   const projects = data?.projects ?? [];
   const projectIndex = new Map(projects.map((project, index) => [project.id, index]));
+  const getIdentifier = (id: string) => projects[projectIndex.get(id) ?? -1]?.identifier ?? "";
   const getProject = (id: string) => {
     const index = projectIndex.get(id) ?? 0;
     const project = projects[index];
@@ -113,14 +124,15 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
     : [];
   const filteredPeople = status === ALL ? people : people.filter(({ load }) => load.status === status);
   const shownPeople = order === "most_free" ? sortByFreeHours(filteredPeople) : filteredPeople;
-  const openPositions = ownProjects
+  const isInRange = (item: TBookingSchedule & TOvertime) => countBookedDays(item, range.from, range.to, calendar) > 0;
+  const openWorkItems = calendar ? withExactHours(data.open_work_items, range, calendar) : [];
+  const openPositions: TOpenProject[] = ownProjects
     .map((project) => ({
       project,
-      bookings: (data?.open_positions ?? []).filter(
-        (booking) => booking.project_id === project.id && countBookedDays(booking, range.from, range.to, calendar) > 0
-      ),
+      bookings: (data?.open_positions ?? []).filter((item) => item.project_id === project.id && isInRange(item)),
+      workItems: openWorkItems.filter((item) => item.project_id === project.id && isInRange(item)),
     }))
-    .filter(({ bookings }) => bookings.length > 0);
+    .filter(({ bookings, workItems }) => bookings.length > 0 || workItems.length > 0);
 
   const statusOptions: { value: TLoadStatus | typeof ALL; label: string }[] = [
     { value: ALL, label: `${t("planning.overview.all")} (${people.length})` },
@@ -154,13 +166,13 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
       t("planning.export.available"),
       t("planning.export.left"),
     ];
-    const openRows = openPositions.map(({ project, bookings }) => {
-      const sum = sumItems(getOpenItems(bookings, range, calendar, getProject));
+    const openRows = openPositions.map((openProject) => {
+      const sum = getOpenCell(openProject, range, calendar, getProject).planned;
       const cells = columns.map((column) =>
-        getLines({ items: getOpenItems(bookings, column, calendar, getProject) }).join("; ")
+        getLines(getOpenCell(openProject, column, calendar, getProject)).join("; ")
       );
       return [
-        format.labelled(t("planning.open_positions"), project.name),
+        format.labelled(t("planning.open_positions"), openProject.project.name),
         ...cells,
         null,
         sum.hours,
@@ -210,16 +222,27 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
   const renderOpened = () => {
     if (!opened) return null;
     const shownRange = opened.column ?? range;
-    const isVisible = (booking: TResourceBooking) =>
-      countBookedDays(booking, shownRange.from, shownRange.to, calendar) > 0;
+    const isVisible = (item: TBookingSchedule & TOvertime) =>
+      countBookedDays(item, shownRange.from, shownRange.to, calendar) > 0;
     const shared = {
       description: opened.column
         ? [format.shortRange(opened.column), ...getDayNames(opened.column)].join(" · ")
         : format.range(range),
       getProject: (id: string) => {
         const { name, color } = getProject(id);
-        return { name, dot: color.dot };
+        return { name, dot: color.dot, identifier: getIdentifier(id) };
       },
+      getWorkItemHref: (item: TPlannedWorkItem) =>
+        // whoever sees the hours of all projects still cannot open those they are not in
+        joinedProjectIds.includes(item.project_id)
+          ? generateWorkItemLink({
+              workspaceSlug,
+              projectId: item.project_id,
+              issueId: item.id,
+              projectIdentifier: getIdentifier(item.project_id),
+              sequenceId: item.sequence_id,
+            })
+          : undefined,
       onChange: handleChange,
       canChange: (booking: TResourceBooking) => !booking.is_other && canEdit(booking.project_id),
       onClose: () => setOpened(null),
@@ -233,6 +256,9 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
           bookings={(data?.open_positions ?? []).filter(
             (booking) => booking.project_id === opened.projectId && isVisible(booking)
           )}
+          workItems={(data?.open_work_items ?? []).filter(
+            (item) => item.project_id === opened.projectId && isVisible(item)
+          )}
           onAdd={canEdit(opened.projectId) ? () => openCreate(null, opened.projectId, opened.column) : undefined}
         />
       );
@@ -244,6 +270,7 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
         {...shared}
         title={getPersonName(member.member_id)}
         bookings={member.bookings.filter(isVisible)}
+        workItems={member.work_items.filter(isVisible)}
         onAdd={editableProjects.length > 0 ? () => openCreate(member.member_id, null, opened.column) : undefined}
       >
         {!opened.column && (
@@ -293,7 +320,7 @@ export const PlanningOverviewRoot = observer(function PlanningOverviewRoot(props
           onOpenPerson={(memberId, column) => setOpened({ memberId, column })}
           onOpenPositions={(id, column) => setOpened({ projectId: id, column })}
         />
-        {shownPeople.length === 0 && (
+        {shownPeople.length === 0 && (status !== ALL || openPositions.length === 0) && (
           <EmptyStateCompact
             assetKey="members"
             title={status === ALL ? t("planning.nothing_planned") : t("planning.overview.no_match")}

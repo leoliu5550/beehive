@@ -16,6 +16,7 @@ export const WORK_ITEM_PROPERTY_HIDE_ORDER = [
   "assignee",
   "labels",
   "start_date",
+  "estimated_hours",
   "cycle",
   "modules",
   "estimate",

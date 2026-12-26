@@ -26,6 +26,24 @@ describe("getWorkItemActivityText", () => {
     });
   });
 
+  it("tells about the estimated hours, overtime and who is wanted", () => {
+    expect(getWorkItemActivityText({ field: "estimated_hours", old_value: "8", new_value: "16.5" })).toEqual({
+      key: "text.hours_set",
+      value: "16.5",
+      valueType: "hours",
+    });
+    expect(getWorkItemActivityText({ field: "estimated_hours", old_value: "8", new_value: "" })).toEqual({
+      key: "text.hours_removed",
+      value: undefined,
+      valueType: "hours",
+    });
+    const getKey = (field: string, new_value: string) => getWorkItemActivityText({ field, new_value }).key;
+    for (const value of ["true", "True"]) expect(getKey("is_overtime", value)).toBe("text.overtime_on");
+    for (const value of ["false", "False", ""]) expect(getKey("is_overtime", value)).toBe("text.overtime_off");
+    expect(getKey("wanted_role", "system_engineer")).toBe("text.wanted_engineer_set");
+    expect(getKey("wanted_role", "")).toBe("text.wanted_role_removed");
+  });
+
   it("names the cycle that a work item was taken out of", () => {
     const activity = { field: "cycles", verb: "deleted", old_value: "Sprint 1", new_value: "" };
     expect(getWorkItemActivityText(activity)).toEqual({

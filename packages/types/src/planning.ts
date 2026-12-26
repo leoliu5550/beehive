@@ -6,6 +6,7 @@
 
 import type { TAbsenceTime } from "./absence";
 import type { TLogoProps } from "./common";
+import type { TWantedRole, TWorkItemHours } from "./issues/issue";
 import type { TStateGroups } from "./state";
 import type { TCalendarDayPayload, TWorkCalendar } from "./work-calendar";
 
@@ -36,7 +37,7 @@ export type TBookingSchedule = {
  * Whether the hours come on top of the working time. Overtime takes place on every chosen weekday, also on days off,
  * and takes nothing from the available hours. Ordinary hours skip days off.
  */
-type TOvertime = { is_overtime: boolean };
+export type TOvertime = { is_overtime: boolean };
 
 /** Planned hours of a person, or of an open position that nobody is assigned to yet. */
 export type TResourceBooking = TBookingSchedule &
@@ -136,6 +137,82 @@ export type TBookingAvailability = {
   conflict_count: number;
   taken: TBookingTaken[];
   absent: TAbsenceTime[];
+  is_system_engineer: boolean;
+};
+
+/**
+ * A work item that takes time by itself, since it has hours and dates. There is one for each assignee, with their part
+ * of the hours, or one without a person when nobody is assigned.
+ */
+export type TPlannedWorkItem = TBookingSchedule &
+  TOvertime & {
+    id: string;
+    project_id: string;
+    sequence_id: number;
+    name: string;
+    /** `null` when nobody is assigned. */
+    member_id: string | null;
+    wanted_role: TWantedRole;
+    /** All hours of this person, also outside of the range that was asked for. */
+    hours: number;
+    /** The days after it was completed are free again, so `end_date` can be earlier than the due date. */
+    is_completed: boolean;
+    /** `false` when the person left the project, `null` when nobody is assigned. */
+    is_member_active: boolean | null;
+    /** In a project the user may not look into: it has no id, name or number. */
+    is_other?: boolean;
+  };
+
+/** Why a work item takes no time in the planning, although somebody has begun to plan it. */
+export type TUnscheduledReason = "no_hours" | "no_dates" | "days_off";
+
+export type TUnscheduledWorkItem = {
+  id: string;
+  sequence_id: number;
+  name: string;
+  assignee_ids: string[];
+  wanted_role: TWantedRole;
+  estimated_hours: number | null;
+  start_date: TPlainDate | null;
+  target_date: TPlainDate | null;
+  reason: TUnscheduledReason;
+};
+
+export type TPlannedWork = {
+  /** Those that take time in the range. */
+  items: TPlannedWorkItem[];
+  /** The first ones only, whatever the range. */
+  unscheduled: TUnscheduledWorkItem[];
+  unscheduled_total: number;
+};
+
+/** The state of a work item that is asked about, saved or not. */
+export type TPlannedWorkCheckPayload = Pick<TWorkItemHours, "estimated_hours" | "is_overtime" | "hour_shares"> & {
+  /** Its saved hours do not count. */
+  issue_id?: string;
+  start_date: TPlainDate | null;
+  target_date: TPlainDate | null;
+  assignee_ids: string[];
+};
+
+export type TPlannedWorkPerson = {
+  member_id: string;
+  hours: number;
+  hours_per_day: number;
+  is_available: boolean;
+  /** The first days only; `conflict_count` has the number of all. */
+  conflicts: TBookingConflictDay[];
+  conflict_count: number;
+};
+
+export type TPlannedWorkCheck = {
+  status: "scheduled" | TUnscheduledReason;
+  /** On how many days the hours are spread. */
+  days: number;
+  /** The first days only. Empty unless there is nothing but days off. */
+  days_off: { date: TPlainDate; name: string }[];
+  /** Empty unless it is scheduled. */
+  people: TPlannedWorkPerson[];
 };
 
 export type TPlanningProject = {
@@ -164,6 +241,7 @@ export type TPlanningTime = {
 export type TPlanningMember = {
   member_id: string;
   bookings: TResourceBooking[];
+  work_items: TPlannedWorkItem[];
   /** Only the days with planned hours. */
   days: Record<TPlainDate, TPlanningDay>;
   /** Only the days on which the person is away or works overtime. */
@@ -183,6 +261,8 @@ export type TPlanningOverview = {
   projects: TPlanningProject[];
   members: TPlanningMember[];
   open_positions: TResourceBooking[];
+  /** Work items with hours that nobody is assigned to yet. */
+  open_work_items: TPlannedWorkItem[];
 };
 
 /** The state of a project, in numbers only. */

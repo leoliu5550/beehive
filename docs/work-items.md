@@ -15,7 +15,7 @@ The example: in the project "Warehouse system", Anna Keller wants Lisa Hart to *
 
 3. Write a **title** (1). Say what is to be done: "Test the new label printers", not "Printers".
 4. Write a **description** (2) if the title does not say it all. It can hold lists, pictures and tables.
-5. Fill in the **fields** (3). For the start, an assignee and a due date are enough. The next section explains all of them.
+5. Fill in the **fields** (3). For the start, an assignee and a due date are enough. For the planning, also enter a start date and the estimated hours. The next section explains all of them.
 6. Click **Save** (5). Beehive gives the work item a number, here `WMS-17`. With this number, everybody can find it.
 
 **Several in a row:** turn on **Create more** (4). After saving, the dialog stays open for the next one.
@@ -24,22 +24,23 @@ The example: in the project "Warehouse system", Anna Keller wants Lisa Hart to *
 
 ## 2. The fields
 
-| Field          | What it is for                                                   | When to use it                                                                         |
-| -------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **State**      | How far it is: Backlog, Todo, In Progress, Done, Cancelled       | Always. New ones get the default state of the project                                  |
-| **Priority**   | Urgent, High, Medium, Low, None                                  | When somebody has to choose what comes first. If everything is urgent, it says nothing |
-| **Assignees**  | Who does it. They are notified, and find it on their home page   | Always. Better one person than five: then it is clear who takes care of it             |
-| **Start date** | When the work begins                                             | For work that takes several days. The timeline needs it                                |
-| **Due date**   | By when it has to be done                                        | Whenever somebody relies on it                                                         |
-| **Labels**     | Your own keywords, such as "Defect" or "Request"                 | To find work of the same kind, across all states                                       |
-| **Estimate**   | How much effort it is, in points, sizes or hours                 | Only if the project has [estimates](./projects.md#estimates) turned on                 |
-| **Cycle**      | The period it belongs to, for example two weeks in January       | If your team works in fixed periods                                                    |
-| **Modules**    | The part of the project it belongs to, for example "Goods issue" | In large projects                                                                      |
-| **Parent**     | The larger work item that this one is a part of                  | When you divide work, see [below](#4-divide-and-connect)                               |
+| Field               | What it is for                                                   | When to use it                                                                                                         |
+| ------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **State**           | How far it is: Backlog, Todo, In Progress, Done, Cancelled       | Always. New ones get the default state of the project                                                                  |
+| **Priority**        | Urgent, High, Medium, Low, None                                  | When somebody has to choose what comes first. If everything is urgent, it says nothing                                 |
+| **Assignees**       | Who does it. They are notified, and find it on their home page   | Always. Better one person than five: then it is clear who takes care of it                                             |
+| **Start date**      | When the work begins                                             | For work that takes several days. The timeline needs it                                                                |
+| **Due date**        | By when it has to be done                                        | Whenever somebody relies on it                                                                                         |
+| **Estimated hours** | How many hours it takes all assignees together                   | When the time of the people matters. With both dates, it fills the [planning](./planning.md#from-work-items) by itself |
+| **Labels**          | Your own keywords, such as "Defect" or "Request"                 | To find work of the same kind, across all states                                                                       |
+| **Estimate**        | How much effort it is, in points, sizes or hours                 | Only if the project has [estimates](./projects.md#estimates) turned on                                                 |
+| **Cycle**           | The period it belongs to, for example two weeks in January       | If your team works in fixed periods                                                                                    |
+| **Modules**         | The part of the project it belongs to, for example "Goods issue" | In large projects                                                                                                      |
+| **Parent**          | The larger work item that this one is a part of                  | When you divide work, see [below](#4-divide-and-connect)                                                               |
 
 **What a due date does:** when it has passed and the work item is not done or cancelled, the date turns red. The work item then counts as **overdue**: on the home page of the assignees, and in the [project overview](./projects.md#project-overview), which leads and directors look at.
 
-The estimate is not a plan of hours. Who works how many hours on which day is entered in the [planning](./planning.md).
+**Estimated hours and estimate are two things:** the **estimated hours** take time of the assignees in the [planning](./planning.md#from-work-items), as soon as the work item has a start and a due date. The **estimate** only compares how large work items are, and takes no time of anybody. A parent and its sub-work items each count with their own estimated hours.
 
 ## 3. Move it through the states
 

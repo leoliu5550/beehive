@@ -5,28 +5,48 @@
  */
 
 import { useCallback } from "react";
-import useSWR, { useSWRConfig } from "swr";
+import useSWR from "swr";
 // plane imports
 import { ISO_WEEKDAYS } from "@plane/services";
 import type {
   TBookingConflictError,
   TBookingSchedule,
   TNoWorkingDayError,
+  TPlannedWorkCheckPayload,
   TPlanningColumn,
   TProjectItemsKind,
 } from "@plane/types";
+// helpers
+import { PLANNING_KEY as KEY, refreshPlanning } from "@/helpers/planning-cache";
 // services
 import { PlanningService } from "@/services/planning.service";
 
 export const planningService = new PlanningService();
 
-// Every key starts with this and the workspace, so that a change can refresh all that is shown of the planning
-const KEY = "PLANNING";
-
 export const useProjectBookings = (workspaceSlug: string, projectId: string, range: TPlanningColumn) =>
   useSWR(
     [KEY, workspaceSlug, "BOOKINGS", projectId, range.from, range.to],
     () => planningService.getBookings(workspaceSlug, projectId, range.from, range.to),
+    { shouldRetryOnError: false, keepPreviousData: true }
+  );
+
+/** The work items of a project that take time by themselves, and those that still lack something for it. */
+export const usePlannedWork = (workspaceSlug: string, projectId: string | null, range: TPlanningColumn) =>
+  useSWR(
+    projectId ? [KEY, workspaceSlug, "WORK", projectId, range.from, range.to] : null,
+    projectId ? () => planningService.getPlannedWork(workspaceSlug, projectId, range.from, range.to) : null,
+    { shouldRetryOnError: false, keepPreviousData: true }
+  );
+
+/** How the hours of a work item would be spread, and who has too little time. Nothing is requested without a payload. */
+export const usePlannedWorkCheck = (
+  workspaceSlug: string,
+  projectId: string,
+  payload: TPlannedWorkCheckPayload | null
+) =>
+  useSWR(
+    payload ? [KEY, workspaceSlug, "WORK_CHECK", projectId, JSON.stringify(payload)] : null,
+    payload ? () => planningService.checkPlannedWork(workspaceSlug, projectId, payload) : null,
     { shouldRetryOnError: false, keepPreviousData: true }
   );
 
@@ -98,13 +118,8 @@ export const useMyWorkItems = (workspaceSlug: string) =>
     shouldRetryOnError: false,
   });
 
-export const useRefreshPlanning = (workspaceSlug: string) => {
-  const { mutate } = useSWRConfig();
-  return useCallback(
-    () => mutate((key) => Array.isArray(key) && key[0] === KEY && key[1] === workspaceSlug),
-    [mutate, workspaceSlug]
-  );
-};
+export const useRefreshPlanning = (workspaceSlug: string) =>
+  useCallback(() => refreshPlanning(workspaceSlug), [workspaceSlug]);
 
 const getErrorCode = (error: unknown) => (error as { code?: unknown } | undefined)?.code;
 

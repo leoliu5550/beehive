@@ -6,9 +6,16 @@
 
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import type { TLoad } from "@plane/services";
-import { countBookedDays, sumDays } from "@plane/services";
-import type { TPlanningCalendar, TPlanningColumn, TPlanningMember, TResourceBooking } from "@plane/types";
+import type { TLoad, TPlannedHours } from "@plane/services";
+import { countBookedDays, getPlannedHours, sumDays } from "@plane/services";
+import type {
+  TPlannedWorkItem,
+  TPlanningCalendar,
+  TPlanningColumn,
+  TPlanningMember,
+  TPlanningProject,
+  TResourceBooking,
+} from "@plane/types";
 // local imports
 import type { TProjectColor } from "../project-colors";
 import { usePlanningFormat } from "../use-planning-format";
@@ -23,8 +30,15 @@ export type TCellItem = {
   color: TProjectColor;
 };
 
-/** What a person, or a project with open positions, has in a column. Open positions have no load. */
-export type TCell = { items: TCellItem[]; load?: TLoad };
+/** What a person has in a column, with their load, or what is open in a project, with the hours that count of it. */
+export type TCell = { items: TCellItem[]; load?: TLoad; planned?: TPlannedHours };
+
+/** A project with bookings and work items that nobody is assigned to. */
+export type TOpenProject = {
+  project: TPlanningProject;
+  bookings: TResourceBooking[];
+  workItems: TPlannedWorkItem[];
+};
 
 /** The projects that a person works for, overtime after the ordinary hours. */
 export const getPersonItems = (
@@ -44,26 +58,31 @@ export const getPersonItems = (
   return [...toItems(sum.by_project, false), ...toItems(sum.overtime_by_project, true)];
 };
 
-export const getOpenItems = (
-  bookings: TResourceBooking[],
+/** What is open in a column. A work item is listed next to the booking that covers it, so the hours are not a sum. */
+export const getOpenCell = (
+  { project, bookings, workItems }: TOpenProject,
   column: TPlanningColumn,
   calendar: TPlanningCalendar,
   getProject: TGetProject
-): TCellItem[] =>
-  bookings
-    .map((booking) => ({
-      key: booking.id,
-      label: booking.title,
-      hours: countBookedDays(booking, column.from, column.to, calendar) * booking.hours_per_day,
-      isOvertime: booking.is_overtime,
-      color: getProject(booking.project_id).color,
-    }))
-    .filter((item) => item.hours > 0);
-
-export const sumItems = (items: TCellItem[]) => ({
-  hours: items.reduce((sum, item) => sum + (item.isOvertime ? 0 : item.hours), 0),
-  overtime: items.reduce((sum, item) => sum + (item.isOvertime ? item.hours : 0), 0),
-});
+): TCell & { planned: TPlannedHours } => {
+  const toItem = (item: TResourceBooking | TPlannedWorkItem, label: string): TCellItem => ({
+    key: item.id,
+    label,
+    hours: countBookedDays(item, column.from, column.to, calendar) * item.hours_per_day,
+    isOvertime: item.is_overtime,
+    color: getProject(item.project_id).color,
+  });
+  return {
+    items: [
+      ...bookings.map((booking) => toItem(booking, booking.title)),
+      ...workItems.map((item) => {
+        const key = `${project.identifier}-${item.sequence_id}`;
+        return toItem(item, item.name === key ? key : `${key} ${item.name}`);
+      }),
+    ].filter((item) => item.hours > 0),
+    planned: getPlannedHours(bookings, workItems, column.from, column.to, calendar),
+  };
+};
 
 /** What a cell says, for the screen, for screen readers and for the export alike. */
 export const useCellTexts = () => {
@@ -113,9 +132,9 @@ export const useCellTexts = () => {
     );
 
   /** What a cell shows when it is about the hours left. */
-  const getLeftLines = ({ items, load }: TCell): string[] => {
+  const getLeftLines = ({ items, load, planned }: TCell): string[] => {
     if (load) return [getLeft(load), ...getLeftDetails(load)];
-    return items.length > 0 ? [format.planned(sumItems(items))] : [];
+    return items.length > 0 && planned ? [format.planned(planned)] : [];
   };
 
   return { getAway, getExcess, getLeft, getLeftDetails, getDetails, getLeftLines };

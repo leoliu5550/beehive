@@ -27,7 +27,25 @@
     "inactive": "Không còn trong dự án này",
     "assign": "Phân công người",
     "nothing_planned": "Chưa có kế hoạch",
-    "empty_description": "Lên kế hoạch giờ cho một người hoặc cho một vị trí sẽ được phân công sau.",
+    "empty": {
+      "title": "Không có kế hoạch nào trong khoảng thời gian này",
+      "work_items": "Đặt người phụ trách, ngày bắt đầu, ngày hết hạn và số giờ dự kiến cho mục công việc. Mục đó sẽ tự xuất hiện ở đây.",
+      "bookings": "Hoặc nhấp vào “Lên kế hoạch giờ” để dành thời gian cho một người, hoặc cho vị trí sẽ được phân công sau."
+    },
+    "work_items": {
+      "booking": "Số giờ đã lên kế hoạch",
+      "item": "Mục công việc",
+      "completed": "Đã hoàn thành",
+      "in_total": "tổng cộng {hours} giờ",
+      "larger_counts": "Với cùng một người, dự án và ngày, số giờ đã lên kế hoạch và mục công việc không được cộng lại: giá trị lớn hơn được tính.",
+      "unscheduled": "Chưa xếp lịch",
+      "unscheduled_description": "Các mục công việc này chưa chiếm thời gian trong kế hoạch nhân lực. Mở một mục để bổ sung phần còn thiếu.",
+      "no_hours": "Thiếu số giờ dự kiến",
+      "no_start": "Thiếu ngày bắt đầu",
+      "no_due": "Thiếu ngày hết hạn",
+      "no_dates": "Thiếu ngày bắt đầu và ngày hết hạn",
+      "days_off": "Chỉ có ngày nghỉ"
+    },
     "taken_by": "Đã bị {project} chiếm",
     "overview": {
       "all_projects": "Tất cả dự án",

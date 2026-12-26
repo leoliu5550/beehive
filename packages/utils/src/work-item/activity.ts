@@ -23,7 +23,8 @@ export type TWorkItemActivityValueType =
   | "link"
   | "priority"
   | "date"
-  | "minutes";
+  | "minutes"
+  | "hours";
 
 export type TWorkItemActivityText = {
   /** The text that follows the name of the person, under `issue.activity`. */
@@ -46,6 +47,7 @@ const PROPERTIES: Record<string, { name: string; valueType: TWorkItemActivityVal
   parent: { name: "parent", valueType: "text" },
   start_date: { name: "start_date", valueType: "date", hidesOldValue: true },
   target_date: { name: "due_date", valueType: "date", hidesOldValue: true },
+  estimated_hours: { name: "hours", valueType: "hours", hidesOldValue: true },
   estimate_point: { name: "estimate", valueType: "text", hidesOldValue: true },
   estimate_points: { name: "estimate", valueType: "text", hidesOldValue: true },
   estimate_categories: { name: "estimate", valueType: "text", hidesOldValue: true },
@@ -90,6 +92,10 @@ export const getWorkItemActivityText = (activity: TWorkItemActivityInput): TWork
   }
 
   switch (field) {
+    case "is_overtime":
+      return plain(newValue?.toLowerCase() === "true" ? "text.overtime_on" : "text.overtime_off");
+    case "wanted_role":
+      return plain(newValue === "system_engineer" ? "text.wanted_engineer_set" : "text.wanted_role_removed");
     case "state":
       return { key: "set_state", value: newValue, valueType: "text" };
     case "name":

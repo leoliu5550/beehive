@@ -15,6 +15,7 @@ import type {
   TBookingTaken,
   TIsoWeekday,
   TPlainDate,
+  TPlannedWorkItem,
   TPlanningColumn,
   TResourceBooking,
 } from "@plane/types";
@@ -87,9 +88,21 @@ export const usePlanningFormat = () => {
       ...(booking.is_overtime ? [t("planning.overtime")] : []),
     ].join(" · ");
 
+  /** The days of a work item, with the hours of one person. */
+  const workItemSchedule = (item: TPlannedWorkItem) =>
+    [
+      range({ from: item.start_date, to: item.end_date }),
+      t("planning.hours_per_day", { hours: number(item.hours_per_day) }),
+      t("planning.work_items.in_total", { hours: number(item.hours) }),
+      item.is_overtime && t("planning.overtime"),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
   return {
     number,
     list,
+    workItemSchedule,
     hours,
     weekday,
     weekdays,
