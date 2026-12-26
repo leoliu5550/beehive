@@ -35,13 +35,20 @@ describe("parseEstimatedHours", () => {
     expect(parseEstimatedHours(" 0.25 ")).toBe(0.25);
     expect(parseEstimatedHours("1,5")).toBe(1.5);
     expect(parseEstimatedHours(".5")).toBe(0.5);
+    expect(parseEstimatedHours("1.")).toBe(1);
     expect(parseEstimatedHours("9999")).toBe(9999);
   });
 
   it("tells an empty field from one that is not valid", () => {
     expect(parseEstimatedHours("  ")).toBeNull();
-    for (const text of ["0", "-1", "1.1", "9999.25", "two", "1e3", "."])
+    for (const text of ["0", "-1", "1.1", "9999.25", "two", "1e3", ".", "1.2.3"])
       expect(parseEstimatedHours(text)).toBeUndefined();
+  });
+});
+
+describe("parseEstimatedHours with a very long text", () => {
+  it("is not valid when a letter follows many zeros", () => {
+    expect(parseEstimatedHours(`${"0".repeat(80_000)}x`)).toBeUndefined();
   });
 });
 

@@ -21,7 +21,7 @@ const isHours = (hours: number) =>
 export const parseEstimatedHours = (text: string): number | null | undefined => {
   const trimmed = text.trim().replace(",", ".");
   if (!trimmed) return null;
-  if (!/^\d*\.?\d*$/.test(trimmed)) return undefined;
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed)) return undefined;
   const hours = Number(trimmed);
   return isHours(hours) ? hours : undefined;
 };
