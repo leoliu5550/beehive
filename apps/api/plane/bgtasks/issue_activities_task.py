@@ -4,6 +4,7 @@
 
 # Python imports
 import json
+from decimal import Decimal
 
 
 # Third Party imports
@@ -508,6 +509,48 @@ def track_estimate_points(
         )
 
 
+def hours_text(value):
+    """The same for 8, 8.0 and "8.00", which clients and the database give"""
+    return "" if value is None else format(Decimal(str(value)).normalize(), "f")
+
+
+def yes_or_no_text(value):
+    return "true" if str(value).lower() in ("true", "1") else "false"
+
+
+def track_text(field, comment, text):
+    """Tracks a field that is told as text(value)"""
+
+    def track(
+        requested_data,
+        current_instance,
+        issue_id,
+        project_id,
+        workspace_id,
+        actor_id,
+        issue_activities,
+        epoch,
+    ):
+        old_value, new_value = text(current_instance.get(field)), text(requested_data.get(field))
+        if old_value != new_value:
+            issue_activities.append(
+                IssueActivity(
+                    issue_id=issue_id,
+                    actor_id=actor_id,
+                    verb="updated",
+                    old_value=old_value,
+                    new_value=new_value,
+                    field=field,
+                    project_id=project_id,
+                    workspace_id=workspace_id,
+                    comment=comment,
+                    epoch=epoch,
+                )
+            )
+
+    return track
+
+
 def track_archive_at(
     requested_data,
     current_instance,
@@ -645,6 +688,9 @@ def update_issue_activity(
         "label_ids": track_labels,
         "assignee_ids": track_assignees,
         "estimate_point": track_estimate_points,
+        "estimated_hours": track_text("estimated_hours", "updated the estimated hours to", hours_text),
+        "is_overtime": track_text("is_overtime", "updated overtime to", yes_or_no_text),
+        "wanted_role": track_text("wanted_role", "updated the wanted role to", lambda value: value or ""),
         "archived_at": track_archive_at,
         "closed_to": track_closed_to,
         # External endpoint keys

@@ -115,6 +115,9 @@ class ProjectIssuesPublicEndpoint(BaseAPIView):
         public_params = {k: v for k, v in request.query_params.items() if k not in NON_PUBLIC_FILTERS}
         filters = issue_filters(public_params, "GET")
         order_by_param = request.GET.get("order_by", "-created_at")
+        # The public board does not tell the hours, so not their order either
+        if order_by_param in ("estimated_hours", "-estimated_hours"):
+            order_by_param = "-created_at"
 
         deploy_board = DeployBoard.objects.filter(anchor=anchor, entity_name="project").first()
         if not deploy_board:

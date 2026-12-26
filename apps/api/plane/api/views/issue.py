@@ -89,6 +89,7 @@ from plane.utils.path_validator import sanitize_filename
 from plane.utils.order_queryset import (
     ACTIVITY_ORDER_BY_ALLOWLIST,
     ISSUE_ORDER_BY_ALLOWLIST,
+    issue_order_terms,
     sanitize_order_by,
 )
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
@@ -473,7 +474,7 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
                 max_values=Max(order_by_param[1::] if order_by_param.startswith("-") else order_by_param)
             ).order_by("-max_values" if order_by_param.startswith("-") else "max_values")
         else:
-            issue_queryset = issue_queryset.order_by(order_by_param)
+            issue_queryset = issue_queryset.order_by(*issue_order_terms(order_by_param))
 
         return self.paginate(
             request=request,

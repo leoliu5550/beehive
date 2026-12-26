@@ -77,6 +77,19 @@ class Calendar:
         days = matching_days(start, end, weekdays)
         return days if is_overtime else [day for day in days if self.is_working(day)]
 
+    def count_days(self, start, end, is_overtime):
+        """How many counted_days there are from start to end on all weekdays. Quick for any range."""
+        total = max((end - start).days + 1, 0)
+        if is_overtime:
+            return total
+        weeks, rest = divmod(total, 7)
+        count = weeks * len(set(self.weekdays))
+        count += sum((start + timedelta(days=offset)).isoweekday() in self.weekdays for offset in range(rest))
+        for day in self.days:
+            if start <= day <= end:
+                count += self.is_working(day) - (day.isoweekday() in self.weekdays)
+        return count
+
     def _absent_hours_of_a_day(self, times):
         """times are the from and to of absences, None and None for a whole day"""
         if (None, None) in times:
@@ -118,8 +131,8 @@ def special_days(slug, start=None, end=None):
     return days
 
 
-def load_calendar(slug, start, end):
-    """The calendar for the days from start to end. Two queries."""
+def load_calendar(slug, start=None, end=None):
+    """The calendar for the days from start to end, or for all days. Two queries."""
     return Calendar(week_of_workspace(slug), {day.date: day for day in special_days(slug, start, end)})
 
 

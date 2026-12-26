@@ -278,6 +278,9 @@ class IssueCreateSerializer(BaseSerializer):
         data = super().to_representation(instance)
         data["assignees"] = [str(assignee.id) for assignee in instance.assignees.all()]
         data["labels"] = [str(label.id) for label in instance.labels.all()]
+        # How people's time is planned is nothing for the public board
+        for field in ("estimated_hours", "is_overtime", "wanted_role", "hour_shares"):
+            data.pop(field, None)
         return data
 
     def validate(self, data):

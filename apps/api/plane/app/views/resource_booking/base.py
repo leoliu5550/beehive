@@ -5,7 +5,6 @@
 # Python imports
 from collections import defaultdict
 from datetime import timedelta
-from decimal import Decimal
 
 # Django imports
 from django.db import transaction
@@ -18,21 +17,34 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, Right, allow_permission, has_right, project_role
+from plane.app.permissions import ROLE, Right, allow_permission, has_right, is_platform_admin, project_role
 from plane.app.serializers import (
     BookingConfirmationSerializer,
     BookingPatternSerializer,
     ResourceBookingSerializer,
     ResourceBookingWriteSerializer,
+    WorkItemCheckSerializer,
 )
 from plane.db.models import Project, ProjectMember, ResourceBooking, WorkspaceMember
+from plane.utils.planned_work import (
+    MAX_UNSCHEDULED,
+    as_number,
+    by_member_and_day,
+    counted_hours,
+    open_work,
+    planned_work,
+    planned_work_rows,
+    taken_work,
+    unscheduled_reason,
+    unscheduled_work,
+)
 from plane.utils.resource_planning import (
-    MAX_CONFLICT_DAYS,
     availability,
     bookings,
-    days_in_range,
+    check_work_item,
     in_range,
     is_more_than_a_day,
+    named_days_off,
     open_bookings,
     taken_bookings,
 )
@@ -45,6 +57,7 @@ from plane.utils.work_calendar import (
     matching_days,
     week_of_workspace,
 )
+from plane.utils.work_item_conditions import confidential_to
 from ..base import BaseAPIView
 
 MAX_OVERVIEW_DAYS = 93
@@ -98,6 +111,18 @@ class ProjectBookingBaseEndpoint(BaseAPIView):
                 raise PermissionDenied({"error": "You don't have the required permissions."})
         return Project.objects.get(pk=project_id, workspace__slug=slug), may_manage
 
+    def people(self, project):
+        """The memberships of those who can be planned for in the project"""
+        return ProjectMember.objects.filter(
+            project=project,
+            is_active=True,
+            role__gte=ROLE.MEMBER.value,
+            member__is_bot=False,
+            member_id__in=WorkspaceMember.objects.filter(workspace_id=project.workspace_id, is_active=True).values(
+                "member_id"
+            ),
+        ).order_by("member__display_name", "member_id")
+
     def answer(self, slug, ids):
         return ResourceBookingSerializer(bookings(slug).filter(id__in=ids), many=True).data
 
@@ -111,15 +136,11 @@ class ProjectBookingBaseEndpoint(BaseAPIView):
         start, end, is_overtime = pattern["start_date"], pattern["end_date"], pattern["is_overtime"]
         calendar = load_calendar(slug, start, end)
         if not calendar.counted_days(start, end, pattern["weekdays"], is_overtime):
-            days_off = matching_days(start, end, pattern["weekdays"])[:MAX_CONFLICT_DAYS]
             return False, Response(
                 {
                     "code": "NO_WORKING_DAY",
                     "error": "None of these days is a working day",
-                    "days_off": [
-                        {"date": day.isoformat(), "name": calendar.days[day].name if day in calendar.days else ""}
-                        for day in days_off
-                    ],
+                    "days_off": named_days_off(matching_days(start, end, pattern["weekdays"]), calendar),
                 },
                 status=status.HTTP_409_CONFLICT,
             )
@@ -166,7 +187,7 @@ class ProjectBookingBaseEndpoint(BaseAPIView):
                     },
                     status=status.HTTP_409_CONFLICT,
                 )
-        if is_more_than_a_day(slug, pattern, calendar, exclude=exclude):
+        if is_more_than_a_day(slug, project.id, pattern, calendar, exclude=exclude):
             raise invalid(f"The person would have more than {HOURS_OF_A_DAY} hours on a day", code="TOO_MANY_HOURS")
         return is_forced, None
 
@@ -275,27 +296,76 @@ class ProjectBookingAvailabilityEndpoint(ProjectBookingBaseEndpoint):
             data["weekdays"] = params["weekdays"].split(",")
         pattern = validated(BookingPatternSerializer(data=data))
         exclude = query_value(request, "exclude", serializers.UUIDField())
-        member_ids = list(
-            ProjectMember.objects.filter(
-                project=project,
-                is_active=True,
-                role__gte=ROLE.MEMBER.value,
-                member__is_bot=False,
-                member_id__in=WorkspaceMember.objects.filter(workspace_id=project.workspace_id, is_active=True).values(
-                    "member_id"
-                ),
-            )
-            .order_by("member__display_name", "member_id")
-            .values_list("member_id", flat=True)
-        )
+        is_engineer = dict(self.people(project).values_list("member_id", "is_system_engineer"))
+        member_ids = list(is_engineer)
         calendar = load_calendar(slug, pattern["start_date"], pattern["end_date"])
         found = availability(slug, project.id, member_ids, pattern, calendar, exclude=exclude)
         for row in found.values():
             del row["is_over_limit"]
         return Response(
-            [{"member_id": str(member_id), **found[member_id]} for member_id in member_ids],
+            [
+                {
+                    "member_id": str(member_id),
+                    "is_system_engineer": is_engineer[member_id],
+                    **found[member_id],
+                }
+                for member_id in member_ids
+            ],
             status=status.HTTP_200_OK,
         )
+
+
+class ProjectPlannedWorkEndpoint(ProjectBookingBaseEndpoint):
+    """The work items of a project that take somebody's time, and those that lack something to do so"""
+
+    def get(self, request, slug, project_id):
+        project, _ = self.check_access(request, slug, project_id)
+        start, end = query_range(request)
+        unscheduled = unscheduled_work(slug, project.id)
+        first = list(unscheduled[:MAX_UNSCHEDULED])
+        numbers_only = confidential_to(request.user, [issue.id for issue in first])
+        return Response(
+            {
+                "items": planned_work_rows(request.user, planned_work(slug, start, end, project_ids=[project.id])),
+                "unscheduled": [
+                    {
+                        "id": str(issue.id),
+                        "sequence_id": issue.sequence_id,
+                        "name": f"{project.identifier}-{issue.sequence_id}"
+                        if str(issue.id) in numbers_only
+                        else issue.name,
+                        "assignee_ids": [str(row.assignee_id) for row in issue.issue_assignee.all()],
+                        "wanted_role": issue.wanted_role,
+                        "estimated_hours": None if issue.estimated_hours is None else as_number(issue.estimated_hours),
+                        "start_date": issue.start_date and issue.start_date.isoformat(),
+                        "target_date": issue.target_date and issue.target_date.isoformat(),
+                        "reason": unscheduled_reason(issue),
+                    }
+                    for issue in first
+                ],
+                "unscheduled_total": unscheduled.count(),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class ProjectPlannedWorkCheckEndpoint(ProjectBookingBaseEndpoint):
+    """Tells before a work item is saved whether its assignees have the time. Saves nothing and refuses nothing."""
+
+    def post(self, request, slug, project_id):
+        role = project_role(request.user, slug, project_id)
+        # Whoever may edit its work items
+        if role is None or (role < ROLE.MEMBER.value and not is_platform_admin(request.user, slug)):
+            raise PermissionDenied({"error": "You don't have the required permissions."})
+        project = Project.objects.get(pk=project_id, workspace__slug=slug)
+        values = validated(WorkItemCheckSerializer(data=request.data))
+        issue_id = values.pop("issue_id")
+        # Nobody else would be assigned when it is saved, and the answer must not tell about them
+        asked = set(values["assignee_ids"])
+        values["assignee_ids"] = [
+            member_id for member_id in self.people(project).values_list("member_id", flat=True) if member_id in asked
+        ]
+        return Response(check_work_item(slug, project.id, values, issue_id=issue_id), status=status.HTTP_200_OK)
 
 
 class WorkspaceBookingOverviewEndpoint(BaseAPIView):
@@ -327,7 +397,7 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
 
     @staticmethod
     def _floats(by_project):
-        return {project: float(hours) for project, hours in by_project.items()}
+        return {str(project): as_number(hours) for project, hours in by_project.items()}
 
     @staticmethod
     def _booking(booking, is_other):
@@ -354,10 +424,6 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
             return Response({"error": "The project does not exist"}, status=status.HTTP_404_NOT_FOUND)
 
         calendar = load_calendar(slug, start, end)
-        bookings_of = defaultdict(list)
-        # By person, day and project
-        hours_of = defaultdict(lambda: defaultdict(lambda: defaultdict(Decimal)))
-        overtime_of = defaultdict(lambda: defaultdict(lambda: defaultdict(Decimal)))
         people = WorkspaceMember.objects.filter(
             workspace__slug=slug, is_active=True, role__gte=ROLE.MEMBER.value, member__is_bot=False
         )
@@ -368,15 +434,20 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
                     project_id__in=shown_ids, is_active=True, role__gte=ROLE.MEMBER.value
                 ).values("member_id")
             )
-            taken = taken.filter(member_id__in=people.values("member_id"))
+        member_ids = list(people.order_by("member__display_name", "member_id").values_list("member_id", flat=True))
+        taken = list(taken.filter(member_id__in=member_ids))
+        work = taken_work(slug, start, end, member_ids=set(member_ids))
+        hours_of, overtime_of = (
+            by_member_and_day(counted) for counted in counted_hours(taken, work, start, end, calendar)
+        )
+        bookings_of, work_of = defaultdict(list), defaultdict(list)
         for booking in taken:
             bookings_of[booking.member_id].append(booking)
-            hours = (overtime_of if booking.is_overtime else hours_of)[booking.member_id]
-            for day in days_in_range(booking, start, end, calendar):
-                hours[day][str(booking.project_id)] += booking.hours_per_day
+        for row in planned_work_rows(request.user, work, shown_ids):
+            work_of[row["member_id"]].append(row)
 
         if not sees_all:
-            others = {booking.project_id for found in bookings_of.values() for booking in found} - shown_ids
+            others = {one.project_id for one in [*taken, *work]} - shown_ids
             projects += [
                 {"id": other_id, "name": name, "identifier": "", "logo_props": {}, "is_other": True}
                 for other_id, name in Project.objects.filter(id__in=others).order_by("name").values_list("id", "name")
@@ -387,16 +458,15 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
             open_positions = open_positions.filter(project_id__in=shown_ids)
         if project_id:
             open_positions = open_positions.filter(project_id=project_id)
+        open_items = open_work(slug, start, end, project_ids=[project_id] if project_id else shown_ids)
 
         daily_hours = calendar.daily_hours
         capacity = daily_hours * len(calendar.working_days(start, end))
-        absences_of = absences_by_member(slug, start, end, people.values("member_id"))
+        absences_of = absences_by_member(slug, start, end, member_ids)
         members = []
-        for member_id in people.order_by("member__display_name", "member_id").values_list("member_id", flat=True):
+        for member_id in member_ids:
             days, overtime = hours_of[member_id], overtime_of[member_id]
-            if project_id and not any(
-                str(project_id) in by_project for by_project in (*days.values(), *overtime.values())
-            ):
+            if project_id and not any(project_id in by_project for by_project in (*days.values(), *overtime.values())):
                 continue
             absent = calendar.absent_hours(absences_of[member_id], start, end)
             overtime_hours = {day: sum(by_project.values()) for day, by_project in overtime.items()}
@@ -407,9 +477,10 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
                         self._booking(booking, booking.project_id not in shown_ids)
                         for booking in bookings_of[member_id]
                     ],
+                    "work_items": work_of[str(member_id)],
                     "days": {
                         day.isoformat(): {
-                            "hours": float(sum(days.get(day, {}).values())),
+                            "hours": as_number(sum(days.get(day, {}).values())),
                             "by_project": self._floats(days.get(day, {})),
                             "overtime_by_project": self._floats(overtime.get(day, {})),
                         }
@@ -421,12 +492,12 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
                                 daily_hours - absent.get(day, ZERO) if calendar.is_working(day) else ZERO
                             ),
                             "absent_hours": float(absent.get(day, ZERO)),
-                            "overtime_hours": float(overtime_hours.get(day, ZERO)),
+                            "overtime_hours": as_number(overtime_hours.get(day, ZERO)),
                         }
                         for day in sorted({*absent, *overtime_hours})
                     },
-                    "total_hours": float(sum(sum(by_project.values()) for by_project in days.values())),
-                    "overtime_hours": float(sum(overtime_hours.values())),
+                    "total_hours": as_number(sum(sum(by_project.values()) for by_project in days.values())),
+                    "overtime_hours": as_number(sum(overtime_hours.values())),
                     "capacity_hours": float(capacity - sum(absent.values())),
                 }
             )
@@ -445,12 +516,18 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
                 "projects": projects,
                 "members": members,
                 "open_positions": [self._booking(booking, False) for booking in open_positions],
+                "open_work_items": planned_work_rows(request.user, open_items, shown_ids),
             },
             status=status.HTTP_200_OK,
         )
 
 
 class WorkspaceMyBookingsEndpoint(BaseAPIView):
+    """What takes the user's own time: bookings, and work items, which have a work_item_id.
+
+    Whoever adds up hours must count the larger of the two for a project and day, see counted_hours.
+    """
+
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
     def get(self, request, slug):
         start, end = query_range(request)
@@ -458,6 +535,7 @@ class WorkspaceMyBookingsEndpoint(BaseAPIView):
         return Response(
             [
                 {
+                    "work_item_id": None,
                     "project_id": str(booking.project_id),
                     "project_name": booking.project.name,
                     "title": booking.title,
@@ -468,6 +546,20 @@ class WorkspaceMyBookingsEndpoint(BaseAPIView):
                     "is_overtime": booking.is_overtime,
                 }
                 for booking in own
+            ]
+            + [
+                {
+                    "work_item_id": str(one.issue.id),
+                    "project_id": str(one.project_id),
+                    "project_name": one.issue.project.name,
+                    "title": one.issue.name,
+                    "start_date": one.start_date.isoformat(),
+                    "end_date": one.end_date.isoformat(),
+                    "weekdays": one.weekdays,
+                    "hours_per_day": as_number(one.hours_per_day),
+                    "is_overtime": one.is_overtime,
+                }
+                for one in taken_work(slug, start, end, member_ids={request.user.id})
             ],
             status=status.HTTP_200_OK,
         )

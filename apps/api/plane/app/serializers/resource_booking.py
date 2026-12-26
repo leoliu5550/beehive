@@ -13,6 +13,7 @@ from plane.db.models import ResourceBooking
 from plane.db.models.resource_booking import get_default_weekdays
 from plane.utils.resource_planning import MAX_BOOKING_DAYS
 from plane.utils.work_calendar import matching_days
+from plane.utils.work_item_hours import EstimatedHoursField, HourSharesField
 from .base import BaseSerializer
 
 
@@ -81,6 +82,18 @@ class BookingPatternSerializer(serializers.Serializer):
         if not matching_days(start, end, self._value(attrs, "weekdays")):
             raise serializers.ValidationError("None of the weekdays is between the start and the end date")
         return attrs
+
+
+class WorkItemCheckSerializer(serializers.Serializer):
+    """The fields of a work item that decide whose time it takes"""
+
+    issue_id = serializers.UUIDField(allow_null=True, default=None)
+    estimated_hours = EstimatedHoursField(allow_null=True, default=None)
+    start_date = serializers.DateField(allow_null=True, default=None)
+    target_date = serializers.DateField(allow_null=True, default=None)
+    is_overtime = serializers.BooleanField(default=False)
+    assignee_ids = serializers.ListField(child=serializers.UUIDField(), default=list, max_length=500)
+    hour_shares = HourSharesField(default=dict)
 
 
 class BookingConfirmationSerializer(serializers.Serializer):

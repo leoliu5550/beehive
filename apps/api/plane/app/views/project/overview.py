@@ -17,7 +17,6 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, Right, allow_permission, has_right
 from plane.db.models import (
-    GitlabIssueSync,
     Issue,
     Project,
     ProjectMember,
@@ -26,9 +25,10 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.utils.directory_groups import is_managed_by_directory
-from plane.utils.resource_planning import days_in_range, in_range, open_bookings, project_leads, taken_bookings
+from plane.utils.planned_work import as_number, counted_hours, open_work, taken_work
+from plane.utils.resource_planning import in_range, open_bookings, project_leads, taken_bookings
 from plane.utils.work_calendar import load_calendar
-from plane.utils.work_item_conditions import by_due_date, overview_kinds, week_of, work_item_row
+from plane.utils.work_item_conditions import by_due_date, confidential_to, overview_kinds, week_of, work_item_row
 from ..base import BaseAPIView
 
 MAX_ITEMS = 100
@@ -65,12 +65,13 @@ def work_item_counts(project_ids, today):
     return {row.pop("project_id"): row for row in rows}
 
 
-def planned_hours(queryset, project_ids, start, end, calendar):
-    """The hours of the bookings from start to end, ordinary ones and overtime, by project id"""
-    hours = defaultdict(Decimal)
-    for booking in in_range(queryset, start, end).filter(project_id__in=project_ids):
-        hours[booking.project_id] += booking.hours_per_day * len(days_in_range(booking, start, end, calendar))
-    return hours
+def planned_hours(booked, work, start, end, calendar):
+    """What bookings and work items take from start to end, ordinary hours and overtime, by project id"""
+    hours_of = defaultdict(Decimal)
+    for counted in counted_hours(booked, work, start, end, calendar):
+        for (_, _, project_id), hours in counted.items():
+            hours_of[project_id] += hours
+    return hours_of
 
 
 class WorkspaceProjectsOverviewEndpoint(BaseAPIView):
@@ -99,8 +100,16 @@ class WorkspaceProjectsOverviewEndpoint(BaseAPIView):
         counts = work_item_counts(project_ids, today)
         no_work_items = {"total": 0, "completed": 0, **dict.fromkeys(overview_kinds(today), 0)}
         calendar = load_calendar(slug, week_start, week_end)
-        week_hours = planned_hours(taken_bookings(slug), project_ids, week_start, week_end, calendar)
-        week_open_hours = planned_hours(open_bookings(slug), project_ids, week_start, week_end, calendar)
+        week_hours, week_open_hours = (
+            planned_hours(
+                in_range(booked, week_start, week_end).filter(project_id__in=project_ids),
+                work(slug, week_start, week_end, project_ids),
+                week_start,
+                week_end,
+                calendar,
+            )
+            for booked, work in ((taken_bookings(slug), taken_work), (open_bookings(slug), open_work))
+        )
 
         return Response(
             {
@@ -121,8 +130,8 @@ class WorkspaceProjectsOverviewEndpoint(BaseAPIView):
                             for user in leads[project.id]
                         ],
                         **counts.get(project.id, no_work_items),
-                        "week_hours": float(week_hours[project.id]),
-                        "week_open_hours": float(week_open_hours[project.id]),
+                        "week_hours": as_number(week_hours[project.id]),
+                        "week_open_hours": as_number(week_open_hours[project.id]),
                     }
                     for project in projects
                 ],
@@ -158,12 +167,7 @@ class ProjectOverviewItemsEndpoint(BaseAPIView):
 
     def hide_confidential_titles(self, project, rows):
         """GitLab shows the title of a confidential issue to few people, so who is not in the project gets its number"""
-        if ProjectMember.objects.filter(project=project, member=self.request.user, is_active=True).exists():
-            return
-        confidential = GitlabIssueSync.objects.filter(
-            project=project, is_confidential=True, issue_id__in=[row["id"] for row in rows]
-        )
-        hidden = {str(issue_id) for issue_id in confidential.values_list("issue_id", flat=True)}
+        hidden = confidential_to(self.request.user, [row["id"] for row in rows])
         for row in rows:
             if row["id"] in hidden:
                 row["name"] = f"{project.identifier}-{row['sequence_id']}"

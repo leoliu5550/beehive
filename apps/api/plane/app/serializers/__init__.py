@@ -158,6 +158,7 @@ from .resource_booking import (
     BookingPatternSerializer,
     ResourceBookingSerializer,
     ResourceBookingWriteSerializer,
+    WorkItemCheckSerializer,
 )
 
 from .work_calendar import AbsenceWriteSerializer, CalendarDayWriteSerializer, WorkCalendarSerializer
