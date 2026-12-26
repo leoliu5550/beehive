@@ -29,6 +29,7 @@ from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
 )
+from plane.utils.work_item_hours import EstimatedHoursField
 from plane.app.permissions import ROLE
 
 
@@ -50,6 +51,7 @@ class DraftIssueCreateSerializer(BaseSerializer):
         write_only=True,
         required=False,
     )
+    estimated_hours = EstimatedHoursField(required=False, allow_null=True)
 
     class Meta:
         model = DraftIssue
@@ -333,6 +335,7 @@ class DraftIssueSerializer(BaseSerializer):
     # Many to many
     label_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
     assignee_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
+    estimated_hours = EstimatedHoursField(read_only=True)
 
     class Meta:
         model = DraftIssue
@@ -346,6 +349,9 @@ class DraftIssueSerializer(BaseSerializer):
             "priority",
             "start_date",
             "target_date",
+            "estimated_hours",
+            "is_overtime",
+            "wanted_role",
             "project_id",
             "parent_id",
             "cycle_id",

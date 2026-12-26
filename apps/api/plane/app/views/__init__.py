@@ -266,6 +266,8 @@ from .resource_booking.base import (
     ProjectBookingEndpoint,
     ProjectBookingRestoreEndpoint,
     ProjectBookingsEndpoint,
+    ProjectPlannedWorkCheckEndpoint,
+    ProjectPlannedWorkEndpoint,
     WorkspaceBookingOverviewEndpoint,
     WorkspaceMyBookingsEndpoint,
 )

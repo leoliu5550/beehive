@@ -19,6 +19,7 @@ import {
   IssueAssigneeActivity,
   IssuePriorityActivity,
   IssueEstimateActivity,
+  IssueHoursActivity,
   IssueParentActivity,
   IssueRelationActivity,
   IssueStartDateActivity,
@@ -69,6 +70,10 @@ export const IssueActivityItem = observer(function IssueActivityItem(props: TIss
     case "estimate_categories":
     case "estimate_point" /* This case is to handle all the older recorded activities for estimates. Field changed from  "estimate_point" -> `estimate_${estimate_type}`*/:
       return <IssueEstimateActivity {...componentDefaultProps} />;
+    case "estimated_hours":
+    case "is_overtime":
+    case "wanted_role":
+      return <IssueHoursActivity {...componentDefaultProps} />;
     case "parent":
       return <IssueParentActivity {...componentDefaultProps} />;
     case activityRelations.find((field) => field === activityField):

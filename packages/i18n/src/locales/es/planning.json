@@ -27,7 +27,25 @@
     "inactive": "Ya no está en este proyecto",
     "assign": "Asignar persona",
     "nothing_planned": "Nada planificado",
-    "empty_description": "Planifique horas para una persona o para un puesto que se asignará más adelante.",
+    "empty": {
+      "title": "No hay nada planificado en este período",
+      "work_items": "Asigne a un elemento de trabajo una persona, una fecha de inicio, una de vencimiento y las horas previstas. Entonces aparecerá aquí por sí solo.",
+      "bookings": "O haga clic en «Planificar horas» para reservar tiempo para una persona o para un puesto que se cubrirá más adelante."
+    },
+    "work_items": {
+      "booking": "Horas planificadas",
+      "item": "Elemento de trabajo",
+      "completed": "Completado",
+      "in_total": "{hours} h en total",
+      "larger_counts": "Para la misma persona, proyecto y día, las horas planificadas y los elementos de trabajo no se suman: cuenta el valor mayor.",
+      "unscheduled": "Aún sin programar",
+      "unscheduled_description": "Estos elementos de trabajo aún no ocupan tiempo en la planificación. Abra uno para añadir lo que falta.",
+      "no_hours": "Faltan las horas previstas",
+      "no_start": "Falta la fecha de inicio",
+      "no_due": "Falta la fecha de vencimiento",
+      "no_dates": "Faltan las fechas de inicio y de vencimiento",
+      "days_off": "Solo días libres"
+    },
     "taken_by": "Ocupado por {project}",
     "overview": {
       "all_projects": "Todos los proyectos",

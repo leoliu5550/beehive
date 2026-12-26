@@ -106,6 +106,7 @@ The free hours of somebody on a day are calculated like this:
 > Working hours of the day − absence − ordinary planned hours of all projects = free hours
 
 - The **working hours** are the same for everybody: by default Monday to Friday, 09:00 to 18:00 with an hour of lunch, so 8 hours. On a holiday there are none, on an extra working day there are.
+- **Planned hours of a project** are what is booked for it or what its [work items](./planning.md#from-work-items) take, whichever is more on that day.
 - **Overtime** is planned separately and takes nothing from the free hours.
 - **Open positions**, hours planned without a person, take nobody's time.
 - Archived projects do not count.

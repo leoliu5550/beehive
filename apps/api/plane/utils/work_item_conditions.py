@@ -15,7 +15,7 @@ from datetime import timedelta
 from django.db.models import Exists, F, OuterRef, Prefetch, Q
 
 # Module imports
-from plane.db.models import IssueAssignee, StateGroup
+from plane.db.models import GitlabIssueSync, IssueAssignee, ProjectMember, StateGroup
 
 DONE_GROUPS = (StateGroup.COMPLETED.value, StateGroup.CANCELLED.value)
 OPEN_GROUPS = tuple(group for group in StateGroup.values if group not in DONE_GROUPS)
@@ -97,3 +97,15 @@ def work_item_row(work_item):
             for row in work_item.issue_assignee.all()
         ],
     }
+
+
+def confidential_to(user, issue_ids):
+    """Those of the work items whose title the user may not see, as strings.
+
+    GitLab shows the title of a confidential issue to few people, so who is not in the project gets its number.
+    """
+    own_projects = ProjectMember.objects.filter(member=user, is_active=True).values("project_id")
+    hidden = GitlabIssueSync.objects.filter(is_confidential=True, issue_id__in=issue_ids).exclude(
+        project_id__in=own_projects
+    )
+    return {str(issue_id) for issue_id in hidden.values_list("issue_id", flat=True)}

@@ -27,7 +27,25 @@
     "inactive": "Już poza tym projektem",
     "assign": "Przypisz osobę",
     "nothing_planned": "Nic nie zaplanowano",
-    "empty_description": "Zaplanuj godziny dla osoby lub dla stanowiska, które zostanie obsadzone później.",
+    "empty": {
+      "title": "Nic nie zaplanowano w tym okresie",
+      "work_items": "Podaj w elemencie pracy przypisaną osobę, datę rozpoczęcia, termin i szacowane godziny. Wtedy pojawi się tutaj samodzielnie.",
+      "bookings": "Możesz też kliknąć „Zaplanuj godziny”, aby zarezerwować czas dla osoby lub stanowiska, które zostanie obsadzone później."
+    },
+    "work_items": {
+      "booking": "Zaplanowane godziny",
+      "item": "Element pracy",
+      "completed": "Ukończono",
+      "in_total": "łącznie {hours} godz.",
+      "larger_counts": "Dla tej samej osoby, projektu i dnia zaplanowane godziny i elementy pracy nie są sumowane: liczy się większa wartość.",
+      "unscheduled": "Jeszcze niezaplanowane",
+      "unscheduled_description": "Te elementy pracy nie zajmują jeszcze czasu w planowaniu. Otwórz je, aby uzupełnić braki.",
+      "no_hours": "Brak szacowanych godzin",
+      "no_start": "Brak daty rozpoczęcia",
+      "no_due": "Brak terminu",
+      "no_dates": "Brak daty rozpoczęcia i terminu",
+      "days_off": "Tylko dni wolne"
+    },
     "taken_by": "Zajęte przez {project}",
     "overview": {
       "all_projects": "Wszystkie projekty",

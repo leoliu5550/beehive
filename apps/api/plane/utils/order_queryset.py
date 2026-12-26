@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from django.db.models import Case, CharField, Min, Value, When
+from django.db.models import Case, CharField, F, Min, Value, When
 
 # Custom ordering for priority and state
 PRIORITY_ORDER = ["urgent", "high", "medium", "low", "none"]
@@ -24,6 +24,7 @@ ISSUE_ORDER_BY_ALLOWLIST = frozenset({
     "start_date",
     "completed_at",
     "archived_at",
+    "estimated_hours",
     "priority",
     "state__name",
     "state__group",
@@ -156,6 +157,15 @@ def sanitize_order_by(value, allowed_fields, default="-created_at"):
     return f"-{bare}" if is_desc else bare
 
 
+def issue_order_terms(order_by):
+    """What to pass to .order_by() for a sanitized field that is a plain column of work items"""
+    if order_by not in ("estimated_hours", "-estimated_hours"):
+        return (order_by,)
+    hours = F("estimated_hours")
+    # Most work items can be without hours, so these come last in both directions
+    return (hours.desc(nulls_last=True) if order_by.startswith("-") else hours.asc(nulls_last=True), "-created_at")
+
+
 def order_issue_queryset(issue_queryset, order_by_param="-created_at"):
     # Reject any field that is not in the allowlist before building the queryset.
     # An unrecognised value is silently replaced with the safe default so callers
@@ -197,6 +207,8 @@ def order_issue_queryset(issue_queryset, order_by_param="-created_at"):
             "-created_at",
         )
         order_by_param = "-min_values" if order_by_param.startswith("-") else "min_values"
+    elif order_by_param in ("estimated_hours", "-estimated_hours"):
+        issue_queryset = issue_queryset.order_by(*issue_order_terms(order_by_param))
     else:
         # If the order_by_param is created_at, then don't add the -created_at
         if "created_at" in order_by_param:

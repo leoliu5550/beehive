@@ -15,21 +15,24 @@ import { Loader } from "@plane/blocks/skeleton";
 import { useTranslation } from "@plane/i18n";
 import type { TTimelineScale } from "@plane/services";
 import {
-  getBookedHours,
   getDefaultRange,
+  getPlannedHours,
   getSpecialDays,
   getPosition,
   hasMonthLabel,
   getTimelineColumns,
   shiftTimeline,
   toPlainDate,
+  withExactHours,
 } from "@plane/services";
-import type { TPlanningCalendar, TPlanningColumn, TResourceBooking } from "@plane/types";
+import type { TPlannedWorkItem, TPlanningCalendar, TPlanningColumn, TResourceBooking } from "@plane/types";
 import { cn } from "@plane/utils";
+// components
+import { IssuePeekOverview } from "@/components/issues/peek-overview";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUserPermissions } from "@/hooks/store/user";
-import { useProjectBookings, useTakenTime } from "@/hooks/use-planning";
+import { usePlannedWork, useProjectBookings, useTakenTime } from "@/hooks/use-planning";
 import { useWorkCalendar } from "@/hooks/use-work-calendar";
 // local imports
 import { BookingDialog } from "../booking-dialog";
@@ -40,7 +43,9 @@ import { PersonName, usePersonName } from "../person-name";
 import { PlanningToolbar } from "../toolbar";
 import type { TBookingTarget } from "../use-booking-form";
 import { usePlanningFormat } from "../use-planning-format";
+import { TimelineLegend } from "./legend";
 import { TimelineRow } from "./row";
+import { UnscheduledWorkItems } from "./unscheduled";
 
 const SCALES: TTimelineScale[] = ["day", "week", "month"];
 const MIN_COLUMN_WIDTH: Record<TTimelineScale, number> = { day: 64, week: 80, month: 140 };
@@ -77,12 +82,15 @@ export const ProjectPlanningRoot = observer(function ProjectPlanningRoot(props: 
   // data
   const { data: bookings, error, mutate } = useProjectBookings(workspaceSlug, projectId, range);
   const { data: calendar, error: calendarError, mutate: mutateCalendar } = useWorkCalendar(workspaceSlug, range);
+  const { data: work, error: workError, mutate: mutateWork } = usePlannedWork(workspaceSlug, projectId, range);
   const { data: people } = useTakenTime(workspaceSlug, projectId, range);
 
   const openPositions = (bookings ?? []).filter((booking) => !booking.member_id);
   const bookedIds = (bookings ?? []).flatMap((booking) => booking.member_id ?? []);
   // whoever left the project stays visible for as long as something is planned for them
-  const memberIds = [...new Set([...(getProjectMemberIds(projectId, false) ?? []), ...bookedIds])];
+  const workerIds = (work?.items ?? []).flatMap((item) => item.member_id ?? []);
+  const memberIds = [...new Set([...(getProjectMemberIds(projectId, false) ?? []), ...bookedIds, ...workerIds])];
+  const isEmpty = bookings?.length === 0 && work?.items.length === 0;
 
   const openCreate = (memberId: string | null) => {
     if (!calendar) return;
@@ -105,19 +113,19 @@ export const ProjectPlanningRoot = observer(function ProjectPlanningRoot(props: 
   const getColumnLabel = (column: TPlanningColumn) =>
     scale === "month" ? format.month(column.from) : format.shortRange(column);
 
-  const renderHours = (list: TResourceBooking[], days: TPlanningCalendar) => (
+  const renderHours = (list: TResourceBooking[], items: TPlannedWorkItem[], days: TPlanningCalendar) => (
     <span className="text-body-xs-regular text-tertiary">
-      {format.planned(getBookedHours(list, range.from, range.to, days))}
+      {format.planned(getPlannedHours(list, withExactHours(items, range, days), range.from, range.to, days))}
     </span>
   );
 
   const renderContent = () => {
     // without the calendar, holidays would look like working days
-    if (!bookings || !calendar)
-      return error || calendarError ? (
+    if (!bookings || !work || !calendar)
+      return error || workError || calendarError ? (
         <PlanningLoadError
-          error={error ?? calendarError}
-          onRetry={() => void Promise.all([mutate(), mutateCalendar()])}
+          error={error ?? workError ?? calendarError}
+          onRetry={() => void Promise.all([mutate(), mutateWork(), mutateCalendar()])}
         />
       ) : (
         <Loader className="flex flex-col gap-3 p-page-x">
@@ -127,6 +135,7 @@ export const ProjectPlanningRoot = observer(function ProjectPlanningRoot(props: 
         </Loader>
       );
 
+    const openWorkItems = work.items.filter((item) => !item.member_id);
     const getDayNames = (column: TPlanningColumn) =>
       // months are too long to say which days are meant
       scale === "month" ? [] : [...new Set(getSpecialDays(calendar, column).flatMap(({ name }) => name || []))];
@@ -171,16 +180,17 @@ export const ProjectPlanningRoot = observer(function ProjectPlanningRoot(props: 
           </div>
           <ul>
             <TimelineRow
+              workspaceSlug={workspaceSlug}
               name={
                 <span className="flex min-w-0 flex-1 items-start gap-2 text-body-sm-medium text-primary">
                   <Icon icon={GroupOutline} tint="secondary" />
                   <span className="flex min-w-0 flex-col">
                     <span className="break-words">{t("planning.open_positions")}</span>
-                    {renderHours(openPositions, calendar)}
+                    {renderHours(openPositions, openWorkItems, calendar)}
                   </span>
                 </span>
               }
-              items={openPositions}
+              items={[...openPositions, ...openWorkItems]}
               calendar={calendar}
               columns={columns}
               range={range}
@@ -190,16 +200,18 @@ export const ProjectPlanningRoot = observer(function ProjectPlanningRoot(props: 
             />
             {memberIds.map((memberId) => {
               const planned = bookings.filter((booking) => booking.member_id === memberId);
+              const workItems = work.items.filter((item) => item.member_id === memberId);
               const person = people?.find((item) => item.member_id === memberId);
               const taken = person?.taken.filter((item) => !item.is_this_project) ?? [];
               return (
                 <TimelineRow
                   key={memberId}
+                  workspaceSlug={workspaceSlug}
                   name={
                     <>
                       <span className="flex min-w-0 flex-1 flex-col text-body-sm-regular text-primary">
                         <PersonName memberId={memberId} />
-                        <span className="pl-8">{renderHours(planned, calendar)}</span>
+                        <span className="pl-8">{renderHours(planned, workItems, calendar)}</span>
                       </span>
                       {canEdit && (
                         <IconButton
@@ -212,7 +224,7 @@ export const ProjectPlanningRoot = observer(function ProjectPlanningRoot(props: 
                       )}
                     </>
                   }
-                  items={[...planned, ...taken]}
+                  items={[...planned, ...workItems, ...taken]}
                   absences={person?.absent}
                   calendar={calendar}
                   columns={columns}
@@ -224,10 +236,13 @@ export const ProjectPlanningRoot = observer(function ProjectPlanningRoot(props: 
               );
             })}
           </ul>
-          {bookings.length === 0 && (
+          {isEmpty && (
             <div className="sticky left-0 flex max-w-xl flex-col gap-1 px-3 py-6">
-              <p className="text-body-sm-medium text-primary">{t("planning.nothing_planned")}</p>
-              {canEdit && <p className="text-body-sm-regular text-tertiary">{t("planning.empty_description")}</p>}
+              {work.unscheduled_total === 0 && (
+                <p className="text-body-sm-medium text-primary">{t("planning.empty.title")}</p>
+              )}
+              <p className="text-body-sm-regular text-tertiary">{t("planning.empty.work_items")}</p>
+              {canEdit && <p className="text-body-sm-regular text-tertiary">{t("planning.empty.bookings")}</p>}
             </div>
           )}
         </div>
@@ -255,7 +270,18 @@ export const ProjectPlanningRoot = observer(function ProjectPlanningRoot(props: 
           />
         )}
       </PlanningToolbar>
+      {work && calendar && bookings && work.unscheduled_total > 0 && (
+        <UnscheduledWorkItems
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          items={work.unscheduled}
+          total={work.unscheduled_total}
+          isInitiallyOpen={isEmpty}
+        />
+      )}
+      {work && work.items.length > 0 && <TimelineLegend />}
       {renderContent()}
+      <IssuePeekOverview />
       {openedBooking && (
         <BookingsDialog
           title={openedBooking.title || t("planning.open_position")}

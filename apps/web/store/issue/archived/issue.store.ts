@@ -7,7 +7,8 @@
 import { action, makeObservable, runInAction } from "mobx";
 // base class
 import type { TLoader, IssuePaginationOptions, TIssuesResponse, ViewFlags, TBulkOperationsPayload } from "@plane/types";
-// services
+// helpers
+import { refreshPlanning } from "@/helpers/planning-cache";
 // types
 import type { IBaseIssuesStore } from "../helpers/base-issues.store";
 import { BaseIssuesStore } from "../helpers/base-issues.store";
@@ -77,7 +78,7 @@ export class ArchivedIssues extends BaseIssuesStore implements IArchivedIssues {
    * @param projectId
    */
   fetchParentStats = async (workspaceSlug: string, projectId?: string) => {
-    projectId && this.rootIssueStore.rootStore.projectRoot.project.fetchProjectDetails(workspaceSlug, projectId);
+    if (projectId) this.rootIssueStore.rootStore.projectRoot.project.fetchProjectDetails(workspaceSlug, projectId);
   };
 
   /** */
@@ -188,6 +189,7 @@ export class ArchivedIssues extends BaseIssuesStore implements IArchivedIssues {
   restoreIssue = async (workspaceSlug: string, projectId: string, issueId: string) => {
     // call API to restore the issue
     const response = await this.issueArchiveService.restoreIssue(workspaceSlug, projectId, issueId);
+    void refreshPlanning(workspaceSlug);
 
     // update the store and remove from the archived issues list once restored
     runInAction(() => {

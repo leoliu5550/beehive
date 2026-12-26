@@ -33,9 +33,9 @@ export enum EIssueGroupByToServerOptions {
   "cycle" = "cycle_id",
   "module" = "issue_module__module_id",
   "target_date" = "target_date",
+  // oxlint-disable-next-line typescript/no-duplicate-enum-values -- the same as team_project
   "project" = "project_id",
   "created_by" = "created_by",
-  // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
   "team_project" = "project_id",
 }
 
@@ -143,6 +143,7 @@ export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = 
   "assignee",
   "start_date",
   "due_date",
+  "estimated_hours",
   "labels",
   "key",
   "priority",
@@ -187,6 +188,7 @@ export const ISSUE_DISPLAY_PROPERTIES: {
     key: "due_date",
     titleTranslationKey: "common.order_by.due_date",
   },
+  { key: "estimated_hours", titleTranslationKey: "issue.hours.label" },
   { key: "labels", titleTranslationKey: "common.labels" },
   {
     key: "priority",
@@ -219,6 +221,7 @@ export const SPREADSHEET_PROPERTY_LIST: (keyof IIssueDisplayProperties)[] = [
   "cycle",
   "start_date",
   "due_date",
+  "estimated_hours",
   "estimate",
   "created_on",
   "updated_on",
@@ -260,6 +263,14 @@ export const SPREADSHEET_PROPERTY_DETAILS: {
     descendingOrderKey: "target_date",
     descendingOrderTitle: "Old",
     icon: "DueDatePropertyIcon",
+  },
+  estimated_hours: {
+    i18n_title: "issue.hours.label",
+    ascendingOrderKey: "estimated_hours",
+    ascendingOrderTitle: "Low",
+    descendingOrderKey: "-estimated_hours",
+    descendingOrderTitle: "High",
+    icon: "ClockPropertyIcon",
   },
   estimate: {
     i18n_title: "common.estimate",

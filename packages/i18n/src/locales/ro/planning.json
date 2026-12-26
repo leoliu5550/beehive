@@ -27,7 +27,25 @@
     "inactive": "Nu mai este în acest proiect",
     "assign": "Atribuie o persoană",
     "nothing_planned": "Nimic planificat",
-    "empty_description": "Planificați ore pentru o persoană sau pentru o poziție care va fi ocupată ulterior.",
+    "empty": {
+      "title": "Nimic planificat în această perioadă",
+      "work_items": "Dați unei activități un responsabil, o dată de început, o dată limită și ore preconizate. Apoi apare aici de la sine.",
+      "bookings": "Sau faceți clic pe „Planifică ore” pentru a rezerva timp unei persoane sau unei poziții care va fi ocupată mai târziu."
+    },
+    "work_items": {
+      "booking": "Ore planificate",
+      "item": "Activitate",
+      "completed": "Finalizată",
+      "in_total": "{hours} h în total",
+      "larger_counts": "Pentru aceeași persoană, același proiect și aceeași zi, orele planificate și activitățile nu se adună: contează valoarea mai mare.",
+      "unscheduled": "Încă neprogramate",
+      "unscheduled_description": "Aceste activități nu ocupă încă timp în planificare. Deschideți una pentru a completa ce lipsește.",
+      "no_hours": "Lipsesc orele preconizate",
+      "no_start": "Lipsește data de început",
+      "no_due": "Lipsește data limită",
+      "no_dates": "Lipsesc data de început și data limită",
+      "days_off": "Doar zile libere"
+    },
     "taken_by": "Ocupat de {project}",
     "overview": {
       "all_projects": "Toate proiectele",

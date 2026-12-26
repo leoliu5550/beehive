@@ -26,6 +26,13 @@ from .description import Description
 from .state import StateGroup
 
 
+class WantedRole(models.TextChoices):
+    """Who is wanted for a work item while nobody is assigned"""
+
+    ANYBODY = "", "Anybody"
+    SYSTEM_ENGINEER = "system_engineer", "System engineer"
+
+
 def get_default_properties():
     return {
         "assignee": True,
@@ -168,6 +175,13 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
         null=True,
         blank=True,
     )
+    # What the work is planned to take, see plane.utils.planned_work
+    estimated_hours = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    # Also on days off, and on top of the working hours instead of within them
+    is_overtime = models.BooleanField(default=False)
+    wanted_role = models.CharField(max_length=30, choices=WantedRole.choices, default="", blank=True)
+    # Weights by user id. They stay when the assignees are written anew, and count only while they name exactly them.
+    hour_shares = models.JSONField(default=dict, blank=True)
 
     issue_objects = IssueManager()
 

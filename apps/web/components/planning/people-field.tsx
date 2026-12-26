@@ -50,6 +50,9 @@ function Availability(props: AvailabilityProps) {
 
   return (
     <span className="flex flex-col items-start gap-1 pt-0.5">
+      {form.isForSystemEngineer && person.is_system_engineer && (
+        <Badge variant="info" size="sm" label={t("project_role_details.system_engineer.title")} />
+      )}
       {isTimeCompared && (
         <span className="flex flex-wrap items-center gap-2">
           {person.is_available ? (
@@ -123,6 +126,7 @@ export const BookingPeopleField = observer(function BookingPeopleField(props: Pr
     // oxlint-disable-next-line unicorn/no-array-sort
     .sort(
       (a, b) =>
+        (form.isForSystemEngineer && Number(b.person.is_system_engineer) - Number(a.person.is_system_engineer)) ||
         (form.isTimeCompared &&
           (Number(b.person.is_available) - Number(a.person.is_available) ||
             b.person.free_hours_min - a.person.free_hours_min)) ||

@@ -43,7 +43,25 @@ export enum EIssuesStoreType {
   TEAM_PROJECT_WORK_ITEMS = "TEAM_PROJECT_WORK_ITEMS",
 }
 
-export type TBaseIssue = {
+/** Who is wanted for a work item while nobody is assigned to it. Empty when it does not matter. */
+export type TWantedRole = "" | "system_engineer";
+
+/** How long a work item takes, and how that is spread over its assignees and days. The planning follows from it. */
+export type TWorkItemHours = {
+  /** Of all assignees together. In steps of 0.25. */
+  estimated_hours: number | null;
+  /** On top of the working time, also on days off. */
+  is_overtime: boolean;
+  /** Without effect once somebody is assigned. */
+  wanted_role: TWantedRole;
+  /**
+   * How the hours are split: the weight of each assignee. Ignored unless exactly the current assignees have one, and
+   * then everybody has an equal part.
+   */
+  hour_shares: Record<string, number>;
+};
+
+export type TBaseIssue = TWorkItemHours & {
   id: string;
   sequence_id: number;
   name: string;

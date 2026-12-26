@@ -19,5 +19,6 @@ export * from "./profile-settings";
 export * from "./projects-overview";
 export * from "./relation-activity";
 export * from "./work-calendar";
+export * from "./work-item-hours";
 export * from "./work-item-lists";
 export * from "./workspace-changes";

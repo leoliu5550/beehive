@@ -43,7 +43,12 @@ from .base import BaseAPIView
 from .issue import guest_cannot_view_issue, is_restricted_guest
 from plane.bgtasks.webhook_task import model_activity
 from plane.utils.host import base_host
-from plane.utils.order_queryset import ISSUE_ORDER_BY_ALLOWLIST, MODULE_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.order_queryset import (
+    ISSUE_ORDER_BY_ALLOWLIST,
+    MODULE_ORDER_BY_ALLOWLIST,
+    issue_order_terms,
+    sanitize_order_by,
+)
 from plane.utils.external_id import external_pair_conflict
 from plane.utils.openapi import (
     module_docs,
@@ -682,7 +687,7 @@ class ModuleIssueListCreateAPIEndpoint(BaseAPIView):
             .select_related("parent")
             .prefetch_related("assignees")
             .prefetch_related("labels")
-            .order_by(order_by)
+            .order_by(*issue_order_terms(order_by))
             .annotate(
                 link_count=IssueLink.objects.filter(issue=OuterRef("id"))
                 .order_by()
@@ -893,7 +898,7 @@ class ModuleIssueDetailAPIEndpoint(BaseAPIView):
             .select_related("parent")
             .prefetch_related("assignees")
             .prefetch_related("labels")
-            .order_by(order_by)
+            .order_by(*issue_order_terms(order_by))
             .annotate(
                 link_count=IssueLink.objects.filter(issue=OuterRef("id"))
                 .order_by()

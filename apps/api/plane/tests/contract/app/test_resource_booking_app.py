@@ -570,6 +570,7 @@ class TestAvailability:
         assert json.loads(response.content) == [
             {
                 "member_id": str(plan.pm_a.id),
+                "is_system_engineer": False,
                 "is_available": True,
                 "free_hours_min": 8.0,
                 "conflict_count": 0,
@@ -579,6 +580,7 @@ class TestAvailability:
             },
             {
                 "member_id": str(plan.wang.id),
+                "is_system_engineer": False,
                 "is_available": False,
                 "free_hours_min": 2.0,
                 "conflict_count": 1,
@@ -653,6 +655,7 @@ class TestOverview:
         a, b = str(plan.a.id), str(plan.b.id)
         assert wang == {
             "member_id": str(plan.wang.id),
+            "work_items": [],
             "days": {
                 "2027-01-04": {"hours": 2.5, "by_project": {a: 2.5}, "overtime_by_project": {}},
                 "2027-01-05": {"hours": 8.5, "by_project": {a: 2.5, b: 6.0}, "overtime_by_project": {}},
@@ -665,6 +668,7 @@ class TestOverview:
         assert members[str(plan.pm_a.id)] == {
             "member_id": str(plan.pm_a.id),
             "bookings": [],
+            "work_items": [],
             "days": {},
             "time": {},
             "total_hours": 0.0,
@@ -672,6 +676,7 @@ class TestOverview:
             "capacity_hours": 40,
         }
         assert [row["id"] for row in data["open_positions"]] == [str(position.id)]
+        assert data["open_work_items"] == []
 
     def test_one_project(self, plan):
         book(plan.a, plan.wang, hours_per_day=2), book(plan.b, plan.wang, hours_per_day=3)
@@ -699,6 +704,7 @@ class TestMine:
         ProjectMember.objects.filter(project=plan.b, member=plan.wang).update(is_active=False)
         assert json.loads(client.get(url).content) == [
             {
+                "work_item_id": None,
                 "project_id": str(plan.a.id),
                 "project_name": "Case A",
                 "title": "API",

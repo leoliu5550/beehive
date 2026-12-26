@@ -10,6 +10,7 @@ from django.utils import timezone
 # Module imports
 from plane.utils.html_processor import strip_tags
 
+from .issue import WantedRole
 from .workspace import WorkspaceBaseModel
 
 
@@ -74,6 +75,10 @@ class DraftIssue(WorkspaceBaseModel):
         null=True,
         blank=True,
     )
+    # As on the work item it becomes
+    estimated_hours = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    is_overtime = models.BooleanField(default=False)
+    wanted_role = models.CharField(max_length=30, choices=WantedRole.choices, default="", blank=True)
 
     class Meta:
         verbose_name = "DraftIssue"

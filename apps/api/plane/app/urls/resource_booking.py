@@ -9,6 +9,8 @@ from plane.app.views import (
     ProjectBookingEndpoint,
     ProjectBookingRestoreEndpoint,
     ProjectBookingsEndpoint,
+    ProjectPlannedWorkCheckEndpoint,
+    ProjectPlannedWorkEndpoint,
     WorkspaceBookingOverviewEndpoint,
     WorkspaceMyBookingsEndpoint,
 )
@@ -34,6 +36,16 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/bookings/availability/",
         ProjectBookingAvailabilityEndpoint.as_view(),
         name="project-booking-availability",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/planned-work/",
+        ProjectPlannedWorkEndpoint.as_view(),
+        name="project-planned-work",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/planned-work/check/",
+        ProjectPlannedWorkCheckEndpoint.as_view(),
+        name="project-planned-work-check",
     ),
     path(
         "workspaces/<str:slug>/bookings/overview/",

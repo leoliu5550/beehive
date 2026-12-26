@@ -162,6 +162,9 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
                     "priority",
                     "start_date",
                     "target_date",
+                    "estimated_hours",
+                    "is_overtime",
+                    "wanted_role",
                     "project_id",
                     "parent_id",
                     "cycle_id",
@@ -278,8 +281,13 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
             draft_issue.workspace_id,
         )
 
+        # A client that does not know these would lose them
+        data = request.data.copy()
+        for field in ("estimated_hours", "is_overtime", "wanted_role"):
+            data.setdefault(field, getattr(draft_issue, field))
+
         serializer = IssueCreateSerializer(
-            data=request.data,
+            data=data,
             context={
                 "project_id": draft_issue.project_id,
                 "workspace_id": draft_issue.project.workspace_id,

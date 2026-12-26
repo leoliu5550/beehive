@@ -5,6 +5,7 @@
  */
 
 import type { TIssuePriorities } from "../issues";
+import type { TWorkItemHours } from "../issues/issue";
 
 export type TWorkspaceDraftIssue = {
   id: string;
@@ -34,7 +35,7 @@ export type TWorkspaceDraftIssue = {
   is_draft: boolean;
 
   type_id: string;
-};
+} & Partial<TWorkItemHours>;
 
 export type TWorkspaceDraftPaginationInfo<T> = {
   next_cursor: string | undefined;

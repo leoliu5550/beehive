@@ -49,6 +49,7 @@ from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
 )
+from plane.utils.work_item_hours import EstimatedHoursField, HourSharesField
 
 
 class IssueFlatSerializer(BaseSerializer):
@@ -101,6 +102,8 @@ class IssueCreateSerializer(BaseSerializer):
     )
     # Null for the project's default, as is leaving it out
     gitlab_sync = serializers.BooleanField(write_only=True, required=False, allow_null=True)
+    estimated_hours = EstimatedHoursField(required=False, allow_null=True)
+    hour_shares = HourSharesField(required=False)
     project_id = serializers.UUIDField(source="project.id", read_only=True)
     workspace_id = serializers.UUIDField(source="workspace.id", read_only=True)
 
@@ -808,6 +811,8 @@ class IssueSerializer(DynamicBaseSerializer):
     label_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
     assignee_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
 
+    estimated_hours = EstimatedHoursField(read_only=True)
+
     # Count items
     sub_issues_count = serializers.IntegerField(read_only=True)
     attachment_count = serializers.IntegerField(read_only=True)
@@ -825,6 +830,10 @@ class IssueSerializer(DynamicBaseSerializer):
             "priority",
             "start_date",
             "target_date",
+            "estimated_hours",
+            "is_overtime",
+            "wanted_role",
+            "hour_shares",
             "sequence_id",
             "project_id",
             "parent_id",
@@ -882,6 +891,10 @@ class IssueListDetailSerializer(serializers.Serializer):
             "priority": instance.priority,
             "start_date": instance.start_date,
             "target_date": instance.target_date,
+            "estimated_hours": instance.estimated_hours,
+            "is_overtime": instance.is_overtime,
+            "wanted_role": instance.wanted_role,
+            "hour_shares": instance.hour_shares,
             "sequence_id": instance.sequence_id,
             "project_id": instance.project_id,
             "parent_id": instance.parent_id,

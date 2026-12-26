@@ -11,6 +11,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // icons
 import {
+  ClockOutline,
   AssigneeOutline,
   AttachOutline,
   CyclesOutline,
@@ -45,6 +46,8 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
+import { EstimatedHoursSelect } from "@/components/issues/hours/estimated-hours-select";
+import { usePlanningFormat } from "@/components/planning/use-planning-format";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useEstimate } from "@/hooks/store/estimates/use-estimate";
@@ -117,6 +120,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   const { getStateById } = useProjectState();
   const { data: userProfile } = useUserProfile();
   const { isMobile } = usePlatformOS();
+  const format = usePlanningFormat();
   const projectDetails = getProjectById(issue.project_id);
 
   // router
@@ -207,6 +211,10 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         start_date: range.from ? renderFormattedPayloadDate(range.from) : null,
         target_date: range.to ? renderFormattedPayloadDate(range.to) : null,
       });
+  };
+
+  const handleEstimatedHours = async (hours: number | null) => {
+    if (updateIssue) await updateIssue(issue.project_id, issue.id, { estimated_hours: hours });
   };
 
   const handleEstimate = async (value: string | null) => {
@@ -406,6 +414,32 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         ),
         disabled: isReadOnly,
         editor: ({ onEditorClose }) => renderDueDate(getDatePropertyEditorProps(onEditorClose)),
+      },
+    });
+  }
+
+  // estimated hours
+  if (isShown("estimated_hours")) {
+    const renderHours = (extra: TDatePropertyEditorProps) => (
+      <EstimatedHoursSelect
+        value={issue.estimated_hours}
+        onChange={handleEstimatedHours}
+        disabled={isReadOnly}
+        variant="pill-md"
+        {...extra}
+      />
+    );
+    entries.push({
+      key: "estimated_hours",
+      hidePriority: getWorkItemPropertyHidePriority("estimated_hours"),
+      measureKey: issue.estimated_hours ? `${issue.estimated_hours}` : undefined,
+      chip: chipShell(renderHours({})),
+      menuRow: {
+        icon: <Icon icon={ClockOutline} />,
+        label: t("issue.hours.label"),
+        preview: issue.estimated_hours ? format.hours(issue.estimated_hours) : none,
+        disabled: isReadOnly,
+        editor: ({ onEditorClose }) => renderHours(getDatePropertyEditorProps(onEditorClose)),
       },
     });
   }

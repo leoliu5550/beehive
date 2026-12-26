@@ -11,6 +11,7 @@ import type {
   TCalendarDayPayload,
   TIsoWeekday,
   TPlainDate,
+  TPlannedWorkItem,
   TPlanningCalendar,
   TPlanningColumn,
   TPlanningDay,
@@ -212,6 +213,45 @@ export const getBookedHours = (
   for (const booking of bookings)
     sum[booking.is_overtime ? "overtime" : "hours"] +=
       countBookedDays(booking, from, to, calendar) * booking.hours_per_day;
+  return sum;
+};
+
+/**
+ * The hours of work items as they were before the server rounded them, where all of their days are in the range: 10 hours
+ * over three days are 3.33 a day, but 10 together and not 9.99.
+ */
+export const withExactHours = (
+  items: TPlannedWorkItem[],
+  range: TPlanningColumn,
+  calendar: TPlanningCalendar
+): TPlannedWorkItem[] =>
+  items.map((item) => {
+    // outside of the range it is not known which days are worked
+    if (item.start_date < range.from || item.end_date > range.to) return item;
+    const exact = item.hours / countBookedDays(item, item.start_date, item.end_date, calendar);
+    // one that was completed early has less days than its hours were spread over
+    return Math.abs(exact - item.hours_per_day) < 0.01 ? { ...item, hours_per_day: exact } : item;
+  });
+
+/**
+ * What is planned for one person in one project, or for its open positions. A booking reserves time for the work items
+ * of the project, so on each day the larger of both counts, as on the server. Overtime is compared with overtime.
+ */
+export const getPlannedHours = (
+  bookings: (TBookingSchedule & { is_overtime: boolean })[],
+  workItems: (TBookingSchedule & { is_overtime: boolean })[],
+  from: TPlainDate,
+  to: TPlainDate,
+  calendar: TPlanningCalendar
+): TPlannedHours => {
+  if (workItems.length === 0) return getBookedHours(bookings, from, to, calendar);
+  const sum: TPlannedHours = { hours: 0, overtime: 0 };
+  for (const date of getDatesInRange(from, to)) {
+    const booked = getBookedHours(bookings, date, date, calendar);
+    const worked = getBookedHours(workItems, date, date, calendar);
+    sum.hours += Math.max(booked.hours, worked.hours);
+    sum.overtime += Math.max(booked.overtime, worked.overtime);
+  }
   return sum;
 };
 
@@ -473,6 +513,9 @@ export const isWithoutWorkingDay = (
   !schedule.is_overtime &&
   countBookedDays(schedule) > 0 &&
   countBookedDays(schedule, schedule.start_date, schedule.end_date, calendar) === 0;
+
+/** Whether an open position is named after a role, such as "2nd system engineer". */
+export const isTitleOfRole = (title: string, role: string): boolean => title.toLowerCase().includes(role.toLowerCase());
 
 /** Whether all days would have enough time if the person were not away on them. */
 export const isOnlyAbsence = (conflicts: TBookingConflictDay[]): boolean =>

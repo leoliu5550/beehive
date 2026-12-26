@@ -9,6 +9,7 @@ import { action, computed, makeObservable, observable, runInAction } from "mobx"
 import { computedFn } from "mobx-utils";
 // plane constants
 import { ALL_ISSUES, EUserPermissions, EUserPermissionsLevel, ISSUE_PRIORITIES } from "@plane/constants";
+import { isPlanningChange } from "@plane/services";
 // types
 import type {
   TIssue,
@@ -29,6 +30,7 @@ import type {
 import { EIssueServiceType, EIssueLayoutTypes } from "@plane/types";
 // helpers
 import { convertToISODateString, getDescendantIds } from "@plane/utils";
+import { refreshPlanning } from "@/helpers/planning-cache";
 // plane web imports
 // services
 import { CycleService } from "@/services/cycle.service";
@@ -161,6 +163,8 @@ const ISSUE_ORDERBY_KEY: Record<TIssueOrderByOptions, keyof TIssue> = {
   "-issue_cycle__cycle__name": "cycle_id",
   target_date: "target_date",
   "-target_date": "target_date",
+  estimated_hours: "estimated_hours",
+  "-estimated_hours": "estimated_hours",
   estimate_point__key: "estimate_point",
   "-estimate_point__key": "estimate_point",
   start_date: "start_date",
@@ -533,6 +537,8 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     // perform an API call
     const response = await this.issueService.createIssue(workspaceSlug, projectId, data);
 
+    void refreshPlanning(workspaceSlug);
+
     // add Issue to Store
     this.addIssue(response, shouldUpdateList);
 
@@ -577,6 +583,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
       // call API to update the issue
       await this.issueService.patchIssue(workspaceSlug, projectId, issueId, data);
+      if (isPlanningChange(data)) void refreshPlanning(workspaceSlug);
 
       // call fetch Parent Stats
       this.fetchParentStats(workspaceSlug, projectId);
@@ -602,6 +609,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     // Male API call
     await this.issueService.deleteIssue(workspaceSlug, projectId, issueId);
+    void refreshPlanning(workspaceSlug);
     // call fetch Parent stats
     this.fetchParentStats(workspaceSlug, projectId);
     // Who is not an admin deletes only their own sub-work items, the server keeps the others
@@ -646,6 +654,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     this.updateParentStats(issueBeforeArchive, undefined);
     // Male API call
     const response = await this.issueArchiveService.archiveIssue(workspaceSlug, projectId, issueId);
+    void refreshPlanning(workspaceSlug);
     // call fetch Parent stats
     this.fetchParentStats(workspaceSlug, projectId);
     runInAction(() => {
@@ -700,6 +709,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   async removeBulkIssues(workspaceSlug: string, projectId: string, issueIds: string[]) {
     // Make API call to bulk delete issues
     const response = await this.issueService.bulkDeleteIssues(workspaceSlug, projectId, { issue_ids: issueIds });
+    void refreshPlanning(workspaceSlug);
     // call fetch parent stats
     this.fetchParentStats(workspaceSlug, projectId);
     // Only admins delete in bulk, and for them the server deletes every sub-work item
@@ -715,6 +725,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    */
   bulkArchiveIssues = async (workspaceSlug: string, projectId: string, issueIds: string[]) => {
     const response = await this.issueService.bulkArchiveIssues(workspaceSlug, projectId, { issue_ids: issueIds });
+    void refreshPlanning(workspaceSlug);
 
     runInAction(() => {
       issueIds.forEach((issueId) => {
@@ -739,6 +750,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    */
   bulkUpdateProperties = async (workspaceSlug: string, projectId: string, data: TBulkOperationsPayload) => {
     const updatedIssues = await this.issueService.bulkUpdateIssues(workspaceSlug, projectId, data);
+    void refreshPlanning(workspaceSlug);
     runInAction(() => {
       updatedIssues.forEach(({ id, ...changes }) => {
         const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(id));
@@ -782,6 +794,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       });
 
       await this.issueService.updateIssueDates(workspaceSlug, projectId, updates);
+      void refreshPlanning(workspaceSlug);
     } catch (e) {
       runInAction(() => {
         // oxlint-disable-next-line no-shadow
@@ -1830,6 +1843,19 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         return getIssueIds(orderBy(array, "attachment_count"));
       case "-attachment_count":
         return getIssueIds(orderBy(array, "attachment_count", ["desc"]));
+
+      case "estimated_hours":
+        return getIssueIds(
+          orderBy(array, [getSortOrderToFilterEmptyValues.bind(null, "estimated_hours"), "estimated_hours"]) // without hours always below
+        );
+      case "-estimated_hours":
+        return getIssueIds(
+          orderBy(
+            array,
+            [getSortOrderToFilterEmptyValues.bind(null, "estimated_hours"), "estimated_hours"], // without hours always below
+            ["asc", "desc"]
+          )
+        );
 
       case "estimate_point__key":
         return getIssueIds(

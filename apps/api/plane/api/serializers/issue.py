@@ -31,6 +31,7 @@ from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
 )
+from plane.utils.work_item_hours import EstimatedHoursField, HourSharesField
 
 from .base import BaseSerializer
 from .cycle import CycleLiteSerializer, CycleSerializer
@@ -66,6 +67,8 @@ class IssueSerializer(BaseSerializer):
     type_id = serializers.PrimaryKeyRelatedField(
         source="type", queryset=IssueType.objects.all(), required=False, allow_null=True
     )
+    estimated_hours = EstimatedHoursField(required=False, allow_null=True)
+    hour_shares = HourSharesField(required=False)
 
     class Meta:
         model = Issue

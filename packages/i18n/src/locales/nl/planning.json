@@ -27,7 +27,25 @@
     "inactive": "Niet meer in dit project",
     "assign": "Persoon toewijzen",
     "nothing_planned": "Niets gepland",
-    "empty_description": "Plan uren voor een persoon, of voor een positie die later wordt ingevuld.",
+    "empty": {
+      "title": "Niets gepland in deze periode",
+      "work_items": "Geef een werkitem een toegewezene, een startdatum, een vervaldatum en verwachte uren. Dan verschijnt het hier vanzelf.",
+      "bookings": "Of klik op ‘Uren plannen’ om tijd te reserveren voor een persoon of voor een positie die later wordt ingevuld."
+    },
+    "work_items": {
+      "booking": "Geplande uren",
+      "item": "Werkitem",
+      "completed": "Voltooid",
+      "in_total": "{hours} u in totaal",
+      "larger_counts": "Voor dezelfde persoon, hetzelfde project en dezelfde dag worden geplande uren en werkitems niet opgeteld: de grootste waarde telt.",
+      "unscheduled": "Nog niet ingepland",
+      "unscheduled_description": "Deze werkitems nemen in de planning nog geen tijd in beslag. Open er een om aan te vullen wat ontbreekt.",
+      "no_hours": "Verwachte uren ontbreken",
+      "no_start": "Startdatum ontbreekt",
+      "no_due": "Vervaldatum ontbreekt",
+      "no_dates": "Start- en vervaldatum ontbreken",
+      "days_off": "Alleen vrije dagen"
+    },
     "taken_by": "Bezet door {project}",
     "overview": {
       "all_projects": "Alle projecten",

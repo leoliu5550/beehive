@@ -29,6 +29,7 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
+import { EstimatedHoursSelect } from "@/components/issues/hours/estimated-hours-select";
 import { ParentIssuesListModal } from "@/components/issues/parent-issues-list-modal";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 // hooks
@@ -203,6 +204,23 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
             tabIndex={getIndex("target_date")}
             variant="pill-md"
             testId="create-work-item-due-date-select"
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="estimated_hours"
+        render={({ field: { value, onChange } }) => (
+          <EstimatedHoursSelect
+            value={value}
+            onChange={(hours) => {
+              onChange(hours);
+              handleFormChange();
+            }}
+            isLive
+            tabIndex={getIndex("estimated_hours")}
+            variant="pill-md"
+            testId="create-work-item-hours-select"
           />
         )}
       />

@@ -56,3 +56,13 @@ class TestPublicBoardIssueFilters:
     def test_public_filters_still_work(self, board):
         assert _names(board["anchor"], "priority=none") == {"Subscribed", "Other"}
         assert _names(board["anchor"], "priority=urgent") == set()
+
+    @pytest.mark.parametrize("order_by", ["estimated_hours", "-estimated_hours"])
+    def test_the_order_does_not_tell_the_hours(self, board, order_by):
+        """The newest first, as without an order"""
+        for name, hours in (("Subscribed", 1), ("Other", 2)):
+            Issue.objects.filter(name=name).update(estimated_hours=hours)
+        url = f"/api/public/anchor/{board['anchor']}/issues/"
+        rows = APIClient().get(url, {"order_by": order_by}).data["results"]
+        assert [row["name"] for row in rows] == ["Other", "Subscribed"]
+        assert "estimated_hours" not in rows[0]

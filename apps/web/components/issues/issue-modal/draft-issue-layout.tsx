@@ -44,6 +44,7 @@ export const DraftIssueLayout = observer(function DraftIssueLayout(props: DraftI
       if (value === null || value === undefined || value === "") delete sanitizedChanges[issueKey];
       if (typeof value === "object" && isEmpty(value)) delete sanitizedChanges[issueKey];
       if (Array.isArray(value) && value.length === 0) delete sanitizedChanges[issueKey];
+      if (issueKey === "is_overtime" && !value) delete sanitizedChanges.is_overtime;
       if (issueKey === "project_id") delete sanitizedChanges.project_id;
       if (issueKey === "priority" && value && value === "none") delete sanitizedChanges.priority;
       if (

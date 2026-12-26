@@ -47,7 +47,12 @@ from plane.db.models import (
     UserFavorite,
 )
 from plane.utils.cycle_transfer_issues import transfer_cycle_issues
-from plane.utils.order_queryset import CYCLE_ORDER_BY_ALLOWLIST, ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.order_queryset import (
+    CYCLE_ORDER_BY_ALLOWLIST,
+    ISSUE_ORDER_BY_ALLOWLIST,
+    issue_order_terms,
+    sanitize_order_by,
+)
 from plane.utils.host import base_host
 from .base import BaseAPIView
 from .issue import guest_cannot_view_issue, is_restricted_guest
@@ -955,7 +960,7 @@ class CycleIssueListCreateAPIEndpoint(BaseAPIView):
             .select_related("parent")
             .prefetch_related("assignees")
             .prefetch_related("labels")
-            .order_by(order_by)
+            .order_by(*issue_order_terms(order_by))
             .annotate(
                 link_count=IssueLink.objects.filter(issue=OuterRef("id"))
                 .order_by()

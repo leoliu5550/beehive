@@ -330,8 +330,8 @@ def notifications(
                     if issue_activity.get("issue_detail").get("id") != issue_id:
                         continue
 
-                    # Do not send notification for description update
-                    if issue_activity.get("field") == "description":
+                    # Do not send notification for description update, nor for what is planned
+                    if issue_activity.get("field") in ("description", "estimated_hours", "is_overtime", "wanted_role"):
                         continue
 
                     # Check if the value should be sent or not

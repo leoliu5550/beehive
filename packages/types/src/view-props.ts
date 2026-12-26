@@ -45,6 +45,8 @@ export type TIssueOrderByOptions =
   | "-issue_cycle__cycle__name"
   | "target_date"
   | "-target_date"
+  | "estimated_hours"
+  | "-estimated_hours"
   | "estimate_point__key"
   | "-estimate_point__key"
   | "start_date"
@@ -169,6 +171,7 @@ export interface IIssueDisplayProperties {
   assignee?: boolean;
   start_date?: boolean;
   due_date?: boolean;
+  estimated_hours?: boolean;
   labels?: boolean;
   key?: boolean;
   priority?: boolean;

@@ -27,7 +27,25 @@
     "inactive": "더 이상 이 프로젝트에 없음",
     "assign": "담당자 배정",
     "nothing_planned": "계획 없음",
-    "empty_description": "담당자의 시간을 계획하거나, 나중에 배정할 인력의 시간을 미리 계획하세요.",
+    "empty": {
+      "title": "이 기간에 계획된 내용이 없습니다",
+      "work_items": "작업 항목에 담당자, 시작 날짜, 마감일, 예상 작업 시간을 입력하면 여기에 자동으로 표시됩니다.",
+      "bookings": "또는 ‘시간 계획’을 클릭하여 담당자나 나중에 배정할 인력의 시간을 확보하세요."
+    },
+    "work_items": {
+      "booking": "계획된 시간",
+      "item": "작업 항목",
+      "completed": "완료됨",
+      "in_total": "총 {hours}시간",
+      "larger_counts": "같은 사람, 같은 프로젝트, 같은 날에는 계획된 시간과 작업 항목을 더하지 않고 더 큰 값으로 계산합니다.",
+      "unscheduled": "아직 계획되지 않음",
+      "unscheduled_description": "이 작업 항목들은 아직 인력 계획에서 시간을 차지하지 않습니다. 열어서 빠진 내용을 추가하세요.",
+      "no_hours": "예상 작업 시간 없음",
+      "no_start": "시작 날짜 없음",
+      "no_due": "마감일 없음",
+      "no_dates": "시작 날짜와 마감일 없음",
+      "days_off": "휴무일만 있음"
+    },
     "taken_by": "{project}에서 사용 중",
     "overview": {
       "all_projects": "모든 프로젝트",

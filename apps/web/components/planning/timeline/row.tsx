@@ -19,6 +19,7 @@ import type {
   TAbsenceTime,
   TBookingTaken,
   TPlainDate,
+  TPlannedWorkItem,
   TPlanningCalendar,
   TPlanningColumn,
   TResourceBooking,
@@ -26,10 +27,14 @@ import type {
 import { cn } from "@plane/utils";
 // local imports
 import { AbsenceBar, LANE_HEIGHT, TimelineBar } from "./bar";
+import { WorkItemBar } from "./work-item-bar";
+
+type TItem = TResourceBooking | TBookingTaken | TPlannedWorkItem;
 
 type Props = {
+  workspaceSlug: string;
   name: ReactNode;
-  items: (TResourceBooking | TBookingTaken)[];
+  items: TItem[];
   absences?: TAbsenceTime[];
   calendar: TPlanningCalendar;
   columns: TPlanningColumn[];
@@ -40,12 +45,11 @@ type Props = {
 };
 
 // what other projects took has no id, but two bookings in one line never start on the same day
-const getKey = (item: TResourceBooking | TBookingTaken | TAbsenceTime, lane: number) =>
-  "id" in item ? item.id : `${lane}_${item.start_date}`;
+const getKey = (item: TItem | TAbsenceTime, lane: number) => ("id" in item ? item.id : `${lane}_${item.start_date}`);
 
 /** A person, or the open positions, with what is planned. */
 export function TimelineRow(props: Props) {
-  const { name, items, absences = [], calendar, columns, range, scale, today, onOpen } = props;
+  const { workspaceSlug, name, items, absences = [], calendar, columns, range, scale, today, onOpen } = props;
   // derived values
   const { items: placed, laneCount } = assignLanes(
     items.filter((item) => countBookedDays(item, range.from, range.to, calendar) > 0)
@@ -95,17 +99,14 @@ export function TimelineRow(props: Props) {
         {placedAbsences.map(({ booking: absence, lane }) => (
           <AbsenceBar key={getKey(absence, lane)} absence={absence} lane={lane} range={range} />
         ))}
-        {placed.map(({ booking, lane }) => (
-          <TimelineBar
-            key={getKey(booking, lane)}
-            item={booking}
-            lane={absenceLaneCount + lane}
-            range={range}
-            scale={scale}
-            calendar={calendar}
-            onOpen={onOpen}
-          />
-        ))}
+        {placed.map(({ booking: item, lane }) => {
+          const shared = { lane: absenceLaneCount + lane, range, scale, calendar };
+          return "sequence_id" in item ? (
+            <WorkItemBar key={getKey(item, lane)} workspaceSlug={workspaceSlug} item={item} {...shared} />
+          ) : (
+            <TimelineBar key={getKey(item, lane)} item={item} onOpen={onOpen} {...shared} />
+          );
+        })}
       </div>
     </li>
   );
