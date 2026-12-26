@@ -108,11 +108,11 @@ describe("getProjectAbilities", () => {
     expect(abilities(guest, GUEST)).toEqual([]);
   });
 
-  it("lets a lead run the project, but not name leads, publish, delete or change GitLab", () => {
+  it("lets a lead run the project and name leads, but not name engineers, publish, delete or change GitLab", () => {
     expect(abilities(holder(), LEAD)).toEqual([
       "canArchive",
       "canManageBookings",
-      "canManageMembers",
+      "canManageLeads",
       "canRunGitlabSync",
     ]);
   });
@@ -128,12 +128,12 @@ describe("getProjectAbilities", () => {
     expect(Object.values(getProjectAbilities(admin, { role: LEAD })).every(Boolean)).toBe(true);
   });
 
-  it("lets who creates projects name leads and archive only in their own projects", () => {
+  it("lets who creates projects name leads and engineers and archive only in their own projects", () => {
     expect(abilities(director, MEMBER)).toEqual([
       "canArchive",
       "canManageBookings",
+      "canManageEngineers",
       "canManageLeads",
-      "canManageMembers",
     ]);
     expect(abilities(director, undefined)).toEqual(["canManageBookings"]);
   });
@@ -154,7 +154,7 @@ describe("getProjectAbilities", () => {
       "canArchive",
       "canManageBookings",
       "canManageGitlab",
-      "canManageMembers",
+      "canManageLeads",
       "canRunGitlabSync",
     ]);
   });

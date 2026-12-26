@@ -42,7 +42,7 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
     },
   } = useMember();
   // derived values
-  const { canManageMembers, canManageLeads } = getProjectAbilities(workspaceSlug, projectId);
+  const { canManageLeads } = getProjectAbilities(workspaceSlug, projectId);
   const currentProjectRole =
     getProjectRoleByWorkspaceSlugAndProjectId(workspaceSlug.toString(), projectId.toString()) ?? EUserPermissions.GUEST;
 
@@ -69,7 +69,6 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
         <NameColumn
           rowData={rowData}
           workspaceSlug={workspaceSlug}
-          canManageMembers={canManageMembers}
           canManageLeads={canManageLeads}
           currentUser={currentUser}
           setRemoveMemberModal={setRemoveMemberModal}

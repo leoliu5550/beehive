@@ -18,7 +18,7 @@ from rest_framework import status
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 
 # Module imports
-from plane.app.permissions.rights import Right, can_name_leads, custom_roles_of, is_platform_admin
+from plane.app.permissions.rights import Right, can_name_engineers, can_name_leads, custom_roles_of, is_platform_admin
 from plane.db.models import (
     Notification,
     Project,
@@ -334,12 +334,16 @@ def refuse_last_lead(workspace, user_id, actor, project_id=None):
     else:
         led_alone = led_alone.filter(project__archived_at__isnull=True)
     names = list(led_alone.order_by("project__name").values_list("project__name", flat=True))
-    if not names:
-        return
+    if names:
+        raise last_lead(workspace, actor, names)
+
+
+def last_lead(workspace, actor, names):
+    """The refusal to leave the projects with these names without a lead"""
     answer = {"code": "LAST_LEAD", "error": "A project needs a lead. Name another one first."}
     if is_platform_admin(actor, workspace.slug):
         answer["projects"] = names
-    raise ValidationError(answer)
+    return ValidationError(answer)
 
 
 # ---- Projects
@@ -416,7 +420,7 @@ def check_engineer_change(actor, slug, project_id, member, old, new, role):
         refuse_from_directory(member)
     if new and role < ROLE.MEMBER.value:
         raise ValidationError({"code": "ROLE_MISMATCH", "error": "A guest cannot be system engineer"})
-    if new != old and not can_name_leads(actor, slug, project_id):
+    if new != old and not can_name_engineers(actor, slug, project_id):
         raise denied("You cannot decide who is system engineer of the project")
 
 

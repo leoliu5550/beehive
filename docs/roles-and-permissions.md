@@ -54,7 +54,7 @@ By hand, somebody gets one role. From Active Directory groups, somebody can have
 
 Choose them in the project settings, **Members**. See [Projects](./projects.md#members-and-leads).
 
-- **Project lead**: responsible for the project. There can be several.
+- **Project lead**: responsible for the project, and can change every role in it. There can be several.
 - **Project member**: works on the work items.
 - **Guest**: sees only the work items they created, unless the project shows them all, and can comment.
 - **System engineer**: an addition for a lead or member. Can [set up GitLab](./gitlab-sync.md).
@@ -103,7 +103,8 @@ A guest of the workspace can only be a guest in projects. A platform admin who i
 | Save views                         | Yes          | Yes            | Yes                   | –                                                   |
 | Project settings                   | Yes          | –              | –                     | –                                                   |
 | Add and remove members             | Yes          | –              | –                     | "Create projects", in the project                   |
-| Choose leads and system engineers  | –            | –              | –                     | "Create projects" or platform admin, in the project |
+| Change roles, choose leads         | Yes          | –              | –                     | "Create projects" or platform admin, in the project |
+| Choose system engineers            | –            | –              | –                     | "Create projects" or platform admin, in the project |
 | See the planning of the project    | Yes          | Yes            | –                     | "Plan hours in all projects"                        |
 | Plan hours                         | Yes          | –              | –                     | "Plan hours in all projects"                        |
 | Archive and restore the project    | Yes          | –              | –                     | "Create projects", in the project                   |

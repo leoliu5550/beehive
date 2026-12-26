@@ -58,10 +58,10 @@ export type TProjectAbilities = {
   canPublish: boolean;
   canArchive: boolean;
   canDelete: boolean;
-  /** Add, change and remove members and guests. */
-  canManageMembers: boolean;
-  /** Also make somebody lead or system engineer, or take that away. */
+  /** Add and remove people and change their roles, also of those who lead the project. */
   canManageLeads: boolean;
+  /** Make somebody system engineer, or take that away. */
+  canManageEngineers: boolean;
   canManageBookings: boolean;
   /** The connection and what the project syncs with. */
   canManageGitlab: boolean;
@@ -74,16 +74,17 @@ export function getProjectAbilities(member: TWorkspaceMembership, project: TOwnP
   const isAdmin = isPlatformAdmin(member);
   const isInProject = !!project.role;
   const isLead = project.role === EUserProjectRoles.ADMIN;
-  const canManageLeads = isInProject && hasRight(member, "projects.create");
+  const canManageEngineers = isInProject && hasRight(member, "projects.create");
+  const canManageLeads = isLead || canManageEngineers;
   const canManageGitlab = isAdmin || isEngineer(project);
 
   return {
     canChangeNetwork: isAdmin,
     canPublish: isAdmin && isInProject,
-    canArchive: isLead || canManageLeads,
+    canArchive: canManageLeads,
     canDelete: isAdmin,
-    canManageMembers: isLead || canManageLeads,
     canManageLeads,
+    canManageEngineers,
     canManageBookings: isLead || hasRight(member, "bookings.manage"),
     canManageGitlab,
     canRunGitlabSync: isLead || canManageGitlab,
