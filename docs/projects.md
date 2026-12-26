@@ -44,7 +44,7 @@ Without groups, add people by hand further down on this page:
 
 1. Click **Add member** and choose the person and the role. The person must already be in the workspace.
 2. To make somebody **System engineer**, tick the box in this column of the list. This allows them to [connect GitLab](./gitlab-sync.md). Only platform admins and people with "Create projects" can do this, if they are in the project.
-3. To change a role, choose another one in the list. Project leads can change every role, also that of other leads and their own.
+3. To change a role, choose another one in the list. Project leads can change every role, also that of other leads and their own. Beehive asks before you give up your own lead, as afterwards somebody else may have to give it back.
 
 | Role           | For                                                                        |
 | -------------- | -------------------------------------------------------------------------- |

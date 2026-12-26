@@ -15,19 +15,20 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { ChevronDownOutline, MoreHorizontalOutline, TickOutline, UserMinusOutline } from "@makeplane/propel/icons";
 // plane imports
+import { ConfirmDialog } from "@plane/blocks/dialog";
 import { Select } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
 import { EUserPermissions, PROJECT_ROLE_DETAILS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { getAssignableProjectRoles } from "@plane/services";
 import type { IUser, IWorkspaceMember, TProjectMembership } from "@plane/types";
-import type { EUserProjectRoles } from "@plane/types";
+import { EUserProjectRoles } from "@plane/types";
 import { getFileURL, getFullName } from "@plane/utils";
 // components
 import { DirectoryManagedRole } from "@/components/directory/managed-role";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
-import { useUserPermissions } from "@/hooks/store/user";
+import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { usePermissionErrorMessage } from "@/hooks/use-workspace-roles";
 
 export interface RowData extends Pick<
@@ -107,6 +108,10 @@ export function NameColumn(props: NameProps) {
 
 export const AccountTypeColumn = observer(function AccountTypeColumn(props: AccountTypeProps) {
   const { rowData, projectId, workspaceSlug } = props;
+  // states
+  /** Giving up the own lead is confirmed first, as not everybody can take it back. */
+  const [unconfirmed, setUnconfirmed] = useState<TRoleOption | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   // plane hooks
   const { t } = useTranslation();
   // store hooks
@@ -114,6 +119,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
     project: { updateMemberRole },
     workspace: { getWorkspaceMemberDetails },
   } = useMember();
+  const { data: currentUser } = useUser();
   const { getProjectAbilities } = useUserPermissions();
   // hooks
   const getErrorMessage = usePermissionErrorMessage();
@@ -124,17 +130,53 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
   } = useForm();
   // derived values
   const roleLabel = t(PROJECT_ROLE_DETAILS[rowData.original_role ?? EUserPermissions.GUEST].i18n_title);
-  const { canManageLeads } = getProjectAbilities(workspaceSlug, projectId);
+  const isOwnLead = currentUser?.id === rowData.member.id && rowData.original_role === EUserProjectRoles.ADMIN;
+  const { canManageLeads, canManageEngineers } = getProjectAbilities(workspaceSlug, projectId);
   const isWorkspaceGuest =
     (getWorkspaceMemberDetails(rowData.member.id)?.role as EUserPermissions | undefined) === EUserPermissions.GUEST;
   const roleOptions: TRoleOption[] = getAssignableProjectRoles(canManageLeads)
     .filter((role) => !isWorkspaceGuest || Number(role) === EUserPermissions.GUEST)
     .map((role) => ({ key: String(role), label: t(PROJECT_ROLE_DETAILS[role].i18n_title) }));
 
+  const save = async (option: TRoleOption) => {
+    setIsSaving(true);
+    try {
+      await updateMemberRole(workspaceSlug, projectId, rowData.member.id, Number(option.key) as EUserProjectRoles);
+    } catch (error) {
+      setToast({
+        type: "error",
+        title: t("workspace_settings.settings.members.role_error"),
+        message: getErrorMessage(error),
+      });
+    } finally {
+      setIsSaving(false);
+      setUnconfirmed(null);
+    }
+  };
+
   if (rowData.is_from_directory) return <DirectoryManagedRole role={roleLabel} groups={rowData.directory_groups} />;
 
   return (
     <>
+      {/* Not in the branch below: the store takes the lead away while it is still being saved. */}
+      <ConfirmDialog
+        variant="warning"
+        isOpen={!!unconfirmed}
+        handleClose={() => setUnconfirmed(null)}
+        handleSubmit={async () => {
+          if (unconfirmed) await save(unconfirmed);
+        }}
+        isSubmitting={isSaving}
+        title={t("project_settings.members.step_down.title")}
+        // Who creates projects keeps the say about the roles
+        content={t(
+          `project_settings.members.step_down.${canManageEngineers ? "description_can_undo" : "description"}`,
+          {
+            role: unconfirmed?.label ?? "",
+          }
+        )}
+        primaryButtonText={{ default: t("confirm"), loading: t("saving") }}
+      />
       {canManageLeads ? (
         <Controller
           name="role"
@@ -146,19 +188,10 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
                 getValues={() => roleOptions}
                 value={roleOptions.find((option) => option.key === String(rowData.original_role)) ?? null}
                 onChange={(value) => {
-                  if (!workspaceSlug || !value) return;
-                  void updateMemberRole(
-                    workspaceSlug.toString(),
-                    projectId.toString(),
-                    rowData.member.id,
-                    Number(value) as EUserProjectRoles
-                  ).catch((err) => {
-                    setToast({
-                      type: "error",
-                      title: "You can’t change this role yet.",
-                      message: getErrorMessage(err),
-                    });
-                  });
+                  const option = roleOptions.find((role) => role.key === value);
+                  if (!option || value === String(rowData.original_role)) return;
+                  if (isOwnLead) setUnconfirmed(option);
+                  else void save(option);
                 }}
                 getOptionValue={(option) => option.key}
                 getOptionLabel={(option) => option.label}

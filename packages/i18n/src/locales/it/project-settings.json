@@ -37,6 +37,11 @@
       },
       "last_lead": "Un progetto ha sempre bisogno di un responsabile. Nomini prima un’altra persona responsabile del progetto.",
       "last_lead_of": "Senza questa persona, questi progetti resterebbero senza responsabile: {projects}. Vi nomini prima un’altra persona responsabile.",
+      "step_down": {
+        "title": "Rinunciare al ruolo di responsabile di progetto?",
+        "description": "Il Suo ruolo diventa {role} e non potrà più gestire i membri e le impostazioni di questo progetto. Per riaverlo, dovrà modificarlo un altro responsabile di progetto o un amministratore della piattaforma.",
+        "description_can_undo": "Il Suo ruolo diventa {role}. Grazie al Suo ruolo nello spazio di lavoro, potrà ancora modificare i ruoli in questo progetto."
+      },
       "defaults": {
         "lead_description": "La persona scelta diventa responsabile di progetto e può gestire i membri e le impostazioni del progetto.",
         "assignee": "Assegnatario predefinito",

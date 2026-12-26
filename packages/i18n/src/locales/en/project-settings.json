@@ -37,6 +37,11 @@
       },
       "last_lead": "A project always needs a project lead. Make somebody else project lead first.",
       "last_lead_of": "Without this person, there would be no project lead in: {projects}. Make somebody else project lead there first.",
+      "step_down": {
+        "title": "Give up the role of project lead?",
+        "description": "You become {role} and can no longer manage the members and settings of this project. Another project lead or a platform admin then has to change it back.",
+        "description_can_undo": "You become {role}. Because of your role in the workspace, you can still change roles in this project."
+      },
       "defaults": {
         "lead_description": "The person chosen becomes project lead, and can manage the members and settings of the project.",
         "assignee": "Default assignee",

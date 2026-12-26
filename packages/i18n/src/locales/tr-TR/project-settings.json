@@ -37,6 +37,11 @@
       },
       "last_lead": "Bir projenin her zaman bir lideri olmalıdır. Önce başka birini proje lideri yapın.",
       "last_lead_of": "Bu kişi olmazsa şu projelerin lideri kalmaz: {projects}. Önce bu projelerde başka birini proje lideri yapın.",
+      "step_down": {
+        "title": "Proje lideri rolünden vazgeçilsin mi?",
+        "description": "Yeni rolünüz {role} olur ve bu projenin üyelerini ve ayarlarını artık yönetemezsiniz. Geri almak için rolünüzü başka bir proje liderinin veya platform yöneticisinin değiştirmesi gerekir.",
+        "description_can_undo": "Yeni rolünüz {role} olur. Çalışma alanındaki rolünüz sayesinde bu projedeki rolleri değiştirmeye devam edebilirsiniz."
+      },
       "defaults": {
         "lead_description": "Seçilen kişi proje lideri olur ve üyeleri ile proje ayarlarını yönetebilir.",
         "assignee": "Varsayılan atanan kişi",

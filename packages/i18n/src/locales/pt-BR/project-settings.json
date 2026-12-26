@@ -37,6 +37,11 @@
       },
       "last_lead": "Um projeto sempre precisa de um líder. Torne antes outra pessoa líder do projeto.",
       "last_lead_of": "Sem esta pessoa, estes projetos ficariam sem líder: {projects}. Torne antes outra pessoa líder neles.",
+      "step_down": {
+        "title": "Abrir mão da função de líder do projeto?",
+        "description": "Sua função passa a ser {role} e você não poderá mais gerenciar os membros e as configurações deste projeto. Para voltar atrás, outro líder do projeto ou um administrador da plataforma terá que alterá-la.",
+        "description_can_undo": "Sua função passa a ser {role}. Por causa da sua função no espaço de trabalho, você ainda poderá alterar as funções neste projeto."
+      },
       "defaults": {
         "lead_description": "A pessoa escolhida passa a ser líder do projeto e pode gerenciar os membros e as configurações do projeto.",
         "assignee": "Responsável padrão",

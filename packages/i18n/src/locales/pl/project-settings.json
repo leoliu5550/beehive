@@ -37,6 +37,11 @@
       },
       "last_lead": "Projekt zawsze musi mieć kierownika. Najpierw wyznacz inną osobę na kierownika projektu.",
       "last_lead_of": "Bez tej osoby te projekty nie będą miały kierownika: {projects}. Najpierw wyznacz w nich inną osobę.",
+      "step_down": {
+        "title": "Zrezygnować z roli kierownika projektu?",
+        "description": "Nowa rola to {role}, bez możliwości zarządzania członkami i ustawieniami tego projektu. Przywrócić poprzednią rolę będzie mógł inny kierownik projektu lub administrator platformy.",
+        "description_can_undo": "Nowa rola to {role}. Dzięki roli w przestrzeni roboczej nadal będzie można zmieniać role w tym projekcie."
+      },
       "defaults": {
         "lead_description": "Wybrana osoba zostaje kierownikiem projektu i może zarządzać członkami oraz ustawieniami projektu.",
         "assignee": "Domyślna osoba przypisana",

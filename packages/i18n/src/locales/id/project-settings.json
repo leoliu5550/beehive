@@ -37,6 +37,11 @@
       },
       "last_lead": "Proyek selalu memerlukan pemimpin proyek. Jadikan orang lain pemimpin proyek terlebih dahulu.",
       "last_lead_of": "Tanpa orang ini, proyek berikut tidak memiliki pemimpin: {projects}. Jadikan orang lain pemimpin proyek terlebih dahulu.",
+      "step_down": {
+        "title": "Lepaskan peran pemimpin proyek?",
+        "description": "Peran Anda menjadi {role} dan Anda tidak dapat lagi mengelola anggota dan pengaturan proyek ini. Untuk mengembalikannya, pemimpin proyek lain atau admin platform harus mengubahnya.",
+        "description_can_undo": "Peran Anda menjadi {role}. Berkat peran Anda di ruang kerja, Anda tetap dapat mengubah peran di proyek ini."
+      },
       "defaults": {
         "lead_description": "Orang yang dipilih menjadi pemimpin proyek dan dapat mengelola anggota serta pengaturan proyek.",
         "assignee": "Penerima tugas default",

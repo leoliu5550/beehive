@@ -37,6 +37,11 @@
       },
       "last_lead": "Un proiect are întotdeauna nevoie de un responsabil. Numiți mai întâi altă persoană responsabilă de proiect.",
       "last_lead_of": "Fără această persoană, aceste proiecte ar rămâne fără responsabil: {projects}. Numiți mai întâi altă persoană responsabilă.",
+      "step_down": {
+        "title": "Renunțați la rolul de responsabil de proiect?",
+        "description": "Primiți rolul {role} și nu mai puteți gestiona membrii și setările acestui proiect. Pentru a reveni, un alt responsabil de proiect sau un administrator al platformei trebuie să vă schimbe rolul.",
+        "description_can_undo": "Primiți rolul {role}. Datorită rolului dumneavoastră din spațiul de lucru, puteți schimba în continuare rolurile din acest proiect."
+      },
       "defaults": {
         "lead_description": "Persoana aleasă devine responsabil de proiect și poate gestiona membrii și setările proiectului.",
         "assignee": "Persoana atribuită implicit",
