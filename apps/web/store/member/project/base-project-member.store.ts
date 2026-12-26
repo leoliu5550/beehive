@@ -384,8 +384,8 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
             [workspaceSlug, projectId],
             updatedProjectRole
           );
+          set(this.rootStore.user.permission.projectUserInfo, [workspaceSlug, projectId, "role"], updatedProjectRole);
         }
-        set(this.rootStore.user.permission.projectUserInfo, [workspaceSlug, projectId, "role"], updatedProjectRole);
       });
       const response = await this.projectMemberService.updateProjectMember(
         workspaceSlug,

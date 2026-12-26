@@ -6,8 +6,8 @@
 
 The workspace-role ceiling compared the raw JSON role against integer lists, and bulk_create /
 bulk_update skip validation, so a workspace guest sent with role "20" (a string) was stored as a
-project admin. A repeated member_id was checked with its last role but created with its first, and
-the endpoint could change the role of an existing member whose role equals the requester's.
+project admin. A repeated member_id was checked with its last role but created with its first.
+A lead can change the role of another lead here, as everywhere else.
 """
 
 from unittest import mock
@@ -100,14 +100,14 @@ class TestProjectMemberAddRole:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert not ProjectMember.objects.filter(project=project, member=guest).exists()
 
-    def test_cannot_demote_a_member_with_an_equal_role(self, admin_client, workspace, project):
+    def test_demotes_a_member_with_an_equal_role(self, admin_client, workspace, project):
         peer = make_user(workspace, ws_role=15)
         ProjectMember.objects.create(project=project, member=peer, workspace=workspace, role=20)
 
         response = add(admin_client, project, [{"member_id": str(peer.id), "role": 5}])
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert ProjectMember.objects.get(project=project, member=peer).role == 20
+        assert response.status_code == status.HTTP_201_CREATED
+        assert ProjectMember.objects.get(project=project, member=peer).role == 5
 
     def test_adds_members_with_valid_roles(self, admin_client, workspace, project):
         guest = make_user(workspace, ws_role=5)

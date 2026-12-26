@@ -93,20 +93,26 @@ def engineer_memberships(user, slug):
     return _memberships(user, slug).filter(is_system_engineer=True, role__gte=ROLE.MEMBER.value)
 
 
+def can_run_project(user, slug, project_id):
+    """Its leads, and from within it who creates projects: they manage its members, archive and restore it"""
+    role = project_role(user, slug, project_id)
+    return role is not None and (role == ROLE.ADMIN.value or has_right(user, slug, Right.PROJECTS_CREATE))
+
+
 def can_name_leads(user, slug, project_id):
-    """Whether the user decides who leads the project and who its system engineers are: only from within it"""
+    """Whether the user decides who leads the project: whoever runs it does"""
+    return can_run_project(user, slug, project_id)
+
+
+def can_name_engineers(user, slug, project_id):
+    """Whether the user decides who its system engineers are: only from within it. Leading it is not enough, as they
+    get to its GitLab token."""
     return project_role(user, slug, project_id) is not None and has_right(user, slug, Right.PROJECTS_CREATE)
 
 
 def can_change_lead_only(user, slug, project_id, data):
     """Whether these fields of a project are only its lead, and the user may change that without leading it"""
     return isinstance(data, dict) and set(data) == {"project_lead"} and can_name_leads(user, slug, project_id)
-
-
-def can_run_project(user, slug, project_id):
-    """Its leads, and who names them: they manage its members, archive and restore it"""
-    role = project_role(user, slug, project_id)
-    return role is not None and (role == ROLE.ADMIN.value or has_right(user, slug, Right.PROJECTS_CREATE))
 
 
 def people_whose_absences(user, slug):
@@ -147,7 +153,7 @@ def can_run_gitlab(user, slug, project_id):
 
 
 def can_map_directory_groups(user, slug, project_id):
-    """Who decides who leads projects, also without being in this one: only the groups let them join"""
+    """Who creates projects, also without being in this one: only the groups let them join"""
     return Project.objects.filter(pk=project_id, workspace__slug=slug).exists() and has_right(
         user, slug, Right.PROJECTS_CREATE
     )

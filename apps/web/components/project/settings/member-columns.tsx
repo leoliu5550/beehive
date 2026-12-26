@@ -13,8 +13,9 @@ import { Checkbox } from "@makeplane/propel/components/checkbox";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
-import { MoreHorizontalOutline, TickOutline, UserMinusOutline } from "@makeplane/propel/icons";
+import { ChevronDownOutline, MoreHorizontalOutline, TickOutline, UserMinusOutline } from "@makeplane/propel/icons";
 // plane imports
+import { ConfirmDialog } from "@plane/blocks/dialog";
 import { Select } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
 import { EUserPermissions, PROJECT_ROLE_DETAILS } from "@plane/constants";
@@ -40,7 +41,6 @@ export interface RowData extends Pick<
 type NameProps = {
   rowData: RowData;
   workspaceSlug: string;
-  canManageMembers: boolean;
   canManageLeads: boolean;
   currentUser: IUser | undefined;
   setRemoveMemberModal: (rowData: RowData) => void;
@@ -59,13 +59,12 @@ type AccountTypeProps = {
 };
 
 export function NameColumn(props: NameProps) {
-  const { rowData, workspaceSlug, canManageMembers, canManageLeads, currentUser, setRemoveMemberModal } = props;
+  const { rowData, workspaceSlug, canManageLeads, currentUser, setRemoveMemberModal } = props;
   // plane hooks
   const { t } = useTranslation();
   // derived values
   const { avatar_url, display_name, email, id } = rowData.member;
   const fullName = getFullName(rowData.member);
-  const canRemove = canManageMembers && (canManageLeads || rowData.original_role !== EUserProjectRoles.ADMIN);
 
   return (
     <div className="group relative">
@@ -78,7 +77,7 @@ export function NameColumn(props: NameProps) {
             {fullName}
           </span>
         </div>
-        {!rowData.is_from_directory && (canRemove || id === currentUser?.id) && (
+        {!rowData.is_from_directory && (canManageLeads || id === currentUser?.id) && (
           <Menu>
             <div className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-[[data-popup-open]]:opacity-100">
               <MenuTrigger
@@ -109,6 +108,10 @@ export function NameColumn(props: NameProps) {
 
 export const AccountTypeColumn = observer(function AccountTypeColumn(props: AccountTypeProps) {
   const { rowData, projectId, workspaceSlug } = props;
+  // states
+  /** Giving up the own lead is confirmed first, as not everybody can take it back. */
+  const [unconfirmed, setUnconfirmed] = useState<TRoleOption | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   // plane hooks
   const { t } = useTranslation();
   // store hooks
@@ -127,36 +130,54 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
   } = useForm();
   // derived values
   const roleLabel = t(PROJECT_ROLE_DETAILS[rowData.original_role ?? EUserPermissions.GUEST].i18n_title);
-  const isCurrentUser = currentUser?.id === rowData.member.id;
-  const isRowDataWorkspaceAdmin = [EUserPermissions.ADMIN].includes(
-    Number(getWorkspaceMemberDetails(rowData.member.id)?.role)
-  );
-  const isCurrentUserWorkspaceAdmin = currentUser
-    ? [EUserPermissions.ADMIN].includes(Number(getWorkspaceMemberDetails(currentUser.id)?.role))
-    : false;
-  const { canManageMembers, canManageLeads } = getProjectAbilities(workspaceSlug, projectId);
-
-  // logic
-  // Workspace admin can change his own role
-  // Who manages members can change any role except the own one and a workspace admin's, and that of a lead only
-  // with the right to name leads
-  const isRoleEditable =
-    (isCurrentUserWorkspaceAdmin && isCurrentUser) ||
-    (canManageMembers &&
-      (canManageLeads || rowData.original_role !== EUserProjectRoles.ADMIN) &&
-      !isRowDataWorkspaceAdmin &&
-      !isCurrentUser);
+  const isOwnLead = currentUser?.id === rowData.member.id && rowData.original_role === EUserProjectRoles.ADMIN;
+  const { canManageLeads, canManageEngineers } = getProjectAbilities(workspaceSlug, projectId);
   const isWorkspaceGuest =
     (getWorkspaceMemberDetails(rowData.member.id)?.role as EUserPermissions | undefined) === EUserPermissions.GUEST;
   const roleOptions: TRoleOption[] = getAssignableProjectRoles(canManageLeads)
     .filter((role) => !isWorkspaceGuest || Number(role) === EUserPermissions.GUEST)
     .map((role) => ({ key: String(role), label: t(PROJECT_ROLE_DETAILS[role].i18n_title) }));
 
+  const save = async (option: TRoleOption) => {
+    setIsSaving(true);
+    try {
+      await updateMemberRole(workspaceSlug, projectId, rowData.member.id, Number(option.key) as EUserProjectRoles);
+    } catch (error) {
+      setToast({
+        type: "error",
+        title: t("workspace_settings.settings.members.role_error"),
+        message: getErrorMessage(error),
+      });
+    } finally {
+      setIsSaving(false);
+      setUnconfirmed(null);
+    }
+  };
+
   if (rowData.is_from_directory) return <DirectoryManagedRole role={roleLabel} groups={rowData.directory_groups} />;
 
   return (
     <>
-      {isRoleEditable ? (
+      {/* Not in the branch below: the store takes the lead away while it is still being saved. */}
+      <ConfirmDialog
+        variant="warning"
+        isOpen={!!unconfirmed}
+        handleClose={() => setUnconfirmed(null)}
+        handleSubmit={async () => {
+          if (unconfirmed) await save(unconfirmed);
+        }}
+        isSubmitting={isSaving}
+        title={t("project_settings.members.step_down.title")}
+        // Who creates projects keeps the say about the roles
+        content={t(
+          `project_settings.members.step_down.${canManageEngineers ? "description_can_undo" : "description"}`,
+          {
+            role: unconfirmed?.label ?? "",
+          }
+        )}
+        primaryButtonText={{ default: t("confirm"), loading: t("saving") }}
+      />
+      {canManageLeads ? (
         <Controller
           name="role"
           control={control}
@@ -167,19 +188,10 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
                 getValues={() => roleOptions}
                 value={roleOptions.find((option) => option.key === String(rowData.original_role)) ?? null}
                 onChange={(value) => {
-                  if (!workspaceSlug || !value) return;
-                  void updateMemberRole(
-                    workspaceSlug.toString(),
-                    projectId.toString(),
-                    rowData.member.id,
-                    Number(value) as EUserProjectRoles
-                  ).catch((err) => {
-                    setToast({
-                      type: "error",
-                      title: "You can’t change this role yet.",
-                      message: getErrorMessage(err),
-                    });
-                  });
+                  const option = roleOptions.find((role) => role.key === value);
+                  if (!option || value === String(rowData.original_role)) return;
+                  if (isOwnLead) setUnconfirmed(option);
+                  else void save(option);
                 }}
                 getOptionValue={(option) => option.key}
                 getOptionLabel={(option) => option.label}
@@ -189,9 +201,12 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
               >
                 <Select.Trigger<TRoleOption>
                   variant="select-ghost-md"
+                  appendIcon={null}
                   className={errors.role ? "border border-danger-strong" : undefined}
                 >
                   <span className="min-w-0 grow truncate text-left">{roleLabel}</span>
+                  {/* The built-in arrow of the ghost look only shows on hover; without one a role looks fixed. */}
+                  <Icon icon={<ChevronDownOutline aria-hidden="true" />} size="md" />
                 </Select.Trigger>
               </Select>
             </div>
@@ -208,7 +223,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
 
 type EngineerProps = Omit<AccountTypeProps, "currentProjectRole">;
 
-/** Marks the system engineers of the project. Who names the leads changes it here, everybody else reads it. */
+/** Marks the system engineers of the project. Who may name them changes it here, everybody else reads it. */
 export const SystemEngineerColumn = observer(function SystemEngineerColumn(props: EngineerProps) {
   const { rowData, projectId, workspaceSlug } = props;
   // plane hooks
@@ -223,7 +238,7 @@ export const SystemEngineerColumn = observer(function SystemEngineerColumn(props
   // hooks
   const getErrorMessage = usePermissionErrorMessage();
   // derived values
-  const { canManageLeads } = getProjectAbilities(workspaceSlug, projectId);
+  const { canManageEngineers } = getProjectAbilities(workspaceSlug, projectId);
   const canBeEngineer = Number(rowData.original_role) >= EUserPermissions.MEMBER;
   const title = t("project_role_details.system_engineer.title");
 
@@ -238,7 +253,7 @@ export const SystemEngineerColumn = observer(function SystemEngineerColumn(props
     }
   };
 
-  if (canManageLeads && canBeEngineer && !rowData.is_from_directory)
+  if (canManageEngineers && canBeEngineer && !rowData.is_from_directory)
     return (
       <Checkbox
         aria-label={`${title}: ${rowData.member.display_name}`}

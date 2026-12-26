@@ -7,7 +7,6 @@ import uuid
 from functools import partial
 
 # Third Party imports
-from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework import status
 from django.db import transaction
@@ -24,15 +23,18 @@ from plane.app.serializers import (
     ProjectMemberPreferenceSerializer,
 )
 
-from plane.app.permissions import WorkspaceUserPermission, allow_in_project, can_name_leads, can_run_project
+from plane.app.permissions import WorkspaceUserPermission, allow_in_project, can_run_project
 
 from plane.db.models import Project, ProjectMember, ProjectUserProperty, WorkspaceMember
 from plane.bgtasks.project_add_user_email_task import project_add_user_email
 from plane.utils.host import base_host
 from plane.app.permissions.base import allow_permission, ROLE
 from plane.utils.workspace_roles import (
+    active_leads,
     check_engineer_change,
     check_lead_change,
+    denied,
+    last_lead,
     leave_project,
     lock_memberships,
     record_engineer,
@@ -68,6 +70,14 @@ class ProjectMemberViewSet(BaseViewSet):
             .select_related("workspace", "workspace__owner")
         )
 
+    @staticmethod
+    def lock(request, slug, project_id):
+        """lock_memberships, and ask again: the requester may have stopped leading the project before it"""
+        workspace = lock_memberships(slug=slug)
+        if not can_run_project(request.user, slug, project_id):
+            raise denied()
+        return workspace
+
     @allow_in_project(can_run_project)
     @transaction.atomic
     def create(self, request, slug, project_id):
@@ -76,7 +86,7 @@ class ProjectMemberViewSet(BaseViewSet):
 
         # get the project
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
-        workspace = lock_memberships(slug=slug)
+        workspace = self.lock(request, slug, project_id)
 
         # Check if the members array is empty
         if not len(members):
@@ -146,29 +156,14 @@ class ProjectMemberViewSet(BaseViewSet):
                 request.user, workspace, project_id, member_id, known.role if known and known.is_active else None, role
             )
 
-        # Like partial_update: an active member whose role is equal to or higher than the requester's
-        # can't have it changed here, unless the requester decides who leads the project
-        names_leads = can_name_leads(request.user, slug, project_id)
-        requester_role = (
-            ProjectMember.objects.filter(project_id=project_id, member=request.user, is_active=True)
-            .values_list("role", flat=True)
-            .first()
+        ends_a_lead = any(
+            known.is_active and known.role == ROLE.ADMIN.value and member_roles[member_id] != ROLE.ADMIN.value
+            for member_id, known in known_members.items()
         )
 
         # Update roles in the members array based on the member_roles dictionary and set is_active to True
         for project_member in known_members.values():
-            new_role = member_roles[str(project_member.member_id)]
-            if (
-                not names_leads
-                and project_member.is_active
-                and project_member.role != new_role
-                and (requester_role is None or project_member.role >= requester_role)
-            ):
-                # Raised, as check_lead_change may have changed something by now
-                raise ValidationError(
-                    {"error": "You cannot update the role of a member with a role equal to or higher than your own"}
-                )
-            project_member.role = new_role
+            project_member.role = member_roles[str(project_member.member_id)]
             project_member.is_active = True
             project_member.is_system_engineer = engineers[str(project_member.member_id)]
             bulk_project_members.append(project_member)
@@ -177,6 +172,9 @@ class ProjectMemberViewSet(BaseViewSet):
         ProjectMember.objects.bulk_update(
             bulk_project_members, ["is_active", "role", "is_system_engineer"], batch_size=100
         )
+        # check_lead_change looks at one person at a time, and would let all the leads go together
+        if ends_a_lead and not active_leads().filter(project=project).exists():
+            raise last_lead(workspace, request.user, [project.name])
 
         # Get the minimum sort_order for each member in the workspace
         member_sort_orders = (
@@ -307,7 +305,7 @@ class ProjectMemberViewSet(BaseViewSet):
     @allow_in_project(can_run_project)
     @transaction.atomic
     def partial_update(self, request, slug, project_id, pk):
-        workspace = lock_memberships(slug=slug)
+        workspace = self.lock(request, slug, project_id)
         project_member = ProjectMember.objects.get(pk=pk, workspace__slug=slug, project_id=project_id, is_active=True)
 
         # Personal fields can only be changed by the member who owns them
@@ -321,71 +319,15 @@ class ProjectMemberViewSet(BaseViewSet):
         target_workspace_role = WorkspaceMember.objects.get(
             workspace__slug=slug, member=project_member.member, is_active=True
         ).role
-        # Who decides who leads the project is not bound by their own project role
-        names_leads = can_name_leads(request.user, slug, project_id)
-
-        # Check if the user is not editing their own role if they are not an admin
-        if request.user.id == project_member.member_id and not names_leads:
-            return Response(
-                {"error": "You cannot update your own role"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        # Check while updating user roles
-        requested_project_member = ProjectMember.objects.get(
-            project_id=project_id,
-            workspace__slug=slug,
-            member=request.user,
-            is_active=True,
-        )
 
         if "role" in request.data:
-            # Only Admins can modify roles
-            if requested_project_member.role < ROLE.ADMIN.value and not names_leads:
-                return Response(
-                    {"error": "You do not have permission to update roles"},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
-
-            # Cannot modify a member whose role is equal to or higher than your own
-            if project_member.role >= requested_project_member.role and not names_leads:
-                return Response(
-                    {"error": "You cannot update the role of a member with a role equal to or higher than your own"},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
-
             new_role = int(request.data.get("role"))
-
-            # Cannot assign a role equal to or higher than your own
-            if new_role >= requested_project_member.role and not names_leads:
-                return Response(
-                    {"error": "You cannot assign a role equal to or higher than your own"},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
 
             # Cannot assign a role higher than the target's workspace role
             if target_workspace_role in [5] and new_role in [15, 20]:
                 return Response(
                     {"error": "You cannot add a user with role higher than the workspace role"},
                     status=status.HTTP_400_BAD_REQUEST,
-                )
-
-        # Guard privileged `is_active` mutations (member (de)activation). These are NOT
-        # covered by the role block above, so without this check a GUEST could PATCH
-        # {"is_active": false} while omitting "role" to deactivate any member — including
-        # admins — and take over the project. Mirror the role block and destroy(): only a
-        # project admin (or workspace admin) may (de)activate a member, and never one whose
-        # role is equal to or higher than the requester's own.
-        if "is_active" in request.data:
-            if requested_project_member.role < ROLE.ADMIN.value and not names_leads:
-                return Response(
-                    {"error": "You do not have permission to update member status"},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
-
-            if project_member.role >= requested_project_member.role and not names_leads:
-                return Response(
-                    {"error": "You cannot update the status of a member with a role equal to or higher than your own"},
-                    status=status.HTTP_403_FORBIDDEN,
                 )
 
         serializer = ProjectMemberSerializer(project_member, data=request.data, partial=True)
@@ -420,7 +362,7 @@ class ProjectMemberViewSet(BaseViewSet):
     @allow_in_project(can_run_project)
     @transaction.atomic
     def destroy(self, request, slug, project_id, pk):
-        workspace = lock_memberships(slug=slug)
+        workspace = self.lock(request, slug, project_id)
         project_member = ProjectMember.objects.get(
             workspace__slug=slug,
             project_id=project_id,
@@ -428,26 +370,13 @@ class ProjectMemberViewSet(BaseViewSet):
             member__is_bot=False,
             is_active=True,
         )
-        # check requesting user role
-        requesting_project_member = ProjectMember.objects.get(
-            workspace__slug=slug,
-            member=request.user,
-            project_id=project_id,
-            is_active=True,
-        )
         # User cannot remove himself
-        if str(project_member.id) == str(requesting_project_member.id):
+        if project_member.member_id == request.user.id:
             return Response(
                 {"error": "You cannot remove yourself from the workspace. Please use leave workspace"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         check_lead_change(request.user, workspace, project_id, project_member.member_id, project_member.role, None)
-        # User cannot deactivate higher role
-        if requesting_project_member.role < project_member.role and not can_name_leads(request.user, slug, project_id):
-            return Response(
-                {"error": "You cannot remove a user having role higher than you"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
 
         project_member.is_active = False
         project_member.save()

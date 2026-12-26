@@ -92,7 +92,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
     name: "members",
   });
   // derived values
-  const { canManageLeads } = getProjectAbilities(workspaceSlug, projectId);
+  const { canManageLeads, canManageEngineers } = getProjectAbilities(workspaceSlug, projectId);
   /** The roles this person can get from this user, the highest first. */
   const getRoleOptions = (memberId: string): TRoleOption[] => {
     const workspaceRole = Number(getWorkspaceMemberDetails(memberId)?.role ?? EUserPermissions.MEMBER);
@@ -107,7 +107,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
   };
 
   const canNameEngineer = (memberId: string, role: EUserPermissions) =>
-    canManageLeads && !!memberId && Number(role) >= EUserPermissions.MEMBER;
+    canManageEngineers && !!memberId && Number(role) >= EUserPermissions.MEMBER;
 
   const uninvitedPeople =
     workspaceMemberIds?.filter((userId) => {

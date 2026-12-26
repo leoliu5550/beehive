@@ -37,6 +37,11 @@
       },
       "last_lead": "Een project heeft altijd een projectleider nodig. Maak eerst iemand anders projectleider.",
       "last_lead_of": "Zonder deze persoon hebben deze projecten geen projectleider: {projects}. Maak daar eerst iemand anders projectleider.",
+      "step_down": {
+        "title": "De rol van projectleider opgeven?",
+        "description": "U krijgt de rol {role} en kunt de leden en instellingen van dit project niet meer beheren. Een andere projectleider of een platformbeheerder moet dit dan terugdraaien.",
+        "description_can_undo": "U krijgt de rol {role}. Door uw rol in de werkruimte kunt u de rollen in dit project nog steeds wijzigen."
+      },
       "defaults": {
         "lead_description": "De gekozen persoon wordt projectleider en kan de leden en instellingen van het project beheren.",
         "assignee": "Standaard toegewezen persoon",

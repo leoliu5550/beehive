@@ -113,7 +113,7 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
       ...formData,
     });
 
-    // only what was changed: not everybody who may set the assignee may name the lead
+    // only what was changed: not everybody who may name the lead may set the assignee
     try {
       await updateProject(workspaceSlug, projectId, {
         ...(formData.default_assignee && {

@@ -37,6 +37,11 @@
       },
       "last_lead": "Ein Projekt braucht immer eine Projektleitung. Bestimmen Sie zuerst eine andere Person.",
       "last_lead_of": "Ohne diese Person hätten folgende Projekte keine Projektleitung: {projects}. Bestimmen Sie dort zuerst eine andere Person.",
+      "step_down": {
+        "title": "Projektleitung abgeben?",
+        "description": "Sie erhalten die Rolle {role} und können Mitglieder und Einstellungen dieses Projekts nicht mehr verwalten. Rückgängig machen kann das dann eine andere Projektleitung oder ein Plattform-Admin.",
+        "description_can_undo": "Sie erhalten die Rolle {role}. Durch Ihre Rolle im Arbeitsbereich können Sie die Rollen in diesem Projekt weiterhin ändern."
+      },
       "defaults": {
         "lead_description": "Die gewählte Person übernimmt die Projektleitung und kann Mitglieder und Projekteinstellungen verwalten.",
         "assignee": "Standardmäßig zugewiesene Person",

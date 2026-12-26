@@ -37,6 +37,11 @@
       },
       "last_lead": "Projekt musí mít vždy vedoucího. Nejprve určete jiného vedoucího projektu.",
       "last_lead_of": "Bez této osoby by tyto projekty neměly vedoucího: {projects}. Nejprve v nich určete jiného vedoucího.",
+      "step_down": {
+        "title": "Vzdát se role vedoucího projektu?",
+        "description": "Získáte roli {role} a už nebudete moci spravovat členy a nastavení tohoto projektu. Zpět ji pak musí změnit jiný vedoucí projektu nebo správce platformy.",
+        "description_can_undo": "Získáte roli {role}. Díky své roli v pracovním prostoru budete moci role v tomto projektu dál měnit."
+      },
       "defaults": {
         "lead_description": "Vybraná osoba se stane vedoucím projektu a může spravovat členy a nastavení projektu.",
         "assignee": "Výchozí přiřazená osoba",

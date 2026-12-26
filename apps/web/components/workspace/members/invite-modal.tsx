@@ -5,10 +5,13 @@
  */
 
 import React from "react";
+import { CloseOutline } from "@makeplane/propel/icons";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog, DialogClose, DialogCloseGroup, DialogContent } from "@makeplane/propel/components/dialog";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
 import { useTranslation } from "@plane/i18n";
 import type { IWorkspaceBulkInviteFormData } from "@plane/types";
 // components
@@ -44,15 +47,22 @@ export const SendWorkspaceInvitationModal = observer(function SendWorkspaceInvit
   return (
     <Dialog
       open={isOpen}
-      // The legacy modal was passed no `handleClose`, so neither an outside press nor Escape dismissed
-      // it — only its own Cancel button does.
+      // A stray click outside must not discard the email addresses typed so far.
       disablePointerDismissal
-      onOpenChange={(open, eventDetails) => {
-        if (open || eventDetails.reason === "escape-key") return;
-        handleClose();
+      onOpenChange={(open) => {
+        if (!open) handleClose();
       }}
     >
       <DialogContent size="md">
+        <DialogCloseGroup>
+          <IconButton
+            size="sm"
+            variant="ghost"
+            icon={<Icon icon={CloseOutline} />}
+            aria-label={t("close")}
+            render={<DialogClose />}
+          />
+        </DialogCloseGroup>
         <InvitationForm
           title={t("workspace_settings.settings.members.modal.title")}
           description={

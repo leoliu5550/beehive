@@ -35,7 +35,7 @@ Only project leads change these settings, and platform admins who are in the pro
 
 ![The page for members of the project settings](./images/en/project-members.png)
 
-1. **Project lead**: who is responsible. The person chosen here gets the role of project lead. Platform admins and people with "Create projects" can choose it, if they are in the project.
+1. **Project lead**: who is responsible. The person chosen here gets the role of project lead. Project leads can choose it, and platform admins and people with "Create projects" if they are in the project.
 2. **Default assignee**: gets new work items that have no assignee.
 3. **Guests see all work items**: without it, a guest only sees the work items that they created.
 4. **AD groups**: if groups are chosen here, they decide who is in the project. See [Active Directory](./active-directory.md#groups-for-a-project).
@@ -43,13 +43,14 @@ Only project leads change these settings, and platform admins who are in the pro
 Without groups, add people by hand further down on this page:
 
 1. Click **Add member** and choose the person and the role. The person must already be in the workspace.
-2. To make somebody **System engineer**, tick the box in this column of the list. This allows them to [connect GitLab](./gitlab-sync.md). Only who may choose the lead can do this.
+2. To make somebody **System engineer**, tick the box in this column of the list. This allows them to [connect GitLab](./gitlab-sync.md). Only platform admins and people with "Create projects" can do this, if they are in the project.
+3. To change a role, choose another one in the list. Project leads can change every role, also that of other leads and their own. Beehive asks before you give up your own lead, as afterwards somebody else may have to give it back.
 
-| Role           | For                                                                 |
-| -------------- | ------------------------------------------------------------------- |
-| Project lead   | Manages members and settings, plans the hours. There can be several |
-| Project member | Works on the work items                                             |
-| Guest          | For people from outside. Sees little and comments                   |
+| Role           | For                                                                        |
+| -------------- | -------------------------------------------------------------------------- |
+| Project lead   | Manages members, roles and settings, plans the hours. There can be several |
+| Project member | Works on the work items                                                    |
+| Guest          | For people from outside. Sees little and comments                          |
 
 > [!NOTE]
 > A project always needs a lead. To replace the last one, first make somebody else project lead.

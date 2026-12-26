@@ -173,8 +173,8 @@ class TestLeads:
             return client(name).patch(f"{url}/members/{row.id}/", {"role": 20}, format="json")
 
         for name in EVERYBODY:
-            assert (name_lead(name).status_code == 200) == (name in {"ada", "dora"}), name
-            assert (company.in_project("max").role == 20) == (name in {"ada", "dora"}), name
+            assert (name_lead(name).status_code == 200) == (name in {"ada", "dora", "lea"}), name
+            assert (company.in_project("max").role == 20) == (name in {"ada", "dora", "lea"}), name
 
     @BOTH
     def test_adding_one(self, company, api, mocker):
@@ -188,7 +188,7 @@ class TestLeads:
             data = {"members": [person]} if api == "app" else person
             return client(name).post(f"{url}/members/", data, format="json")
 
-        allowed({"ada", "dora"}, lambda name: add(name, 20))
+        allowed({"ada", "dora", "lea"}, lambda name: add(name, 20))
         allowed({"ada", "dora", "lea"}, lambda name: add(name, 15))
 
     @BOTH
@@ -206,32 +206,51 @@ class TestLeads:
 
         for request in (lower, remove):
             for name in set(EVERYBODY) - {"otto"}:
-                assert (request(name).status_code < 300) == (name in {"ada", "dora"}), name
+                assert (request(name).status_code < 300) == (name in {"ada", "dora", "lea"}), name
                 row.refresh_from_db()
-                assert (row.role == 20 and row.is_active) == (name not in {"ada", "dora"}), name
+                assert (row.role == 20 and row.is_active) == (name not in {"ada", "dora", "lea"}), name
 
-    def test_other_ways_of_the_app(self, company):
-        row = ProjectMember.objects.create(project=company.project, member=company.otto, role=20)
-        lea = company.app("lea")
-        assert lea.patch(f"{company.url}/members/{row.id}/", {"is_active": False}, format="json").status_code == 403
-        for user, role in ((company.otto, 15), (company.max, 20)):
-            data = {"members": [{"member_id": str(user.id), "role": role}]}
-            assert lea.post(f"{company.url}/members/", data, format="json").status_code == 403
-        assert company.in_project("otto").role == 20 and company.in_project("max").role == 15
-
-    def test_a_former_lead_comes_back_as_what_a_lead_may_give(self, company, mocker):
+    def test_other_ways_of_the_app(self, company, mocker):
         mocker.patch("plane.app.views.project.member.project_add_user_email.delay")
-        ProjectMember.objects.create(project=company.project, member=company.otto, role=20, is_active=False)
-        for role, code in ((20, 403), (15, 201)):
-            data = {"members": [{"member_id": str(company.otto.id), "role": role}]}
-            assert company.app("lea").post(f"{company.url}/members/", data, format="json").status_code == code
+        row = ProjectMember.objects.create(project=company.project, member=company.otto, role=20)
 
-    def test_v1_does_not_give_the_row_of_a_lead_away(self, company):
-        ProjectMember.objects.create(project=company.project, member=company.sue, role=20)
-        for row in (company.in_project("lea"), company.in_project("sue")):
+        def deactivate(name):
+            ProjectMember.objects.filter(pk=row.pk).update(role=20, is_active=True)
+            return company.app(name).patch(f"{company.url}/members/{row.id}/", {"is_active": False}, format="json")
+
+        def add(name):
+            ProjectMember.objects.filter(pk=row.pk).update(role=20, is_active=True)
+            ProjectMember.objects.filter(member=company.max).update(role=15)
+            people = [{"member_id": str(company.otto.id), "role": 15}, {"member_id": str(company.max.id), "role": 20}]
+            return company.app(name).post(f"{company.url}/members/", {"members": people}, format="json")
+
+        for request in (deactivate, add):
+            for name in set(EVERYBODY) - {"otto"}:
+                may = name in {"ada", "dora", "lea"}
+                response = request(name)
+                assert (response.status_code < 300) if may else (response.status_code == 403), name
+                row.refresh_from_db()
+                assert (row.role == 20 and row.is_active) is not may, name
+                if request is add:
+                    assert (company.in_project("max").role == 20) is may, name
+
+    def test_a_former_lead_comes_back_as_what_a_lead_gives(self, company, mocker):
+        mocker.patch("plane.app.views.project.member.project_add_user_email.delay")
+        row = ProjectMember.objects.create(project=company.project, member=company.otto, role=20)
+        for role in (20, 15):
+            ProjectMember.objects.filter(pk=row.pk).update(role=20, is_active=False)
+            data = {"members": [{"member_id": str(company.otto.id), "role": role}]}
+            assert company.app("lea").post(f"{company.url}/members/", data, format="json").status_code == 201
+            assert company.in_project("otto").is_active and company.in_project("otto").role == role
+
+    def test_v1_gives_the_row_of_a_lead_away(self, company):
+        row = ProjectMember.objects.create(project=company.project, member=company.sue, role=20)
+        for name in ("max", "gus", "lea"):
             url = f"{company.v1_url}/members/{row.id}/"
-            response = company.v1("lea").patch(url, {"member": str(company.otto.id)}, format="json")
-            assert response.status_code == 403
+            response = company.v1(name).patch(url, {"member": str(company.otto.id)}, format="json")
+            assert response.status_code == (200 if name == "lea" else 403)
+        assert company.in_project("otto").role == 20
+        assert not ProjectMember.objects.filter(member=company.sue).exists()
 
     @BOTH
     def test_a_lead_manages_members_and_guests(self, company, api):
@@ -256,17 +275,126 @@ class TestLeads:
 
         def name_lead(name):
             Project.objects.update(project_lead=None)
+            # Named by the one before, Max would lead the project
+            ProjectMember.objects.filter(member=company.max).update(role=15)
             return client(name).patch(f"{url}/", {"project_lead": str(company.max.id)}, format="json")
 
-        allowed({"ada", "dora"}, name_lead)
+        allowed({"ada", "dora", "lea"}, name_lead)
         Project.objects.update(project_lead=company.max)
         same = {"project_lead": str(company.max.id), "description": "x"}
         assert client("lea").patch(f"{url}/", same, format="json").status_code == 200
-        assert client("lea").patch(f"{url}/", {"project_lead": None}, format="json").status_code == 403
+        assert client("lea").patch(f"{url}/", {"project_lead": None}, format="json").status_code == 200
+        Project.objects.update(project_lead=company.max)
         # A director in the project does not get the rest of its settings
         assert client("dora").patch(f"{url}/", same, format="json").status_code == 403
         ProjectMember.objects.filter(member=company.ada).update(is_active=False)
         assert client("ada").patch(f"{url}/", {"project_lead": None}, format="json").status_code == 403
+
+
+class TestWhatALeadDecides:
+    """A lead without any right in the workspace changes every role in the project, but in no other"""
+
+    @pytest.fixture(autouse=True)
+    def mails(self, mocker):
+        mocker.patch("plane.app.views.project.member.project_add_user_email.delay")
+
+    @BOTH
+    def test_stepping_down(self, company, api):
+        client, _, url = through(company, api)
+        own = f"{url}/members/{company.in_project('lea').id}/"
+        for role in (15, 5):
+            response = client("lea").patch(own, {"role": role}, format="json")
+            assert (response.status_code, response.data["code"]) == (400, "LAST_LEAD")
+            assert "projects" not in response.data
+        assert company.in_project("lea").role == 20
+        ProjectMember.objects.filter(member=company.max).update(role=20)
+        assert client("lea").patch(own, {"role": 15}, format="json").status_code == 200
+        assert company.in_project("lea").role == 15
+        # And has no say any more
+        assert client("lea").patch(own, {"role": 20}, format="json").status_code == 403
+        row = f"{url}/members/{company.in_project('max').id}/"
+        assert client("lea").patch(row, {"role": 15}, format="json").status_code == 403
+
+    def test_all_leads_do_not_go_together(self, company):
+        """Each of them could go while the other stays"""
+        ProjectMember.objects.filter(member=company.max).update(role=20)
+        people = [{"member_id": str(user.id), "role": 15} for user in (company.lea, company.max)]
+        for name in ("lea", "dora", "ada"):
+            response = company.app(name).post(f"{company.url}/members/", {"members": people}, format="json")
+            assert (response.status_code, response.data["code"]) == (400, "LAST_LEAD")
+            assert response.data.get("projects") == (["Case A"] if name == "ada" else None)
+            assert company.in_project("lea").role == company.in_project("max").role == 20
+        people[1]["role"] = 20
+        assert company.app("lea").post(f"{company.url}/members/", {"members": people}, format="json").status_code == 201
+        assert (company.in_project("lea").role, company.in_project("max").role) == (15, 20)
+
+    @BOTH
+    def test_the_role_of_a_platform_admin(self, company, api):
+        client, _, url = through(company, api)
+        row = f"{url}/members/{company.in_project('ada').id}/"
+        for role in (20, 15):
+            assert client("lea").patch(row, {"role": role}, format="json").status_code == 200
+            assert company.in_project("ada").role == role
+
+    @BOTH
+    def test_a_guest_of_the_workspace_stays_a_guest(self, company, api):
+        client, _, url = through(company, api)
+        row = f"{url}/members/{company.in_project('gus').id}/"
+        person = {("member_id" if api == "app" else "member"): str(company.gus.id)}
+        for role in (15, 20):
+            assert client("lea").patch(row, {"role": role}, format="json").status_code == 400
+            data = {**person, "role": role}
+            data = {"members": [data]} if api == "app" else data
+            assert client("lea").post(f"{url}/members/", data, format="json").status_code == 400
+        assert client("lea").patch(f"{url}/", {"project_lead": str(company.gus.id)}, format="json").status_code == 400
+        assert company.in_project("gus").role == 5
+
+    @BOTH
+    @pytest.mark.parametrize("role", [None, 15, 5])
+    def test_nothing_in_another_project(self, company, api, role):
+        """Which they are not in, or in as a member or guest"""
+        client, root, _ = through(company, api)
+        other = Project.objects.create(name="Case B", identifier="BBB", workspace=company.workspace)
+        lead = ProjectMember.objects.create(project=other, member=company.sue, role=20)
+        row = ProjectMember.objects.create(project=other, member=company.max, role=15)
+        if role:
+            ProjectMember.objects.create(project=other, member=company.lea, role=role)
+        url = f"{root}/projects/{other.id}"
+        person = {("member_id" if api == "app" else "member"): str(company.otto.id), "role": 20}
+        lea = client("lea")
+        for response in (
+            lea.patch(f"{url}/members/{row.id}/", {"role": 20}, format="json"),
+            lea.patch(f"{url}/members/{lead.id}/", {"role": 15}, format="json"),
+            lea.delete(f"{url}/members/{lead.id}/"),
+            lea.post(f"{url}/members/", {"members": [person]} if api == "app" else person, format="json"),
+            lea.patch(f"{url}/", {"project_lead": str(company.max.id)}, format="json"),
+        ):
+            assert response.status_code == 403
+        # Nor through the project they lead
+        through_own = f"{root}/projects/{company.project.id}/members/{lead.id}/"
+        assert lea.patch(through_own, {"role": 15}, format="json").status_code == 404
+        roles = dict(ProjectMember.objects.filter(project=other).values_list("member__display_name", "role"))
+        assert roles == {"sue": 20, "max": 15, **({"lea": role} if role else {})}
+        other.refresh_from_db()
+        assert other.project_lead is None
+
+    @BOTH
+    def test_roles_from_the_directory_stay(self, company, api):
+        client, _, url = through(company, api)
+        ProjectMember.objects.create(project=company.project, member=company.otto, role=20)
+        ProjectMember.objects.filter(member__in=[company.max, company.otto]).update(is_from_directory=True)
+        lea = client("lea")
+        for name, role in (("max", 20), ("otto", 15)):
+            row = f"{url}/members/{company.in_project(name).id}/"
+            for response in (lea.patch(row, {"role": role}, format="json"), lea.delete(row)):
+                assert (response.status_code, response.data["code"]) == (409, "FROM_DIRECTORY")
+        data = {"project_lead": str(company.max.id)}
+        assert lea.patch(f"{url}/", data, format="json").data["code"] == "FROM_DIRECTORY"
+        if api == "app":
+            people = {"members": [{"member_id": str(company.max.id), "role": 20}]}
+            assert lea.post(f"{url}/members/", people, format="json").data["code"] == "FROM_DIRECTORY"
+        assert (company.in_project("max").role, company.in_project("otto").role) == (15, 20)
+        assert Project.objects.get().project_lead is None
 
 
 class TestProjectLeadAndRole:
@@ -319,11 +447,16 @@ class TestProjectLeadAndRole:
         client, _, url = through(company, api)
         Project.objects.update(project_lead=company.max)
         same = {"project_lead": str(company.max.id), "description": "x"}
-        # Sent along by who may not name leads, it gives nothing
-        assert client("lea").patch(f"{url}/", same, format="json").status_code == 200
+        # Sent along by who may not name leads, it gives nothing. A platform admin who is not in the project gets that
+        # far in the app only.
+        ProjectMember.objects.filter(member=company.ada).update(is_active=False)
+        assert client("ada").patch(f"{url}/", same, format="json").status_code == (200 if api == "app" else 403)
         assert company.in_project("max").role == 15
-        assert client("ada").patch(f"{url}/", same, format="json").status_code == 200
-        assert company.in_project("max").role == 20
+        ProjectMember.objects.filter(member=company.ada).update(is_active=True)
+        for name in ("ada", "lea"):
+            ProjectMember.objects.filter(member=company.max).update(role=15)
+            assert client(name).patch(f"{url}/", same, format="json").status_code == 200
+            assert company.in_project("max").role == 20
         # Who can not lead any more stays named without a role
         Project.objects.update(project_lead=company.gus)
         same["project_lead"] = str(company.gus.id)
@@ -861,7 +994,7 @@ class TestSystemEngineer:
 
     @pytest.mark.parametrize("how", ["patch", "add"])
     def test_who_names_them(self, company, how):
-        """Those who name leads. Finn is not in the project."""
+        """Who creates projects, from within it. Leading it is not enough. Finn is not in the project."""
         for is_engineer in (True, False):
             for name in EVERYBODY:
                 ProjectMember.objects.filter(member=company.max).update(is_system_engineer=not is_engineer)

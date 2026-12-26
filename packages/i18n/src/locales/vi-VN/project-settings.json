@@ -37,6 +37,11 @@
       },
       "last_lead": "Dự án luôn cần có trưởng dự án. Hãy chỉ định người khác làm trưởng dự án trước.",
       "last_lead_of": "Nếu không có người này, các dự án sau sẽ không có trưởng dự án: {projects}. Hãy chỉ định người khác trước.",
+      "step_down": {
+        "title": "Từ bỏ vai trò trưởng dự án?",
+        "description": "Bạn sẽ có vai trò {role} và không còn quản lý được thành viên cùng cài đặt của dự án này. Sau đó, cần một trưởng dự án khác hoặc quản trị viên nền tảng đổi lại vai trò cho bạn.",
+        "description_can_undo": "Bạn sẽ có vai trò {role}. Nhờ vai trò của bạn trong không gian làm việc, bạn vẫn có thể thay đổi vai trò trong dự án này."
+      },
       "defaults": {
         "lead_description": "Người được chọn trở thành trưởng dự án và có thể quản lý thành viên cùng cài đặt dự án.",
         "assignee": "Người được giao mặc định",

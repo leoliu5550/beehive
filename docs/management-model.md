@@ -44,26 +44,27 @@ Projects do what departments need: a new project is private, and people who are 
 Why two? Somebody can lead one project and only help in another. And somebody who runs the platform need not read every project.
 
 - **One person can have several roles.** Being lead in one project says nothing about the others. With Active Directory, somebody can also have several roles of your own at the company level; their rights add up.
-- **Every project needs a lead.** The lead manages members, states and labels, and plans the hours. Beehive therefore refuses to remove the last lead by hand.
+- **Every project needs a lead.** The lead manages members and their roles, states and labels, and plans the hours. Beehive therefore refuses to remove the last lead by hand.
 - **The system engineer is chosen per project.** This is an addition to being a member or lead. It allows one thing: to [connect the project with GitLab](./gitlab-sync.md). The access token belongs to somebody who knows GitLab, and this is often not the lead.
 - **A platform admin manages, and does not automatically take part.** See [who sees what](#who-sees-what).
 
 ## Who decides what
 
-| Decision                                              | Who                                                                               | More                                                  |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Who has access to Beehive                             | Platform admins, or the groups in Active Directory                                | [Getting started](./getting-started.md)               |
-| Which roles there are, who has them                   | Platform admins, or the groups                                                    | [Roles](./roles-and-permissions.md)                   |
-| Creating a project                                    | Platform admins, and roles with "Create projects"                                 | [Projects](./projects.md)                             |
-| Who leads a project, and who its system engineers are | The same people, once they are in the project; or the groups of the project       | [Projects](./projects.md#members-and-leads)           |
-| Who is in a project                                   | Its leads, or the groups of the project                                           | [Projects](./projects.md#members-and-leads)           |
-| The connection with GitLab                            | System engineers of the project, and platform admins                              | [GitLab sync](./gitlab-sync.md#who-may-do-what)       |
-| Planned hours                                         | Project leads for their projects; roles with "Plan hours in all projects" for all | [Planning](./planning.md)                             |
-| Working hours and holidays                            | Platform admins                                                                   | [Holidays](./holidays-and-absence.md)                 |
-| An absence                                            | The person; the leads of their projects; roles with "Plan hours in all projects"  | [Absence](./holidays-and-absence.md#absence)          |
-| Archiving a project                                   | Its leads; people with "Create projects" who are in it                            | [Projects](./projects.md#archive-or-delete-a-project) |
-| Deleting a project                                    | Only platform admins                                                              | [Projects](./projects.md#archive-or-delete-a-project) |
-| Deleting a work item                                  | Its creator and the project leads; several at once only project leads             | [Work items](./work-items.md#archive-and-delete)      |
+| Decision                                  | Who                                                                                                                     | More                                                  |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Who has access to Beehive                 | Platform admins, or the groups in Active Directory                                                                      | [Getting started](./getting-started.md)               |
+| Which roles there are, who has them       | Platform admins, or the groups                                                                                          | [Roles](./roles-and-permissions.md)                   |
+| Creating a project                        | Platform admins, and roles with "Create projects"                                                                       | [Projects](./projects.md)                             |
+| Who leads a project                       | Its leads; platform admins and roles with "Create projects", once they are in the project; or the groups of the project | [Projects](./projects.md#members-and-leads)           |
+| Who the system engineers of a project are | Platform admins and roles with "Create projects", once they are in the project; or the groups of the project            | [Projects](./projects.md#members-and-leads)           |
+| Who is in a project                       | Its leads, or the groups of the project                                                                                 | [Projects](./projects.md#members-and-leads)           |
+| The connection with GitLab                | System engineers of the project, and platform admins                                                                    | [GitLab sync](./gitlab-sync.md#who-may-do-what)       |
+| Planned hours                             | Project leads for their projects; roles with "Plan hours in all projects" for all                                       | [Planning](./planning.md)                             |
+| Working hours and holidays                | Platform admins                                                                                                         | [Holidays](./holidays-and-absence.md)                 |
+| An absence                                | The person; the leads of their projects; roles with "Plan hours in all projects"                                        | [Absence](./holidays-and-absence.md#absence)          |
+| Archiving a project                       | Its leads; people with "Create projects" who are in it                                                                  | [Projects](./projects.md#archive-or-delete-a-project) |
+| Deleting a project                        | Only platform admins                                                                                                    | [Projects](./projects.md#archive-or-delete-a-project) |
+| Deleting a work item                      | Its creator and the project leads; several at once only project leads                                                   | [Work items](./work-items.md#archive-and-delete)      |
 
 Directors are not built in as people: "Director" is a prepared role with all six additional rights. Nobody has it until a platform admin gives it to somebody. You can change or delete it, or make other roles.
 
@@ -163,7 +164,7 @@ Where to look up what happened:
 
 **A lead is replaced**
 
-1. Somebody with "Create projects" who is in the project, or a platform admin in it, makes the new person project lead. With groups: put the new person into the group for the lead.
+1. The old lead makes the new person project lead. If this is not possible, it is done by somebody with "Create projects" who is in the project, or a platform admin in it. With groups: put the new person into the group for the lead.
 2. Then take the role away from the old one. In this order, the project always has a lead.
 
 **Somebody is ill**

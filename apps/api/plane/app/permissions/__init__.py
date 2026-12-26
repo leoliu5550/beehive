@@ -34,6 +34,7 @@ from .rights import (
     allow_in_project,
     can_change_lead_only,
     can_map_directory_groups,
+    can_name_engineers,
     can_name_leads,
     can_read_directory_groups,
     can_read_gitlab,

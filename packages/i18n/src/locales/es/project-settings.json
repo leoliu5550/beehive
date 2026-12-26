@@ -37,6 +37,11 @@
       },
       "last_lead": "Un proyecto siempre necesita un responsable. Nombre antes a otra persona responsable del proyecto.",
       "last_lead_of": "Sin esta persona, estos proyectos se quedarían sin responsable: {projects}. Nombre antes a otra persona responsable en ellos.",
+      "step_down": {
+        "title": "¿Renunciar al rol de responsable del proyecto?",
+        "description": "Su rol pasa a ser {role} y ya no podrá gestionar los miembros ni la configuración de este proyecto. Para recuperarlo, tendrá que cambiarlo otro responsable del proyecto o un administrador de la plataforma.",
+        "description_can_undo": "Su rol pasa a ser {role}. Gracias a su rol en el espacio de trabajo, podrá seguir cambiando los roles de este proyecto."
+      },
       "defaults": {
         "lead_description": "La persona elegida pasa a ser responsable del proyecto y puede gestionar los miembros y la configuración del proyecto.",
         "assignee": "Persona asignada predeterminada",

@@ -56,7 +56,7 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
     projectId ? getFilteredProjectMemberDetails(memberId, projectId.toString()) : null
   );
 
-  const { canManageMembers } = getProjectAbilities(workspaceSlug, projectId);
+  const { canManageLeads } = getProjectAbilities(workspaceSlug, projectId);
 
   // Handler for role filter updates
   const handleRoleFilterUpdate = (role: string) => {
@@ -100,7 +100,7 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
             handleUpdate={handleRoleFilterUpdate}
             memberType="project"
           />
-          {canManageMembers && (
+          {canManageLeads && (
             <Button
               variant="primary"
               size="md"
