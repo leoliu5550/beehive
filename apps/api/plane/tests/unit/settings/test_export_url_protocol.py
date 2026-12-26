@@ -23,7 +23,7 @@ import pytest
 
 MINIO_ENV = {
     "USE_MINIO": "1",
-    "AWS_S3_ENDPOINT_URL": "http://plane-minio:9000",
+    "AWS_S3_ENDPOINT_URL": "http://beehive-minio:9000",
     "AWS_S3_BUCKET_NAME": "uploads",
     "WEB_URL": "http://plane.example.com",
     "SECRET_KEY": "unit-test-secret-key",

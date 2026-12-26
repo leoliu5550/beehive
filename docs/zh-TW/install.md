@@ -89,7 +89,7 @@ Beehive 直接從原始碼執行：您複製（clone）儲存庫，其餘由 Doc
    docker compose logs --tail 20 api
    ```
 
-   - `plane-migrator` 必須是 `Exited (0)`。它負責建立資料庫，完成後就會結束。
+   - `beehive-migrator` 必須是 `Exited (0)`。它負責建立資料庫，完成後就會結束。
    - 其他容器都必須是 `Up`。
    - API 的記錄出現 `Listening at`，就表示已經可以使用。
 

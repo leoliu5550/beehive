@@ -89,7 +89,7 @@ The commands in these pages run as root. Start with `sudo -i`.
    docker compose logs --tail 20 api
    ```
 
-   - `plane-migrator` must be `Exited (0)`. It sets up the database and then ends.
+   - `beehive-migrator` must be `Exited (0)`. It sets up the database and then ends.
    - All others must be `Up`.
    - The API is ready when its log says `Listening at`.
 

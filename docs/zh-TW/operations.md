@@ -25,15 +25,15 @@ cd /opt/beehive
 docker compose ps -a
 ```
 
-| 服務                                                 | 容器                     | 用途                                       | 正常狀態     |
-| ---------------------------------------------------- | ------------------------ | ------------------------------------------ | ------------ |
-| `proxy`                                              | `proxy`                  | 接收所有要求，處理 HTTPS                   | `Up`         |
-| `web`、`admin`、`space`                              | 名稱相同                 | 主要應用程式、`/god-mode/`、公開看板       | `Up`         |
-| `api`                                                | `api`                    | 後端伺服器                                 | `Up`         |
-| `live`                                               | `plane-live`             | 多人同時編輯頁面                           | `Up`         |
-| `worker`、`beat-worker`                              | `bgworker`、`beatworker` | 寄信、同步和其他背景工作；定時啟動這些工作 | `Up`         |
-| `migrator`                                           | `plane-migrator`         | 每次啟動時更新資料庫，然後結束             | `Exited (0)` |
-| `plane-db`、`plane-redis`、`plane-mq`、`plane-minio` | 名稱相同                 | 資料庫、快取、佇列、上傳的檔案             | `Up`         |
+| 服務                                                         | 容器                     | 用途                                       | 正常狀態     |
+| ------------------------------------------------------------ | ------------------------ | ------------------------------------------ | ------------ |
+| `proxy`                                                      | `proxy`                  | 接收所有要求，處理 HTTPS                   | `Up`         |
+| `web`、`admin`、`space`                                      | 名稱相同                 | 主要應用程式、`/god-mode/`、公開看板       | `Up`         |
+| `api`                                                        | `api`                    | 後端伺服器                                 | `Up`         |
+| `live`                                                       | `beehive-live`           | 多人同時編輯頁面                           | `Up`         |
+| `worker`、`beat-worker`                                      | `bgworker`、`beatworker` | 寄信、同步和其他背景工作；定時啟動這些工作 | `Up`         |
+| `migrator`                                                   | `beehive-migrator`       | 每次啟動時更新資料庫，然後結束             | `Exited (0)` |
+| `beehive-db`、`beehive-redis`、`beehive-mq`、`beehive-minio` | 名稱相同                 | 資料庫、快取、佇列、上傳的檔案             | `Up`         |
 
 指令使用第一欄的名稱。查看某個服務的記錄，這裡先顯示最後 100 行，再持續顯示新的內容（按 Ctrl+C 結束）：
 
@@ -75,7 +75,7 @@ docker builder prune -f --filter until=168h
 - 還原後留下的**舊資料庫**。不再需要 `beehive_old` 時可以刪除，請見[還原的步驟 10](./backup-and-restore.md#在同一台伺服器上還原)。以下指令會列出所有資料庫和大小：
 
   ```bash
-  docker compose exec -T plane-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "SELECT datname, pg_size_pretty(pg_database_size(datname)) FROM pg_database"'
+  docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "SELECT datname, pg_size_pretty(pg_database_size(datname)) FROM pg_database"'
   ```
 
 - 容器的**記錄**。除非您另外設定，Docker 不會限制記錄的大小。請見 Docker 文件的 [Configure logging drivers](https://docs.docker.com/engine/logging/configure/)。
@@ -108,8 +108,10 @@ ss -ltnp 'sport = :80 or sport = :443'
 
 ```bash
 for part in api web admin space live proxy; do docker compose build "$part" || break; done
-docker compose up --build -d
+docker compose build
 ```
+
+然後從中斷的地方繼續。如果是[升級](./upgrade.md#升級)，就是步驟 6，它會先移除舊的容器。其他情況請執行 `docker compose up -d`。
 
 如果仍然失敗，請增加記憶體或 swap。
 
@@ -130,8 +132,8 @@ docker compose up --build -d
 
 請看 `docker compose logs migrator`：
 
-- 不斷出現 `Database unavailable, trying again`：它正在等待資料庫，連上後會自動繼續。第一次啟動或當機之後，等待一段時間是正常的。如果一直沒有結束，原因就在同一則訊息裡，`docker compose logs plane-db` 則有更多內容。`password authentication failed` 表示第一次啟動之後改過 `POSTGRES_PASSWORD`：請改回原本的密碼，再執行 `docker compose up -d`。
-- 升級之後 `plane-migrator` 是 `Exited (1)`：請見[如果 migrator 失敗](./upgrade.md#如果-migrator-失敗)。
+- 不斷出現 `Database unavailable, trying again`：它正在等待資料庫，連上後會自動繼續。第一次啟動或當機之後，等待一段時間是正常的。如果一直沒有結束，原因就在同一則訊息裡，`docker compose logs beehive-db` 則有更多內容。`password authentication failed` 表示第一次啟動之後改過 `POSTGRES_PASSWORD`：請改回原本的密碼，再執行 `docker compose up -d`。
+- 升級之後 `beehive-migrator` 是 `Exited (1)`：請見[如果 migrator 失敗](./upgrade.md#如果-migrator-失敗)。
 
 ### 登入後，瀏覽器跳到錯誤的網址
 
@@ -143,7 +145,7 @@ docker compose up --build -d
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 只有大檔案失敗（狀態碼 413） | 調高 `.env` 裡的 `FILE_SIZE_LIMIT`，再執行 `docker compose up -d`。您自己的 proxy 另有上限                                                          |
 | 全部失敗，而且頁面使用 HTTPS | 您的 proxy 必須傳送 `X-Forwarded-Proto`，或設定 `MINIO_ENDPOINT_SSL=1`。請見[由您自己的 proxy 處理 HTTPS](./install.md#由您自己的-proxy-處理-https) |
-| 全部失敗                     | 您的 proxy 必須轉送主機名稱。請查看 `docker compose ps plane-minio` 和 `docker compose logs plane-minio`，並確認[磁碟](#磁碟空間)是否已滿           |
+| 全部失敗                     | 您的 proxy 必須轉送主機名稱。請查看 `docker compose ps beehive-minio` 和 `docker compose logs beehive-minio`，並確認[磁碟](#磁碟空間)是否已滿       |
 
 ### 收不到電子郵件
 
@@ -154,7 +156,7 @@ docker compose up --build -d
 1. 如果不記得電子郵件地址，以下指令會列出可以登入 `/god-mode/` 的平台管理員：
 
    ```bash
-   docker compose exec -T plane-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT u.email FROM instance_admins a JOIN users u ON u.id = a.user_id"'
+   docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT u.email FROM instance_admins a JOIN users u ON u.id = a.user_id"'
    ```
 
 2. 設定新密碼。它會要求輸入兩次，輸入時不會顯示任何內容：

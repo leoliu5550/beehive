@@ -43,7 +43,7 @@ body:
       placeholder: |
         1. git pull
         2. ./setup.sh
-        3. docker compose up --build -d
+        3. docker compose build
         The build stops at ... / The page shows ...
     validations:
       required: true

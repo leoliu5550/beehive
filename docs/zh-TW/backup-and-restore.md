@@ -55,14 +55,18 @@
    if [ -f docker-compose.override.yml ]; then settings+=(docker-compose.override.yml); fi
    tar czf "$work/settings.tar.gz" "${settings[@]}"
 
+   # Versions from before 2026-12-26 have other names
+   db=beehive-db minio=beehive-minio
+   if docker compose config --services | grep -x plane-db > /dev/null; then db=plane-db minio=plane-minio; fi
+
    # The database, then read the whole dump once to see that it is complete
-   docker compose exec -T plane-db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "$work/database.dump"
-   docker compose exec -T plane-db pg_restore -f /dev/null < "$work/database.dump"
+   docker compose exec -T "$db" sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "$work/database.dump"
+   docker compose exec -T "$db" pg_restore -f /dev/null < "$work/database.dump"
 
    # The uploaded files, after the database, so that no file is missing that the database knows
-   storage=$(docker compose ps -aq plane-minio)
-   [ -n "$storage" ] || { echo "The plane-minio container does not exist." >&2; false; }
-   image=$(docker compose config --images plane-db)
+   storage=$(docker compose ps -aq "$minio")
+   [ -n "$storage" ] || { echo "The $minio container does not exist." >&2; false; }
+   image=$(docker compose config --images "$db")
    docker run --rm --network none --volumes-from "$storage:ro" "$image" \
      tar czf - -C /export --exclude ./.minio.sys/tmp . > "$work/files.tar.gz"
    gzip -t "$work/files.tar.gz"
@@ -173,12 +177,14 @@ sha256sum -c SHA256SUMS
    (cd "$BACKUP" && sha256sum -c SHA256SUMS)
    ```
 
-2. 全部停止，讓資料庫沒有人使用：
+2. 移除所有容器，讓資料庫沒有人使用。只要不加上 `-v`，資料就會保留：
 
    ```bash
    cd /opt/beehive
-   docker compose stop
+   docker compose down --remove-orphans
    ```
+
+   在這裡只用 `docker compose stop` 是不夠的：其他版本的資料庫容器可能會再次啟動，並毀損資料。
 
 3. 切換到備份的版本。如果就是目前的版本，可以略過：
 
@@ -188,21 +194,24 @@ sha256sum -c SHA256SUMS
 
    Git 會提到「detached HEAD」，在這裡是正常的。如果因為本機有修改而停止，請見[升級](./upgrade.md#如果您改過檔案)。
 
+   > [!IMPORTANT]
+   > 備份的版本早於 2026-12-26 嗎？那麼設定和以下指令裡的名稱會不同。請先依照[回到 2026-12-26 之前的版本](./upgrade.md#回到-2026-12-26-之前的版本)操作，再繼續。
+
 4. 只啟動資料庫，等到出現 `accepting connections`：
 
    ```bash
-   docker compose up -d plane-db
-   until docker compose exec -T plane-db sh -c 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d postgres'; do sleep 2; done
+   docker compose up -d beehive-db
+   until docker compose exec -T beehive-db sh -c 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d postgres'; do sleep 2; done
    ```
 
 5. 還原到新的資料庫 `beehive_new`：
 
    ```bash
-   docker compose exec -T plane-db sh -c 'dropdb -U "$POSTGRES_USER" --if-exists beehive_new'
-   docker compose exec -T plane-db sh -c 'createdb -U "$POSTGRES_USER" -T template0 beehive_new'
-   docker compose exec -T plane-db sh -c 'pg_restore -U "$POSTGRES_USER" -d beehive_new --exit-on-error' < "$BACKUP/database.dump" \
+   docker compose exec -T beehive-db sh -c 'dropdb -U "$POSTGRES_USER" --if-exists beehive_new'
+   docker compose exec -T beehive-db sh -c 'createdb -U "$POSTGRES_USER" -T template0 beehive_new'
+   docker compose exec -T beehive-db sh -c 'pg_restore -U "$POSTGRES_USER" -d beehive_new --exit-on-error' < "$BACKUP/database.dump" \
      && echo "Restore finished" \
-     || { echo "RESTORE FAILED"; docker compose exec -T plane-db sh -c 'dropdb -U "$POSTGRES_USER" beehive_new'; }
+     || { echo "RESTORE FAILED"; docker compose exec -T beehive-db sh -c 'dropdb -U "$POSTGRES_USER" beehive_new'; }
    ```
 
    > [!IMPORTANT]
@@ -211,7 +220,7 @@ sha256sum -c SHA256SUMS
 6. 交換兩個資料庫。原本的資料庫會保留，名稱改為 `beehive_old`：
 
    ```bash
-   docker compose exec -T plane-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO beehive_old" -c "ALTER DATABASE beehive_new RENAME TO \"$POSTGRES_DB\""'
+   docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO beehive_old" -c "ALTER DATABASE beehive_new RENAME TO \"$POSTGRES_DB\""'
    ```
 
    出現兩次 `ALTER DATABASE` 就表示成功。如果失敗，兩個名稱都不會改變：
@@ -222,8 +231,8 @@ sha256sum -c SHA256SUMS
 7. 只有在上傳的檔案遺失時才需要：還原檔案。比備份新的檔案會保留。
 
    ```bash
-   docker compose create plane-minio
-   docker run --rm -i --network none --volumes-from "$(docker compose ps -aq plane-minio)" "$(docker compose config --images plane-db)" tar xzf - -C /export < "$BACKUP/files.tar.gz" && echo "Files restored"
+   docker compose create beehive-minio
+   docker run --rm -i --network none --volumes-from "$(docker compose ps -aq beehive-minio)" "$(docker compose config --images beehive-db)" tar xzf - -C /export < "$BACKUP/files.tar.gz" && echo "Files restored"
    ```
 
    出現 `Files restored` 就表示成功。
@@ -234,26 +243,29 @@ sha256sum -c SHA256SUMS
    docker compose up --build -d
    ```
 
-9. 確認結果：`docker compose ps -a` 應顯示 `plane-migrator` 為 `Exited (0)`，其他為 `Up`。請登入，並開啟一個工作項目和一個附件。如果有專案與 GitLab 同步，也請看一下：還原成較舊的資料之後的同步行為尚未測試過。
+9. 確認結果：`docker compose ps -a` 應顯示 `beehive-migrator` 為 `Exited (0)`，其他為 `Up`。請登入，並開啟一個工作項目和一個附件。如果有專案與 GitLab 同步，也請看一下：還原成較舊的資料之後的同步行為尚未測試過。
 
 10. 確定沒有問題之後，才刪除舊的資料庫：
 
     ```bash
-    docker compose exec -T plane-db sh -c 'dropdb -U "$POSTGRES_USER" beehive_old'
+    docker compose exec -T beehive-db sh -c 'dropdb -U "$POSTGRES_USER" beehive_old'
     ```
 
 ### 取消還原
 
-只要 `beehive_old` 還在，就可以換回來。還原的那個資料庫會改名為 `beehive_new`：
+只要 `beehive_old` 還在，就可以換回來。還原的那個資料庫會改名為 `beehive_new`。如果您為了還原而切換過版本，`git switch main` 會回到您原本最新的版本：
 
 ```bash
-docker compose stop
-docker compose up -d plane-db
-until docker compose exec -T plane-db sh -c 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d postgres'; do sleep 2; done
-docker compose exec -T plane-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO beehive_new" -c "ALTER DATABASE beehive_old RENAME TO \"$POSTGRES_DB\""'
+cd /opt/beehive
+docker compose down --remove-orphans
+git switch main
+./setup.sh
+docker compose up -d beehive-db
+until docker compose exec -T beehive-db sh -c 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d postgres'; do sleep 2; done
+docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO beehive_new" -c "ALTER DATABASE beehive_old RENAME TO \"$POSTGRES_DB\""'
 ```
 
-切換回之前執行的版本（`git switch main`），再執行 `docker compose up --build -d`。
+最後用 `docker compose up --build -d` 全部啟動。
 
 ## 在 Mac 上
 
@@ -336,7 +348,7 @@ rm ~/Library/LaunchAgents/beehive-backup.plist
 BACKUP=~/beehive-backups/2026-12-25_023000
 (cd "$BACKUP" && shasum -a 256 -c SHA256SUMS)
 cd ~/beehive
-docker compose stop
+docker compose down --remove-orphans
 ```
 
 ## 搬到另一台伺服器，或在新機器上還原
@@ -373,7 +385,7 @@ docker compose stop
 
 4. 網址會改變嗎？會的話，請修改 `.env` 裡的 `WEB_URL` 和 `SITE_ADDRESS`。請見[網址與 HTTPS](./install.md#網址與-https)。
 
-5. 執行[在同一台伺服器上還原](#在同一台伺服器上還原)的步驟 4 到 10，包含步驟 7。在這裡 `beehive_old` 是空的。
+5. 執行[在同一台伺服器上還原](#在同一台伺服器上還原)的步驟 4 到 10，包含步驟 7。在這裡 `beehive_old` 是空的。如果備份的版本早於 2026-12-26，指令要使用[舊名稱](./upgrade.md#回到-2026-12-26-之前的版本)。
 
 6. 把網域指向新伺服器。之後要更新到最新版本，請見[升級](./upgrade.md)。
 

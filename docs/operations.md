@@ -25,15 +25,15 @@ cd /opt/beehive
 docker compose ps -a
 ```
 
-| Service                                              | Container                | What it does                                             | Normal state |
-| ---------------------------------------------------- | ------------------------ | -------------------------------------------------------- | ------------ |
-| `proxy`                                              | `proxy`                  | Receives all requests, HTTPS                             | `Up`         |
-| `web`, `admin`, `space`                              | same name                | The app, `/god-mode/`, public boards                     | `Up`         |
-| `api`                                                | `api`                    | The server behind them                                   | `Up`         |
-| `live`                                               | `plane-live`             | Writing pages together                                   | `Up`         |
-| `worker`, `beat-worker`                              | `bgworker`, `beatworker` | Emails, syncs and other jobs; the clock that starts them | `Up`         |
-| `migrator`                                           | `plane-migrator`         | Updates the database at each start, then ends            | `Exited (0)` |
-| `plane-db`, `plane-redis`, `plane-mq`, `plane-minio` | same name                | Database, cache, queue, uploaded files                   | `Up`         |
+| Service                                                      | Container                | What it does                                             | Normal state |
+| ------------------------------------------------------------ | ------------------------ | -------------------------------------------------------- | ------------ |
+| `proxy`                                                      | `proxy`                  | Receives all requests, HTTPS                             | `Up`         |
+| `web`, `admin`, `space`                                      | same name                | The app, `/god-mode/`, public boards                     | `Up`         |
+| `api`                                                        | `api`                    | The server behind them                                   | `Up`         |
+| `live`                                                       | `beehive-live`           | Writing pages together                                   | `Up`         |
+| `worker`, `beat-worker`                                      | `bgworker`, `beatworker` | Emails, syncs and other jobs; the clock that starts them | `Up`         |
+| `migrator`                                                   | `beehive-migrator`       | Updates the database at each start, then ends            | `Exited (0)` |
+| `beehive-db`, `beehive-redis`, `beehive-mq`, `beehive-minio` | same name                | Database, cache, queue, uploaded files                   | `Up`         |
 
 The commands use the names in the first column. The messages of a service, here the last 100 and then new ones (Ctrl+C ends it):
 
@@ -75,7 +75,7 @@ Also look at:
 - **Old databases** from a restore. `beehive_old` can be deleted when you no longer need it, see [step 10 of the restore](./backup-and-restore.md#restore-on-the-same-server). This lists all databases and their size:
 
   ```bash
-  docker compose exec -T plane-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "SELECT datname, pg_size_pretty(pg_database_size(datname)) FROM pg_database"'
+  docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "SELECT datname, pg_size_pretty(pg_database_size(datname)) FROM pg_database"'
   ```
 
 - **Logs** of the containers. Docker does not limit them unless you set it up: see [Configure logging drivers](https://docs.docker.com/engine/logging/configure/) in the documentation of Docker.
@@ -108,8 +108,10 @@ There is too little memory. Building one part after the other needs less at a ti
 
 ```bash
 for part in api web admin space live proxy; do docker compose build "$part" || break; done
-docker compose up --build -d
+docker compose build
 ```
+
+Then go on where you were. For an [upgrade](./upgrade.md#upgrade) that is step 6, which first removes the old containers. Otherwise run `docker compose up -d`.
 
 If this does not help, give the machine more memory or swap.
 
@@ -130,8 +132,8 @@ If this does not help, give the machine more memory or swap.
 
 See `docker compose logs migrator`:
 
-- It repeats `Database unavailable, trying again`: it waits for the database and goes on by itself. This is normal for a while at the first start or after a crash. If it does not end, the reason is in the same message, and more in `docker compose logs plane-db`. `password authentication failed` means that `POSTGRES_PASSWORD` was changed after the first start: set the old one again and run `docker compose up -d`.
-- `plane-migrator` is `Exited (1)` after an upgrade: see [If the migrator fails](./upgrade.md#if-the-migrator-fails).
+- It repeats `Database unavailable, trying again`: it waits for the database and goes on by itself. This is normal for a while at the first start or after a crash. If it does not end, the reason is in the same message, and more in `docker compose logs beehive-db`. `password authentication failed` means that `POSTGRES_PASSWORD` was changed after the first start: set the old one again and run `docker compose up -d`.
+- `beehive-migrator` is `Exited (1)` after an upgrade: see [If the migrator fails](./upgrade.md#if-the-migrator-fails).
 
 ### After signing in, the browser goes to a wrong address
 
@@ -139,11 +141,11 @@ See `docker compose logs migrator`:
 
 ### Uploads fail
 
-| What you see                       | What to do                                                                                                                                                        |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Only large files fail (status 413) | Raise `FILE_SIZE_LIMIT` in `.env` and run `docker compose up -d`. A proxy of your own has its own limit                                                           |
-| All fail, and the page has HTTPS   | Your proxy must send `X-Forwarded-Proto`, or set `MINIO_ENDPOINT_SSL=1`. See [behind your own proxy](./install.md#https-behind-your-own-proxy)                    |
-| All fail                           | Your proxy must pass on the host name. Look at `docker compose ps plane-minio` and `docker compose logs plane-minio`, and whether the [disk](#disk-space) is full |
+| What you see                       | What to do                                                                                                                                                            |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Only large files fail (status 413) | Raise `FILE_SIZE_LIMIT` in `.env` and run `docker compose up -d`. A proxy of your own has its own limit                                                               |
+| All fail, and the page has HTTPS   | Your proxy must send `X-Forwarded-Proto`, or set `MINIO_ENDPOINT_SSL=1`. See [behind your own proxy](./install.md#https-behind-your-own-proxy)                        |
+| All fail                           | Your proxy must pass on the host name. Look at `docker compose ps beehive-minio` and `docker compose logs beehive-minio`, and whether the [disk](#disk-space) is full |
 
 ### Emails do not arrive
 
@@ -154,7 +156,7 @@ Run the test under [Mail](./install.md#mail). If it works, look at `docker compo
 1. If you no longer know the address, list the platform admins who can sign in at `/god-mode/`:
 
    ```bash
-   docker compose exec -T plane-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT u.email FROM instance_admins a JOIN users u ON u.id = a.user_id"'
+   docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT u.email FROM instance_admins a JOIN users u ON u.id = a.user_id"'
    ```
 
 2. Set a new password. It asks for it twice and shows nothing while you type:

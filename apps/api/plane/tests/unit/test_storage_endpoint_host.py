@@ -13,7 +13,7 @@ from plane.settings.storage import S3Storage
 @pytest.fixture
 def minio_env(monkeypatch):
     monkeypatch.setenv("USE_MINIO", "1")
-    monkeypatch.setenv("AWS_S3_ENDPOINT_URL", "http://plane-minio:9000")
+    monkeypatch.setenv("AWS_S3_ENDPOINT_URL", "http://beehive-minio:9000")
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "key")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "secret")
     monkeypatch.setenv("AWS_S3_BUCKET_NAME", "uploads")
@@ -26,7 +26,7 @@ class TestStorageEndpointHost:
     def test_server_calls_ignore_request_host(self, minio_env):
         request = RequestFactory().get("/", HTTP_HOST="evil.example")
         storage = S3Storage(request=request)
-        assert storage.s3_client.meta.endpoint_url == "http://plane-minio:9000"
+        assert storage.s3_client.meta.endpoint_url == "http://beehive-minio:9000"
 
     def test_presigned_urls_still_use_request_host(self, minio_env):
         request = RequestFactory().get("/", HTTP_HOST="plane.example.com")

@@ -71,11 +71,11 @@ cd beehive
 
 If these are missing or wrong, the API and supporting services fail to connect on first run. Defaults come from `apps/api/.env.example` and `apps/live/.env.example` (copied by `setup.sh`):
 
-| Variable       | Where                             | Purpose                                        | Local Docker default                                               |
-| -------------- | --------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------ |
-| `DATABASE_URL` | `apps/api/.env`                   | Postgres connection for the Django API         | `postgresql://plane:plane@plane-db:5432/plane`                     |
-| `REDIS_URL`    | `apps/api/.env`, `apps/live/.env` | Redis/Valkey for cache, sessions, and realtime | API: `redis://plane-redis:6379/` · Live: `redis://localhost:6379/` |
-| `PORT`         | `apps/live/.env`                  | Port the live (collab) server listens on       | `3100`                                                             |
+| Variable       | Where                             | Purpose                                        | Local Docker default                                                 |
+| -------------- | --------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------- |
+| `DATABASE_URL` | `apps/api/.env`                   | Postgres connection for the Django API         | `postgresql://beehive:beehive@beehive-db:5432/beehive`               |
+| `REDIS_URL`    | `apps/api/.env`, `apps/live/.env` | Redis/Valkey for cache, sessions, and realtime | API: `redis://beehive-redis:6379/` · Live: `redis://localhost:6379/` |
+| `PORT`         | `apps/live/.env`                  | Port the live (collab) server listens on       | `3100`                                                               |
 
 Related values used to build those URLs (also in `apps/api/.env.example`): `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `REDIS_HOST`, `REDIS_PORT`.
 
@@ -91,6 +91,14 @@ Local app ports after a successful start:
 
 ```bash
 docker compose -f docker-compose-local.yml up
+```
+
+After pulling changes to the Compose files, run `./setup.sh` again and remove the old containers before you start. Otherwise an old database container can keep running next to the new one, on the same files, and destroy your local database. The data stays, as long as you never add `-v`:
+
+```bash
+./setup.sh
+docker compose -f docker-compose-local.yml down --remove-orphans
+docker compose -f docker-compose-local.yml up --build
 ```
 
 4. Start web apps:
