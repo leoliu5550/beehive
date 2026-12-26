@@ -48,7 +48,7 @@ For a server with an address, HTTPS and mail, follow [Install](./docs/install.md
 | Run the server          | [Install](./docs/install.md) · [Back up and restore](./docs/backup-and-restore.md) · [Upgrade](./docs/upgrade.md) · [Operations](./docs/operations.md)                                                                     |
 | Change the code         | [Developers](./docs/README.md#developers) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [AGENTS.md](./AGENTS.md)                                                                                                                |
 
-Packages, folders, services and settings keep their names from Plane, such as `@plane/blocks` or `plane-db`, so that changes from Plane can still be merged.
+Packages, folders and names inside the code keep their names from Plane, such as `@plane/blocks` or the Python package `plane`, so that changes from Plane can still be merged. The Docker services are called `beehive-db`, `beehive-redis` and so on.
 
 ## Help and security
 

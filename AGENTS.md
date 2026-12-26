@@ -1,6 +1,6 @@
 # Agent Development Guide
 
-In text for users and in documentation the product is called Beehive. Only [README.md](./README.md) says which project it comes from; do not repeat that anywhere else. Internal names stay as they are: the `plane` Python package, `@plane/*` packages, database names, environment variables, and Docker service and volume names. Never change copyright headers, `LICENSE.txt` or `COPYRIGHT.txt`. When a change is visible to users or to people who run Beehive, add a line to [CHANGELOG.md](./CHANGELOG.md).
+In text for users and in documentation the product is called Beehive. Only [README.md](./README.md) says which project it comes from; do not repeat that anywhere else. Internal names in the code stay as they are: the `plane` Python package, `@plane/*` packages, and the names of database tables and environment variables. Docker services, containers and hosts are called `beehive-*`, and the default user, password and database in the `.env.example` and Compose files are `beehive`; never rename the Docker volumes, as that would lose the data of existing installations. Never change copyright headers, `LICENSE.txt` or `COPYRIGHT.txt`. When a change is visible to users or to people who run Beehive, add a line to [CHANGELOG.md](./CHANGELOG.md).
 
 ## Commands
 

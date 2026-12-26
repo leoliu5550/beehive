@@ -4,6 +4,7 @@ What people who use or run Beehive notice, newest first. Add a line for each suc
 
 The Git history has every change, with its author and date.
 
+- 2026-12-26: The names in Docker begin with `beehive-` instead of `plane-`, such as `beehive-db` and `beehive-redis`, and new installations use `beehive` as the name of the database and its user. Existing installations keep their data, user names and passwords, and `setup.sh` changes the host names in their `.env` files. **If you run Beehive, do not upgrade with `docker compose up --build -d` as before:** the old database container would keep running on the same files and could destroy the database. Follow [the new steps](./docs/upgrade.md#from-a-version-before-2026-12-26), and install the new backup script afterwards. Emails and other jobs that wait during this upgrade are lost.
 - 2026-12-26: Project leads can change every role in their project: they name other leads, add or remove them, and can step down themselves. Beehive asks before somebody gives up their own lead. Before, only platform admins and people whose role lets them create projects could do this. Those still decide alone who is system engineer. The last lead of a project still cannot go.
 - 2026-12-26: In the member lists of the workspace and of projects, a role that can be changed always shows an arrow.
 - 2026-12-26: The window for inviting people to the workspace can be closed with an X at the top right or with Escape.

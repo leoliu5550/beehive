@@ -30,13 +30,13 @@ services:
     env_file:
       - ./apps/api/.env
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-plane}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-plane}
-      POSTGRES_DB: ${POSTGRES_DB:-plane}
+      POSTGRES_USER: ${POSTGRES_USER:-beehive}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-beehive}
+      POSTGRES_DB: ${POSTGRES_DB:-beehive}
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-plane} -d ${POSTGRES_DB:-plane}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-beehive} -d ${POSTGRES_DB:-beehive}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -60,9 +60,9 @@ services:
     env_file:
       - ./apps/api/.env
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-plane}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-plane}
-      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-plane}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-beehive}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-beehive}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-beehive}
     tmpfs:
       - /var/lib/rabbitmq
     healthcheck:
@@ -111,7 +111,7 @@ services:
       DJANGO_SETTINGS_MODULE: plane.settings.test
       # Override service hostnames to point at the test-only services above.
       POSTGRES_HOST: test-db
-      DATABASE_URL: postgresql://${POSTGRES_USER:-plane}:${POSTGRES_PASSWORD:-plane}@test-db:5432/${POSTGRES_DB:-plane}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-beehive}:${POSTGRES_PASSWORD:-beehive}@test-db:5432/${POSTGRES_DB:-beehive}
       REDIS_HOST: test-redis
       REDIS_URL: redis://test-redis:6379/
       RABBITMQ_HOST: test-mq

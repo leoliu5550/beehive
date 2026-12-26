@@ -2,7 +2,8 @@
 
 # Beehive setup script
 # Creates the .env files Beehive needs, for running it with Docker and for development. It is safe to
-# run again: files and secrets that exist are kept, only what is missing is added.
+# run again: files and secrets that exist are kept, only what is missing is added. In files
+# that exist, it changes only the host names of the Docker services, which were called plane-* before.
 # https://github.com/leoliu5550/beehive
 
 # Set colors for output messages
@@ -81,6 +82,25 @@ set_raw_value() {
     ' "$file") && printf '%s\n' "$content" > "$file"
 }
 
+# The Docker services were called plane-* before. Give the settings that point to them the new names.
+# User names, passwords and names of databases stay: the data in the volumes was created with them.
+rename_docker_hosts() {
+    local file=$1 pattern keys content
+    # KEY=, a quote, scheme://user:password@ - each if there is one - then exactly the old host name
+    pattern="^((POSTGRES_HOST|REDIS_HOST|RABBITMQ_HOST|AWS_S3_ENDPOINT_URL|DATABASE_URL|REDIS_URL|AMQP_URL)=[\"']?([A-Za-z][A-Za-z0-9+.-]*://([^/?#[:space:]]*@)?)?)plane-(db|redis|mq|minio)([]:/?#\"'[:space:]]|\$)"
+
+    keys=$(sed -nE "s~$pattern.*~\2~p" "$file" | sort -u | tr '\n' ' ')
+    if [ -z "$keys" ]; then return 0; fi
+
+    # The dot keeps empty lines at the end of the file
+    if content=$(sed -E "s~$pattern~\1beehive-\5\6~" "$file" && printf '.') && printf '%s' "${content%.}" > "$file"; then
+        echo -e "${GREEN}✓${NC} Changed the host names plane-* to beehive-* in $file: ${keys% }"
+    else
+        echo -e "${RED}✗${NC} Failed to change the host names plane-* to beehive-* in $file"
+        return 1
+    fi
+}
+
 # True for an empty value and for the values of the example files, which are public
 is_placeholder() {
     case "$1" in
@@ -119,7 +139,11 @@ if [ ! -f "$ROOT_ENV" ] || [ ! -f "$API_ENV" ] || [ ! -f "$LIVE_ENV" ]; then
     exit 1
 fi
 
-# Files of before are not changed: whoever runs docker compose may not be their owner, but has to read them
+# With files of before, there may be containers of an older version, too
+updating=true
+if was_created "$ROOT_ENV" && was_created "$API_ENV"; then updating=false; fi
+
+# Their permissions are not changed: whoever runs docker compose may not be their owner, but has to read them
 open_files=$(find .env apps/*/.env -perm -004 2>/dev/null | tr '\n' ' ')
 if [ -n "$open_files" ]; then
     echo -e "${YELLOW}!${NC} Every user of this machine can read ${open_files% }, which may hold secrets. If you also run docker compose with this account: chmod 600 ${open_files% }"
@@ -135,6 +159,30 @@ if was_created "$ROOT_ENV" || [ -z "$(get_value WEB_URL "$ROOT_ENV")" ]; then
     esac
     set_raw_value WEB_URL "\"$web_url\"" "$ROOT_ENV" || success=false
     echo -e "${YELLOW}!${NC} WEB_URL, the public address, is $web_url. Change it in $ROOT_ENV if that is wrong."
+fi
+
+for env_file in "$ROOT_ENV" "$API_ENV" "$LIVE_ENV"; do
+    rename_docker_hosts "$env_file" || success=false
+done
+
+# Database and queue keep the names and passwords of their first start. If only one of the two files is
+# new, it takes them from the other, as the examples may have different ones.
+account_source="" account_target=""
+if was_created "$ROOT_ENV" && ! was_created "$API_ENV"; then account_source=$API_ENV; account_target=$ROOT_ENV; fi
+if was_created "$API_ENV" && ! was_created "$ROOT_ENV"; then account_source=$ROOT_ENV; account_target=$API_ENV; fi
+if [ -n "$account_source" ]; then
+    copied_keys=""
+    for key in POSTGRES_USER POSTGRES_PASSWORD POSTGRES_DB RABBITMQ_USER RABBITMQ_PASSWORD RABBITMQ_VHOST; do
+        if [ -z "$(get_value "$key" "$account_source")" ]; then continue; fi
+        if set_raw_value "$key" "$(get_raw_value "$key" "$account_source")" "$account_target"; then
+            copied_keys="$copied_keys $key"
+        else
+            success=false
+        fi
+    done
+    if [ -n "$copied_keys" ]; then
+        echo -e "${GREEN}✓${NC} Copied from $account_source to $account_target:$copied_keys"
+    fi
 fi
 
 echo -e "\n${YELLOW}Checking secrets...${NC}"
@@ -235,13 +283,25 @@ if [ "$success" = true ]; then
     echo -e "${GREEN}✓${NC} Environment setup completed successfully!\n"
     echo -e "${BOLD}To run Beehive with Docker:${NC}"
     echo -e "1. On a server, set WEB_URL in .env to its public address (see docs/install.md)"
-    echo -e "2. Build and start it: ${BOLD}docker compose up --build -d${NC}"
+    if [ "$updating" = true ]; then
+        echo -e "2. Build it: ${BOLD}docker compose build${NC}"
+        echo -e "   Remove the old containers, which keeps the data: ${BOLD}docker compose down --remove-orphans${NC}"
+        echo -e "   Start it: ${BOLD}docker compose up -d${NC}"
+        echo -e "   ${YELLOW}Do not leave out the second command after an update:${NC} an old database container that still runs can damage the data (see docs/upgrade.md)"
+    else
+        echo -e "2. Build and start it: ${BOLD}docker compose up --build -d${NC}"
+    fi
     echo -e "3. Create the first admin at <your address>/god-mode/, by default http://localhost/god-mode/"
     echo -e "\n${BOLD}To develop Beehive:${NC}"
     if [ "$node_ready" != true ]; then
         echo -e "0. Install Node.js and pnpm (see CONTRIBUTING.md), then run this script again"
     fi
-    echo -e "1. Start the API and its services: ${BOLD}docker compose -f docker-compose-local.yml up -d${NC}"
+    if [ "$updating" = true ]; then
+        echo -e "1. After an update, remove the old containers first: ${BOLD}docker compose -f docker-compose-local.yml down --remove-orphans${NC}"
+        echo -e "   Start the API and its services: ${BOLD}docker compose -f docker-compose-local.yml up -d${NC}"
+    else
+        echo -e "1. Start the API and its services: ${BOLD}docker compose -f docker-compose-local.yml up -d${NC}"
+    fi
     echo -e "2. Start the web apps: ${BOLD}pnpm dev${NC}"
     echo -e "3. Create the first admin at http://localhost:3001/god-mode/"
 else

@@ -55,14 +55,18 @@ Commands run as root (`sudo -i`), with Beehive in `/opt/beehive`. On a Mac, read
    if [ -f docker-compose.override.yml ]; then settings+=(docker-compose.override.yml); fi
    tar czf "$work/settings.tar.gz" "${settings[@]}"
 
+   # Versions from before 2026-12-26 have other names
+   db=beehive-db minio=beehive-minio
+   if docker compose config --services | grep -x plane-db > /dev/null; then db=plane-db minio=plane-minio; fi
+
    # The database, then read the whole dump once to see that it is complete
-   docker compose exec -T plane-db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "$work/database.dump"
-   docker compose exec -T plane-db pg_restore -f /dev/null < "$work/database.dump"
+   docker compose exec -T "$db" sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "$work/database.dump"
+   docker compose exec -T "$db" pg_restore -f /dev/null < "$work/database.dump"
 
    # The uploaded files, after the database, so that no file is missing that the database knows
-   storage=$(docker compose ps -aq plane-minio)
-   [ -n "$storage" ] || { echo "The plane-minio container does not exist." >&2; false; }
-   image=$(docker compose config --images plane-db)
+   storage=$(docker compose ps -aq "$minio")
+   [ -n "$storage" ] || { echo "The $minio container does not exist." >&2; false; }
+   image=$(docker compose config --images "$db")
    docker run --rm --network none --volumes-from "$storage:ro" "$image" \
      tar czf - -C /export --exclude ./.minio.sys/tmp . > "$work/files.tar.gz"
    gzip -t "$work/files.tar.gz"
@@ -173,12 +177,14 @@ Everything that was entered after the backup will be missing. Nobody can work in
    (cd "$BACKUP" && sha256sum -c SHA256SUMS)
    ```
 
-2. Stop everything, so that nothing uses the database:
+2. Remove all containers, so that nothing uses the database. The data stays, as long as you never add `-v`:
 
    ```bash
    cd /opt/beehive
-   docker compose stop
+   docker compose down --remove-orphans
    ```
+
+   `docker compose stop` is not enough here: a database container of another version could start again and destroy the data.
 
 3. Go to the version of the backup. Skip this if it is the one you run:
 
@@ -188,21 +194,24 @@ Everything that was entered after the backup will be missing. Nobody can work in
 
    Git then speaks of a "detached HEAD". That is right here. If it stops because of local changes, see [Upgrade](./upgrade.md#if-you-changed-files).
 
+   > [!IMPORTANT]
+   > Is the backup of a version from before 2026-12-26? Then the names in the settings and in the commands below are different. Do what [Back to a version before 2026-12-26](./upgrade.md#back-to-a-version-before-2026-12-26) says before you go on.
+
 4. Start only the database, and wait until it answers `accepting connections`:
 
    ```bash
-   docker compose up -d plane-db
-   until docker compose exec -T plane-db sh -c 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d postgres'; do sleep 2; done
+   docker compose up -d beehive-db
+   until docker compose exec -T beehive-db sh -c 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d postgres'; do sleep 2; done
    ```
 
 5. Restore into a new database, `beehive_new`:
 
    ```bash
-   docker compose exec -T plane-db sh -c 'dropdb -U "$POSTGRES_USER" --if-exists beehive_new'
-   docker compose exec -T plane-db sh -c 'createdb -U "$POSTGRES_USER" -T template0 beehive_new'
-   docker compose exec -T plane-db sh -c 'pg_restore -U "$POSTGRES_USER" -d beehive_new --exit-on-error' < "$BACKUP/database.dump" \
+   docker compose exec -T beehive-db sh -c 'dropdb -U "$POSTGRES_USER" --if-exists beehive_new'
+   docker compose exec -T beehive-db sh -c 'createdb -U "$POSTGRES_USER" -T template0 beehive_new'
+   docker compose exec -T beehive-db sh -c 'pg_restore -U "$POSTGRES_USER" -d beehive_new --exit-on-error' < "$BACKUP/database.dump" \
      && echo "Restore finished" \
-     || { echo "RESTORE FAILED"; docker compose exec -T plane-db sh -c 'dropdb -U "$POSTGRES_USER" beehive_new'; }
+     || { echo "RESTORE FAILED"; docker compose exec -T beehive-db sh -c 'dropdb -U "$POSTGRES_USER" beehive_new'; }
    ```
 
    > [!IMPORTANT]
@@ -211,7 +220,7 @@ Everything that was entered after the backup will be missing. Nobody can work in
 6. Swap the two. The database so far is kept as `beehive_old`:
 
    ```bash
-   docker compose exec -T plane-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO beehive_old" -c "ALTER DATABASE beehive_new RENAME TO \"$POSTGRES_DB\""'
+   docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO beehive_old" -c "ALTER DATABASE beehive_new RENAME TO \"$POSTGRES_DB\""'
    ```
 
    It worked if it says `ALTER DATABASE` twice. If not, neither was renamed:
@@ -222,8 +231,8 @@ Everything that was entered after the backup will be missing. Nobody can work in
 7. Only if uploaded files are missing: put them back. Files that are newer than the backup stay.
 
    ```bash
-   docker compose create plane-minio
-   docker run --rm -i --network none --volumes-from "$(docker compose ps -aq plane-minio)" "$(docker compose config --images plane-db)" tar xzf - -C /export < "$BACKUP/files.tar.gz" && echo "Files restored"
+   docker compose create beehive-minio
+   docker run --rm -i --network none --volumes-from "$(docker compose ps -aq beehive-minio)" "$(docker compose config --images beehive-db)" tar xzf - -C /export < "$BACKUP/files.tar.gz" && echo "Files restored"
    ```
 
    It worked if it says `Files restored`.
@@ -234,26 +243,29 @@ Everything that was entered after the backup will be missing. Nobody can work in
    docker compose up --build -d
    ```
 
-9. Check: `docker compose ps -a` shows `plane-migrator` as `Exited (0)` and the others as `Up`. Sign in, open a work item and an attachment. If a project syncs with GitLab, look at it too: the sync after going back to older data has not been tested.
+9. Check: `docker compose ps -a` shows `beehive-migrator` as `Exited (0)` and the others as `Up`. Sign in, open a work item and an attachment. If a project syncs with GitLab, look at it too: the sync after going back to older data has not been tested.
 
 10. When you are sure, and not before, delete the old database:
 
     ```bash
-    docker compose exec -T plane-db sh -c 'dropdb -U "$POSTGRES_USER" beehive_old'
+    docker compose exec -T beehive-db sh -c 'dropdb -U "$POSTGRES_USER" beehive_old'
     ```
 
 ### Undo the restore
 
-As long as `beehive_old` exists, you can take it back. The restored database is then called `beehive_new`:
+As long as `beehive_old` exists, you can take it back. The restored database is then called `beehive_new`. If you went to another version for the restore, `git switch main` goes back to the newest one you had:
 
 ```bash
-docker compose stop
-docker compose up -d plane-db
-until docker compose exec -T plane-db sh -c 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d postgres'; do sleep 2; done
-docker compose exec -T plane-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO beehive_new" -c "ALTER DATABASE beehive_old RENAME TO \"$POSTGRES_DB\""'
+cd /opt/beehive
+docker compose down --remove-orphans
+git switch main
+./setup.sh
+docker compose up -d beehive-db
+until docker compose exec -T beehive-db sh -c 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d postgres'; do sleep 2; done
+docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO beehive_new" -c "ALTER DATABASE beehive_old RENAME TO \"$POSTGRES_DB\""'
 ```
 
-Go back to the version that ran before (`git switch main`), then run `docker compose up --build -d`.
+Then start everything with `docker compose up --build -d`.
 
 ## On a Mac
 
@@ -336,7 +348,7 @@ Begin like this, with your own backup. Then go on with step 3 of [Restore on the
 BACKUP=~/beehive-backups/2026-12-25_023000
 (cd "$BACKUP" && shasum -a 256 -c SHA256SUMS)
 cd ~/beehive
-docker compose stop
+docker compose down --remove-orphans
 ```
 
 ## Move to another server, or restore on a new one
@@ -373,7 +385,7 @@ docker compose stop
 
 4. Does the address change? Then change `WEB_URL` and `SITE_ADDRESS` in `.env`. See [Address and HTTPS](./install.md#address-and-https).
 
-5. Do steps 4 to 10 of [Restore on the same server](#restore-on-the-same-server), with step 7. `beehive_old` is empty here.
+5. Do steps 4 to 10 of [Restore on the same server](#restore-on-the-same-server), with step 7. `beehive_old` is empty here. For a backup of a version from before 2026-12-26, the commands need [the old names](./upgrade.md#back-to-a-version-before-2026-12-26).
 
 6. Let the domain name lead to the new server. To update to the newest version later, see [Upgrade](./upgrade.md).
 
