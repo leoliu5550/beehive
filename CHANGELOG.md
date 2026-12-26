@@ -4,6 +4,7 @@ What people who use or run Beehive notice, newest first. Add a line for each suc
 
 The Git history has every change, with its author and date.
 
+- 2026-12-26: In the member lists of the workspace and of projects, a role that can be changed always shows an arrow.
 - 2026-12-26: The window for inviting people to the workspace can be closed with an X at the top right or with Escape.
 - 2026-12-25: The documentation has chapters in `docs/`, in English and Traditional Chinese. New are complete instructions to install Beehive, back it up every day, upgrade it, go back, and move it to another server. **If you restore backups with the command that the README had until now, use [the new steps](./docs/backup-and-restore.md#restore-on-the-same-server):** restoring a backup from before an upgrade with the old command left data of the newer version in place, and the next upgrade failed.
 - 2026-12-25: Wherever Beehive says how many people are in an Active Directory group, the number opens their names, read from Active Directory at that moment. It also shows who is disabled, who has no account yet and who cannot be matched to one. The number on a role in the workspace settings opens the names of who has it.

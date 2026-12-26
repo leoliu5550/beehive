@@ -13,7 +13,7 @@ import { Checkbox } from "@makeplane/propel/components/checkbox";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
-import { MoreHorizontalOutline, TickOutline, UserMinusOutline } from "@makeplane/propel/icons";
+import { ChevronDownOutline, MoreHorizontalOutline, TickOutline, UserMinusOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Select } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
@@ -189,9 +189,12 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
               >
                 <Select.Trigger<TRoleOption>
                   variant="select-ghost-md"
+                  appendIcon={null}
                   className={errors.role ? "border border-danger-strong" : undefined}
                 >
                   <span className="min-w-0 grow truncate text-left">{roleLabel}</span>
+                  {/* The built-in arrow of the ghost look only shows on hover; without one a role looks fixed. */}
+                  <Icon icon={<ChevronDownOutline aria-hidden="true" />} size="md" />
                 </Select.Trigger>
               </Select>
             </div>

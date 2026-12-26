@@ -10,7 +10,13 @@ import Link from "next/link";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { DeactivatedUserOutline, DeleteOutline, GroupOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import {
+  ChevronDownOutline,
+  DeactivatedUserOutline,
+  DeleteOutline,
+  GroupOutline,
+  MoreHorizontalOutline,
+} from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -241,8 +247,10 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
         pinSelected={false}
         disabled={isSaving}
       >
-        <Select.Trigger<TRoleOption> variant="select-ghost-md">
+        <Select.Trigger<TRoleOption> variant="select-ghost-md" appendIcon={null}>
           <span className="min-w-0 flex-1 truncate text-left">{roleName}</span>
+          {/* The built-in arrow of the ghost look only shows on hover; without one a role looks fixed. */}
+          <Icon icon={<ChevronDownOutline aria-hidden="true" />} size="md" />
         </Select.Trigger>
       </Select>
     </div>
