@@ -28,7 +28,7 @@ from plane.utils.grouper import (
     issue_on_results,
     issue_queryset_grouper,
 )
-from plane.utils.issue_filters import issue_filters
+from plane.utils.issue_filters import filter_calendar_range, issue_filters
 from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
 from plane.app.permissions import allow_permission, ROLE
@@ -120,6 +120,7 @@ class CycleIssueViewSet(BaseViewSet):
 
         # Apply legacy filters
         issue_queryset = issue_queryset.filter(**filters)
+        issue_queryset = filter_calendar_range(issue_queryset, request.query_params)
 
         # Total count queryset
         total_issue_queryset = copy.deepcopy(issue_queryset)

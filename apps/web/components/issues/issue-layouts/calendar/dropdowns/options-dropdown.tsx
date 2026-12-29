@@ -22,9 +22,9 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 // plane imports
 import type { TSupportedFilterTypeForUpdate } from "@plane/constants";
-import { CALENDAR_LAYOUTS, EIssueFilterType } from "@plane/constants";
+import { CALENDAR_DISPLAY_MODES, CALENDAR_LAYOUTS, EIssueFilterType } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import type { TCalendarLayouts, TSupportedFilterForUpdate } from "@plane/types";
+import type { TCalendarDisplayMode, TCalendarLayouts, TSupportedFilterForUpdate } from "@plane/types";
 // hooks
 import { useCalendarView } from "@/hooks/store/use-calendar-view";
 import useSize from "@/hooks/use-window-size";
@@ -59,6 +59,7 @@ export const CalendarOptionsDropdown = observer(function CalendarOptionsDropdown
   const isMobile = windowWidth <= 768;
 
   const calendarLayout = issuesFilterStore.issueFilters?.displayFilters?.calendar?.layout ?? "month";
+  const displayMode = issuesFilterStore.issueFilters?.displayFilters?.calendar?.display_mode ?? "due_date";
   const showWeekends = issuesFilterStore.issueFilters?.displayFilters?.calendar?.show_weekends ?? false;
 
   const handleLayoutChange = (layout: TCalendarLayouts) => {
@@ -76,6 +77,17 @@ export const CalendarOptionsDropdown = observer(function CalendarOptionsDropdown
         ? issueCalendarView.calendarFilters.activeMonthDate
         : issueCalendarView.calendarFilters.activeWeekDate
     );
+  };
+
+  const handleDisplayModeChange = (nextMode: TCalendarDisplayMode) => {
+    if (!updateFilters) return;
+
+    void updateFilters(projectId?.toString(), EIssueFilterType.DISPLAY_FILTERS, {
+      calendar: {
+        ...issuesFilterStore.issueFilters?.displayFilters?.calendar,
+        display_mode: nextMode,
+      },
+    });
   };
 
   const handleToggleWeekends = () => {
@@ -125,6 +137,16 @@ export const CalendarOptionsDropdown = observer(function CalendarOptionsDropdown
         >
           {Object.entries(CALENDAR_LAYOUTS).map(([layout, layoutDetails]) => (
             <MenuRadioItem key={layout} value={layout} label={t(layoutDetails.i18n_title)} closeOnClick={isMobile} />
+          ))}
+        </MenuRadioGroup>
+        <MenuSeparator />
+        <MenuRadioGroup
+          marker="radio"
+          value={displayMode}
+          onValueChange={(value) => handleDisplayModeChange(value as TCalendarDisplayMode)}
+        >
+          {Object.entries(CALENDAR_DISPLAY_MODES).map(([mode, modeDetails]) => (
+            <MenuRadioItem key={mode} value={mode} label={t(modeDetails.i18n_title)} closeOnClick={isMobile} />
           ))}
         </MenuRadioGroup>
         <MenuSeparator />

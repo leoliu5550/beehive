@@ -4,8 +4,9 @@
 
 import re
 import uuid
-from datetime import timedelta
+from datetime import date, timedelta
 
+from django.db.models import Q
 from django.utils import timezone
 
 # The date from pattern
@@ -461,3 +462,34 @@ def issue_filters(query_params, method, prefix=""):
             func = value
             func(query_params, issue_filter, method, prefix)
     return issue_filter
+
+
+def filter_calendar_range(queryset, query_params):
+    """Filter issues whose date span overlaps the inclusive ``calendar_range`` window.
+
+    Expects ``calendar_range=YYYY-MM-DD,YYYY-MM-DD``. Issues with only ``start_date``
+    or only ``target_date`` are treated as single-day spans; issues with neither date
+    are excluded.
+    """
+    raw = query_params.get("calendar_range")
+    if not raw:
+        return queryset
+
+    parts = [part.strip() for part in raw.split(",")]
+    if len(parts) != 2:
+        return queryset
+
+    try:
+        range_start = date.fromisoformat(parts[0])
+        range_end = date.fromisoformat(parts[1])
+    except ValueError:
+        return queryset
+
+    if range_start > range_end:
+        range_start, range_end = range_end, range_start
+
+    return queryset.filter(
+        Q(start_date__lte=range_end, target_date__gte=range_start)
+        | Q(start_date__isnull=True, target_date__range=(range_start, range_end))
+        | Q(target_date__isnull=True, start_date__range=(range_start, range_end))
+    )

@@ -123,6 +123,7 @@ export const ISSUE_GROUP_BY_KEY: Record<TIssueDisplayFilterOptions, keyof TIssue
   created_by: "created_by",
   assignees: "assignee_ids",
   target_date: "target_date",
+  start_date: "start_date",
   cycle: "cycle_id",
   module: "module_ids",
   team_project: "project_id",
@@ -139,6 +140,7 @@ export const ISSUE_FILTER_DEFAULT_DATA: Record<TIssueDisplayFilterOptions, keyof
   created_by: "created_by",
   assignees: "assignee_ids",
   target_date: "target_date",
+  start_date: "start_date",
   team_project: "project_id",
 };
 
@@ -294,11 +296,14 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     const layout = displayFilters?.layout;
 
-    return layout === EIssueLayoutTypes.CALENDAR
-      ? "target_date"
-      : [EIssueLayoutTypes.LIST, EIssueLayoutTypes.KANBAN]?.includes(layout)
-        ? displayFilters?.group_by
-        : undefined;
+    if (layout === EIssueLayoutTypes.CALENDAR) {
+      const displayMode = displayFilters?.calendar?.display_mode ?? "due_date";
+      if (displayMode === "start_date") return "start_date";
+      if (displayMode === "date_range") return undefined;
+      return "target_date";
+    }
+
+    return [EIssueLayoutTypes.LIST, EIssueLayoutTypes.KANBAN]?.includes(layout) ? displayFilters?.group_by : undefined;
   }
 
   // current Sub group by value

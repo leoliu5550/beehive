@@ -22,6 +22,7 @@ export type TIssueGroupByOptions =
   | "cycle"
   | "module"
   | "target_date"
+  | "start_date"
   | "team_project"
   | null;
 
@@ -75,6 +76,7 @@ export type TIssueParams =
   | "module"
   | "start_date"
   | "target_date"
+  | "calendar_range"
   | "project"
   | "team_project"
   | "group_by"
@@ -91,6 +93,8 @@ export type TIssueParams =
   | "filters";
 
 export type TCalendarLayouts = "month" | "week";
+
+export type TCalendarDisplayMode = "due_date" | "start_date" | "date_range";
 
 /**
  * Filters that are only true or false. The server takes them without an operator, such as `{"is_overdue": true}`.
@@ -159,6 +163,7 @@ export interface IIssueDisplayFilterOptions {
   calendar?: {
     show_weekends?: boolean;
     layout?: TCalendarLayouts;
+    display_mode?: TCalendarDisplayMode;
   };
   group_by?: TIssueGroupByOptions;
   sub_group_by?: TIssueGroupByOptions;
@@ -270,6 +275,7 @@ export interface IssuePaginationOptions {
   perPageCount: number;
   before?: string;
   after?: string;
+  calendarDateMode?: TCalendarDisplayMode;
   groupedBy?: TIssueGroupByOptions;
   subGroupedBy?: TIssueGroupByOptions;
   orderBy?: TIssueOrderByOptions;
