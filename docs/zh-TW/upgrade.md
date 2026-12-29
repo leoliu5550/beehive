@@ -102,13 +102,16 @@
 
    ```bash
    cd /opt/beehive
-   sed -i.old -E '/^(POSTGRES_HOST|REDIS_HOST|RABBITMQ_HOST|AWS_S3_ENDPOINT_URL|DATABASE_URL|REDIS_URL|AMQP_URL)=/ s~([=/@].?)beehive-(db|redis|mq|minio)([^a-z0-9.-]|$)~\1plane-\2\3~' .env apps/api/.env apps/live/.env
+   sed -i.old -E \
+     -e '/^(POSTGRES_HOST|REDIS_HOST|RABBITMQ_HOST|AWS_S3_ENDPOINT_URL|DATABASE_URL|REDIS_URL|AMQP_URL)=/ s~([=/@].?)beehive-(db|redis|mq|minio)([^a-z0-9.-]|$)~\1plane-\2\3~' \
+     -e '/^AWS_S3_ENDPOINT_URL=/ s~([=/@].?)beehive-object-storage([^a-z0-9.-]|$)~\1plane-minio\2~' \
+     .env apps/api/.env apps/live/.env
    rm .env.old apps/api/.env.old apps/live/.env.old
    ```
 
    在[新伺服器](./backup-and-restore.md#搬到另一台伺服器或在新機器上還原)上請略過這一步：備份裡的設定本來就是舊名稱。
 
-2. 在還原的指令中，把 `beehive-db` 改寫成 `plane-db`，把 `beehive-minio` 改寫成 `plane-minio`。
+2. 在還原的指令中，把 `beehive-db` 改寫成 `plane-db`，把 `beehive-object-storage` 改寫成 `plane-minio`。
 
 新的備份指令稿也能搭配舊名稱使用。之後再換到較新的版本時，或把舊備份的 `.env` 檔案放進較新的版本時，請在啟動之前執行 `./setup.sh`，它會修改名稱。
 

@@ -34,12 +34,12 @@ x-api-env: &api-env # Public addresses. Everything is served by the proxy under 
   RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-beehive}
   RABBITMQ_VHOST: ${RABBITMQ_VHOST:-beehive}
   # Storage. With USE_MINIO=1 the API signs upload and download links for the public address, and the
-  # proxy passes them on to beehive-minio.
+  # proxy passes them on to beehive-object-storage.
   USE_MINIO: ${USE_MINIO:-1}
   AWS_REGION: ${AWS_REGION:-}
   AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
   AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
-  AWS_S3_ENDPOINT_URL: ${AWS_S3_ENDPOINT_URL:-http://beehive-minio:9000}
+  AWS_S3_ENDPOINT_URL: ${AWS_S3_ENDPOINT_URL:-http://beehive-object-storage:9000}
   AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
   MINIO_ENDPOINT_SSL: ${MINIO_ENDPOINT_SSL:-0}
   FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
@@ -104,7 +104,7 @@ services:
       - beehive-db
       - beehive-redis
       - beehive-mq
-      - beehive-minio
+      - beehive-object-storage
 
   worker:
     container_name: bgworker
@@ -218,13 +218,14 @@ services:
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
 
-  beehive-minio:
-    container_name: beehive-minio
+  beehive-object-storage:
+    container_name: beehive-object-storage
     image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
     restart: always
     command: server /export --console-address ":9090"
     volumes:
       - uploads:/export
+      - object_storage_data:/data
     environment:
       MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID}
       MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY}
@@ -262,6 +263,7 @@ volumes:
   pgdata:
   redisdata:
   uploads:
+  object_storage_data:
   rabbitmq_data:
   # Certificates and state of the proxy
   proxy_data:

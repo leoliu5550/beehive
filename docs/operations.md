@@ -25,15 +25,15 @@ cd /opt/beehive
 docker compose ps -a
 ```
 
-| Service                                                      | Container                | What it does                                             | Normal state |
-| ------------------------------------------------------------ | ------------------------ | -------------------------------------------------------- | ------------ |
-| `proxy`                                                      | `proxy`                  | Receives all requests, HTTPS                             | `Up`         |
-| `web`, `admin`, `space`                                      | same name                | The app, `/god-mode/`, public boards                     | `Up`         |
-| `api`                                                        | `api`                    | The server behind them                                   | `Up`         |
-| `live`                                                       | `beehive-live`           | Writing pages together                                   | `Up`         |
-| `worker`, `beat-worker`                                      | `bgworker`, `beatworker` | Emails, syncs and other jobs; the clock that starts them | `Up`         |
-| `migrator`                                                   | `beehive-migrator`       | Updates the database at each start, then ends            | `Exited (0)` |
-| `beehive-db`, `beehive-redis`, `beehive-mq`, `beehive-minio` | same name                | Database, cache, queue, uploaded files                   | `Up`         |
+| Service                                                               | Container                | What it does                                             | Normal state |
+| --------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------- | ------------ |
+| `proxy`                                                               | `proxy`                  | Receives all requests, HTTPS                             | `Up`         |
+| `web`, `admin`, `space`                                               | same name                | The app, `/god-mode/`, public boards                     | `Up`         |
+| `api`                                                                 | `api`                    | The server behind them                                   | `Up`         |
+| `live`                                                                | `beehive-live`           | Writing pages together                                   | `Up`         |
+| `worker`, `beat-worker`                                               | `bgworker`, `beatworker` | Emails, syncs and other jobs; the clock that starts them | `Up`         |
+| `migrator`                                                            | `beehive-migrator`       | Updates the database at each start, then ends            | `Exited (0)` |
+| `beehive-db`, `beehive-redis`, `beehive-mq`, `beehive-object-storage` | same name                | Database, cache, queue, uploaded files                   | `Up`         |
 
 The commands use the names in the first column. The messages of a service, here the last 100 and then new ones (Ctrl+C ends it):
 
@@ -141,11 +141,11 @@ See `docker compose logs migrator`:
 
 ### Uploads fail
 
-| What you see                       | What to do                                                                                                                                                            |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Only large files fail (status 413) | Raise `FILE_SIZE_LIMIT` in `.env` and run `docker compose up -d`. A proxy of your own has its own limit                                                               |
-| All fail, and the page has HTTPS   | Your proxy must send `X-Forwarded-Proto`, or set `MINIO_ENDPOINT_SSL=1`. See [behind your own proxy](./install.md#https-behind-your-own-proxy)                        |
-| All fail                           | Your proxy must pass on the host name. Look at `docker compose ps beehive-minio` and `docker compose logs beehive-minio`, and whether the [disk](#disk-space) is full |
+| What you see                       | What to do                                                                                                                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Only large files fail (status 413) | Raise `FILE_SIZE_LIMIT` in `.env` and run `docker compose up -d`. A proxy of your own has its own limit                                                                                 |
+| All fail, and the page has HTTPS   | Your proxy must send `X-Forwarded-Proto`, or set `MINIO_ENDPOINT_SSL=1`. See [behind your own proxy](./install.md#https-behind-your-own-proxy)                                          |
+| All fail                           | Your proxy must pass on the host name. Look at `docker compose ps beehive-object-storage` and `docker compose logs beehive-object-storage`, and whether the [disk](#disk-space) is full |
 
 ### Emails do not arrive
 

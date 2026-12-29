@@ -55,17 +55,21 @@
    if [ -f docker-compose.override.yml ]; then settings+=(docker-compose.override.yml); fi
    tar czf "$work/settings.tar.gz" "${settings[@]}"
 
-   # Versions from before 2026-12-26 have other names
-   db=beehive-db minio=beehive-minio
-   if docker compose config --services | grep -x plane-db > /dev/null; then db=plane-db minio=plane-minio; fi
+   # Older versions have other names
+   db=beehive-db storage_service=beehive-object-storage
+   if docker compose config --services | grep -x plane-db > /dev/null; then
+     db=plane-db storage_service=plane-minio
+   elif docker compose config --services | grep -x beehive-minio > /dev/null; then
+     storage_service=beehive-minio
+   fi
 
    # The database, then read the whole dump once to see that it is complete
    docker compose exec -T "$db" sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "$work/database.dump"
    docker compose exec -T "$db" pg_restore -f /dev/null < "$work/database.dump"
 
    # The uploaded files, after the database, so that no file is missing that the database knows
-   storage=$(docker compose ps -aq "$minio")
-   [ -n "$storage" ] || { echo "The $minio container does not exist." >&2; false; }
+   storage=$(docker compose ps -aq "$storage_service")
+   [ -n "$storage" ] || { echo "The $storage_service container does not exist." >&2; false; }
    image=$(docker compose config --images "$db")
    docker run --rm --network none --volumes-from "$storage:ro" "$image" \
      tar czf - -C /export --exclude ./.minio.sys/tmp . > "$work/files.tar.gz"
@@ -231,8 +235,8 @@ sha256sum -c SHA256SUMS
 7. 只有在上傳的檔案遺失時才需要：還原檔案。比備份新的檔案會保留。
 
    ```bash
-   docker compose create beehive-minio
-   docker run --rm -i --network none --volumes-from "$(docker compose ps -aq beehive-minio)" "$(docker compose config --images beehive-db)" tar xzf - -C /export < "$BACKUP/files.tar.gz" && echo "Files restored"
+   docker compose create beehive-object-storage
+   docker run --rm -i --network none --volumes-from "$(docker compose ps -aq beehive-object-storage)" "$(docker compose config --images beehive-db)" tar xzf - -C /export < "$BACKUP/files.tar.gz" && echo "Files restored"
    ```
 
    出現 `Files restored` 就表示成功。

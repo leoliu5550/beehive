@@ -26,7 +26,7 @@ services:
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
       RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST}
 
-  beehive-minio:
+  beehive-object-storage:
     image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
     restart: unless-stopped
     networks:
@@ -42,6 +42,7 @@ services:
       "
     volumes:
       - uploads:/export
+      - object_storage_data:/data
     env_file:
       - .env
     environment:
@@ -146,6 +147,7 @@ services:
 volumes:
   redisdata:
   uploads:
+  object_storage_data:
   pgdata:
   rabbitmq_data:
 

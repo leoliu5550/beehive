@@ -25,15 +25,15 @@ cd /opt/beehive
 docker compose ps -a
 ```
 
-| 服務                                                         | 容器                     | 用途                                       | 正常狀態     |
-| ------------------------------------------------------------ | ------------------------ | ------------------------------------------ | ------------ |
-| `proxy`                                                      | `proxy`                  | 接收所有要求，處理 HTTPS                   | `Up`         |
-| `web`、`admin`、`space`                                      | 名稱相同                 | 主要應用程式、`/god-mode/`、公開看板       | `Up`         |
-| `api`                                                        | `api`                    | 後端伺服器                                 | `Up`         |
-| `live`                                                       | `beehive-live`           | 多人同時編輯頁面                           | `Up`         |
-| `worker`、`beat-worker`                                      | `bgworker`、`beatworker` | 寄信、同步和其他背景工作；定時啟動這些工作 | `Up`         |
-| `migrator`                                                   | `beehive-migrator`       | 每次啟動時更新資料庫，然後結束             | `Exited (0)` |
-| `beehive-db`、`beehive-redis`、`beehive-mq`、`beehive-minio` | 名稱相同                 | 資料庫、快取、佇列、上傳的檔案             | `Up`         |
+| 服務                                                                  | 容器                     | 用途                                       | 正常狀態     |
+| --------------------------------------------------------------------- | ------------------------ | ------------------------------------------ | ------------ |
+| `proxy`                                                               | `proxy`                  | 接收所有要求，處理 HTTPS                   | `Up`         |
+| `web`、`admin`、`space`                                               | 名稱相同                 | 主要應用程式、`/god-mode/`、公開看板       | `Up`         |
+| `api`                                                                 | `api`                    | 後端伺服器                                 | `Up`         |
+| `live`                                                                | `beehive-live`           | 多人同時編輯頁面                           | `Up`         |
+| `worker`、`beat-worker`                                               | `bgworker`、`beatworker` | 寄信、同步和其他背景工作；定時啟動這些工作 | `Up`         |
+| `migrator`                                                            | `beehive-migrator`       | 每次啟動時更新資料庫，然後結束             | `Exited (0)` |
+| `beehive-db`、`beehive-redis`、`beehive-mq`、`beehive-object-storage` | 名稱相同                 | 資料庫、快取、佇列、上傳的檔案             | `Up`         |
 
 指令使用第一欄的名稱。查看某個服務的記錄，這裡先顯示最後 100 行，再持續顯示新的內容（按 Ctrl+C 結束）：
 
@@ -141,11 +141,11 @@ docker compose build
 
 ### 無法上傳檔案
 
-| 情況                         | 處理方式                                                                                                                                            |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 只有大檔案失敗（狀態碼 413） | 調高 `.env` 裡的 `FILE_SIZE_LIMIT`，再執行 `docker compose up -d`。您自己的 proxy 另有上限                                                          |
-| 全部失敗，而且頁面使用 HTTPS | 您的 proxy 必須傳送 `X-Forwarded-Proto`，或設定 `MINIO_ENDPOINT_SSL=1`。請見[由您自己的 proxy 處理 HTTPS](./install.md#由您自己的-proxy-處理-https) |
-| 全部失敗                     | 您的 proxy 必須轉送主機名稱。請查看 `docker compose ps beehive-minio` 和 `docker compose logs beehive-minio`，並確認[磁碟](#磁碟空間)是否已滿       |
+| 情況                         | 處理方式                                                                                                                                                        |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 只有大檔案失敗（狀態碼 413） | 調高 `.env` 裡的 `FILE_SIZE_LIMIT`，再執行 `docker compose up -d`。您自己的 proxy 另有上限                                                                      |
+| 全部失敗，而且頁面使用 HTTPS | 您的 proxy 必須傳送 `X-Forwarded-Proto`，或設定 `MINIO_ENDPOINT_SSL=1`。請見[由您自己的 proxy 處理 HTTPS](./install.md#由您自己的-proxy-處理-https)             |
+| 全部失敗                     | 您的 proxy 必須轉送主機名稱。請查看 `docker compose ps beehive-object-storage` 和 `docker compose logs beehive-object-storage`，並確認[磁碟](#磁碟空間)是否已滿 |
 
 ### 收不到電子郵件
 

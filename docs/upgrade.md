@@ -102,13 +102,16 @@ This is for [going back](#go-back-to-the-version-before), for [restoring](./back
 
    ```bash
    cd /opt/beehive
-   sed -i.old -E '/^(POSTGRES_HOST|REDIS_HOST|RABBITMQ_HOST|AWS_S3_ENDPOINT_URL|DATABASE_URL|REDIS_URL|AMQP_URL)=/ s~([=/@].?)beehive-(db|redis|mq|minio)([^a-z0-9.-]|$)~\1plane-\2\3~' .env apps/api/.env apps/live/.env
+   sed -i.old -E \
+     -e '/^(POSTGRES_HOST|REDIS_HOST|RABBITMQ_HOST|AWS_S3_ENDPOINT_URL|DATABASE_URL|REDIS_URL|AMQP_URL)=/ s~([=/@].?)beehive-(db|redis|mq|minio)([^a-z0-9.-]|$)~\1plane-\2\3~' \
+     -e '/^AWS_S3_ENDPOINT_URL=/ s~([=/@].?)beehive-object-storage([^a-z0-9.-]|$)~\1plane-minio\2~' \
+     .env apps/api/.env apps/live/.env
    rm .env.old apps/api/.env.old apps/live/.env.old
    ```
 
    On a [new server](./backup-and-restore.md#move-to-another-server-or-restore-on-a-new-one), leave this out: the settings from the backup have the old names already.
 
-2. In the commands for restoring, write `plane-db` instead of `beehive-db`, and `plane-minio` instead of `beehive-minio`.
+2. In the commands for restoring, write `plane-db` instead of `beehive-db`, and `plane-minio` instead of `beehive-object-storage`.
 
 The new backup script works with the old names, too. When you go to a newer version again, or have put `.env` files of an old backup into a newer version, run `./setup.sh` before you start it: it changes the names.
 

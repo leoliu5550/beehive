@@ -3,7 +3,7 @@
 # Beehive setup script
 # Creates the .env files Beehive needs, for running it with Docker and for development. It is safe to
 # run again: files and secrets that exist are kept, only what is missing is added. In files
-# that exist, it changes only the host names of the Docker services, which were called plane-* before.
+# that exist, it changes only old host names of the Docker services (plane-* and beehive-minio).
 # https://github.com/leoliu5550/beehive
 
 # Set colors for output messages
@@ -82,21 +82,23 @@ set_raw_value() {
     ' "$file") && printf '%s\n' "$content" > "$file"
 }
 
-# The Docker services were called plane-* before. Give the settings that point to them the new names.
+# The Docker services were called plane-* before, and the object storage service was called
+# beehive-minio. Give the settings that point to them the new names.
 # User names, passwords and names of databases stay: the data in the volumes was created with them.
 rename_docker_hosts() {
-    local file=$1 pattern keys content
+    local file=$1 plane_pattern storage_pattern keys content
     # KEY=, a quote, scheme://user:password@ - each if there is one - then exactly the old host name
-    pattern="^((POSTGRES_HOST|REDIS_HOST|RABBITMQ_HOST|AWS_S3_ENDPOINT_URL|DATABASE_URL|REDIS_URL|AMQP_URL)=[\"']?([A-Za-z][A-Za-z0-9+.-]*://([^/?#[:space:]]*@)?)?)plane-(db|redis|mq|minio)([]:/?#\"'[:space:]]|\$)"
+    plane_pattern="^((POSTGRES_HOST|REDIS_HOST|RABBITMQ_HOST|DATABASE_URL|REDIS_URL|AMQP_URL)=[\"']?([A-Za-z][A-Za-z0-9+.-]*://([^/?#[:space:]]*@)?)?)plane-(db|redis|mq)([]:/?#\"'[:space:]]|\$)"
+    storage_pattern="^((AWS_S3_ENDPOINT_URL)=[\"']?([A-Za-z][A-Za-z0-9+.-]*://([^/?#[:space:]]*@)?)?)(plane|beehive)-minio([]:/?#\"'[:space:]]|\$)"
 
-    keys=$(sed -nE "s~$pattern.*~\2~p" "$file" | sort -u | tr '\n' ' ')
+    keys=$({ sed -nE "s~$plane_pattern.*~\2~p" "$file"; sed -nE "s~$storage_pattern.*~\2~p" "$file"; } | sort -u | tr '\n' ' ')
     if [ -z "$keys" ]; then return 0; fi
 
     # The dot keeps empty lines at the end of the file
-    if content=$(sed -E "s~$pattern~\1beehive-\5\6~" "$file" && printf '.') && printf '%s' "${content%.}" > "$file"; then
-        echo -e "${GREEN}✓${NC} Changed the host names plane-* to beehive-* in $file: ${keys% }"
+    if content=$(sed -E -e "s~$plane_pattern~\1beehive-\5\6~" -e "s~$storage_pattern~\1beehive-object-storage\6~" "$file" && printf '.') && printf '%s' "${content%.}" > "$file"; then
+        echo -e "${GREEN}✓${NC} Updated Docker service host names in $file: ${keys% }"
     else
-        echo -e "${RED}✗${NC} Failed to change the host names plane-* to beehive-* in $file"
+        echo -e "${RED}✗${NC} Failed to update Docker service host names in $file"
         return 1
     fi
 }
@@ -200,7 +202,7 @@ else
     fi
 fi
 
-# Object-storage (MinIO) credentials; the root and API env files must share them. Those of a file that
+# Object-storage credentials; the root and API env files must share them. Those of a file that
 # existed before are in use, so they are only copied to a new file, never replaced.
 storage_note=""
 if was_created "$ROOT_ENV" && was_created "$API_ENV"; then

@@ -17,8 +17,8 @@
 
 	reverse_proxy /static/* api:8000
 
-	reverse_proxy /{$BUCKET_NAME}/* beehive-minio:9000
-	reverse_proxy /{$BUCKET_NAME} beehive-minio:9000
+	reverse_proxy /{$BUCKET_NAME}/* beehive-object-storage:9000
+	reverse_proxy /{$BUCKET_NAME} beehive-object-storage:9000
 
 	reverse_proxy /* web:3000
 }
