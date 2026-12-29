@@ -271,6 +271,8 @@ class WorkspaceMember(BaseModel):
     # All custom roles of somebody from there; custom_role is the first
     directory_roles = models.ManyToManyField(WorkspaceRole, blank=True, related_name="directory_members")
     company_role = models.TextField(null=True, blank=True)
+    # Daily working hours override; null follows the workspace WorkCalendar
+    daily_hours = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
     view_props = models.JSONField(default=get_default_props)
     default_props = models.JSONField(default=get_default_props)
     issue_props = models.JSONField(default=get_issue_props)
@@ -295,6 +297,11 @@ class WorkspaceMember(BaseModel):
             models.CheckConstraint(
                 condition=models.Q(is_from_directory=False) | models.Q(is_active=True),
                 name="workspace_member_from_directory_only_while_active",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(daily_hours__isnull=True)
+                | (models.Q(daily_hours__gt=0) & models.Q(daily_hours__lte=24)),
+                name="workspace_member_daily_hours_within_a_day",
             ),
         ]
         verbose_name = "Workspace Member"

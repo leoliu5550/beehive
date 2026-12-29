@@ -42,7 +42,8 @@
           "email_address": "이메일 주소",
           "account_type": "계정 유형",
           "authentication": "인증",
-          "joining_date": "가입 날짜"
+          "joining_date": "가입 날짜",
+          "daily_hours": "일일 근무 시간"
         },
         "modal": {
           "title": "사람들을 초대하여 협업하세요",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "{name}의 플랫폼 관리자 권한을 해제하시겠습니까?",
           "description": "{name}의 역할이 {role}(으)로 바뀌며 더 이상 플랫폼을 관리할 수 없습니다."
+        },
+        "daily_hours": {
+          "default_value": "기본값 ({hours}시간)",
+          "custom_value": "{hours}시간",
+          "description": "하루 최대 일반 근무 시간입니다. 비워 두면 워크스페이스 근무 달력({hours}시간)을 따릅니다.",
+          "reset": "워크스페이스 기본값 사용",
+          "invalid": "0.25~24시간 사이로 0.25 단위로 입력하세요.",
+          "update_error": "일일 근무 시간을 업데이트할 수 없습니다",
+          "update_success": "일일 근무 시간이 업데이트되었습니다"
         }
       },
       "exports": {

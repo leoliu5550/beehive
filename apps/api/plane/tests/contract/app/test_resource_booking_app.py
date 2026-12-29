@@ -572,6 +572,7 @@ class TestAvailability:
                 "member_id": str(plan.pm_a.id),
                 "is_system_engineer": False,
                 "is_available": True,
+                "daily_limit": 8.0,
                 "free_hours_min": 8.0,
                 "conflict_count": 0,
                 "conflicts": [],
@@ -582,6 +583,7 @@ class TestAvailability:
                 "member_id": str(plan.wang.id),
                 "is_system_engineer": False,
                 "is_available": False,
+                "daily_limit": 8.0,
                 "free_hours_min": 2.0,
                 "conflict_count": 1,
                 "conflicts": [
@@ -655,6 +657,7 @@ class TestOverview:
         a, b = str(plan.a.id), str(plan.b.id)
         assert wang == {
             "member_id": str(plan.wang.id),
+            "daily_hours": 8.0,
             "work_items": [],
             "days": {
                 "2027-01-04": {"hours": 2.5, "by_project": {a: 2.5}, "overtime_by_project": {}},
@@ -667,6 +670,7 @@ class TestOverview:
         }
         assert members[str(plan.pm_a.id)] == {
             "member_id": str(plan.pm_a.id),
+            "daily_hours": 8.0,
             "bookings": [],
             "work_items": [],
             "days": {},

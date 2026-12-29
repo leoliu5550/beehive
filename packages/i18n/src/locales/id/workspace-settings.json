@@ -42,7 +42,8 @@
           "email_address": "Alamat email",
           "account_type": "Tipe akun",
           "authentication": "Autentikasi",
-          "joining_date": "Tanggal bergabung"
+          "joining_date": "Tanggal bergabung",
+          "daily_hours": "Jam harian"
         },
         "modal": {
           "title": "Undang orang untuk berkolaborasi",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "Cabut peran admin platform dari {name}?",
           "description": "{name} mendapat peran {role} dan tidak dapat lagi mengelola platform."
+        },
+        "daily_hours": {
+          "default_value": "Default ({hours} j)",
+          "custom_value": "{hours} j",
+          "description": "Maksimum jam kerja reguler per hari. Kosongkan untuk mengikuti kalender kerja ruang kerja ({hours} j).",
+          "reset": "Gunakan default ruang kerja",
+          "invalid": "Masukkan antara 0,25 hingga 24 jam dengan kelipatan 0,25.",
+          "update_error": "Tidak dapat memperbarui jam harian",
+          "update_success": "Jam harian diperbarui"
         }
       },
       "exports": {

@@ -248,6 +248,11 @@ export const OverviewTable = observer(function OverviewTable(props: Props) {
                     capacity: format.number(member.capacity_hours),
                   })}
                 </span>
+                {member.daily_hours !== undefined && member.daily_hours !== calendar.daily_hours && (
+                  <span className="text-caption-sm-regular whitespace-nowrap text-tertiary tabular-nums">
+                    {t("planning.hours_per_day", { hours: format.number(member.daily_hours) })}
+                  </span>
+                )}
                 {member.overtime_hours > 0 && (
                   <span className="text-body-xs-regular text-secondary tabular-nums">
                     {`+ ${format.overtime(member.overtime_hours)}`}

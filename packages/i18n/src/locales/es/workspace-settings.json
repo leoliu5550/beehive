@@ -42,7 +42,8 @@
           "email_address": "Dirección de correo electrónico",
           "account_type": "Tipo de cuenta",
           "authentication": "Autenticación",
-          "joining_date": "Fecha de incorporación"
+          "joining_date": "Fecha de incorporación",
+          "daily_hours": "Horas diarias"
         },
         "modal": {
           "title": "Invitar personas a colaborar",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "¿Retirar a {name} la administración de la plataforma?",
           "description": "El rol de {name} pasa a ser {role} y ya no podrá administrar la plataforma."
+        },
+        "daily_hours": {
+          "default_value": "Predeterminado ({hours} h)",
+          "custom_value": "{hours} h",
+          "description": "Máximo de horas laborables ordinarias por día. Déjalo vacío para seguir el calendario del espacio de trabajo ({hours} h).",
+          "reset": "Usar valor predeterminado del espacio de trabajo",
+          "invalid": "Introduce entre 0,25 y 24 horas en incrementos de 0,25.",
+          "update_error": "No se pudieron actualizar las horas diarias",
+          "update_success": "Horas diarias actualizadas"
         }
       },
       "exports": {

@@ -42,7 +42,8 @@
           "email_address": "E-mailová adresa",
           "account_type": "Typ účtu",
           "authentication": "Overovanie",
-          "joining_date": "Dátum pripojenia"
+          "joining_date": "Dátum pripojenia",
+          "daily_hours": "Denné hodiny"
         },
         "modal": {
           "title": "Pozvať spolupracovníkov",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "Odobrať používateľovi {name} správu platformy?",
           "description": "{name} získa rolu {role} a už nebude môcť spravovať platformu."
+        },
+        "daily_hours": {
+          "default_value": "Predvolené ({hours} h)",
+          "custom_value": "{hours} h",
+          "description": "Maximálny počet bežných pracovných hodín denne. Ponechajte prázdne pre použitie pracovného kalendára ({hours} h).",
+          "reset": "Použiť predvolenú hodnotu pracovného priestoru",
+          "invalid": "Zadajte hodnotu medzi 0,25 a 24 hodinami v krokoch po 0,25.",
+          "update_error": "Denné hodiny sa nepodarilo aktualizovať",
+          "update_success": "Denné hodiny aktualizované"
         }
       },
       "exports": {

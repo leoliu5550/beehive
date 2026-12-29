@@ -42,7 +42,8 @@
           "email_address": "メールアドレス",
           "account_type": "アカウントタイプ",
           "authentication": "認証",
-          "joining_date": "参加日"
+          "joining_date": "参加日",
+          "daily_hours": "1日の稼働時間"
         },
         "modal": {
           "title": "共同作業者を招待",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "{name} からプラットフォーム管理者の権限を外しますか？",
           "description": "{name} は{role}になり、プラットフォームを管理できなくなります。"
+        },
+        "daily_hours": {
+          "default_value": "デフォルト ({hours} 時間)",
+          "custom_value": "{hours} 時間",
+          "description": "1日あたりの通常稼働時間の上限。空欄にするとワークスペースの稼働カレンダー ({hours} 時間) に従います。",
+          "reset": "ワークスペースのデフォルトを使用",
+          "invalid": "0.25〜24時間の範囲で0.25刻みで入力してください。",
+          "update_error": "1日の稼働時間を更新できませんでした",
+          "update_success": "1日の稼働時間を更新しました"
         }
       },
       "exports": {

@@ -42,7 +42,8 @@
           "email_address": "E-Mail-Adresse",
           "account_type": "Kontotyp",
           "authentication": "Authentifizierung",
-          "joining_date": "Beitrittsdatum"
+          "joining_date": "Beitrittsdatum",
+          "daily_hours": "Tägliche Stunden"
         },
         "modal": {
           "title": "Mitarbeiter einladen",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "{name} die Plattform-Verwaltung entziehen?",
           "description": "{name} erhält die Rolle {role} und kann die Plattform nicht mehr verwalten."
+        },
+        "daily_hours": {
+          "default_value": "Standard ({hours} Std.)",
+          "custom_value": "{hours} Std.",
+          "description": "Maximale reguläre Arbeitsstunden pro Tag. Leer lassen, um den Arbeitskalender des Arbeitsbereichs ({hours} Std.) zu verwenden.",
+          "reset": "Standard des Arbeitsbereichs verwenden",
+          "invalid": "Geben Sie zwischen 0,25 und 24 Stunden in 0,25er-Schritten ein.",
+          "update_error": "Tägliche Stunden konnten nicht aktualisiert werden",
+          "update_success": "Tägliche Stunden aktualisiert"
         }
       },
       "exports": {

@@ -42,7 +42,8 @@
           "email_address": "Adresă de email",
           "account_type": "Tip cont",
           "authentication": "Autentificare",
-          "joining_date": "Data înscrierii"
+          "joining_date": "Data înscrierii",
+          "daily_hours": "Ore pe zi"
         },
         "modal": {
           "title": "Invită persoane cu care să colaborezi",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "Retrageți administrarea platformei pentru {name}?",
           "description": "{name} primește rolul {role} și nu mai poate administra platforma."
+        },
+        "daily_hours": {
+          "default_value": "Implicit ({hours} h)",
+          "custom_value": "{hours} h",
+          "description": "Numărul maxim de ore obișnuite de lucru pe zi. Lăsați gol pentru a urma calendarul spațiului de lucru ({hours} h).",
+          "reset": "Folosește valoarea implicită",
+          "invalid": "Introduceți între 0,25 și 24 de ore în pași de 0,25.",
+          "update_error": "Nu s-au putut actualiza orele zilnice",
+          "update_success": "Orele zilnice au fost actualizate"
         }
       },
       "exports": {

@@ -42,7 +42,8 @@
           "email_address": "E-mailadres",
           "account_type": "Accounttype",
           "authentication": "Authenticatie",
-          "joining_date": "Datum van deelname"
+          "joining_date": "Datum van deelname",
+          "daily_hours": "Uren per dag"
         },
         "modal": {
           "title": "Nodig mensen uit om samen te werken",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "{name} het platformbeheer ontnemen?",
           "description": "{name} krijgt de rol {role} en kan het platform niet meer beheren."
+        },
+        "daily_hours": {
+          "default_value": "Standaard ({hours} u)",
+          "custom_value": "{hours} u",
+          "description": "Maximaal aantal reguliere werkuren per dag. Laat leeg om de werkkalender van de werkruimte ({hours} u) te volgen.",
+          "reset": "Werkruimtestandaard gebruiken",
+          "invalid": "Voer tussen 0,25 en 24 uur in stappen van 0,25 in.",
+          "update_error": "Kon uren per dag niet bijwerken",
+          "update_success": "Uren per dag bijgewerkt"
         }
       },
       "exports": {

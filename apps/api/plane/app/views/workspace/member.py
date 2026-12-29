@@ -53,6 +53,7 @@ NON_GUEST_FIELDS = (
     "custom_roles",
     "is_from_directory",
     "directory_groups",
+    "daily_hours",
     "is_active",
     "created_at",
 )
@@ -119,46 +120,57 @@ class WorkSpaceMemberViewSet(BaseViewSet):
         workspace_member = WorkspaceMember.objects.select_related("member", "member__avatar_asset", "custom_role").get(
             pk=pk, workspace=workspace, member__is_bot=False, is_active=True
         )
-        if request.user.id == workspace_member.member_id:
-            return Response(
-                {"error": "You cannot update your own role"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
 
-        refuse_from_directory(workspace_member)
-
-        # SECURITY: only the roles are writable here. Passing other keys through let an
+        # SECURITY: only roles and daily_hours are writable here. Passing other keys through let an
         # admin move a member row into another workspace via ``workspace``.
-        if not isinstance(request.data, dict) or not request.data or not set(request.data) <= {"role", "custom_role"}:
+        allowed_fields = {"role", "custom_role", "daily_hours"}
+        if not isinstance(request.data, dict) or not request.data or not set(request.data) <= allowed_fields:
             return Response(
-                {"error": "Only the role of a workspace member can be updated"},
+                {"error": "Only the role or daily hours of a workspace member can be updated"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        changing_role = bool(set(request.data) & {"role", "custom_role"})
+        changing_daily_hours = "daily_hours" in request.data
+
+        if changing_role:
+            if request.user.id == workspace_member.member_id:
+                return Response(
+                    {"error": "You cannot update your own role"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            refuse_from_directory(workspace_member)
 
         serializer = WorkSpaceMemberSerializer(workspace_member, data=request.data, partial=True)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        role = serializer.validated_data.get("role", workspace_member.role)
-        custom_role = serializer.validated_data.get("custom_role", workspace_member.custom_role)
-        if "custom_role" in serializer.validated_data and custom_role:
-            # Locked, or it could be deleted before this is saved
-            custom_role = (
-                WorkspaceRole.objects.select_for_update().filter(pk=custom_role.pk, workspace=workspace).first()
-            )
-            if custom_role is None:
-                return Response({"custom_role": ["The role does not exist."]}, status=status.HTTP_400_BAD_REQUEST)
-            if role != ROLE.MEMBER.value:
-                return Response(
-                    {"code": "ROLE_MISMATCH", "error": "Only members can have a custom role"},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
 
-        if role != ROLE.ADMIN.value:
-            refuse_last_admin(workspace_member)
-        if role == ROLE.GUEST.value:
-            refuse_last_lead(workspace, workspace_member.member_id, request.user)
-            lower_in_projects(workspace_member, request.user)
-        change_member(workspace_member, request.user, role=role, custom_role=custom_role)
+        if changing_role:
+            role = serializer.validated_data.get("role", workspace_member.role)
+            custom_role = serializer.validated_data.get("custom_role", workspace_member.custom_role)
+            if "custom_role" in serializer.validated_data and custom_role:
+                # Locked, or it could be deleted before this is saved
+                custom_role = (
+                    WorkspaceRole.objects.select_for_update().filter(pk=custom_role.pk, workspace=workspace).first()
+                )
+                if custom_role is None:
+                    return Response({"custom_role": ["The role does not exist."]}, status=status.HTTP_400_BAD_REQUEST)
+                if role != ROLE.MEMBER.value:
+                    return Response(
+                        {"code": "ROLE_MISMATCH", "error": "Only members can have a custom role"},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+            if role != ROLE.ADMIN.value:
+                refuse_last_admin(workspace_member)
+            if role == ROLE.GUEST.value:
+                refuse_last_lead(workspace, workspace_member.member_id, request.user)
+                lower_in_projects(workspace_member, request.user)
+            change_member(workspace_member, request.user, role=role, custom_role=custom_role)
+
+        if changing_daily_hours:
+            workspace_member.daily_hours = serializer.validated_data["daily_hours"]
+            workspace_member.save(update_fields=["daily_hours", "updated_at", "updated_by"])
 
         return Response(WorkSpaceMemberSerializer(workspace_member).data, status=status.HTTP_200_OK)
 

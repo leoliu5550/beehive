@@ -42,7 +42,8 @@
           "email_address": "Email address",
           "account_type": "Account type",
           "authentication": "Authentication",
-          "joining_date": "Joining date"
+          "joining_date": "Joining date",
+          "daily_hours": "Daily hours"
         },
         "modal": {
           "title": "Invite people to collaborate",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "Take platform admin away from {name}?",
           "description": "{name} becomes {role} and can no longer manage the platform."
+        },
+        "daily_hours": {
+          "default_value": "Default ({hours} h)",
+          "custom_value": "{hours} h",
+          "description": "Maximum ordinary working hours per day. Leave empty to follow the workspace working calendar ({hours} h).",
+          "reset": "Use workspace default",
+          "invalid": "Enter between 0.25 and 24 hours in steps of 0.25.",
+          "update_error": "Could not update daily hours",
+          "update_success": "Daily hours updated"
         }
       },
       "exports": {

@@ -15,7 +15,7 @@ from datetime import date, time, timedelta
 from decimal import Decimal
 
 # Module imports
-from plane.db.models import Absence, CalendarDay, WorkCalendar
+from plane.db.models import Absence, CalendarDay, WorkCalendar, WorkspaceMember
 
 ZERO = Decimal(0)
 # Whatever is planned, a day has no more
@@ -90,10 +90,11 @@ class Calendar:
                 count += self.is_working(day) - (day.isoweekday() in self.weekdays)
         return count
 
-    def _absent_hours_of_a_day(self, times):
+    def _absent_hours_of_a_day(self, times, daily_hours=None):
         """times are the from and to of absences, None and None for a whole day"""
+        limit = self.daily_hours if daily_hours is None else daily_hours
         if (None, None) in times:
-            return self.daily_hours
+            return limit
         away = sorted((_minutes(start), _minutes(end)) for start, end in times)
         total = 0
         for span_start, span_end in self.working_spans:
@@ -103,16 +104,17 @@ class Calendar:
                 if end > start:
                     total += end - start
                     counted_to = end
-        return _hours(total)
+        return min(_hours(total), limit)
 
-    def absent_hours(self, absences, start, end):
+    def absent_hours(self, absences, start, end, daily_hours=None):
         """By date, the working hours that one person's absences take from start to end, without days of none."""
         times_of = defaultdict(set)
         for absence in absences:
             for day in self.working_days(max(absence.start_date, start), min(absence.end_date, end)):
                 times_of[day].add((absence.start_time, absence.end_time))
         hours_of_times = {
-            times: self._absent_hours_of_a_day(times) for times in {frozenset(found) for found in times_of.values()}
+            times: self._absent_hours_of_a_day(times, daily_hours=daily_hours)
+            for times in {frozenset(found) for found in times_of.values()}
         }
         hours = {day: hours_of_times[frozenset(times_of[day])] for day in sorted(times_of)}
         return {day: absent for day, absent in hours.items() if absent}
@@ -151,3 +153,16 @@ def absences_by_member(slug, start, end, member_ids):
     for absence in absences(slug, start, end).filter(member_id__in=member_ids):
         by_member[absence.member_id].append(absence)
     return by_member
+
+
+def daily_hours_by_member(slug, member_ids, default_hours):
+    """Effective daily working hours for each member, falling back to the workspace calendar."""
+    overrides = dict(
+        WorkspaceMember.objects.filter(
+            workspace__slug=slug,
+            member_id__in=member_ids,
+            is_active=True,
+            daily_hours__isnull=False,
+        ).values_list("member_id", "daily_hours")
+    )
+    return {member_id: overrides.get(member_id, default_hours) for member_id in member_ids}
