@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Python imports
+from decimal import Decimal
+
 # Third party imports
 from rest_framework import serializers
 
@@ -109,9 +112,21 @@ class WorkspaceLiteSerializer(BaseSerializer):
 class WorkSpaceMemberSerializer(DynamicBaseSerializer):
     member = UserLiteSerializer(read_only=True)
     custom_roles = serializers.SerializerMethodField()
+    daily_hours = serializers.DecimalField(
+        max_digits=4, decimal_places=2, required=False, allow_null=True, coerce_to_string=False
+    )
 
     def get_custom_roles(self, obj):
         return [role.id for role in custom_roles_of(obj)]
+
+    def validate_daily_hours(self, value):
+        if value is None:
+            return None
+        if value <= 0 or value > 24:
+            raise serializers.ValidationError("Enter between 0.25 and 24 hours")
+        if value % Decimal("0.25"):
+            raise serializers.ValidationError("Enter the hours in steps of 0.25")
+        return value
 
     class Meta:
         model = WorkspaceMember

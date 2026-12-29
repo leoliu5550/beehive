@@ -181,7 +181,7 @@ class ProjectBookingBaseEndpoint(BaseAPIView):
                     {
                         "code": refusal[0],
                         "error": refusal[1],
-                        "daily_limit": float(calendar.daily_hours),
+                        "daily_limit": found["daily_limit"],
                         "conflicts": found["conflicts"],
                         "conflict_count": found["conflict_count"],
                     },
@@ -434,7 +434,8 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
                     project_id__in=shown_ids, is_active=True, role__gte=ROLE.MEMBER.value
                 ).values("member_id")
             )
-        member_ids = list(people.order_by("member__display_name", "member_id").values_list("member_id", flat=True))
+        member_rows = list(people.order_by("member__display_name", "member_id").values_list("member_id", "daily_hours"))
+        member_ids = [member_id for member_id, _ in member_rows]
         taken = list(taken.filter(member_id__in=member_ids))
         work = taken_work(slug, start, end, member_ids=set(member_ids))
         hours_of, overtime_of = (
@@ -461,18 +462,23 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
         open_items = open_work(slug, start, end, project_ids=[project_id] if project_id else shown_ids)
 
         daily_hours = calendar.daily_hours
-        capacity = daily_hours * len(calendar.working_days(start, end))
+        working_day_count = len(calendar.working_days(start, end))
+        member_limits = {
+            member_id: override if override is not None else daily_hours for member_id, override in member_rows
+        }
         absences_of = absences_by_member(slug, start, end, member_ids)
         members = []
         for member_id in member_ids:
             days, overtime = hours_of[member_id], overtime_of[member_id]
             if project_id and not any(project_id in by_project for by_project in (*days.values(), *overtime.values())):
                 continue
-            absent = calendar.absent_hours(absences_of[member_id], start, end)
+            member_daily_hours = member_limits[member_id]
+            absent = calendar.absent_hours(absences_of[member_id], start, end, daily_hours=member_daily_hours)
             overtime_hours = {day: sum(by_project.values()) for day, by_project in overtime.items()}
             members.append(
                 {
                     "member_id": str(member_id),
+                    "daily_hours": float(member_daily_hours),
                     "bookings": [
                         self._booking(booking, booking.project_id not in shown_ids)
                         for booking in bookings_of[member_id]
@@ -489,7 +495,7 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
                     "time": {
                         day.isoformat(): {
                             "available_hours": float(
-                                daily_hours - absent.get(day, ZERO) if calendar.is_working(day) else ZERO
+                                member_daily_hours - absent.get(day, ZERO) if calendar.is_working(day) else ZERO
                             ),
                             "absent_hours": float(absent.get(day, ZERO)),
                             "overtime_hours": as_number(overtime_hours.get(day, ZERO)),
@@ -498,7 +504,7 @@ class WorkspaceBookingOverviewEndpoint(BaseAPIView):
                     },
                     "total_hours": as_number(sum(sum(by_project.values()) for by_project in days.values())),
                     "overtime_hours": as_number(sum(overtime_hours.values())),
-                    "capacity_hours": float(capacity - sum(absent.values())),
+                    "capacity_hours": float(member_daily_hours * working_day_count - sum(absent.values())),
                 }
             )
         return Response(

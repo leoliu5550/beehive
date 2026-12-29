@@ -355,11 +355,12 @@ export type TLoad = {
  * left on one day do not make up for too many on another, and overtime takes none of them.
  */
 export const getLoad = (
-  member: Pick<TPlanningMember, "days" | "time">,
+  member: Pick<TPlanningMember, "days" | "time"> & { daily_hours?: number },
   calendar: TPlanningCalendar,
   from: TPlainDate,
   to: TPlainDate
 ): TLoad => {
+  const dailyHours = member.daily_hours ?? calendar.daily_hours;
   const load: TLoad = {
     status: "partial",
     hours: 0,
@@ -373,7 +374,7 @@ export const getLoad = (
   for (const date of getDatesInRange(from, to)) {
     const time = member.time[date];
     const taken = member.days[date]?.hours ?? 0;
-    const available = time ? time.available_hours : isWorkingDay(calendar, date) ? calendar.daily_hours : 0;
+    const available = time ? time.available_hours : isWorkingDay(calendar, date) ? dailyHours : 0;
     load.availableHours += available;
     load.hours += taken;
     load.freeHours += Math.max(0, available - taken);

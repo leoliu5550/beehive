@@ -42,7 +42,8 @@
           "email_address": "电子邮件地址",
           "account_type": "账户类型",
           "authentication": "身份验证",
-          "joining_date": "加入日期"
+          "joining_date": "加入日期",
+          "daily_hours": "每日工时"
         },
         "modal": {
           "title": "邀请人员协作",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "要取消 {name} 的平台管理员身份吗？",
           "description": "{name} 将改为{role}，无法再管理平台。"
+        },
+        "daily_hours": {
+          "default_value": "默认（{hours} 小时）",
+          "custom_value": "{hours} 小时",
+          "description": "每天最多可安排的常规工时。留空则沿用工作区工作日设置（{hours} 小时）。",
+          "reset": "恢复工作区默认",
+          "invalid": "请输入 0.25 至 24 小时（以 0.25 为步长）。",
+          "update_error": "无法更新每日工时",
+          "update_success": "已更新每日工时"
         }
       },
       "exports": {

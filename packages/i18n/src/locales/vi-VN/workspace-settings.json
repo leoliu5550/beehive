@@ -42,7 +42,8 @@
           "email_address": "Địa chỉ email",
           "account_type": "Loại tài khoản",
           "authentication": "Xác thực",
-          "joining_date": "Ngày tham gia"
+          "joining_date": "Ngày tham gia",
+          "daily_hours": "Giờ mỗi ngày"
         },
         "modal": {
           "title": "Mời người cộng tác",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "Gỡ quyền quản trị nền tảng của {name}?",
           "description": "{name} sẽ có vai trò {role} và không còn quản lý nền tảng được nữa."
+        },
+        "daily_hours": {
+          "default_value": "Mặc định ({hours} giờ)",
+          "custom_value": "{hours} giờ",
+          "description": "Số giờ làm việc thông thường tối đa mỗi ngày. Để trống để dùng lịch làm việc của không gian làm việc ({hours} giờ).",
+          "reset": "Dùng mặc định của không gian làm việc",
+          "invalid": "Nhập từ 0,25 đến 24 giờ theo bước 0,25.",
+          "update_error": "Không thể cập nhật giờ mỗi ngày",
+          "update_success": "Đã cập nhật giờ mỗi ngày"
         }
       },
       "exports": {

@@ -37,6 +37,7 @@ from plane.utils.work_calendar import (
     ZERO,
     absences,
     absences_by_member,
+    daily_hours_by_member,
     format_time,
     load_calendar,
     matching_days,
@@ -168,7 +169,7 @@ def availability(slug, project_id, member_ids, pattern, calendar, exclude=None):
     """
     start, end = pattern["start_date"], pattern["end_date"]
     requested = pattern["hours_per_day"]
-    daily_hours = calendar.daily_hours
+    limits = daily_hours_by_member(slug, member_ids, calendar.daily_hours)
     days = calendar.counted_days(start, end, pattern["weekdays"], False)
     # Overtime of others may also be on the days off among them
     wanted = set(matching_days(start, end, pattern["weekdays"]))
@@ -188,11 +189,12 @@ def availability(slug, project_id, member_ids, pattern, calendar, exclude=None):
 
     result = {}
     for member_id in member_ids:
+        daily_hours = limits[member_id]
         conflicts = []
         is_over_limit = False
         # Nobody has working hours on days off
         least_free = daily_hours if days else ZERO
-        absent = calendar.absent_hours(absences_of[member_id], start, end)
+        absent = calendar.absent_hours(absences_of[member_id], start, end, daily_hours=daily_hours)
         for day in days:
             by_project = hours_of[member_id].get(day, {})
             absent_hours = absent.get(day, ZERO)
@@ -205,6 +207,7 @@ def availability(slug, project_id, member_ids, pattern, calendar, exclude=None):
         result[member_id] = {
             "is_available": not conflicts,
             "is_over_limit": is_over_limit,
+            "daily_limit": float(daily_hours),
             "free_hours_min": as_number(least_free),
             "conflict_count": len(conflicts),
             "conflicts": conflicts[:MAX_CONFLICT_DAYS],
@@ -311,11 +314,13 @@ def _work_item_conflicts(slug, project_id, requested_of, start, end, calendar, i
     own_booked_of, own_work_of = hours_a_day(own_booked, []), hours_a_day([], own_work)
     projects = project_descriptions({project_id, *(one.project_id for one in [*other_booked, *other_work])}, project_id)
     absences_of = absences_by_member(slug, start, end, member_ids)
+    limits = daily_hours_by_member(slug, member_ids, calendar.daily_hours)
     days = calendar.counted_days(start, end, EVERY_DAY, False)
 
     conflicts_of = defaultdict(list)
     for member_id, requested in requested_of.items():
-        absent = calendar.absent_hours(absences_of[member_id], start, end)
+        daily_hours = limits[member_id]
+        absent = calendar.absent_hours(absences_of[member_id], start, end, daily_hours=daily_hours)
         for day in days:
             by_project = dict(others_of[member_id].get(day, {}))
             booked_hours = own_booked_of[member_id].get(day, {}).get(project_id, ZERO)
@@ -324,7 +329,7 @@ def _work_item_conflicts(slug, project_id, requested_of, start, end, calendar, i
             own_hours = max(booked_hours, work_hours + requested) - requested
             if own_hours > TOLERANCE:
                 by_project[project_id] = own_hours
-            conflict = _conflict(day, requested, by_project, absent.get(day, ZERO), calendar.daily_hours, projects)
+            conflict = _conflict(day, requested, by_project, absent.get(day, ZERO), daily_hours, projects)
             if conflict:
                 conflicts_of[member_id].append(conflict)
     return conflicts_of
@@ -348,9 +353,12 @@ def absence_collisions(slug, absence):
     """What is planned for the person on the days of a saved absence for which too few hours are left"""
     start, end, member_id = absence.start_date, absence.end_date, absence.member_id
     calendar = load_calendar(slug, start, end)
-    affected = calendar.absent_hours([absence], start, end)
+    member_daily_hours = daily_hours_by_member(slug, [member_id], calendar.daily_hours)[member_id]
+    affected = calendar.absent_hours([absence], start, end, daily_hours=member_daily_hours)
     # Together with the other absences on these days
-    absent = calendar.absent_hours(absences(slug, start, end).filter(member_id=member_id), start, end)
+    absent = calendar.absent_hours(
+        absences(slug, start, end).filter(member_id=member_id), start, end, daily_hours=member_daily_hours
+    )
     booked = in_range(taken_bookings(slug), start, end).filter(member_id=member_id)
     work = taken_work(slug, start, end, member_ids=[member_id])
     hours_of = by_member_and_day(counted_hours(booked, work, start, end, calendar).ordinary)[member_id]
@@ -364,7 +372,7 @@ def absence_collisions(slug, absence):
             "hours": as_number(hours),
         }
         for day in sorted(affected)
-        if sum(hours_of[day].values()) - (calendar.daily_hours - absent[day]) > TOLERANCE
+        if sum(hours_of[day].values()) - (member_daily_hours - absent[day]) > TOLERANCE
         for project_id, hours in sorted(hours_of[day].items(), key=lambda item: (names[item[0]], str(item[0])))
     ]
     return collisions[:MAX_CONFLICT_DAYS]

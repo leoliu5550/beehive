@@ -393,6 +393,30 @@ describe("load", () => {
     });
   });
 
+  it("uses the member's own daily_hours when it differs from the workspace calendar", () => {
+    expect(getLoad({ days: week(10), time: {}, daily_hours: 10 }, CALENDAR, FROM, TO)).toMatchObject({
+      status: "full",
+      hours: 50,
+      availableHours: 50,
+      freeHours: 0,
+      overbookedDates: [],
+    });
+    expect(getLoad({ days: week(8), time: {}, daily_hours: 10 }, CALENDAR, FROM, TO)).toMatchObject({
+      status: "partial",
+      hours: 40,
+      availableHours: 50,
+      freeHours: 10,
+    });
+    expect(
+      getLoad({ days: { "2027-01-05": day({ a: 7 }) }, time: {}, daily_hours: 6 }, CALENDAR, FROM, TO)
+    ).toMatchObject({
+      status: "over",
+      availableHours: 30,
+      overbookedDates: ["2027-01-05"],
+      excessHours: 1,
+    });
+  });
+
   it("takes the hours of a day off from the calendar", () => {
     const newYear = getLoad({ days: {}, time: {} }, CALENDAR, "2026-12-28", "2027-01-03");
     expect(newYear).toMatchObject({ status: "free", freeHours: 32 });

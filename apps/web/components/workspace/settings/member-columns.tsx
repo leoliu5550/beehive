@@ -19,9 +19,12 @@ import {
 } from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Badge } from "@makeplane/propel/components/badge";
+import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
+import { InputField } from "@makeplane/propel/components/input-field";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
 import type { IUser, IWorkspaceMember } from "@plane/types";
@@ -34,6 +37,8 @@ import { DirectoryManagedRole } from "@/components/directory/managed-role";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { useRefreshPlanning } from "@/hooks/use-planning";
+import { useWorkCalendar } from "@/hooks/use-work-calendar";
 import { useMemberRoleName, usePermissionErrorMessage, useWorkspaceRoles } from "@/hooks/use-workspace-roles";
 import type { TWorkspaceMemberRole } from "@/store/member/workspace/workspace-member.store";
 // local imports
@@ -47,6 +52,7 @@ export interface RowData {
   custom_roles?: string[];
   is_from_directory?: boolean;
   directory_groups?: string[];
+  daily_hours?: number | null;
 }
 
 type NameProps = {
@@ -253,6 +259,170 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
           <Icon icon={<ChevronDownOutline aria-hidden="true" />} size="md" />
         </Select.Trigger>
       </Select>
+    </div>
+  );
+});
+
+type DailyHoursProps = {
+  rowData: RowData;
+  workspaceSlug: string;
+};
+
+const parseDailyHoursInput = (raw: string): { valid: true; value: number | null } | { valid: false } => {
+  const trimmed = raw.trim();
+  if (trimmed === "") return { valid: true, value: null };
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 24) return { valid: false };
+  // Steps of 0.25 hours
+  if (Math.abs(parsed * 4 - Math.round(parsed * 4)) > 1e-9) return { valid: false };
+  return { valid: true, value: Math.round(parsed * 4) / 4 };
+};
+
+export const DailyHoursColumn = observer(function DailyHoursColumn(props: DailyHoursProps) {
+  const { rowData, workspaceSlug } = props;
+  const { t } = useTranslation();
+  const { allowPermissions } = useUserPermissions();
+  const {
+    workspace: { updateMemberDailyHours },
+  } = useMember();
+  const { data: workCalendar } = useWorkCalendar(workspaceSlug);
+  const refreshPlanning = useRefreshPlanning(workspaceSlug);
+  const getErrorMessage = usePermissionErrorMessage();
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [inputValue, setInputValue] = useState("");
+  const [validationError, setValidationError] = useState<string | undefined>(undefined);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const isSuspended = rowData.is_active === false;
+  const isGuest = rowData.role <= EUserPermissions.GUEST;
+  if (isSuspended || isGuest) return null;
+
+  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
+  const defaultHours = workCalendar?.daily_hours ?? 8;
+  const hasOverride = rowData.daily_hours !== null && rowData.daily_hours !== undefined;
+  const displayLabel = hasOverride
+    ? t("workspace_settings.settings.members.daily_hours.custom_value", { hours: rowData.daily_hours })
+    : t("workspace_settings.settings.members.daily_hours.default_value", { hours: defaultHours });
+
+  if (!isAdmin) {
+    return (
+      <div className={`w-32 truncate tabular-nums ${hasOverride ? "text-primary" : "text-tertiary"}`}>
+        {displayLabel}
+      </div>
+    );
+  }
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) {
+      setInputValue(hasOverride ? String(rowData.daily_hours) : "");
+      setValidationError(undefined);
+    }
+    setIsOpen(nextOpen);
+  };
+
+  const saveValue = async (nextValue: number | null) => {
+    setIsSaving(true);
+    try {
+      await updateMemberDailyHours(workspaceSlug, rowData.member.id, nextValue);
+      await refreshPlanning();
+      setToast({
+        type: "success",
+        title: t("workspace_settings.settings.members.daily_hours.update_success"),
+      });
+      setIsOpen(false);
+    } catch (error) {
+      setToast({
+        type: "error",
+        title: t("workspace_settings.settings.members.daily_hours.update_error"),
+        message: getErrorMessage(error),
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSave = () => {
+    const parsed = parseDailyHoursInput(inputValue);
+    if (!parsed.valid) {
+      setValidationError(t("workspace_settings.settings.members.daily_hours.invalid"));
+      return;
+    }
+    setValidationError(undefined);
+    void saveValue(parsed.value);
+  };
+
+  return (
+    <div className="w-32">
+      <Popover open={isOpen} onOpenChange={handleOpenChange}>
+        <PopoverTrigger
+          render={
+            <button
+              type="button"
+              className="flex w-full items-center justify-between gap-1 rounded-md px-2 py-1 text-left text-body-xs-regular transition-colors hover:bg-layer-1"
+            >
+              <span className={`truncate tabular-nums ${hasOverride ? "font-medium text-primary" : "text-tertiary"}`}>
+                {displayLabel}
+              </span>
+              <span className="shrink-0 text-tertiary">
+                <Icon icon={<ChevronDownOutline aria-hidden="true" />} size="sm" />
+              </span>
+            </button>
+          }
+        />
+        <PopoverContent side="bottom" align="start">
+          <form
+            className="flex w-72 flex-col gap-3 p-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSave();
+            }}
+          >
+            <InputField
+              size="md"
+              orientation="vertical"
+              name={`member-daily-hours-${rowData.member.id}`}
+              type="number"
+              min={0.25}
+              max={24}
+              step={0.25}
+              label={t("workspace_settings.settings.members.details.daily_hours")}
+              hint={t("workspace_settings.settings.members.daily_hours.description", { hours: defaultHours })}
+              placeholder={String(defaultHours)}
+              value={inputValue}
+              onChange={(e) => {
+                setInputValue(e.target.value);
+                if (validationError) setValidationError(undefined);
+              }}
+              error={validationError}
+              disabled={isSaving}
+            />
+            <div className="flex items-center justify-between gap-2 pt-1">
+              {hasOverride ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  stretch="auto"
+                  label={t("workspace_settings.settings.members.daily_hours.reset")}
+                  disabled={isSaving}
+                  onClick={() => void saveValue(null)}
+                />
+              ) : (
+                <span />
+              )}
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                stretch="auto"
+                label={isSaving ? t("saving") : t("save")}
+                disabled={isSaving}
+              />
+            </div>
+          </form>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 });

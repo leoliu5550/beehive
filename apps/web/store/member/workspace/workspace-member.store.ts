@@ -31,6 +31,7 @@ export interface IWorkspaceMembership {
   custom_roles?: string[];
   is_from_directory?: boolean;
   directory_groups?: string[];
+  daily_hours?: number | null;
 }
 
 /** What somebody is in the workspace. A custom role only goes with the role of a member. */
@@ -58,6 +59,7 @@ export interface IWorkspaceMemberStore {
   fetchWorkspaceMemberInvitations: (workspaceSlug: string) => Promise<IWorkspaceMemberInvitation[]>;
   // crud actions
   updateMember: (workspaceSlug: string, userId: string, data: TWorkspaceMemberRole) => Promise<void>;
+  updateMemberDailyHours: (workspaceSlug: string, userId: string, dailyHours: number | null) => Promise<void>;
   removeMemberFromWorkspace: (workspaceSlug: string, userId: string) => Promise<void>;
   // invite actions
   inviteMembersToWorkspace: (workspaceSlug: string, data: IWorkspaceBulkInviteFormData) => Promise<void>;
@@ -97,6 +99,7 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
       // actions
       fetchWorkspaceMembers: action,
       updateMember: action,
+      updateMemberDailyHours: action,
       removeMemberFromWorkspace: action,
       fetchWorkspaceMemberInvitations: action,
       updateMemberInvitation: action,
@@ -222,6 +225,7 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
       custom_roles: workspaceMember.custom_roles,
       is_from_directory: workspaceMember.is_from_directory,
       directory_groups: workspaceMember.directory_groups,
+      daily_hours: workspaceMember.daily_hours ?? null,
     };
     return memberDetails;
   });
@@ -261,6 +265,7 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
             custom_roles: member.custom_roles,
             is_from_directory: member.is_from_directory,
             directory_groups: member.directory_groups,
+            daily_hours: member.daily_hours ?? null,
           });
         });
       });
@@ -287,6 +292,34 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
       // revert back to original members in case of error
       runInAction(() => {
         set(this.workspaceMemberMap, [workspaceSlug, userId], originalProjectMemberData);
+      });
+      throw error;
+    }
+  };
+
+  /**
+   * @description update the daily working hours limit of a workspace member (admin only)
+   * @param workspaceSlug
+   * @param userId
+   * @param dailyHours
+   */
+  updateMemberDailyHours = async (workspaceSlug: string, userId: string, dailyHours: number | null) => {
+    const memberDetails = this.getWorkspaceMemberDetails(userId);
+    if (!memberDetails) throw new Error("Member not found");
+    const originalMemberData = { ...this.workspaceMemberMap?.[workspaceSlug]?.[userId] };
+    try {
+      runInAction(() => {
+        set(this.workspaceMemberMap, [workspaceSlug, userId], {
+          ...originalMemberData,
+          daily_hours: dailyHours,
+        });
+      });
+      await this.workspaceService.updateWorkspaceMember(workspaceSlug, memberDetails.id, {
+        daily_hours: dailyHours,
+      });
+    } catch (error) {
+      runInAction(() => {
+        set(this.workspaceMemberMap, [workspaceSlug, userId], originalMemberData);
       });
       throw error;
     }

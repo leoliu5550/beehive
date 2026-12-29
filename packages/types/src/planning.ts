@@ -130,6 +130,7 @@ export type TBookingTaken = TBookingSchedule &
 export type TBookingAvailability = {
   member_id: string;
   is_available: boolean;
+  daily_limit?: number;
   /** On the requested day with the least time left. */
   free_hours_min: number;
   /** The first days only; `conflict_count` has the number of all. */
@@ -240,6 +241,8 @@ export type TPlanningTime = {
 
 export type TPlanningMember = {
   member_id: string;
+  /** Effective daily working hours of this member (override or workspace default). */
+  daily_hours?: number;
   bookings: TResourceBooking[];
   work_items: TPlannedWorkItem[];
   /** Only the days with planned hours. */

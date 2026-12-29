@@ -42,7 +42,8 @@
           "email_address": "Endereço de e-mail",
           "account_type": "Tipo de conta",
           "authentication": "Autenticação",
-          "joining_date": "Data de adesão"
+          "joining_date": "Data de adesão",
+          "daily_hours": "Horas diárias"
         },
         "modal": {
           "title": "Convidar pessoas para colaborar",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "Retirar de {name} a administração da plataforma?",
           "description": "A função de {name} passa a ser {role}, sem acesso à administração da plataforma."
+        },
+        "daily_hours": {
+          "default_value": "Padrão ({hours} h)",
+          "custom_value": "{hours} h",
+          "description": "Máximo de horas úteis normais por dia. Deixe vazio para seguir o calendário do espaço de trabalho ({hours} h).",
+          "reset": "Usar padrão do espaço de trabalho",
+          "invalid": "Informe entre 0,25 e 24 horas em incrementos de 0,25.",
+          "update_error": "Não foi possível atualizar as horas diárias",
+          "update_success": "Horas diárias atualizadas"
         }
       },
       "exports": {

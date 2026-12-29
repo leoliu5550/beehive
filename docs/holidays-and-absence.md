@@ -13,7 +13,7 @@ They apply to the whole workspace. Only platform admins can change them.
 Open the workspace settings, **Working days and holidays**.
 
 1. Choose the **working days**, when work starts and ends, and the lunch break. Click **Save**.
-2. Beehive calculates the hours per day from this. That is the most that can be planned for somebody on a day without overtime.
+2. Beehive calculates the hours per day from this. That is the default maximum that can be planned for a member on a day without overtime. If a person has a different daily limit (for example 10 hours, or 4 hours part-time), a platform admin can set it individually under Workspace Settings › **Members** in the **Daily hours** column.
 3. **Import file** takes the holidays from a file.
 4. **Add day** enters a single day.
 

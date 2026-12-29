@@ -42,7 +42,8 @@
           "email_address": "E-posta adresi",
           "account_type": "Hesap türü",
           "authentication": "Kimlik Doğrulama",
-          "joining_date": "Katılma tarihi"
+          "joining_date": "Katılma tarihi",
+          "daily_hours": "Günlük saat"
         },
         "modal": {
           "title": "İşbirliği yapmaları için kişileri davet edin",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "{name} artık platform yöneticisi olmasın mı?",
           "description": "{name} için yeni rol {role} olur ve bu kişi artık platformu yönetemez."
+        },
+        "daily_hours": {
+          "default_value": "Varsayılan ({hours} sa)",
+          "custom_value": "{hours} sa",
+          "description": "Günlük en fazla normal çalışma saati. Çalışma alanı takvimini ({hours} sa) izlemek için boş bırakın.",
+          "reset": "Çalışma alanı varsayılanını kullan",
+          "invalid": "0,25'lik adımlarla 0,25 ile 24 saat arasında girin.",
+          "update_error": "Günlük saat güncellenemedi",
+          "update_success": "Günlük saat güncellendi"
         }
       },
       "exports": {

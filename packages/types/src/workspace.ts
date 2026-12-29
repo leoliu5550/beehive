@@ -99,6 +99,8 @@ export interface IWorkspaceMember {
   /** Whether the role comes from groups of the Active Directory, and so cannot be changed by hand. */
   is_from_directory?: boolean;
   directory_groups?: string[];
+  /** Custom daily working hours limit; null or undefined follows the workspace calendar. */
+  daily_hours?: number | null;
 }
 
 export interface IWorkspaceMemberMe {

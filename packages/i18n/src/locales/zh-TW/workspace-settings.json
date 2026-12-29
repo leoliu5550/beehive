@@ -42,7 +42,8 @@
           "email_address": "電子郵件地址",
           "account_type": "帳號類型",
           "authentication": "驗證",
-          "joining_date": "加入日期"
+          "joining_date": "加入日期",
+          "daily_hours": "每日工時"
         },
         "modal": {
           "title": "邀請人員協作",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "要取消 {name} 的平台管理員身分嗎？",
           "description": "{name} 將改為{role}，無法再管理平台。"
+        },
+        "daily_hours": {
+          "default_value": "預設（{hours} 小時）",
+          "custom_value": "{hours} 小時",
+          "description": "每天最多可安排的一般工時。留空則沿用工作區工作日設定（{hours} 小時）。",
+          "reset": "恢復工作區預設",
+          "invalid": "請輸入 0.25 至 24 小時（以 0.25 為單位）。",
+          "update_error": "無法更新每日工時",
+          "update_success": "已更新每日工時"
         }
       },
       "exports": {

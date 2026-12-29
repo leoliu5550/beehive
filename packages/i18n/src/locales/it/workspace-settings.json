@@ -42,7 +42,8 @@
           "email_address": "Indirizzo email",
           "account_type": "Tipo di account",
           "authentication": "Autenticazione",
-          "joining_date": "Data di ingresso"
+          "joining_date": "Data di ingresso",
+          "daily_hours": "Ore giornaliere"
         },
         "modal": {
           "title": "Invita persone a collaborare",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "Togliere a {name} l’amministrazione della piattaforma?",
           "description": "Il ruolo di {name} diventa {role}, senza gestione della piattaforma."
+        },
+        "daily_hours": {
+          "default_value": "Predefinito ({hours} h)",
+          "custom_value": "{hours} h",
+          "description": "Ore lavorative ordinarie massime al giorno. Lascia vuoto per seguire il calendario dell'area di lavoro ({hours} h).",
+          "reset": "Usa predefinito dell'area di lavoro",
+          "invalid": "Inserisci tra 0,25 e 24 ore con incrementi di 0,25.",
+          "update_error": "Impossibile aggiornare le ore giornaliere",
+          "update_success": "Ore giornaliere aggiornate"
         }
       },
       "exports": {

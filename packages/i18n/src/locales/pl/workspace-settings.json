@@ -42,7 +42,8 @@
           "email_address": "Adres e-mail",
           "account_type": "Typ konta",
           "authentication": "Uwierzytelnianie",
-          "joining_date": "Data dołączenia"
+          "joining_date": "Data dołączenia",
+          "daily_hours": "Godziny dziennie"
         },
         "modal": {
           "title": "Zaproś współpracowników",
@@ -67,6 +68,15 @@
         "remove_admin": {
           "title": "Odebrać osobie {name} rolę administratora platformy?",
           "description": "{name} otrzyma rolę {role} i nie będzie już zarządzać platformą."
+        },
+        "daily_hours": {
+          "default_value": "Domyślnie ({hours} godz.)",
+          "custom_value": "{hours} godz.",
+          "description": "Maksymalna liczba zwykłych godzin pracy dziennie. Pozostaw puste, aby użyć kalendarza obszaru roboczego ({hours} godz.).",
+          "reset": "Użyj ustawienia domyślnego",
+          "invalid": "Wpisz od 0,25 do 24 godzin w krokach co 0,25.",
+          "update_error": "Nie udało się zaktualizować godzin dziennych",
+          "update_success": "Zaktualizowano godziny dzienne"
         }
       },
       "exports": {
