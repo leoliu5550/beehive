@@ -84,7 +84,7 @@ from plane.utils.issue_bulk_update import (
 )
 from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
-from plane.utils.issue_filters import issue_filters
+from plane.utils.issue_filters import filter_calendar_range, issue_filters
 from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
 from plane.utils.timezone_converter import user_timezone_converter
@@ -323,6 +323,7 @@ class IssueViewSet(BaseViewSet):
 
         # Apply legacy filters
         issue_queryset = issue_queryset.filter(**filters, **extra_filters)
+        issue_queryset = filter_calendar_range(issue_queryset, query_params)
 
         # Keeping a copy of the queryset before applying annotations
         filtered_issue_queryset = copy.deepcopy(issue_queryset)

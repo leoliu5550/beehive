@@ -300,6 +300,7 @@ export const getComputedDisplayFilters = (
     calendar: {
       show_weekends: filters?.calendar?.show_weekends || false,
       layout: filters?.calendar?.layout || "month",
+      display_mode: filters?.calendar?.display_mode || "due_date",
     },
     layout: filters?.layout || EIssueLayoutTypes.LIST,
     order_by: filters?.order_by || "sort_order",

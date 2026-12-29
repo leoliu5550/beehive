@@ -23,10 +23,24 @@ type Props = {
   isDragDisabled: boolean;
   isEpic?: boolean;
   canEditProperties: (projectId: string | undefined) => boolean;
+  dragDate?: string;
+  spanDays?: number;
+  continuesBefore?: boolean;
+  continuesAfter?: boolean;
 };
 
 export const CalendarIssueBlockRoot = observer(function CalendarIssueBlockRoot(props: Props) {
-  const { issueId, quickActions, isDragDisabled, isEpic = false, canEditProperties } = props;
+  const {
+    issueId,
+    quickActions,
+    isDragDisabled,
+    isEpic = false,
+    canEditProperties,
+    dragDate,
+    spanDays,
+    continuesBefore,
+    continuesAfter,
+  } = props;
 
   const issueRef = useRef<HTMLAnchorElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -48,7 +62,7 @@ export const CalendarIssueBlockRoot = observer(function CalendarIssueBlockRoot(p
       draggable({
         element,
         canDrag: () => canDrag,
-        getInitialData: () => ({ id: issue?.id, date: issue?.target_date }),
+        getInitialData: () => ({ id: issue?.id, date: dragDate ?? issue?.target_date }),
         onDragStart: () => {
           setIsDragging(true);
         },
@@ -57,7 +71,7 @@ export const CalendarIssueBlockRoot = observer(function CalendarIssueBlockRoot(p
         },
       })
     );
-  }, [issue, canDrag]);
+  }, [issue, canDrag, dragDate]);
 
   useOutsideClickDetector(issueRef, () => {
     issueRef?.current?.classList?.remove(HIGHLIGHT_CLASS);
@@ -72,6 +86,9 @@ export const CalendarIssueBlockRoot = observer(function CalendarIssueBlockRoot(p
       quickActions={quickActions}
       ref={issueRef}
       isEpic={isEpic}
+      spanDays={spanDays}
+      continuesBefore={continuesBefore}
+      continuesAfter={continuesAfter}
     />
   );
 });

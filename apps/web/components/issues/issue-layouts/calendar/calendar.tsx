@@ -10,8 +10,11 @@ import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-sc
 import { observer } from "mobx-react";
 // plane constants
 import type { TSupportedFilterTypeForUpdate } from "@plane/constants";
+import { ALL_ISSUES } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 // types
 import type {
+  TCalendarDisplayMode,
   TGroupedIssues,
   TIssue,
   TIssueMap,
@@ -22,7 +25,7 @@ import type {
 import { EIssuesStoreType, EIssueLayoutTypes } from "@plane/types";
 // ui
 import { Spinner } from "@plane/blocks/spinner";
-import { formatDateToken, renderFormattedPayloadDate, cn } from "@plane/utils";
+import { formatDateToken, getCalendarIssueDateSpan, renderFormattedPayloadDate, cn } from "@plane/utils";
 // constants
 // helpers
 // hooks
@@ -47,9 +50,10 @@ type Props = {
   issues: TIssueMap | undefined;
   groupedIssueIds: TGroupedIssues;
   layout: "month" | "week" | undefined;
+  displayMode: TCalendarDisplayMode;
   showWeekends: boolean;
   issueCalendarView: ICalendarStore;
-  loadMoreIssues: (dateString: string) => void;
+  loadMoreIssues: (dateString?: string) => void;
   getPaginationData: (groupId: string | undefined) => TPaginationData | undefined;
   getGroupIssueCount: (groupId: string | undefined) => number | undefined;
   quickAddCallback?: (projectId: string | null | undefined, data: TIssue) => Promise<TIssue | undefined>;
@@ -77,6 +81,7 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
     issues,
     groupedIssueIds,
     layout,
+    displayMode,
     showWeekends,
     issueCalendarView,
     loadMoreIssues,
@@ -91,6 +96,8 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
     readOnly = false,
     isEpic = false,
   } = props;
+  // translation
+  const { t } = useTranslation();
   // states
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   //refs
@@ -130,7 +137,19 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
       </div>
     );
 
-  const issueIdList = groupedIssueIds ? groupedIssueIds[formattedDatePayload] : [];
+  const issueIdList =
+    displayMode === "date_range"
+      ? (groupedIssueIds?.[ALL_ISSUES] ?? []).filter((id) => {
+          const issue = issues?.[id];
+          if (!issue) return false;
+          const span = getCalendarIssueDateSpan(issue);
+          return !!span && formattedDatePayload >= span.start && formattedDatePayload <= span.end;
+        })
+      : groupedIssueIds
+        ? groupedIssueIds[formattedDatePayload]
+        : [];
+
+  const hasMoreRangeIssues = displayMode === "date_range" && !!getPaginationData(undefined)?.nextPageResults;
 
   return (
     <>
@@ -174,6 +193,7 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
                         readOnly={readOnly}
                         canEditProperties={canEditProperties}
                         isEpic={isEpic}
+                        displayMode={displayMode}
                       />
                     ))}
                 </div>
@@ -198,7 +218,19 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
                   readOnly={readOnly}
                   canEditProperties={canEditProperties}
                   isEpic={isEpic}
+                  displayMode={displayMode}
                 />
+              )}
+              {hasMoreRangeIssues && (
+                <div className="hidden justify-center border-t border-subtle py-2 md:flex">
+                  <button
+                    type="button"
+                    className="rounded-sm px-2 py-1 text-caption-sm-medium text-accent-primary hover:bg-layer-1 hover:text-accent-secondary"
+                    onClick={() => loadMoreIssues(undefined)}
+                  >
+                    {t("common.load_more")}
+                  </button>
+                </div>
               )}
             </div>
 
@@ -221,6 +253,7 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
                 isDragDisabled
                 isMobileView
                 isEpic={isEpic}
+                displayMode={displayMode}
               />
             </div>
           </div>

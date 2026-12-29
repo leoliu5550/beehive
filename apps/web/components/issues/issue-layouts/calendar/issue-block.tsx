@@ -15,8 +15,9 @@ import { useTranslation } from "@plane/i18n";
 import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import type { TIssue } from "@plane/types";
 import { ControlLink } from "@plane/blocks/layout";
-import { cn, generateWorkItemLink } from "@plane/utils";
+import { cn, generateWorkItemLink, getIssueDaysOverdue } from "@plane/utils";
 // hooks
+import { useDueDateStatus } from "@/hooks/use-due-date-status";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useProject } from "@/hooks/store/use-project";
@@ -34,11 +35,22 @@ type Props = {
   quickActions: TRenderQuickActions;
   isDragging?: boolean;
   isEpic?: boolean;
+  spanDays?: number;
+  continuesBefore?: boolean;
+  continuesAfter?: boolean;
 };
 
 export const CalendarIssueBlock = observer(
   forwardRef(function CalendarIssueBlock(props: Props, ref: React.ForwardedRef<HTMLAnchorElement>) {
-    const { issue, quickActions, isDragging = false, isEpic = false } = props;
+    const {
+      issue,
+      quickActions,
+      isDragging = false,
+      isEpic = false,
+      spanDays,
+      continuesBefore = false,
+      continuesAfter = false,
+    } = props;
     // states
     const [isMenuActive, setIsMenuActive] = useState(false);
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -57,7 +69,11 @@ export const CalendarIssueBlock = observer(
     const { issuesFilter } = useIssues(storeType);
     const { getProjectIdentifierById } = useProject();
 
-    const stateColor = getProjectStates(issue?.project_id)?.find((state) => state?.id == issue?.state_id)?.color || "";
+    const stateDetails = getProjectStates(issue?.project_id)?.find((state) => state?.id == issue?.state_id);
+    const stateColor = stateDetails?.color || "";
+    const overdueDays = getIssueDaysOverdue(issue.target_date, stateDetails?.group);
+    const isOverdue = overdueDays !== undefined && overdueDays > 0;
+    const dueDateStatus = useDueDateStatus(issue.target_date, stateDetails?.group);
     const projectIdentifier = getProjectIdentifierById(issue?.project_id);
     const showWorkItemKey = issuesFilter?.issueFilters?.displayProperties?.key ?? true;
     const workItemId = `${projectIdentifier}-${issue.sequence_id}`;
@@ -121,7 +137,13 @@ export const CalendarIssueBlock = observer(
               id={`issue-${issue.id}`}
               href={workItemLink}
               onClick={() => handleIssuePeekOverview(issue)}
-              className="block w-full rounded-lg border-b border-subtle text-body-xs-regular text-primary hover:border-subtle-1 md:border-[1px]"
+              className={cn(
+                "block w-full rounded-lg border-b border-subtle text-body-xs-regular text-primary hover:border-subtle-1 md:border-[1px]",
+                {
+                  "rounded-l-none border-l-0": continuesBefore,
+                  "rounded-r-none border-r-0": continuesAfter,
+                }
+              )}
               disabled={!!issue?.tempId || isMobile}
               ref={ref}
             >
@@ -144,6 +166,8 @@ export const CalendarIssueBlock = observer(
                   className={cn(
                     "group/calendar-block flex h-10 w-full min-w-0 items-center justify-between gap-1.5 overflow-hidden rounded-lg bg-layer-2 px-4 py-1.5 md:h-8 md:px-1",
                     {
+                      "rounded-l-none": continuesBefore,
+                      "rounded-r-none": continuesAfter,
                       "border border-accent-strong bg-layer-2-hover shadow-raised-200": isDragging,
                       "hover:bg-layer-2-hover": !isDragging,
                       "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id),
@@ -151,12 +175,14 @@ export const CalendarIssueBlock = observer(
                   )}
                 >
                   <div className="flex h-full min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
-                    <span
-                      className="h-full w-0.5 flex-shrink-0 rounded-sm"
-                      style={{
-                        backgroundColor: stateColor,
-                      }}
-                    />
+                    {!continuesBefore && (
+                      <span
+                        className="h-full w-0.5 flex-shrink-0 rounded-sm"
+                        style={{
+                          backgroundColor: stateColor,
+                        }}
+                      />
+                    )}
                     {showWorkItemKey && projectIdentifier && (
                       // In a narrow day cell the project key truncates before the sequence number does.
                       <span
@@ -175,6 +201,18 @@ export const CalendarIssueBlock = observer(
                     <div className="min-w-0 flex-1 truncate text-caption-md-medium lg:text-body-xs-regular">
                       {issue.name}
                     </div>
+                    {isOverdue && dueDateStatus.text ? (
+                      <span
+                        className="shrink-0 rounded bg-danger-subtle px-1 py-0.5 text-caption-sm-medium whitespace-nowrap text-danger-primary"
+                        title={dueDateStatus.text}
+                      >
+                        {dueDateStatus.text}
+                      </span>
+                    ) : spanDays && spanDays > 1 ? (
+                      <span className="shrink-0 text-caption-sm-regular whitespace-nowrap text-tertiary tabular-nums">
+                        {t("common.days", { count: spanDays })}
+                      </span>
+                    ) : null}
                   </div>
                   {/* Wrapper exists only to stop clicks reaching the ControlLink; the
                       quick-action menu inside carries its own interactive semantics. */}

@@ -6,7 +6,7 @@
 
 import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
-import type { TIssue, TPaginationData } from "@plane/types";
+import type { TCalendarDisplayMode, TIssue, TPaginationData } from "@plane/types";
 // components
 import { renderFormattedPayloadDate } from "@plane/utils";
 // helpers
@@ -18,7 +18,7 @@ import { CalendarQuickAddIssueActions } from "./quick-add-issue-actions";
 
 type Props = {
   date: Date;
-  loadMoreIssues: (dateString: string) => void;
+  loadMoreIssues: (dateString?: string) => void;
   getPaginationData: (groupId: string | undefined) => TPaginationData | undefined;
   getGroupIssueCount: (groupId: string | undefined) => number | undefined;
   issueIdList: string[];
@@ -32,6 +32,7 @@ type Props = {
   isMobileView?: boolean;
   canEditProperties: (projectId: string | undefined) => boolean;
   isEpic?: boolean;
+  displayMode?: TCalendarDisplayMode;
 };
 
 export const CalendarIssueBlocks = observer(function CalendarIssueBlocks(props: Props) {
@@ -49,6 +50,7 @@ export const CalendarIssueBlocks = observer(function CalendarIssueBlocks(props: 
     isMobileView = false,
     canEditProperties,
     isEpic = false,
+    displayMode = "due_date",
   } = props;
   const formattedDatePayload = renderFormattedPayloadDate(date);
   const { t } = useTranslation();
@@ -64,9 +66,17 @@ export const CalendarIssueBlocks = observer(function CalendarIssueBlocks(props: 
   const isPaginating = !!getIssueLoader(formattedDatePayload);
 
   const shouldLoadMore =
-    nextPageResults === undefined && dayIssueCount !== undefined
+    displayMode !== "date_range" &&
+    (nextPageResults === undefined && dayIssueCount !== undefined
       ? issueIdList?.length < dayIssueCount
-      : !!nextPageResults;
+      : !!nextPageResults);
+
+  const quickAddPrePopulatedData: Partial<TIssue> =
+    displayMode === "start_date"
+      ? { start_date: formattedDatePayload }
+      : displayMode === "date_range"
+        ? { start_date: formattedDatePayload, target_date: formattedDatePayload }
+        : { target_date: formattedDatePayload };
 
   return (
     <>
@@ -78,6 +88,7 @@ export const CalendarIssueBlocks = observer(function CalendarIssueBlocks(props: 
             isDragDisabled={isDragDisabled || isMobileView}
             canEditProperties={canEditProperties}
             isEpic={isEpic}
+            dragDate={formattedDatePayload}
           />
         </div>
       ))}
@@ -91,9 +102,7 @@ export const CalendarIssueBlocks = observer(function CalendarIssueBlocks(props: 
       {enableQuickIssueCreate && !disableIssueCreation && !readOnly && (
         <div className="border-b border-subtle px-1 py-1 md:border-none md:px-2">
           <CalendarQuickAddIssueActions
-            prePopulatedData={{
-              target_date: formattedDatePayload,
-            }}
+            prePopulatedData={quickAddPrePopulatedData}
             quickAddCallback={quickAddCallback}
             addIssuesToView={addIssuesToView}
             isEpic={isEpic}

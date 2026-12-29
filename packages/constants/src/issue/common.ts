@@ -33,6 +33,7 @@ export enum EIssueGroupByToServerOptions {
   "cycle" = "cycle_id",
   "module" = "issue_module__module_id",
   "target_date" = "target_date",
+  "start_date" = "start_date",
   // oxlint-disable-next-line typescript/no-duplicate-enum-values -- the same as team_project
   "project" = "project_id",
   "created_by" = "created_by",
@@ -48,6 +49,7 @@ export enum EIssueGroupBYServerToProperty {
   "cycle_id" = "cycle_id",
   "issue_module__module_id" = "module_ids",
   "target_date" = "target_date",
+  "start_date" = "start_date",
   "project_id" = "project_id",
   "created_by" = "created_by",
 }

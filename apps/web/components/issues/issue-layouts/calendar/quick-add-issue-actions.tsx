@@ -29,12 +29,13 @@ type TCalendarQuickAddIssueActions = {
   addIssuesToView?: (issueIds: string[]) => Promise<any>;
   onOpen?: () => void;
   isEpic?: boolean;
+  isHovered?: boolean;
 };
 
 export const CalendarQuickAddIssueActions = observer(function CalendarQuickAddIssueActions(
   props: TCalendarQuickAddIssueActions
 ) {
-  const { prePopulatedData, quickAddCallback, addIssuesToView, onOpen, isEpic = false } = props;
+  const { prePopulatedData, quickAddCallback, addIssuesToView, onOpen, isEpic = false, isHovered = false } = props;
   const { t } = useTranslation();
   // router
   const { workspaceSlug, projectId, moduleId } = useParams();
@@ -104,7 +105,7 @@ export const CalendarQuickAddIssueActions = observer(function CalendarQuickAddIs
       )}
       <QuickAddIssueRoot
         isQuickAddOpen={isOpen}
-        setIsQuickAddOpen={(isOpen) => setIsOpen(isOpen)}
+        setIsQuickAddOpen={(open) => setIsOpen(open)}
         layout={EIssueLayoutTypes.CALENDAR}
         prePopulatedData={prePopulatedData}
         quickAddCallback={quickAddCallback}
@@ -114,6 +115,7 @@ export const CalendarQuickAddIssueActions = observer(function CalendarQuickAddIs
               "overflow-hidden rounded-sm bg-layer-transparent hover:bg-layer-transparent-hover md:opacity-0 md:group-hover:opacity-100",
               {
                 block: isMenuOpen,
+                "md:opacity-100": isHovered || isMenuOpen,
               }
             )}
           >

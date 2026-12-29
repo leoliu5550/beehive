@@ -122,13 +122,13 @@ Notifications arrive in the **Inbox** (the tray at the top right) and by email. 
 4. **Add work item** creates a new one.
 5. A red date is overdue.
 
-| Layout       | Good for                                                  |
-| ------------ | --------------------------------------------------------- |
-| **List**     | Go through everything                                     |
-| **Board**    | See where the work is stuck, and move it                  |
-| **Calendar** | See what is due on which day                              |
-| **Table**    | Compare and fill in many fields                           |
-| **Timeline** | See what runs at the same time. Needs start and due dates |
+| Layout       | Good for                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| **List**     | Go through everything                                                                             |
+| **Board**    | See where the work is stuck, and move it                                                          |
+| **Calendar** | See what is due, starts, or runs across a date range; choose the mode and weekends in **Options** |
+| **Table**    | Compare and fill in many fields                                                                   |
+| **Timeline** | See what runs at the same time. Needs start and due dates                                         |
 
 **Filter and save as a view.** For example, everything that is overdue:
 

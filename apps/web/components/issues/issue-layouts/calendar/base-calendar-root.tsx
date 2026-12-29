@@ -89,23 +89,42 @@ export const BaseCalendarRoot = observer(function BaseCalendarRoot(props: IBaseC
   const groupedIssueIds = (issues.groupedIssueIds ?? {}) as TGroupedIssues;
 
   const layout = displayFilters?.calendar?.layout ?? "month";
+  const displayMode = displayFilters?.calendar?.display_mode ?? "due_date";
   const { startDate, endDate } = issueCalendarView.getStartAndEndDate(layout) ?? {};
 
   useEffect(() => {
     if (startDate && endDate && layout) {
-      fetchIssues(
-        "init-loader",
-        {
-          canGroup: true,
-          perPageCount: layout === "month" ? 4 : 30,
-          before: endDate,
-          after: startDate,
-          groupedBy: EIssueGroupByToServerOptions["target_date"],
-        },
-        viewId
-      );
+      if (displayMode === "date_range") {
+        fetchIssues(
+          "init-loader",
+          {
+            canGroup: false,
+            perPageCount: 200,
+            before: endDate,
+            after: startDate,
+            calendarDateMode: "date_range",
+          },
+          viewId
+        );
+      } else {
+        fetchIssues(
+          "init-loader",
+          {
+            canGroup: true,
+            perPageCount: layout === "month" ? 4 : 30,
+            before: endDate,
+            after: startDate,
+            calendarDateMode: displayMode,
+            groupedBy:
+              displayMode === "start_date"
+                ? EIssueGroupByToServerOptions["start_date"]
+                : EIssueGroupByToServerOptions["target_date"],
+          },
+          viewId
+        );
+      }
     }
-  }, [fetchIssues, storeType, startDate, endDate, layout, viewId]);
+  }, [fetchIssues, storeType, startDate, endDate, layout, displayMode, viewId]);
 
   const handleDragAndDrop = async (
     issueId: string | undefined,
@@ -121,7 +140,9 @@ export const BaseCalendarRoot = observer(function BaseCalendarRoot(props: IBaseC
       destinationDate,
       workspaceSlug?.toString(),
       issueProjectId,
-      updateIssue
+      updateIssue,
+      displayMode,
+      issueMap?.[issueId]
     ).catch((err) => {
       setToast({
         title: t("common.error.label"),
@@ -132,7 +153,7 @@ export const BaseCalendarRoot = observer(function BaseCalendarRoot(props: IBaseC
   };
 
   const loadMoreIssues = useCallback(
-    (dateString: string) => {
+    (dateString?: string) => {
       fetchNextIssues(dateString);
     },
     [fetchNextIssues]
@@ -166,6 +187,7 @@ export const BaseCalendarRoot = observer(function BaseCalendarRoot(props: IBaseC
           issues={issueMap}
           groupedIssueIds={groupedIssueIds}
           layout={displayFilters?.calendar?.layout}
+          displayMode={displayMode}
           showWeekends={displayFilters?.calendar?.show_weekends ?? false}
           issueCalendarView={issueCalendarView}
           quickActions={({ issue, parentRef, customActionButton, placement }) => (
