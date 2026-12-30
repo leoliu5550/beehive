@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "De werkmap bevat te veel inhoud of te veel opgemaakte rijen en kolommen. Kopieer uw werkitems naar een nieuw gedownload sjabloon."
+      },
+      "row_errors": {
+        "required_field": "Deze cel is verplicht.",
+        "name_too_long": "De naam mag maximaal 255 tekens bevatten: {value}",
+        "description_too_long": "De beschrijving mag maximaal 50.000 tekens bevatten: {value}",
+        "unknown_state": "Dit project heeft deze status niet: {value}",
+        "invalid_priority": "Ongeldige prioriteit: {value}. Gebruik urgent, high, medium, low of none.",
+        "invalid_date": "Ongeldige datum: {value}. Gebruik de notatie YYYY-MM-DD.",
+        "date_range": "De einddatum ligt vóór de startdatum: {value}",
+        "unknown_assignee": "Dit project heeft dit lid niet: {value}",
+        "unknown_label": "Dit project heeft dit label niet: {value}",
+        "invalid_estimated_hours": "Ongeldig aantal uren: {value}. Voer 0,25 tot 9999 in, in stappen van 0,25.",
+        "unknown_cycle": "Dit project heeft deze cyclus niet, of de cyclus is beëindigd: {value}",
+        "unknown_module": "Dit project heeft deze actieve module niet: {value}",
+        "ambiguous_name": "Meerdere items in dit project komen overeen met deze naam: {value}"
       }
     }
   },

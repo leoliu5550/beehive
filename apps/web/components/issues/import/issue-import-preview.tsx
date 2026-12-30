@@ -7,7 +7,7 @@
 // plane imports
 import { Badge } from "@makeplane/propel/components/badge";
 import { useTranslation } from "@plane/i18n";
-import type { TIssueImportError, TIssueImportPreviewItem } from "@plane/types";
+import type { TIssueImportError, TIssueImportPreviewItem, TIssueImportRowErrorCode } from "@plane/types";
 
 type Props = {
   items: TIssueImportPreviewItem[];
@@ -16,6 +16,22 @@ type Props = {
 
 const MAX_PREVIEW_ROWS = 100;
 
+const ROW_ERROR_KEYS: Record<TIssueImportRowErrorCode, string> = {
+  REQUIRED_FIELD: "issue.excel_import.row_errors.required_field",
+  NAME_TOO_LONG: "issue.excel_import.row_errors.name_too_long",
+  DESCRIPTION_TOO_LONG: "issue.excel_import.row_errors.description_too_long",
+  UNKNOWN_STATE: "issue.excel_import.row_errors.unknown_state",
+  INVALID_PRIORITY: "issue.excel_import.row_errors.invalid_priority",
+  INVALID_DATE: "issue.excel_import.row_errors.invalid_date",
+  DATE_RANGE: "issue.excel_import.row_errors.date_range",
+  UNKNOWN_ASSIGNEE: "issue.excel_import.row_errors.unknown_assignee",
+  UNKNOWN_LABEL: "issue.excel_import.row_errors.unknown_label",
+  INVALID_ESTIMATED_HOURS: "issue.excel_import.row_errors.invalid_estimated_hours",
+  UNKNOWN_CYCLE: "issue.excel_import.row_errors.unknown_cycle",
+  UNKNOWN_MODULE: "issue.excel_import.row_errors.unknown_module",
+  AMBIGUOUS_NAME: "issue.excel_import.row_errors.ambiguous_name",
+};
+
 /** Shows validation errors (if any) and a table preview of the work items ready to be created. */
 export function IssueImportPreview(props: Props) {
   const { items, errors } = props;
@@ -23,6 +39,12 @@ export function IssueImportPreview(props: Props) {
 
   const visibleItems = items.slice(0, MAX_PREVIEW_ROWS);
   const hiddenCount = Math.max(0, items.length - visibleItems.length);
+
+  const getReason = (error: TIssueImportError): string => {
+    // A newer server may send a code that this version does not know
+    const key: string | undefined = ROW_ERROR_KEYS[error.code];
+    return key ? t(key, { value: error.value }) : error.message;
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -47,7 +69,7 @@ export function IssueImportPreview(props: Props) {
                       {t("issue.excel_import.row_number", { row: err.row })}
                     </td>
                     <td className="px-3 py-2 font-medium whitespace-nowrap text-primary">{err.column}</td>
-                    <td className="px-3 py-2 text-danger-primary">{err.message}</td>
+                    <td className="px-3 py-2 break-words text-danger-primary">{getReason(err)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -83,7 +105,9 @@ export function IssueImportPreview(props: Props) {
                     <td className="px-3 py-2 whitespace-nowrap text-secondary">
                       {item.state ? <Badge size="sm" variant="neutral" label={item.state} /> : "—"}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-secondary capitalize">{item.priority}</td>
+                    <td className="px-3 py-2 whitespace-nowrap text-secondary">
+                      {item.priority === "none" ? t("common.none") : t(`issue.priority.${item.priority}`)}
+                    </td>
                     <td className="px-3 py-2 whitespace-nowrap text-secondary tabular-nums">
                       {item.start_date || item.target_date
                         ? `${item.start_date ?? "—"} → ${item.target_date ?? "—"}`

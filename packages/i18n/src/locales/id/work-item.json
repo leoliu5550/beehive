@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "Buku kerja memiliki terlalu banyak konten atau terlalu banyak baris dan kolom berformat. Salin item kerja Anda ke templat yang baru diunduh."
+      },
+      "row_errors": {
+        "required_field": "Sel ini wajib diisi.",
+        "name_too_long": "Nama paling banyak 255 karakter: {value}",
+        "description_too_long": "Deskripsi paling banyak 50.000 karakter: {value}",
+        "unknown_state": "Proyek ini tidak memiliki status ini: {value}",
+        "invalid_priority": "Prioritas tidak valid: {value}. Gunakan urgent, high, medium, low, atau none.",
+        "invalid_date": "Tanggal tidak valid: {value}. Gunakan format YYYY-MM-DD.",
+        "date_range": "Tanggal target lebih awal dari tanggal mulai: {value}",
+        "unknown_assignee": "Proyek ini tidak memiliki anggota ini: {value}",
+        "unknown_label": "Proyek ini tidak memiliki label ini: {value}",
+        "invalid_estimated_hours": "Jam tidak valid: {value}. Masukkan 0,25 hingga 9999 dengan kelipatan 0,25.",
+        "unknown_cycle": "Proyek ini tidak memiliki Siklus ini, atau Siklus sudah berakhir: {value}",
+        "unknown_module": "Proyek ini tidak memiliki Modul aktif ini: {value}",
+        "ambiguous_name": "Beberapa entri dalam proyek ini cocok dengan nama ini: {value}"
       }
     }
   },

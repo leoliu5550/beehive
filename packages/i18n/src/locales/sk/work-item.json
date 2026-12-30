@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "Zošit obsahuje príliš veľa obsahu alebo príliš veľa formátovaných riadkov a stĺpcov. Skopírujte svoje pracovné položky do novo stiahnutej šablóny."
+      },
+      "row_errors": {
+        "required_field": "Táto bunka je povinná.",
+        "name_too_long": "Názov môže mať najviac 255 znakov: {value}",
+        "description_too_long": "Popis môže mať najviac 50 000 znakov: {value}",
+        "unknown_state": "Tento projekt taký stav nemá: {value}",
+        "invalid_priority": "Neplatná priorita: {value}. Použite urgent, high, medium, low alebo none.",
+        "invalid_date": "Neplatný dátum: {value}. Použite formát YYYY-MM-DD.",
+        "date_range": "Cieľový dátum je skorší ako dátum začiatku: {value}",
+        "unknown_assignee": "Tento projekt takého člena nemá: {value}",
+        "unknown_label": "Tento projekt taký štítok nemá: {value}",
+        "invalid_estimated_hours": "Neplatný počet hodín: {value}. Zadajte 0,25 až 9999 v krokoch po 0,25.",
+        "unknown_cycle": "Tento projekt taký Cyklus nemá alebo sa už skončil: {value}",
+        "unknown_module": "Tento projekt taký aktívny Modul nemá: {value}",
+        "ambiguous_name": "Tomuto názvu zodpovedá v projekte viac položiek: {value}"
       }
     }
   },

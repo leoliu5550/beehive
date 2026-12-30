@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "Registrul de lucru are prea mult conținut sau prea multe rânduri și coloane formatate. Copiați activitățile într-un șablon nou descărcat."
+      },
+      "row_errors": {
+        "required_field": "Această celulă este obligatorie.",
+        "name_too_long": "Numele poate avea cel mult 255 de caractere: {value}",
+        "description_too_long": "Descrierea poate avea cel mult 50.000 de caractere: {value}",
+        "unknown_state": "Acest proiect nu are această stare: {value}",
+        "invalid_priority": "Prioritate nevalidă: {value}. Folosiți urgent, high, medium, low sau none.",
+        "invalid_date": "Dată nevalidă: {value}. Folosiți formatul YYYY-MM-DD.",
+        "date_range": "Data limită este anterioară datei de început: {value}",
+        "unknown_assignee": "Acest proiect nu are acest membru: {value}",
+        "unknown_label": "Acest proiect nu are această etichetă: {value}",
+        "invalid_estimated_hours": "Ore nevalide: {value}. Introduceți de la 0,25 la 9999, în pași de 0,25.",
+        "unknown_cycle": "Acest proiect nu are acest Ciclu sau Ciclul s-a încheiat: {value}",
+        "unknown_module": "Acest proiect nu are acest Modul activ: {value}",
+        "ambiguous_name": "Mai multe elemente din acest proiect corespund acestui nume: {value}"
       }
     }
   },

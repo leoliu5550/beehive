@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "სამუშაო წიგნში ძალიან ბევრი შიგთავსი ან ძალიან ბევრი დაფორმატებული მწკრივი და სვეტია. დააკოპირეთ სამუშაო ელემენტები ახლად ჩამოტვირთულ შაბლონში."
+      },
+      "row_errors": {
+        "required_field": "ეს უჯრა სავალდებულოა.",
+        "name_too_long": "სახელი შეიძლება შეიცავდეს მაქსიმუმ 255 სიმბოლოს: {value}",
+        "description_too_long": "აღწერა შეიძლება შეიცავდეს მაქსიმუმ 50 000 სიმბოლოს: {value}",
+        "unknown_state": "ამ პროექტში არ არის ასეთი სტატუსი: {value}",
+        "invalid_priority": "არასწორი პრიორიტეტი: {value}. გამოიყენეთ urgent, high, medium, low ან none.",
+        "invalid_date": "არასწორი თარიღი: {value}. გამოიყენეთ ფორმატი YYYY-MM-DD.",
+        "date_range": "სამიზნე თარიღი დაწყების თარიღზე ადრეა: {value}",
+        "unknown_assignee": "ამ პროექტში არ არის ასეთი წევრი: {value}",
+        "unknown_label": "ამ პროექტში არ არის ასეთი იარლიყი: {value}",
+        "invalid_estimated_hours": "არასწორი საათები: {value}. შეიყვანეთ 0,25-დან 9999-მდე, 0,25-ის ბიჯით.",
+        "unknown_cycle": "ამ პროექტში არ არის ასეთი ციკლი, ან ის დასრულებულია: {value}",
+        "unknown_module": "ამ პროექტში არ არის ასეთი აქტიური მოდული: {value}",
+        "ambiguous_name": "ამ პროექტში ამ სახელს რამდენიმე ელემენტი შეესაბამება: {value}"
       }
     }
   },

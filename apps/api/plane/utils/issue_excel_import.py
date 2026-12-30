@@ -30,12 +30,16 @@ from django.db.models import Q
 from django.utils import timezone
 
 # Third party imports
-from openpyxl import Workbook, load_workbook
+from openpyxl import Workbook
+from openpyxl.cell.text import Text
+from openpyxl.reader.excel import ExcelReader
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet._read_only import ReadOnlyWorksheet
 from openpyxl.worksheet._reader import WorkSheetParser
 from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.xml.constants import SHARED_STRINGS, SHEET_MAIN_NS
+from openpyxl.xml.functions import iterparse
 
 # Module imports
 from plane.bgtasks.gitlab_sync_task import queue_gitlab_pushes
@@ -104,7 +108,10 @@ PRIORITIES = ("urgent", "high", "medium", "low", "none")
 CELL_FORMATS = {"Start Date": "yyyy-mm-dd", "Target Date": "yyyy-mm-dd", "Estimated Hours": "General"}
 TEXT_FORMAT = "@"
 
-SEPARATOR_RE = re.compile(r"([,;])")
+SEPARATOR_RE = re.compile(r"([,;，；、])")
+# How a workbook holds the UTF-16 code units that XML cannot, and _x005F_ for the underscore of text that looks so
+ESCAPE_RE = re.compile(r"_x([0-9A-Fa-f]{4})_")
+LOOKS_ESCAPED_RE = re.compile(r"_(?=x[0-9A-Fa-f]{4}_)")
 DATE_RE = re.compile(r"(\d{4})([-/]?)(\d{1,2})\2(\d{1,2})", re.ASCII)
 QUARTER_HOUR = Decimal("0.25")
 MAX_ESTIMATED_HOURS_DECIMAL = Decimal(MAX_ESTIMATED_HOURS)
@@ -155,6 +162,8 @@ class RowError:
     column: str
     code: str
     message: str
+    # The name or the text of the cell that is wrong, if any
+    value: str = ""
 
     def to_dict(self) -> dict:
         return {
@@ -162,6 +171,7 @@ class RowError:
             "column": self.column,
             "code": self.code,
             "message": self.message,
+            "value": self.value,
         }
 
 
@@ -204,28 +214,38 @@ class ParsedIssueImport:
     errors: list[RowError] = field(default_factory=list)
 
 
+def _normalize(name: str) -> str:
+    """For comparison only: the same text can be stored as different code points, such as é as one or as two."""
+    return unicodedata.normalize("NFC", name)
+
+
 class _NameIndex:
     """Finds the records of a project by the names in a cell, without choosing between several with the same name."""
 
     def __init__(self, records, attribute="name"):
         self._exact = defaultdict(list)
+        self._normalized = defaultdict(list)
         self._folded = defaultdict(list)
         separator_counts = {0}
         for record in records:
             name = (getattr(record, attribute) or "").strip()
             if name:
                 self._exact[name].append(record)
-                self._folded[name.lower()].append(record)
+                self._normalized[_normalize(name)].append(record)
+                self._folded[_normalize(name).lower()].append(record)
                 separator_counts.add(len(SEPARATOR_RE.findall(name)))
         self._separator_counts = sorted(separator_counts, reverse=True)
 
     def find(self, name: str) -> list:
-        """The records with exactly this name, or else those whose name differs only in case."""
-        return self._exact.get(name) or self._folded.get(name.lower()) or []
+        """The records with exactly this name, or else those that look the same, or else those that differ in case."""
+        if records := self._exact.get(name):
+            return records
+        normalized = _normalize(name)
+        return self._normalized.get(normalized) or self._folded.get(normalized.lower()) or []
 
     def find_all(self, text: str) -> tuple[list, list[tuple[str, bool]]]:
         """
-        Read a list separated by commas or semicolons, which the names may contain too: the longest known name wins.
+        Read a list with any of the separators, which the names may contain too: the longest known name wins.
         Returns the records, and the names that match none or several of them as (name, is_ambiguous).
         """
         if len(text) > MAX_CELL_LENGTH:
@@ -392,11 +412,24 @@ def build_issue_import_template(project) -> bytes:
 
 def _write_text(cell, text: str) -> None:
     """Write text exactly as it is, as the names have to match on upload. Never a formula, even once edited in Excel."""
-    cell.value = text
+    cell.value = LOOKS_ESCAPED_RE.sub("_x005F_", text)
     # openpyxl takes text that starts with = for a formula, and #N/A and the like for errors
     cell.data_type = "s"
     cell.number_format = TEXT_FORMAT
     cell.quotePrefix = True
+
+
+def _unescape(text: str) -> str:
+    """Read the escapes in the text of a workbook, without the characters that could not be stored."""
+    if "_x" not in text:
+        return text
+
+    def replace(match):
+        character = chr(int(match[1], 16))
+        return character if character >= " " or character in "\t\n\r" else ""
+
+    # Two escapes can make up one character. Half of one is left out.
+    return ESCAPE_RE.sub(replace, text).encode("utf-16-le", "surrogatepass").decode("utf-16-le", "ignore")
 
 
 def _cell_to_text(value) -> str:
@@ -483,13 +516,14 @@ def _shorten(name: str) -> str:
     return name if len(name) <= MAX_NAME_LENGTH_IN_ERROR else f"{name[:MAX_NAME_LENGTH_IN_ERROR]}…"
 
 
+def _name_error(row: int, column: str, code: str, message: str, name: str) -> RowError:
+    value = _shorten(name)
+    return RowError(row, column, code, f"{message}: {value}", value)
+
+
 def _ambiguous_name(row: int, column: str, name: str) -> RowError:
-    return RowError(
-        row,
-        column,
-        "AMBIGUOUS_NAME",
-        f"The name is ambiguous, as several in the project match it: {_shorten(name)}",
-    )
+    message = "The name is ambiguous, as several in the project match it"
+    return _name_error(row, column, "AMBIGUOUS_NAME", message, name)
 
 
 def _sheet_too_large() -> IssueExcelImportError:
@@ -531,6 +565,29 @@ def _check_unpacked_size(content: bytes) -> None:
                     continue
 
 
+class _WorkbookReader(ExcelReader):
+    """As load_workbook(), which however removes some of the escapes in shared strings, and leaves the others"""
+
+    def read_strings(self):
+        part = self.package.find(SHARED_STRINGS)
+        if part is None:
+            return
+        with self.archive.open(part.PartName[1:]) as source:
+            for _, node in iterparse(source):
+                if node.tag == f"{{{SHEET_MAIN_NS}}}si":
+                    self.shared_strings.append(_unescape(Text.from_tree(node).content))
+                    node.clear()
+
+
+class _SheetParser(WorkSheetParser):
+    def parse_cell(self, element):
+        cell = super().parse_cell(element)
+        # Text in the cell itself. That of shared strings has been read already.
+        if element.get("t") in ("inlineStr", "str") and isinstance(cell["value"], str):
+            cell["value"] = _unescape(cell["value"])
+        return cell
+
+
 def _iter_sheet_rows(content: bytes):
     """
     Yield (row number, {column number: value}) for the rows of the work item sheet that are not blank.
@@ -539,7 +596,9 @@ def _iter_sheet_rows(content: bytes):
     """
     try:
         _check_unpacked_size(content)
-        wb = load_workbook(filename=BytesIO(content), read_only=True, data_only=True)
+        reader = _WorkbookReader(BytesIO(content), read_only=True, data_only=True)
+        reader.read()
+        wb = reader.wb
         with closing(wb):
             ws = wb[SHEET_NAME] if SHEET_NAME in wb.sheetnames else wb.active
             if ws is None:
@@ -550,7 +609,7 @@ def _iter_sheet_rows(content: bytes):
             # As ws.iter_rows() does, which however trusts the dimensions the file claims, and fills every gap between
             # rows and cells with blank ones
             with closing(ws._get_source()) as source:
-                parser = WorkSheetParser(
+                parser = _SheetParser(
                     source,
                     ws._shared_strings,
                     data_only=True,
@@ -634,7 +693,7 @@ def parse_issue_excel(content: bytes, project) -> ParsedIssueImport:
                 if matches:
                     row_errors.append(_ambiguous_name(excel_row_num, column, text))
                 else:
-                    row_errors.append(RowError(excel_row_num, column, code, f"{message}: {_shorten(text)}"))
+                    row_errors.append(_name_error(excel_row_num, column, code, message, text))
                 return None
 
             def resolve_list(column, index, code, message):
@@ -643,7 +702,7 @@ def parse_issue_excel(content: bytes, project) -> ParsedIssueImport:
                     if is_ambiguous:
                         row_errors.append(_ambiguous_name(excel_row_num, column, name))
                     else:
-                        row_errors.append(RowError(excel_row_num, column, code, f"{message}: {_shorten(name)}"))
+                        row_errors.append(_name_error(excel_row_num, column, code, message, name))
                 return records, bool(problems)
 
             # Name
@@ -658,6 +717,7 @@ def parse_issue_excel(content: bytes, project) -> ParsedIssueImport:
                         "Name",
                         "NAME_TOO_LONG",
                         f"Name must be at most {MAX_NAME_LENGTH} characters",
+                        _shorten(name),
                     )
                 )
 
@@ -671,6 +731,7 @@ def parse_issue_excel(content: bytes, project) -> ParsedIssueImport:
                         "Description",
                         "DESCRIPTION_TOO_LONG",
                         f"Description must be at most {MAX_DESCRIPTION_LENGTH} characters",
+                        _shorten(desc_text),
                     )
                 )
                 description_html, description_stripped = "<p></p>", ""
@@ -691,25 +752,34 @@ def parse_issue_excel(content: bytes, project) -> ParsedIssueImport:
                 else:
                     priority = "none"
                     row_errors.append(
-                        RowError(
-                            excel_row_num,
-                            "Priority",
-                            "INVALID_PRIORITY",
-                            f"Invalid priority: {_shorten(priority_text)}",
-                        )
+                        _name_error(excel_row_num, "Priority", "INVALID_PRIORITY", "Invalid priority", priority_text)
                     )
 
             # Dates
-            start_date, start_ok = _parse_date(get_cell(raw_row, "Start Date"))
+            raw_start = get_cell(raw_row, "Start Date")
+            start_date, start_ok = _parse_date(raw_start)
             if not start_ok:
                 row_errors.append(
-                    RowError(excel_row_num, "Start Date", "INVALID_DATE", "Start date must be YYYY-MM-DD")
+                    RowError(
+                        excel_row_num,
+                        "Start Date",
+                        "INVALID_DATE",
+                        "Start date must be YYYY-MM-DD",
+                        _shorten(_cell_to_text(raw_start)),
+                    )
                 )
 
-            target_date, target_ok = _parse_date(get_cell(raw_row, "Target Date"))
+            raw_target = get_cell(raw_row, "Target Date")
+            target_date, target_ok = _parse_date(raw_target)
             if not target_ok:
                 row_errors.append(
-                    RowError(excel_row_num, "Target Date", "INVALID_DATE", "Target date must be YYYY-MM-DD")
+                    RowError(
+                        excel_row_num,
+                        "Target Date",
+                        "INVALID_DATE",
+                        "Target date must be YYYY-MM-DD",
+                        _shorten(_cell_to_text(raw_target)),
+                    )
                 )
 
             if start_ok and target_ok and start_date and target_date and start_date > target_date:
@@ -719,6 +789,7 @@ def parse_issue_excel(content: bytes, project) -> ParsedIssueImport:
                         "Target Date",
                         "DATE_RANGE",
                         "Target date cannot be earlier than start date",
+                        target_date.isoformat(),
                     )
                 )
 
@@ -734,7 +805,8 @@ def parse_issue_excel(content: bytes, project) -> ParsedIssueImport:
             labels, _ = resolve_list("Labels", labels_index, "UNKNOWN_LABEL", "Label not found in project")
 
             # Estimated Hours
-            estimated_hours, hours_ok = _parse_estimated_hours(get_cell(raw_row, "Estimated Hours"))
+            raw_hours = get_cell(raw_row, "Estimated Hours")
+            estimated_hours, hours_ok = _parse_estimated_hours(raw_hours)
             if not hours_ok:
                 row_errors.append(
                     RowError(
@@ -742,6 +814,7 @@ def parse_issue_excel(content: bytes, project) -> ParsedIssueImport:
                         "Estimated Hours",
                         "INVALID_ESTIMATED_HOURS",
                         f"Estimated hours must be between 0.25 and {MAX_ESTIMATED_HOURS} in steps of 0.25",
+                        _shorten(_cell_to_text(raw_hours)),
                     )
                 )
 

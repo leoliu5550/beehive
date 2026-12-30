@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "Skoroszyt zawiera zbyt dużo treści lub zbyt wiele sformatowanych wierszy i kolumn. Należy skopiować elementy pracy do nowo pobranego szablonu."
+      },
+      "row_errors": {
+        "required_field": "Ta komórka jest wymagana.",
+        "name_too_long": "Nazwa może mieć maksymalnie 255 znaków: {value}",
+        "description_too_long": "Opis może mieć maksymalnie 50 000 znaków: {value}",
+        "unknown_state": "W tym projekcie nie ma takiego stanu: {value}",
+        "invalid_priority": "Nieprawidłowy priorytet: {value}. Dozwolone wartości: urgent, high, medium, low, none.",
+        "invalid_date": "Nieprawidłowa data: {value}. Wymagany format to YYYY-MM-DD.",
+        "date_range": "Data docelowa jest wcześniejsza niż data rozpoczęcia: {value}",
+        "unknown_assignee": "W tym projekcie nie ma takiego członka: {value}",
+        "unknown_label": "W tym projekcie nie ma takiej etykiety: {value}",
+        "invalid_estimated_hours": "Nieprawidłowa liczba godzin: {value}. Dozwolone wartości: od 0,25 do 9999 co 0,25.",
+        "unknown_cycle": "W tym projekcie nie ma takiego Cyklu lub Cykl się zakończył: {value}",
+        "unknown_module": "W tym projekcie nie ma takiego aktywnego Modułu: {value}",
+        "ambiguous_name": "Kilka elementów w tym projekcie pasuje do tej nazwy: {value}"
       }
     }
   },

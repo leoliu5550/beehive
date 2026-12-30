@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "Работната книга има твърде много съдържание или твърде много форматирани редове и колони. Копирайте работните елементи в новоизтеглен шаблон."
+      },
+      "row_errors": {
+        "required_field": "Тази клетка е задължителна.",
+        "name_too_long": "Името може да има най-много 255 знака: {value}",
+        "description_too_long": "Описанието може да има най-много 50 000 знака: {value}",
+        "unknown_state": "В този проект няма такова състояние: {value}",
+        "invalid_priority": "Невалиден приоритет: {value}. Използвайте urgent, high, medium, low или none.",
+        "invalid_date": "Невалидна дата: {value}. Използвайте формата YYYY-MM-DD.",
+        "date_range": "Крайната дата е преди началната дата: {value}",
+        "unknown_assignee": "В този проект няма такъв член: {value}",
+        "unknown_label": "В този проект няма такъв етикет: {value}",
+        "invalid_estimated_hours": "Невалидни часове: {value}. Въведете от 0,25 до 9999 със стъпка 0,25.",
+        "unknown_cycle": "В този проект няма такъв Цикъл или той е приключил: {value}",
+        "unknown_module": "В този проект няма такъв активен Модул: {value}",
+        "ambiguous_name": "Няколко елемента в проекта отговарят на това име: {value}"
       }
     }
   },

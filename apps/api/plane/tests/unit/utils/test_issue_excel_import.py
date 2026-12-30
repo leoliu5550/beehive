@@ -15,6 +15,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import pytest
 from openpyxl import Workbook, load_workbook
 from openpyxl.chart import BarChart, Reference
+from openpyxl.xml.constants import SHARED_STRINGS as SHARED_STRINGS_TYPE, SHEET_MAIN_NS
 
 from plane.utils import issue_excel_import
 from plane.utils.issue_excel_import import (
@@ -30,6 +31,8 @@ from plane.utils.issue_excel_import import (
 
 pytestmark = pytest.mark.unit
 
+SHARED_STRINGS = "xl/sharedStrings.xml"
+
 
 def _make_workbook(headers, rows, sheet_name=SHEET_NAME) -> bytes:
     wb = Workbook()
@@ -44,17 +47,43 @@ def _make_workbook(headers, rows, sheet_name=SHEET_NAME) -> bytes:
     return out.getvalue()
 
 
-def _edit_part(content: bytes, edit, part="xl/worksheets/sheet1.xml") -> bytes:
+def _edit_part(content: bytes, edit, part="xl/worksheets/sheet1.xml", encoding="utf-8") -> bytes:
     """Change the XML of a part of the workbook, as openpyxl writes no broken or misleading ones"""
     out = BytesIO()
     with ZipFile(BytesIO(content)) as source, ZipFile(out, "w", ZIP_DEFLATED) as target:
+        assert part in source.namelist()
         for name in source.namelist():
             data = source.read(name)
             if name == part:
-                changed = edit(data.decode()).encode()
+                changed = edit(data.decode()).encode(encoding)
                 assert changed != data
                 data = changed
             target.writestr(name, data)
+    return out.getvalue()
+
+
+def _share_strings(content: bytes) -> bytes:
+    """Move the text of the cells to the table of shared strings, where Excel puts it, but openpyxl does not"""
+    strings = []
+
+    def share(match):
+        # The characters themselves instead of references to them
+        strings.append(f"<si>{re.sub('&#([0-9]+);', lambda code: chr(int(code[1])), match[2])}</si>")
+        return f'<c r="{match[1]}" t="s"><v>{len(strings) - 1}</v></c>'
+
+    content = _edit_part(
+        content, lambda xml: re.sub(r'<c r="(\w+)" t="inlineStr"><is>(.*?)</is></c>', share, xml, flags=re.DOTALL)
+    )
+    content = _edit_part(
+        content,
+        lambda xml: xml.replace(
+            "</Types>", f'<Override PartName="/{SHARED_STRINGS}" ContentType="{SHARED_STRINGS_TYPE}"/></Types>'
+        ),
+        part="[Content_Types].xml",
+    )
+    out = BytesIO(content)
+    with ZipFile(out, "a", ZIP_DEFLATED) as archive:
+        archive.writestr(SHARED_STRINGS, f'<sst xmlns="{SHEET_MAIN_NS}">{"".join(strings)}</sst>')
     return out.getvalue()
 
 
@@ -312,7 +341,9 @@ class TestUntrustedWorkbooks:
 
         monkeypatch.setattr(issue_excel_import, "MAX_UNCOMPRESSED_SIZE", size - 1)
         # Refused before openpyxl reads any of it
-        monkeypatch.setattr(issue_excel_import, "load_workbook", lambda **_: pytest.fail("The workbook was opened"))
+        monkeypatch.setattr(
+            issue_excel_import, "_WorkbookReader", lambda *_, **__: pytest.fail("The workbook was opened")
+        )
         assert _error_code(content) == "SHEET_TOO_LARGE"
 
     def test_a_full_file_with_the_longest_descriptions_is_accepted(self, ctx):
@@ -498,6 +529,208 @@ class TestNames:
     )
     def test_clean_single_line(self, raw, expected):
         assert _clean_single_line(raw) == expected
+
+
+class TestChineseText:
+    def _parse_row(self, **values):
+        parsed = parse_issue_excel(_make_workbook(TEMPLATE_COLUMNS, [_row(**values)]), project=SimpleNamespace())
+        return parsed.rows[0] if parsed.rows else None, [(e.column, e.code, e.value) for e in parsed.errors]
+
+    def _with_name_xml(self, inner: str, kind: str) -> bytes:
+        """A workbook whose work item has the name with this XML, stored in one of the ways a spreadsheet can"""
+        cell = f'<c r="A2" t="inlineStr"><is>{inner}</is></c>'
+        if kind == "formula":
+            cell = f'<c r="A2" t="str"><f>A9</f><v>{re.sub("<[^>]*>", "", inner)}</v></c>'
+        content = _edit_part(_make_workbook(TEMPLATE_COLUMNS, []), _add_rows(f'<row r="2">{cell}</row>'))
+        return _share_strings(content) if kind == "shared" else content
+
+    @pytest.mark.parametrize("separator", [",", ";", "，", "；", "、", "\u3000、 "])
+    def test_separators(self, ctx, separator):
+        ctx["labels"] = ctx["modules"] = [_record("前端"), _record("後端")]
+        names, emails = separator.join(["前端", "後端"]), separator.join(m.email for m in ctx["members"])
+        item, errors = self._parse_row(Name="任務", Labels=names, Module=names, Assignees=emails)
+        assert errors == []
+        assert item.labels == item.modules == ctx["labels"]
+        assert item.assignees == ctx["members"]
+
+    @pytest.mark.parametrize("name", ["設計、開發", "設計，開發", "設計；開發", "甲、乙，丙；丁"])
+    def test_names_with_separators(self, ctx, name):
+        ctx["labels"] = [_record("設計"), _record(name), _record("測試")]
+        item, errors = self._parse_row(Name="任務", Labels=f"測試、{name}，設計")
+        assert errors == []
+        assert [label.name for label in item.labels] == ["測試", name, "設計"]
+
+    @pytest.mark.parametrize(
+        ("stored", "typed"),
+        [("Café 專案", "Cafe\u0301 專案"), ("Cafe\u0301 專案", "CAFÉ 專案"), ("理論", "\uf9e4論")],
+    )
+    def test_names_that_look_the_same(self, ctx, stored, typed):
+        assert stored != typed
+        for key in ("states", "labels", "cycles", "modules"):
+            ctx[key] = [_record(stored)]
+        item, errors = self._parse_row(Name=typed, State=typed, Labels=typed, Cycle=typed, Module=typed)
+        assert errors == []
+        assert [item.state, item.labels[0], item.cycle, item.modules[0]] == [
+            ctx[key][0] for key in ("states", "labels", "cycles", "modules")
+        ]
+        # Only compared so: neither the records nor the text change
+        assert item.state.name == stored
+        assert item.name == typed
+
+    def test_several_names_that_look_the_same(self, ctx):
+        composed, decomposed = _record("\u00c5"), _record("A\u030a")
+        ctx["labels"] = [composed, decomposed]
+        for record in ctx["labels"]:
+            assert self._parse_row(Name="任務", Labels=record.name)[0].labels == [record]
+        # The ångström sign, which is neither
+        assert self._parse_row(Name="任務", Labels="\u212b") == (None, [("Labels", "AMBIGUOUS_NAME", "\u212b")])
+
+    def test_names_of_another_width_differ(self, ctx):
+        ctx["labels"] = [_record("ABC")]
+        assert self._parse_row(Name="任務", Labels="ＡＢＣ") == (None, [("Labels", "UNKNOWN_LABEL", "ＡＢＣ")])
+
+    @pytest.mark.parametrize("kind", ["shared", "inline"])
+    def test_phonetic_guides_are_left_out(self, ctx, kind):
+        inner = (
+            "<r><t>測</t></r><r><t>試</t></r>"
+            '<rPh sb="0" eb="1"><t>ㄘㄜˋ</t></rPh><rPh sb="1" eb="2"><t>ㄕˋ</t></rPh><phoneticPr fontId="1"/>'
+        )
+        parsed = parse_issue_excel(self._with_name_xml(inner, kind), project=SimpleNamespace())
+        assert parsed.rows[0].name == "測試"
+
+    def test_text_is_unchanged(self, ctx):
+        name = "𠮷野家　分店：「上線」（第１期）！"
+        description = "第一行：𠮷、堃、𨋢\n\n　全形縮排，《書名》～\nCafe\u0301 \U00020bb7\U000e0100"
+        item, errors = self._parse_row(Name=name, Description=description)
+        assert errors == []
+        # A name has one line, and single spaces
+        assert item.name == name.replace("\u3000", " ")
+        assert item.description_html == "".join(f"<p>{line}</p>" for line in description.split("\n"))
+        assert item.description_stripped == description.replace("\n", "")
+
+    @pytest.mark.parametrize("kind", ["shared", "inline", "formula"])
+    @pytest.mark.parametrize(
+        ("escaped", "expected"),
+        [
+            ("甲_x000D_乙", "甲 乙"),
+            ("甲_x4E59_丙", "甲乙丙"),
+            ("甲_x000d_乙", "甲 乙"),
+            ("_x005F_x000D_", "_x000D_"),
+            ("_x005F_x005F_x005F_x4E59_", "_x005F_x4E59_"),
+            ("_xD842__xDFB7_野家", "𠮷野家"),
+            ("壞_xD842_字_x0000_", "壞字"),
+            ("壞字_xD842_", "壞字"),
+            ("a_x5_b_xGGGG_", "a_x5_b_xGGGG_"),
+            ("0x005F_", "0x005F_"),
+        ],
+    )
+    def test_escapes(self, ctx, kind, escaped, expected):
+        parsed = parse_issue_excel(self._with_name_xml(f"<t>{escaped}</t>", kind), project=SimpleNamespace())
+        assert parsed.rows[0].name == expected
+
+    def test_escapes_in_a_description(self, ctx):
+        item, _ = self._parse_row(Name="任務", Description="甲_x000D_\n乙_x0000__x0001__xD842_丙\t丁")
+        assert item.description_html == "<p>甲</p><p>乙丙\t丁</p>"
+
+    def test_escapes_in_the_template(self, ctx):
+        ctx["labels"] = [_record("_x4E59_")]
+        wb = load_workbook(BytesIO(issue_excel_import.build_issue_import_template(project=SimpleNamespace())))
+        ref, ws = wb[issue_excel_import.REFERENCE_SHEET_NAME], wb[SHEET_NAME]
+        # openpyxl leaves the escapes as they are in the file. Excel shows _x4E59_ for this one.
+        assert ref["D2"].value == "_x005F_x4E59_"
+        ws["A2"], ws["H2"] = "任務", ref["D2"].value
+        out = BytesIO()
+        wb.save(out)
+        item = parse_issue_excel(out.getvalue(), project=SimpleNamespace()).rows[0]
+        assert item.labels == ctx["labels"]
+
+    @pytest.mark.parametrize("encoding", ["utf-16", "utf-16-le", "utf-16-be"])
+    def test_utf_16(self, ctx, encoding):
+        """With a byte order mark, or only the declaration"""
+        content = _share_strings(_make_workbook(TEMPLATE_COLUMNS, [["𠮷野家任務"]]))
+        for part in ("xl/worksheets/sheet1.xml", SHARED_STRINGS):
+            content = _edit_part(
+                content,
+                lambda xml: '<?xml version="1.0" encoding="UTF-16"?>' + re.sub(r"^<\?xml.*?\?>\s*", "", xml),
+                part=part,
+                encoding=encoding,
+            )
+        try:
+            parsed = parse_issue_excel(content, project=SimpleNamespace())
+        except IssueExcelImportError as exc:
+            assert encoding != "utf-16"
+            assert exc.code == "INVALID_FILE"
+        else:
+            assert parsed.rows[0].name == "𠮷野家任務"
+
+    @pytest.mark.parametrize("declared", ["Big5", "UTF-8", "UTF-16"])
+    def test_big5_xml(self, ctx, declared):
+        content = _edit_part(
+            _share_strings(_make_workbook(TEMPLATE_COLUMNS, [["任務"]])),
+            lambda xml: f'<?xml version="1.0" encoding="{declared}"?>' + re.sub(r"^<\?xml.*?\?>\s*", "", xml),
+            part=SHARED_STRINGS,
+            encoding="big5",
+        )
+        assert _error_code(content) == "INVALID_FILE"
+
+    @pytest.mark.parametrize(
+        "content",
+        [
+            "Name,Description\r\n任務一,說明\r\n".encode("big5"),
+            "Name\t任務".encode("utf-16"),
+            # An old .xls, or a workbook with a password
+            b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\x00" * 2048,
+            b"",
+        ],
+    )
+    def test_files_that_are_no_xlsx(self, ctx, content):
+        assert _error_code(content) == "INVALID_FILE"
+
+
+class TestErrorValues:
+    def test_values(self, ctx):
+        long = "很" * 300
+        content = _make_workbook(
+            TEMPLATE_COLUMNS,
+            [
+                _row(
+                    State="不存在",
+                    Priority="緊急",
+                    Start_Date=date(2026, 5, 10),
+                    Target_Date=date(2026, 5, 1),
+                    Assignees="王小明、alice@example.com",
+                    Labels=long,
+                    Estimated_Hours=0.3,
+                    Cycle="第九週",
+                    Module="無此模組",
+                ),
+                _row(Name=long, Start_Date="2026年5月1日", Target_Date=True, Estimated_Hours="兩小時"),
+            ],
+        )
+        parsed = parse_issue_excel(content, project=SimpleNamespace())
+        short = "很" * 100 + "…"
+        assert [(e.row, e.column, e.code, e.value) for e in parsed.errors] == [
+            (2, "Name", "REQUIRED_FIELD", ""),
+            (2, "State", "UNKNOWN_STATE", "不存在"),
+            (2, "Priority", "INVALID_PRIORITY", "緊急"),
+            (2, "Target Date", "DATE_RANGE", "2026-05-01"),
+            (2, "Assignees", "UNKNOWN_ASSIGNEE", "王小明"),
+            (2, "Labels", "UNKNOWN_LABEL", short),
+            (2, "Estimated Hours", "INVALID_ESTIMATED_HOURS", "0.3"),
+            (2, "Cycle", "UNKNOWN_CYCLE", "第九週"),
+            (2, "Module", "UNKNOWN_MODULE", "無此模組"),
+            (3, "Name", "NAME_TOO_LONG", short),
+            (3, "Start Date", "INVALID_DATE", "2026年5月1日"),
+            (3, "Target Date", "INVALID_DATE", "True"),
+            (3, "Estimated Hours", "INVALID_ESTIMATED_HOURS", "兩小時"),
+        ]
+        assert parsed.errors[1].to_dict() == {
+            "row": 2,
+            "column": "State",
+            "code": "UNKNOWN_STATE",
+            "message": "State not found in project: 不存在",
+            "value": "不存在",
+        }
 
 
 class TestTemplate:

@@ -11,6 +11,7 @@ export * from "./calendar";
 export * from "./color";
 export * from "./comment";
 export * from "./common";
+export * from "./content-disposition";
 export * from "./cycle";
 export * from "./date-language";
 export * from "./datetime";

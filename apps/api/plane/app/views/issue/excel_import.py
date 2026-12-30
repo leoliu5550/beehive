@@ -4,6 +4,7 @@
 
 # Django imports
 from django.http import HttpResponse
+from django.utils.http import content_disposition_header
 
 # Third party imports
 from rest_framework import serializers, status
@@ -38,7 +39,7 @@ class IssueImportTemplateEndpoint(BaseAPIView):
         filename = f"{identifier}-work-items-template.xlsx"
 
         response = HttpResponse(content, content_type=XLSX_CONTENT_TYPE)
-        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        response["Content-Disposition"] = content_disposition_header(as_attachment=True, filename=filename)
         return response
 
 

@@ -20,6 +20,7 @@ import type {
   TIssuesResponse,
   TIssueSubIssues,
 } from "@plane/types";
+import { getFilenameFromContentDisposition } from "@plane/utils";
 // services
 import { APIService } from "@/services/api.service";
 
@@ -476,8 +477,7 @@ export class IssueService extends APIService {
     )
       .then((response) => {
         const disposition = response.headers?.["content-disposition"] as string | undefined;
-        const match = disposition?.match(/filename="([^"]+)"/);
-        const filename = match?.[1] || "work-items-template.xlsx";
+        const filename = getFilenameFromContentDisposition(disposition) || "work-items-template.xlsx";
         return { blob: response.data as Blob, filename };
       })
       .catch((error) => {

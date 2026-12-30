@@ -205,6 +205,8 @@ export interface TIssueImportError {
   column: string;
   code: TIssueImportRowErrorCode;
   message: string;
+  /** The name or the text of the cell that is wrong. Empty when there is none. */
+  value: string;
 }
 
 export interface TIssueImportResponse {

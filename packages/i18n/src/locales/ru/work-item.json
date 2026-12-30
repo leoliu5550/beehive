@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "В книге слишком много содержимого или слишком много отформатированных строк и столбцов. Скопируйте рабочие элементы в заново скачанный шаблон."
+      },
+      "row_errors": {
+        "required_field": "Эта ячейка обязательна для заполнения.",
+        "name_too_long": "Название может содержать не более 255 символов: {value}",
+        "description_too_long": "Описание может содержать не более 50 000 символов: {value}",
+        "unknown_state": "В этом проекте нет такого статуса: {value}",
+        "invalid_priority": "Недопустимый приоритет: {value}. Используйте urgent, high, medium, low или none.",
+        "invalid_date": "Недопустимая дата: {value}. Используйте формат YYYY-MM-DD.",
+        "date_range": "Целевая дата раньше даты начала: {value}",
+        "unknown_assignee": "В этом проекте нет такого участника: {value}",
+        "unknown_label": "В этом проекте нет такой метки: {value}",
+        "invalid_estimated_hours": "Недопустимое количество часов: {value}. Введите от 0,25 до 9999 с шагом 0,25.",
+        "unknown_cycle": "В этом проекте нет такого Цикла, или он завершён: {value}",
+        "unknown_module": "В этом проекте нет такого активного Модуля: {value}",
+        "ambiguous_name": "Этому названию соответствует несколько элементов проекта: {value}"
       }
     }
   },

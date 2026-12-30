@@ -268,7 +268,15 @@ class TestIssueExcelImportEndpoints:
         assert resp_preview.status_code == status.HTTP_200_OK
         assert resp_preview.data["valid_count"] == 1
         assert resp_preview.data["error_count"] == 1
-        assert resp_preview.data["errors"][0]["code"] == "UNKNOWN_LABEL"
+        assert resp_preview.data["errors"] == [
+            {
+                "row": 3,
+                "column": "Labels",
+                "code": "UNKNOWN_LABEL",
+                "message": "Label not found in project: OtherLabel",
+                "value": "OtherLabel",
+            }
+        ]
 
         resp_commit = session_client.post(
             url,
@@ -503,3 +511,55 @@ def test_truncated_sheet_is_a_bad_request(session_client, project_setup):
     )
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert response.data["code"] == "INVALID_FILE"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestChineseText:
+    def _url(self, project_setup):
+        project = project_setup["project"]
+        return f"/api/workspaces/{project_setup['workspace'].slug}/projects/{project.id}/issues/import/"
+
+    @pytest.mark.parametrize(
+        ("identifier", "expected"),
+        [
+            ("COR", 'attachment; filename="COR-work-items-template.xlsx"'),
+            ("ŞĞ", "attachment; filename*=utf-8''%C5%9E%C4%9E-work-items-template.xlsx"),
+            ("營運", "attachment; filename*=utf-8''%E7%87%9F%E9%81%8B-work-items-template.xlsx"),
+        ],
+    )
+    def test_name_of_the_template(self, session_client, project_setup, identifier, expected):
+        Project.objects.filter(pk=project_setup["project"].pk).update(identifier=identifier)
+        response = session_client.get(f"{self._url(project_setup)}template/")
+        assert response.status_code == status.HTTP_200_OK
+        assert response["Content-Disposition"] == expected
+
+    def test_text_is_stored_unchanged(self, session_client, project_setup, queued):
+        project, workspace = project_setup["project"], project_setup["workspace"]
+        label = Label.objects.create(name="設計、開發", project=project, workspace=workspace)
+        rows = [_row(Name="𠮷野家：「上線」", Description="第一行，𠮷\n　第二行_x0000_", Labels="Bug、設計、開發")]
+        response = session_client.post(
+            self._url(project_setup),
+            {"file": _xlsx_upload(rows, filename="一月份 工作事項（𠮷）.xlsx"), "dry_run": "false"},
+            format="multipart",
+        )
+        assert response.status_code == status.HTTP_201_CREATED, response.data
+        assert response.data["items"][0]["name"] == "𠮷野家：「上線」"
+
+        issue = Issue.objects.get(project=project)
+        assert issue.name == "𠮷野家：「上線」"
+        assert issue.description_html == "<p>第一行，𠮷</p><p>　第二行</p>"
+        assert set(IssueLabel.objects.filter(issue=issue).values_list("label_id", flat=True)) == {
+            label.id,
+            project_setup["label_bug"].id,
+        }
+
+    def test_csv_with_the_extension_of_a_workbook(self, session_client, project_setup):
+        upload = SimpleUploadedFile(
+            "工作事項.xlsx", "Name,State\r\n任務,待辦\r\n".encode("big5"), content_type=XLSX_MIME
+        )
+        response = session_client.post(
+            self._url(project_setup), {"file": upload, "dry_run": "true"}, format="multipart"
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.data["code"] == "INVALID_FILE"

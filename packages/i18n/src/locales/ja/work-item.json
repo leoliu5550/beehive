@@ -448,6 +448,21 @@
         "empty_file": "インポートする作業項目の行がありません。",
         "too_many_rows": "1ファイルあたり最大500件までインポートできます。",
         "sheet_too_large": "ブックの内容、または書式設定された行や列が多すぎます。作業項目を新しくダウンロードしたテンプレートにコピーしてください。"
+      },
+      "row_errors": {
+        "required_field": "このセルは必須です。",
+        "name_too_long": "名前は最大 255 文字です：{value}",
+        "description_too_long": "説明は最大 50,000 文字です：{value}",
+        "unknown_state": "このプロジェクトにないステータスです：{value}",
+        "invalid_priority": "優先度が無効です：{value}。urgent、high、medium、low、none のいずれかを入力してください。",
+        "invalid_date": "日付が無効です：{value}。YYYY-MM-DD 形式で入力してください。",
+        "date_range": "目標日が開始日より前です：{value}",
+        "unknown_assignee": "このプロジェクトにいないメンバーです：{value}",
+        "unknown_label": "このプロジェクトにないラベルです：{value}",
+        "invalid_estimated_hours": "見積もり時間が無効です：{value}。0.25 から 9999 までを 0.25 単位で入力してください。",
+        "unknown_cycle": "このプロジェクトにないか、終了したサイクルです：{value}",
+        "unknown_module": "このプロジェクトにない有効なモジュールです：{value}",
+        "ambiguous_name": "この名前に一致するものがプロジェクトに複数あります：{value}"
       }
     }
   },

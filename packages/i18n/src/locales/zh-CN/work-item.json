@@ -448,6 +448,21 @@
         "empty_file": "文件中没有可导入的工作项。",
         "too_many_rows": "每个文件最多只能导入 500 个工作项。",
         "sheet_too_large": "工作簿的内容过多，或设置了格式的行和列过多。请将工作项复制到重新下载的模板中。"
+      },
+      "row_errors": {
+        "required_field": "此单元格为必填项。",
+        "name_too_long": "名称最多 255 个字符：{value}",
+        "description_too_long": "描述最多 50,000 个字符：{value}",
+        "unknown_state": "此项目没有该状态：{value}",
+        "invalid_priority": "优先级无效：{value}。请填写 urgent、high、medium、low 或 none。",
+        "invalid_date": "日期无效：{value}。请使用 YYYY-MM-DD 格式。",
+        "date_range": "目标日期早于开始日期：{value}",
+        "unknown_assignee": "此项目没有该成员：{value}",
+        "unknown_label": "此项目没有该标签：{value}",
+        "invalid_estimated_hours": "预估工时无效：{value}。请填写 0.25 到 9999，并以 0.25 为单位。",
+        "unknown_cycle": "此项目没有该周期，或该周期已结束：{value}",
+        "unknown_module": "此项目没有该活跃模块：{value}",
+        "ambiguous_name": "此项目有多个条目与该名称匹配：{value}"
       }
     }
   },

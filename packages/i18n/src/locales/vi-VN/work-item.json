@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "Sổ làm việc có quá nhiều nội dung hoặc quá nhiều hàng và cột được định dạng. Hãy sao chép các mục công việc của bạn vào một mẫu mới tải xuống."
+      },
+      "row_errors": {
+        "required_field": "Ô này là bắt buộc.",
+        "name_too_long": "Tên có thể có tối đa 255 ký tự: {value}",
+        "description_too_long": "Mô tả có thể có tối đa 50.000 ký tự: {value}",
+        "unknown_state": "Dự án này không có trạng thái này: {value}",
+        "invalid_priority": "Mức ưu tiên không hợp lệ: {value}. Hãy dùng urgent, high, medium, low hoặc none.",
+        "invalid_date": "Ngày không hợp lệ: {value}. Hãy dùng định dạng YYYY-MM-DD.",
+        "date_range": "Ngày mục tiêu sớm hơn ngày bắt đầu: {value}",
+        "unknown_assignee": "Dự án này không có thành viên này: {value}",
+        "unknown_label": "Dự án này không có nhãn này: {value}",
+        "invalid_estimated_hours": "Số giờ không hợp lệ: {value}. Hãy nhập từ 0,25 đến 9999 theo bước 0,25.",
+        "unknown_cycle": "Dự án này không có chu kỳ này, hoặc chu kỳ đã kết thúc: {value}",
+        "unknown_module": "Dự án này không có mô-đun đang hoạt động này: {value}",
+        "ambiguous_name": "Nhiều mục trong dự án này khớp với tên này: {value}"
       }
     }
   },

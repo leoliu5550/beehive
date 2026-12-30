@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "Çalışma kitabında çok fazla içerik veya çok fazla biçimlendirilmiş satır ve sütun var. İş öğelerinizi yeni indirilen bir şablona kopyalayın."
+      },
+      "row_errors": {
+        "required_field": "Bu hücre zorunludur.",
+        "name_too_long": "Ad en fazla 255 karakter olabilir: {value}",
+        "description_too_long": "Açıklama en fazla 50.000 karakter olabilir: {value}",
+        "unknown_state": "Bu projede böyle bir durum yok: {value}",
+        "invalid_priority": "Geçersiz öncelik: {value}. urgent, high, medium, low veya none kullanınız.",
+        "invalid_date": "Geçersiz tarih: {value}. YYYY-MM-DD biçimini kullanınız.",
+        "date_range": "Hedef tarih, başlangıç tarihinden önce: {value}",
+        "unknown_assignee": "Bu projede böyle bir üye yok: {value}",
+        "unknown_label": "Bu projede böyle bir etiket yok: {value}",
+        "invalid_estimated_hours": "Geçersiz saat: {value}. 0,25 ile 9999 arasında, 0,25 adımlarla giriniz.",
+        "unknown_cycle": "Bu projede böyle bir Döngü yok veya sona ermiş: {value}",
+        "unknown_module": "Bu projede böyle bir etkin Modül yok: {value}",
+        "ambiguous_name": "Bu projede birden fazla öğe bu adla eşleşiyor: {value}"
       }
     }
   },

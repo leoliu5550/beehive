@@ -448,6 +448,21 @@
         "empty_file": "가져올 작업 항목 행이 없습니다.",
         "too_many_rows": "파일당 최대 500개의 작업 항목만 가져올 수 있습니다.",
         "sheet_too_large": "통합 문서의 내용이 너무 많거나 서식이 지정된 행과 열이 너무 많습니다. 작업 항목을 새로 다운로드한 템플릿에 복사해 주세요."
+      },
+      "row_errors": {
+        "required_field": "필수 입력 셀입니다.",
+        "name_too_long": "이름은 최대 255자까지 입력할 수 있습니다: {value}",
+        "description_too_long": "설명은 최대 50,000자까지 입력할 수 있습니다: {value}",
+        "unknown_state": "이 프로젝트에 없는 상태입니다: {value}",
+        "invalid_priority": "우선순위가 잘못되었습니다: {value}. urgent, high, medium, low, none 중 하나를 입력하세요.",
+        "invalid_date": "날짜가 잘못되었습니다: {value}. YYYY-MM-DD 형식을 사용하세요.",
+        "date_range": "목표일이 시작일보다 빠릅니다: {value}",
+        "unknown_assignee": "이 프로젝트에 없는 멤버입니다: {value}",
+        "unknown_label": "이 프로젝트에 없는 레이블입니다: {value}",
+        "invalid_estimated_hours": "예상 시간이 잘못되었습니다: {value}. 0.25~9999 사이의 값을 0.25 단위로 입력하세요.",
+        "unknown_cycle": "이 프로젝트에 없거나 종료된 사이클입니다: {value}",
+        "unknown_module": "이 프로젝트에 없는 활성 모듈입니다: {value}",
+        "ambiguous_name": "이 프로젝트에 이 이름과 일치하는 항목이 여러 개 있습니다: {value}"
       }
     }
   },

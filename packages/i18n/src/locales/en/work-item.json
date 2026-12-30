@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "The workbook has too much content or too many formatted rows and columns. Copy your work items into a newly downloaded template."
+      },
+      "row_errors": {
+        "required_field": "This cell is required.",
+        "name_too_long": "The name can have at most 255 characters: {value}",
+        "description_too_long": "The description can have at most 50,000 characters: {value}",
+        "unknown_state": "This project has no such state: {value}",
+        "invalid_priority": "Invalid priority: {value}. Use urgent, high, medium, low, or none.",
+        "invalid_date": "Invalid date: {value}. Use the format YYYY-MM-DD.",
+        "date_range": "The target date is earlier than the start date: {value}",
+        "unknown_assignee": "This project has no such member: {value}",
+        "unknown_label": "This project has no such label: {value}",
+        "invalid_estimated_hours": "Invalid hours: {value}. Enter 0.25 to 9999 in steps of 0.25.",
+        "unknown_cycle": "This project has no such cycle, or it has ended: {value}",
+        "unknown_module": "This project has no such active module: {value}",
+        "ambiguous_name": "Several entries in this project match this name: {value}"
       }
     }
   },

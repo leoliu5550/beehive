@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "Le classeur contient trop de données ou trop de lignes et de colonnes mises en forme. Copiez vos éléments de travail dans un modèle nouvellement téléchargé."
+      },
+      "row_errors": {
+        "required_field": "Cette cellule est obligatoire.",
+        "name_too_long": "Le nom peut comporter au plus 255 caractères : {value}",
+        "description_too_long": "La description peut comporter au plus 50 000 caractères : {value}",
+        "unknown_state": "Ce projet ne contient pas cet état : {value}",
+        "invalid_priority": "Priorité non valide : {value}. Utilisez urgent, high, medium, low ou none.",
+        "invalid_date": "Date non valide : {value}. Utilisez le format YYYY-MM-DD.",
+        "date_range": "La date cible précède la date de début : {value}",
+        "unknown_assignee": "Ce projet ne contient pas ce membre : {value}",
+        "unknown_label": "Ce projet ne contient pas cette étiquette : {value}",
+        "invalid_estimated_hours": "Nombre d’heures non valide : {value}. Saisissez une valeur de 0,25 à 9999 par pas de 0,25.",
+        "unknown_cycle": "Ce projet ne contient pas ce Cycle, ou il est terminé : {value}",
+        "unknown_module": "Ce projet ne contient pas ce Module actif : {value}",
+        "ambiguous_name": "Plusieurs éléments de ce projet correspondent à ce nom : {value}"
       }
     }
   },

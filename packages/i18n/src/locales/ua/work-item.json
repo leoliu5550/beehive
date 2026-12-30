@@ -448,6 +448,21 @@
         "empty_file": "The file has no work item rows to import.",
         "too_many_rows": "You can import at most 500 work items per file.",
         "sheet_too_large": "У книзі забагато вмісту або забагато відформатованих рядків і стовпців. Скопіюйте робочі одиниці до щойно завантаженого шаблону."
+      },
+      "row_errors": {
+        "required_field": "Ця клітинка обов’язкова для заповнення.",
+        "name_too_long": "Назва може містити не більше ніж 255 символів: {value}",
+        "description_too_long": "Опис може містити не більше ніж 50 000 символів: {value}",
+        "unknown_state": "У цьому проєкті немає такого стану: {value}",
+        "invalid_priority": "Неприпустимий пріоритет: {value}. Використовуйте urgent, high, medium, low або none.",
+        "invalid_date": "Неприпустима дата: {value}. Використовуйте формат YYYY-MM-DD.",
+        "date_range": "Цільова дата раніша за дату початку: {value}",
+        "unknown_assignee": "У цьому проєкті немає такого учасника: {value}",
+        "unknown_label": "У цьому проєкті немає такої мітки: {value}",
+        "invalid_estimated_hours": "Неприпустима кількість годин: {value}. Введіть від 0,25 до 9999 з кроком 0,25.",
+        "unknown_cycle": "У цьому проєкті немає такого Циклу, або він завершився: {value}",
+        "unknown_module": "У цьому проєкті немає такого активного Модуля: {value}",
+        "ambiguous_name": "Цій назві відповідає кілька елементів проєкту: {value}"
       }
     }
   },
