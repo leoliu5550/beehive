@@ -32,6 +32,7 @@ from plane.utils.content_validator import (
     validate_binary_data,
 )
 from plane.utils.work_item_hours import EstimatedHoursField, HourSharesField
+from plane.utils.issue_dependencies import validate_issue_state_transition
 
 from .base import BaseSerializer
 from .cycle import CycleLiteSerializer, CycleSerializer
@@ -160,6 +161,9 @@ class IssueSerializer(BaseSerializer):
             and not State.objects.filter(project_id=self.context.get("project_id"), pk=data.get("state").id).exists()
         ):
             raise serializers.ValidationError("State is not valid please pass a valid state_id")
+
+        if self.instance is not None and data.get("state") is not None:
+            validate_issue_state_transition(self.instance, data.get("state"))
 
         # Check parent issue is from workspace as it can be cross workspace
         if (

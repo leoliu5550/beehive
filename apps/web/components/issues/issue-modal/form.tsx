@@ -375,11 +375,11 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     <FormProvider {...methods}>
       {/* The form relays DialogContent's max-height into Main/Body: the description scrolls in
           DialogBody, default properties stay pinned in Main and buttons live in DialogActions. */}
-      <div className="flex min-h-0 flex-1 gap-2 bg-transparent">
+      <div className="flex min-h-0 flex-auto flex-col bg-transparent">
         <form
           ref={formRef}
           onSubmit={handleSubmit((data) => handleFormSubmit(data))}
-          className="flex min-h-0 w-full flex-1 flex-col"
+          className="flex min-h-0 w-full flex-auto flex-col"
         >
           <DialogMain>
             <DialogHeader>

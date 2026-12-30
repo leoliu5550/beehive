@@ -357,7 +357,8 @@
         "invalid_state": "Der ausgewählte Status gehört nicht mehr zu diesem Projekt.",
         "invalid_labels": "Eines der ausgewählten Labels gehört nicht mehr zu diesem Projekt.",
         "unknown": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
-        "more": "und {count} weitere"
+        "more": "und {count} weitere",
+        "blocked_by_incomplete_issues": "Schließen Sie vorausgesetzte Arbeitselemente ab, bevor Sie diese in diesen Status verschieben:"
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "{time} von {name} hinzugefügt",
     "no_siblings": "Keine Arbeitselemente auf derselben Ebene",
     "search_results": "Suchergebnisse für „{query}“:",
-    "search_whole_workspace": "In allen Projekten suchen"
+    "search_whole_workspace": "In allen Projekten suchen",
+    "dependency": {
+      "blocked_badge": "Blockiert ({count})",
+      "blocked_tooltip": "Blockiert durch {count} unvollständige Voraussetzung(en): {items}",
+      "banner_title": "Blockiert durch {count} unvollständige(s) vorausgesetzte(s) Arbeitselement(e)",
+      "banner_description": "Schließen Sie alle vorausgesetzten Arbeitselemente ab, bevor Sie dieses Element in einen aktiven oder abgeschlossenen Status verschieben. Abgebrochene Voraussetzungen gelten weiterhin als unvollständig.",
+      "state_blocked_title": "Status kann nicht geändert werden",
+      "state_blocked_message": "Schließen Sie zuerst die vorausgesetzten Arbeitselemente ab: {items}",
+      "state_blocked_count_message": "Schließen Sie {count} vorausgesetzte(s) Arbeitselement(e) ab, bevor Sie diesen Status ändern."
+    }
   },
   "sub_work_item": {
     "update": {

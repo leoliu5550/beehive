@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getComputedDisplayProperties, getIssueDaysOverdue } from "./base";
+import { getComputedDisplayProperties, getIssueDaysOverdue, sortIssueIdsByStartDate } from "./base";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -36,5 +36,25 @@ describe("getComputedDisplayProperties", () => {
     const saved = { key: true, due_date: false };
     expect(getComputedDisplayProperties(saved)).toMatchObject({ due_date: false, estimated_hours: true });
     expect(getComputedDisplayProperties({ ...saved, estimated_hours: false }).estimated_hours).toBe(false);
+  });
+});
+
+describe("sortIssueIdsByStartDate", () => {
+  it("orders earliest start date first, puts undated items last, and tie-breaks by due date then sequence id", () => {
+    const items = {
+      late: { start_date: "2027-01-10", target_date: "2027-01-15", sequence_id: 1 },
+      earlyLong: { start_date: "2026-12-29", target_date: "2027-01-05", sequence_id: 2 },
+      earlyShort: { start_date: "2026-12-29", target_date: "2027-01-02", sequence_id: 5 },
+      sameDatesLowSeq: { start_date: "2026-12-29", target_date: "2027-01-02", sequence_id: 3 },
+      noStartWithDue: { start_date: null, target_date: "2026-12-31", sequence_id: 4 },
+      noDates: { start_date: null, target_date: null, sequence_id: 6 },
+    } as const;
+
+    const sorted = sortIssueIdsByStartDate(
+      ["noDates", "late", "earlyLong", "noStartWithDue", "earlyShort", "sameDatesLowSeq"],
+      (id) => items[id as keyof typeof items]
+    );
+
+    expect(sorted).toEqual(["sameDatesLowSeq", "earlyShort", "earlyLong", "late", "noStartWithDue", "noDates"]);
   });
 });

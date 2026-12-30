@@ -357,7 +357,8 @@
         "invalid_state": "Status yang dipilih tidak lagi ada di proyek ini.",
         "invalid_labels": "Salah satu label yang dipilih tidak lagi ada di proyek ini.",
         "unknown": "Terjadi kesalahan. Silakan coba lagi.",
-        "more": "dan {count} lainnya"
+        "more": "dan {count} lainnya",
+        "blocked_by_incomplete_issues": "Selesaikan item kerja prasyarat sebelum memindahkan item ini ke status tersebut:"
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "Ditambahkan {time} oleh {name}",
     "no_siblings": "Tidak ada item kerja setingkat",
     "search_results": "Hasil pencarian untuk “{query}”:",
-    "search_whole_workspace": "Cari di semua proyek"
+    "search_whole_workspace": "Cari di semua proyek",
+    "dependency": {
+      "blocked_badge": "Diblokir ({count})",
+      "blocked_tooltip": "Diblokir oleh {count} prasyarat yang belum selesai: {items}",
+      "banner_title": "Diblokir oleh {count} item kerja prasyarat yang belum selesai",
+      "banner_description": "Selesaikan semua item kerja prasyarat sebelum memindahkan item ini ke status sedang dikerjakan atau selesai. Prasyarat yang dibatalkan tetap dianggap belum selesai.",
+      "state_blocked_title": "Tidak dapat mengubah status",
+      "state_blocked_message": "Selesaikan item kerja prasyarat terlebih dahulu: {items}",
+      "state_blocked_count_message": "Selesaikan {count} item kerja prasyarat sebelum mengubah status ini."
+    }
   },
   "sub_work_item": {
     "update": {

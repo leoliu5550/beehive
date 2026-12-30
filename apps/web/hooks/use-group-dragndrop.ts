@@ -11,6 +11,7 @@ import type { SetToastProps } from "@plane/blocks/toast";
 import type { EIssuesStoreType, TIssue, TIssueGroupByOptions, TIssueOrderByOptions } from "@plane/types";
 import type { GroupDropLocation } from "@/components/issues/issue-layouts/utils";
 import { handleGroupDragDrop } from "@/components/issues/issue-layouts/utils";
+import { getBlockedStateErrorToast } from "@/helpers/issue-dependency.helper";
 import { ISSUE_FILTER_DEFAULT_DATA } from "@/store/issue/helpers/base-issues.store";
 import { useIssueDetail } from "./store/use-issue-detail";
 import { useIssues } from "./store/use-issues";
@@ -98,7 +99,19 @@ export const useGroupIssuesDragNDrop = (
       delete data[moduleKey];
     }
 
-    if (updateIssue) updateIssue(projectId, issueId, data).catch(() => setToast(errorToastProps));
+    if (updateIssue)
+      updateIssue(projectId, issueId, data).catch((err) => {
+        const blockedToast = getBlockedStateErrorToast(err, t);
+        if (blockedToast) {
+          setToast({
+            type: "error",
+            title: blockedToast.title,
+            message: blockedToast.message,
+          });
+          return;
+        }
+        setToast(errorToastProps);
+      });
   };
 
   const handleOnDrop = async (source: GroupDropLocation, destination: GroupDropLocation) => {

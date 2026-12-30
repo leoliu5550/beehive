@@ -14,6 +14,7 @@ import { ControlLink } from "@plane/blocks/layout";
 import { generateWorkItemLink } from "@plane/utils";
 // components
 import { SIDEBAR_WIDTH } from "@/components/gantt-chart/constants";
+import { IssueBlockedBadge } from "@/components/issues/dependency-badge";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -73,10 +74,11 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
           >
             <div className="absolute top-0 left-0 h-full w-full bg-surface-1/50" />
             <div
-              className="sticky w-auto flex-1 truncate overflow-hidden px-2.5 py-1 text-body-xs-regular text-primary"
+              className="sticky flex w-auto flex-1 items-center gap-1.5 truncate overflow-hidden px-2.5 py-1 text-body-xs-regular text-primary"
               style={{ left: `${SIDEBAR_WIDTH}px` }}
             >
-              {issueDetails?.name}
+              <span className="truncate">{issueDetails?.name}</span>
+              <IssueBlockedBadge issue={issueDetails} compact />
             </div>
           </div>
         }
@@ -154,6 +156,7 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
         <Tooltip label={issueDetails?.name ?? ""} layout="stacked" disabled={isMobile}>
           <span className="flex-grow truncate text-body-xs-medium">{issueDetails?.name}</span>
         </Tooltip>
+        <IssueBlockedBadge issue={issueDetails} compact />
       </div>
     </ControlLink>
   );

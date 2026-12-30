@@ -26,6 +26,8 @@ import {
 import { useTranslation } from "@plane/i18n";
 import { Icon } from "@makeplane/propel/components/icon";
 import { LabelPropertyIcon, PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
+import { setToast } from "@plane/blocks/toast";
+import { getBlockedStateErrorToast } from "@/helpers/issue-dependency.helper";
 import type { DateRangeValue } from "@plane/blocks/property-select";
 import { DateRangeSelect, DateSelect } from "@plane/blocks/property-select";
 import type { WorkItemPropertyEntry } from "@plane/blocks/work-item-properties";
@@ -155,7 +157,19 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   );
 
   const handleState = async (stateId: string) => {
-    if (updateIssue) await updateIssue(issue.project_id, issue.id, { state_id: stateId });
+    if (!updateIssue) return;
+    try {
+      await updateIssue(issue.project_id, issue.id, { state_id: stateId });
+    } catch (error) {
+      const blockedToast = getBlockedStateErrorToast(error, t);
+      if (blockedToast) {
+        setToast({
+          type: "error",
+          title: blockedToast.title,
+          message: blockedToast.message,
+        });
+      }
+    }
   };
 
   const handlePriority = async (value: TIssuePriorities) => {

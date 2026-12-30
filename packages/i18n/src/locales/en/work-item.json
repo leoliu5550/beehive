@@ -357,7 +357,8 @@
         "invalid_state": "The chosen state is no longer part of this project.",
         "invalid_labels": "One of the chosen labels is no longer part of this project.",
         "unknown": "Something went wrong. Please try again.",
-        "more": "and {count} more"
+        "more": "and {count} more",
+        "blocked_by_incomplete_issues": "Complete prerequisite work items before moving these to that state:"
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "Added {time} by {name}",
     "no_siblings": "No sibling work items",
     "search_results": "Search results for “{query}”:",
-    "search_whole_workspace": "Search in all projects"
+    "search_whole_workspace": "Search in all projects",
+    "dependency": {
+      "blocked_badge": "Blocked ({count})",
+      "blocked_tooltip": "Blocked by {count} incomplete prerequisite(s): {items}",
+      "banner_title": "Blocked by {count} incomplete prerequisite work item(s)",
+      "banner_description": "Complete all prerequisite work items before moving this item to an in-progress or completed state. Cancelled prerequisites still count as incomplete.",
+      "state_blocked_title": "Cannot change state",
+      "state_blocked_message": "Complete prerequisite work items first: {items}",
+      "state_blocked_count_message": "Complete {count} prerequisite work item(s) before changing this state."
+    }
   },
   "sub_work_item": {
     "update": {

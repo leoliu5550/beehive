@@ -267,11 +267,13 @@ class IssueRelationViewSet(BaseViewSet):
             return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
 
         # Relations can cross projects: keep the workspace's work items the caller may view and drop the rest.
+        # A work item cannot relate to itself.
         issues = list(
             Issue.issue_objects.filter(
                 workspace__slug=slug,
                 pk__in=issues,
             )
+            .exclude(pk=issue_id)
             .filter(pk__in=Issue.objects.filter(visible_issue_q(request.user)).values("id"))
             .values_list("id", flat=True)
         )

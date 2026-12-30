@@ -99,7 +99,8 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
       sub_group_by: displayFilters?.sub_group_by
         ? EIssueGroupByToServerOptions[displayFilters.sub_group_by]
         : undefined,
-      order_by: displayFilters?.order_by || undefined,
+      order_by:
+        displayFilters?.layout === EIssueLayoutTypes.GANTT ? "start_date" : displayFilters?.order_by || undefined,
       sub_issue: displayFilters?.sub_issue ?? true,
     };
 

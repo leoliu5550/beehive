@@ -13,6 +13,7 @@ from rest_framework import serializers
 # Module imports
 from plane.db.models import Issue, IssueAssignee, IssueLabel, Label, ProjectMember, State
 from plane.db.models.project import ROLE
+from plane.utils.issue_dependencies import BLOCKED_TARGET_STATE_GROUPS, get_incomplete_blockers_map
 
 MAX_ITEMS = 100
 
@@ -105,6 +106,23 @@ def check_dates(issues, values):
             wrong.append(issue.id)
     if wrong:
         raise BulkUpdateError("start_after_due_date", "The start date would be after the due date", wrong)
+
+
+def check_dependencies(issues, state):
+    """Refuse moving any work item into a started or completed state while prerequisites remain incomplete."""
+    if state is None or state.group not in BLOCKED_TARGET_STATE_GROUPS:
+        return
+    changing = [issue for issue in issues if issue.state_id != state.id]
+    if not changing:
+        return
+    incomplete_map = get_incomplete_blockers_map([issue.id for issue in changing])
+    blocked = [issue.id for issue in changing if str(issue.id) in incomplete_map]
+    if blocked:
+        raise BulkUpdateError(
+            "blocked_by_incomplete_issues",
+            "Complete prerequisite work items before moving to this state",
+            blocked,
+        )
 
 
 def read_links(model, column, issues):

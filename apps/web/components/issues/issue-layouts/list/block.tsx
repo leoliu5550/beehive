@@ -6,8 +6,12 @@
 
 import type { Dispatch, MouseEvent, SetStateAction } from "react";
 import { useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { draggable } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
+import { pointerOutsideOfPreview } from "@atlaskit/pragmatic-drag-and-drop/element/pointer-outside-of-preview";
+import { setCustomNativeDragPreview } from "@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { ChevronRightOutline } from "@makeplane/propel/icons";
@@ -23,6 +27,7 @@ import { Spinner } from "@plane/blocks/spinner";
 import { cn, generateWorkItemLink } from "@plane/utils";
 // components
 import { MultipleSelectEntityAction } from "@/components/core/multiple-select";
+import { IssueBlockedBadge } from "@/components/issues/dependency-badge";
 import { IssueProperties } from "@/components/issues/issue-layouts/properties";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 // hooks
@@ -114,6 +119,15 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   const subIssuesCount = issue?.sub_issues_count ?? 0;
   const canEditIssueProperties = canEditProperties(issue?.project_id ?? undefined);
   const isDraggingAllowed = canDrag && canEditIssueProperties;
+  const projectIdentifierForPreview = getProjectIdentifierById(issue?.project_id);
+  const previewIssueRef = useRef<{ identifier: string; name: string }>({ identifier: "", name: "" });
+  previewIssueRef.current = {
+    identifier:
+      projectIdentifierForPreview && issue?.sequence_id !== undefined
+        ? `${projectIdentifierForPreview}-${issue.sequence_id}`
+        : "",
+    name: issue?.name ?? "",
+  };
 
   const { isMobile } = usePlatformOS();
   // Room for the property chips while the row is single-line (`md:flex-row` / `lg:flex-row` below).
@@ -132,6 +146,25 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
         element,
         canDrag: () => isDraggingAllowed,
         getInitialData: () => ({ id: issueId, type: "ISSUE", groupId }),
+        onGenerateDragPreview: ({ nativeSetDragImage }) => {
+          setCustomNativeDragPreview({
+            getOffset: pointerOutsideOfPreview({ x: "12px", y: "12px" }),
+            render: ({ container }) => {
+              const root = createRoot(container);
+              const { identifier, name } = previewIssueRef.current;
+              flushSync(() => {
+                root.render(
+                  <div className="flex max-w-[360px] items-center gap-2 rounded-md border border-strong bg-surface-1 px-3 py-2 text-body-xs-medium text-primary shadow-raised-200">
+                    {identifier && <span className="shrink-0 text-tertiary">{identifier}</span>}
+                    <span className="truncate">{name}</span>
+                  </div>
+                );
+              });
+              return () => root.unmount();
+            },
+            nativeSetDragImage,
+          });
+        },
         onDragStart: () => {
           setIsCurrentBlockDragging(true);
         },
@@ -203,7 +236,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
       id={`issue-${issue.id}`}
       href={workItemLink}
       onClick={() => handleIssuePeekOverview(issue)}
-      className="w-full cursor-pointer"
+      className="block w-full cursor-pointer"
       disabled={!!issue?.tempId || issue?.is_draft}
     >
       <Row
@@ -293,6 +326,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
             <Tooltip label={issue.name} layout="stacked" align="start" disabled={isCurrentBlockDragging || isMobile}>
               <p className="cursor-pointer truncate text-body-xs-medium text-primary">{issue.name}</p>
             </Tooltip>
+            <IssueBlockedBadge issue={issue} className="ml-1.5" />
           </div>
           {!issue?.tempId && (
             <div

@@ -357,7 +357,8 @@
         "invalid_state": "Starea aleasă nu mai face parte din acest proiect.",
         "invalid_labels": "Una dintre etichetele alese nu mai face parte din acest proiect.",
         "unknown": "Ceva nu a mers bine. Încearcă din nou.",
-        "more": "și încă {count}"
+        "more": "și încă {count}",
+        "blocked_by_incomplete_issues": "Finalizați elementele de lucru preliminare înainte de a le muta pe acestea în acea stare:"
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "Adăugat {time} de {name}",
     "no_siblings": "Nicio activitate la același nivel",
     "search_results": "Rezultatele căutării pentru „{query}”:",
-    "search_whole_workspace": "Caută în toate proiectele"
+    "search_whole_workspace": "Caută în toate proiectele",
+    "dependency": {
+      "blocked_badge": "Blocat ({count})",
+      "blocked_tooltip": "Blocat de {count} element(e) preliminar(e) nefinalizat(e): {items}",
+      "banner_title": "Blocat de {count} element(e) de lucru preliminar(e) nefinalizat(e)",
+      "banner_description": "Finalizați toate elementele de lucru preliminare înainte de a muta acest element în curs sau finalizat. Elementele preliminare anulate contează în continuare ca nefinalizate.",
+      "state_blocked_title": "Nu se poate schimba starea",
+      "state_blocked_message": "Finalizați mai întâi elementele preliminare: {items}",
+      "state_blocked_count_message": "Finalizați {count} element(e) preliminar(e) înainte de a schimba această stare."
+    }
   },
   "sub_work_item": {
     "update": {

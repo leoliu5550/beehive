@@ -357,7 +357,8 @@
         "invalid_state": "Zvolený stav už do tohoto projektu nepatří.",
         "invalid_labels": "Jeden ze zvolených štítků už do tohoto projektu nepatří.",
         "unknown": "Něco se nepovedlo. Zkuste to znovu.",
-        "more": "a další: {count}"
+        "more": "a další: {count}",
+        "blocked_by_incomplete_issues": "Před přesunutím těchto položek do daného stavu dokončete předchozí pracovní položky:"
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "Přidáno {time}: {name}",
     "no_siblings": "Žádné pracovní položky na stejné úrovni",
     "search_results": "Výsledky hledání „{query}“:",
-    "search_whole_workspace": "Hledat ve všech projektech"
+    "search_whole_workspace": "Hledat ve všech projektech",
+    "dependency": {
+      "blocked_badge": "Blokováno ({count})",
+      "blocked_tooltip": "Blokováno {count} nedokončenou předchozí položkou: {items}",
+      "banner_title": "Blokováno {count} nedokončenými předchozími pracovními položkami",
+      "banner_description": "Před přesunutím této položky do rozpracovaného nebo dokončeného stavu dokončete všechny předchozí pracovní položky. Zrušené předchozí položky se stále počítají jako nedokončené.",
+      "state_blocked_title": "Nelze změnit stav",
+      "state_blocked_message": "Nejprve dokončete předchozí pracovní položky: {items}",
+      "state_blocked_count_message": "Před změnou tohoto stavu dokončete {count} předchozích pracovních položek."
+    }
   },
   "sub_work_item": {
     "update": {

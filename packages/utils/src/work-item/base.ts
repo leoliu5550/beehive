@@ -372,3 +372,31 @@ export const getIssuePriorityFilters = (priorityKey: TIssuePriorities): TIssueFi
   if (currentIssuePriority) return currentIssuePriority;
   return undefined;
 };
+
+/**
+ * Sort work item ids for Timeline (Gantt) display: earliest start_date first, items without a
+ * start_date at the end, tie-broken by target_date ascending and sequence_id ascending.
+ */
+export const sortIssueIdsByStartDate = (
+  issueIds: string[],
+  getIssueById: (issueId: string) => Pick<TIssue, "start_date" | "target_date" | "sequence_id"> | undefined
+): string[] =>
+  issueIds.toSorted((aId, bId) => {
+    const a = getIssueById(aId);
+    const b = getIssueById(bId);
+    const aStart = a?.start_date ?? null;
+    const bStart = b?.start_date ?? null;
+    if (aStart !== bStart) {
+      if (!aStart) return 1;
+      if (!bStart) return -1;
+      return aStart.localeCompare(bStart);
+    }
+    const aTarget = a?.target_date ?? null;
+    const bTarget = b?.target_date ?? null;
+    if (aTarget !== bTarget) {
+      if (!aTarget) return 1;
+      if (!bTarget) return -1;
+      return aTarget.localeCompare(bTarget);
+    }
+    return (a?.sequence_id ?? 0) - (b?.sequence_id ?? 0);
+  });

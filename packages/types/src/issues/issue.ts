@@ -61,6 +61,17 @@ export type TWorkItemHours = {
   hour_shares: Record<string, number>;
 };
 
+export type TIssueDependencySummary = {
+  id: string;
+  sequence_id: number;
+  name: string;
+  project_id: string;
+  project_identifier: string;
+  state_id: string | null;
+  state_name: string | null;
+  state_group: TStateGroups | null;
+};
+
 export type TBaseIssue = TWorkItemHours & {
   id: string;
   sequence_id: number;
@@ -96,6 +107,7 @@ export type TBaseIssue = TWorkItemHours & {
   is_draft: boolean;
   is_epic?: boolean;
   is_intake?: boolean;
+  blocked_by_issues?: TIssueDependencySummary[];
 };
 
 type IssueRelation = {

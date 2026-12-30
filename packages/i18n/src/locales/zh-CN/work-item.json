@@ -357,7 +357,8 @@
         "invalid_state": "您选择的状态已不在此项目中。",
         "invalid_labels": "您选择的标签中，有的已不在此项目中。",
         "unknown": "出错了，请重试。",
-        "more": "以及其他 {count} 项"
+        "more": "以及其他 {count} 项",
+        "blocked_by_incomplete_issues": "请先完成前置工作项，才能更改以下工作项的状态："
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "{name} 于{time}添加",
     "no_siblings": "没有同级工作项",
     "search_results": "“{query}”的搜索结果：",
-    "search_whole_workspace": "搜索所有项目"
+    "search_whole_workspace": "搜索所有项目",
+    "dependency": {
+      "blocked_badge": "被阻塞 ({count})",
+      "blocked_tooltip": "被 {count} 个未完成的前置项阻塞：{items}",
+      "banner_title": "正被 {count} 个未完成的前置工作项阻塞",
+      "banner_description": "必须先完成所有前置工作项，才能将此项移至进行中或已完成状态。已取消的前置项仍视为未完成。",
+      "state_blocked_title": "无法更改状态",
+      "state_blocked_message": "请先完成前置工作项：{items}",
+      "state_blocked_count_message": "请先完成 {count} 个前置工作项，再更改此状态。"
+    }
   },
   "sub_work_item": {
     "update": {

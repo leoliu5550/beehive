@@ -15,6 +15,7 @@ const NAMED_ITEMS_LIMIT = 5;
 const REASONS = [
   "invalid_issue_ids",
   "start_after_due_date",
+  "blocked_by_incomplete_issues",
   "issues_not_found",
   "invalid_assignees",
   "invalid_state",

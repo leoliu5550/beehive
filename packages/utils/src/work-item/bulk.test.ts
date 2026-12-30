@@ -55,6 +55,7 @@ describe("getBulkProblemKey", () => {
     const getKey = (code: string) => getBulkProblemKey(getBulkUpdateProblem({ code, error: "…" }).reason);
     expect(getKey("invalid_issue_ids")).toBe("issue.bulk.limit");
     expect(getKey("issues_not_found")).toBe("issue.bulk.problem.issues_not_found");
+    expect(getKey("blocked_by_incomplete_issues")).toBe("issue.bulk.problem.blocked_by_incomplete_issues");
   });
 });
 

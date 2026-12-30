@@ -357,7 +357,8 @@
         "invalid_state": "L’état choisi ne fait plus partie de ce projet.",
         "invalid_labels": "L’une des étiquettes choisies ne fait plus partie de ce projet.",
         "unknown": "Une erreur s’est produite. Veuillez réessayer.",
-        "more": "et {count} de plus"
+        "more": "et {count} de plus",
+        "blocked_by_incomplete_issues": "Terminez les éléments prérequis avant de déplacer ceux-ci vers cet état :"
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "Ajouté {time} par {name}",
     "no_siblings": "Aucun élément de travail de même niveau",
     "search_results": "Résultats de recherche pour « {query} » :",
-    "search_whole_workspace": "Rechercher dans tous les projets"
+    "search_whole_workspace": "Rechercher dans tous les projets",
+    "dependency": {
+      "blocked_badge": "Bloqué ({count})",
+      "blocked_tooltip": "Bloqué par {count} prérequis incomplet(s) : {items}",
+      "banner_title": "Bloqué par {count} élément(s) de travail prérequis incomplet(s)",
+      "banner_description": "Terminez tous les éléments de travail prérequis avant de passer cet élément en cours ou terminé. Les prérequis annulés comptent toujours comme incomplets.",
+      "state_blocked_title": "Impossible de changer l'état",
+      "state_blocked_message": "Terminez d'abord les éléments prérequis : {items}",
+      "state_blocked_count_message": "Terminez {count} élément(s) prérequis avant de changer cet état."
+    }
   },
   "sub_work_item": {
     "update": {

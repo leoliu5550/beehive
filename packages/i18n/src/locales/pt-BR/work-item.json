@@ -357,7 +357,8 @@
         "invalid_state": "O estado escolhido não faz mais parte deste projeto.",
         "invalid_labels": "Uma das etiquetas escolhidas não faz mais parte deste projeto.",
         "unknown": "Algo deu errado. Tente novamente.",
-        "more": "e mais {count}"
+        "more": "e mais {count}",
+        "blocked_by_incomplete_issues": "Conclua os itens de trabalho pré-requisitos antes de mover estes para esse estado:"
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "Adicionado {time} por {name}",
     "no_siblings": "Nenhum item de trabalho no mesmo nível",
     "search_results": "Resultados da pesquisa por “{query}”:",
-    "search_whole_workspace": "Pesquisar em todos os projetos"
+    "search_whole_workspace": "Pesquisar em todos os projetos",
+    "dependency": {
+      "blocked_badge": "Bloqueado ({count})",
+      "blocked_tooltip": "Bloqueado por {count} pré-requisito(s) incompleto(s): {items}",
+      "banner_title": "Bloqueado por {count} item(ns) de trabalho pré-requisito(s) incompleto(s)",
+      "banner_description": "Conclua todos os itens de trabalho pré-requisitos antes de mover este item para em andamento ou concluído. Pré-requisitos cancelados ainda contam como incompletos.",
+      "state_blocked_title": "Não é possível alterar o estado",
+      "state_blocked_message": "Conclua primeiro os itens pré-requisitos: {items}",
+      "state_blocked_count_message": "Conclua {count} item(ns) pré-requisito(s) antes de alterar este estado."
+    }
   },
   "sub_work_item": {
     "update": {

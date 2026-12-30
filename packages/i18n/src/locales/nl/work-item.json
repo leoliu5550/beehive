@@ -357,7 +357,8 @@
         "invalid_state": "De gekozen status hoort niet meer bij dit project.",
         "invalid_labels": "Een van de gekozen labels hoort niet meer bij dit project.",
         "unknown": "Er is iets misgegaan. Probeer het opnieuw.",
-        "more": "en nog {count}"
+        "more": "en nog {count}",
+        "blocked_by_incomplete_issues": "Voltooi vereiste werkitems voordat u deze naar die status verplaatst:"
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "{time} toegevoegd door {name}",
     "no_siblings": "Geen werkitems op hetzelfde niveau",
     "search_results": "Zoekresultaten voor ‘{query}’:",
-    "search_whole_workspace": "In alle projecten zoeken"
+    "search_whole_workspace": "In alle projecten zoeken",
+    "dependency": {
+      "blocked_badge": "Geblokkeerd ({count})",
+      "blocked_tooltip": "Geblokkeerd door {count} onvoltooide vereiste(n): {items}",
+      "banner_title": "Geblokkeerd door {count} onvoltooid(e) vereist(e) werkitem(s)",
+      "banner_description": "Voltooi alle vereiste werkitems voordat u dit item naar actief of voltooid verplaatst. Geannuleerde vereisten tellen nog steeds als onvoltooid.",
+      "state_blocked_title": "Kan status niet wijzigen",
+      "state_blocked_message": "Voltooi eerst de vereiste werkitems: {items}",
+      "state_blocked_count_message": "Voltooi {count} vereist(e) werkitem(s) voordat u deze status wijzigt."
+    }
   },
   "sub_work_item": {
     "update": {

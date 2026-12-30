@@ -25,6 +25,7 @@ import { GanttChartSidebar, MonthChartView, QuarterChartView, WeekChartView } fr
 import { useTimeLineChartStore } from "@/hooks/use-timeline-chart";
 import { GanttChartRowList } from "@/components/gantt-chart/blocks/block-row-list";
 import { GanttChartBlocksList } from "@/components/gantt-chart/blocks/blocks-list";
+import { GanttDependencyLines } from "@/components/gantt-chart/blocks/dependency-lines";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 // local imports
 import { DEFAULT_BLOCK_WIDTH, GANTT_SELECT_GROUP, HEADER_HEIGHT } from "../constants";
@@ -223,6 +224,12 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
                       enableDependency={enableDependency}
                       showAllBlocks={showAllBlocks}
                       updateBlockDates={updateBlockDates}
+                    />
+                    <GanttDependencyLines
+                      blockIds={blockIds}
+                      itemsContainerWidth={itemsContainerWidth}
+                      showAllBlocks={showAllBlocks}
+                      enableDependency={enableDependency}
                     />
                   </div>
                 )}
