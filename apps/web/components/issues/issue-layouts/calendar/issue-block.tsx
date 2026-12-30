@@ -26,6 +26,7 @@ import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import useIssuePeekOverviewRedirection from "@/hooks/use-issue-peek-overview-redirection";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local components
+import { IssueBlockedBadge } from "@/components/issues/dependency-badge";
 import { WorkItemPreviewCard } from "../../preview-card";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import type { CalendarStoreType } from "./base-calendar-root";
@@ -201,6 +202,7 @@ export const CalendarIssueBlock = observer(
                     <div className="min-w-0 flex-1 truncate text-caption-md-medium lg:text-body-xs-regular">
                       {issue.name}
                     </div>
+                    <IssueBlockedBadge issue={issue} compact />
                     {isOverdue && dueDateStatus.text ? (
                       <span
                         className="shrink-0 rounded bg-danger-subtle px-1 py-0.5 text-caption-sm-medium whitespace-nowrap text-danger-primary"

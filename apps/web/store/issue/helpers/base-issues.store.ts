@@ -30,6 +30,11 @@ import type {
 import { EIssueServiceType, EIssueLayoutTypes } from "@plane/types";
 // helpers
 import { convertToISODateString, getDescendantIds } from "@plane/utils";
+import {
+  BLOCKED_BY_ERROR_CODE,
+  getIncompleteBlockers,
+  isBlockedTargetStateGroup,
+} from "@/helpers/issue-dependency.helper";
 import { refreshPlanning } from "@/helpers/planning-cache";
 // plane web imports
 // services
@@ -572,6 +577,24 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   ) {
     // Store Before state of the issue
     const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(issueId));
+    if (shouldSync && data.state_id && issueBeforeUpdate && data.state_id !== issueBeforeUpdate.state_id) {
+      const targetState = this.rootIssueStore.rootStore.state.getStateById(data.state_id);
+      if (isBlockedTargetStateGroup(targetState?.group)) {
+        const incompleteBlockers = getIncompleteBlockers(
+          issueBeforeUpdate,
+          this.rootIssueStore.issues.getIssueById,
+          this.rootIssueStore.rootStore.state.getStateById,
+          this.rootIssueStore.rootStore.projectRoot.project.getProjectIdentifierById
+        );
+        if (incompleteBlockers.length > 0) {
+          throw {
+            code: BLOCKED_BY_ERROR_CODE,
+            blocking_count: incompleteBlockers.length,
+            blocking_issues: incompleteBlockers,
+          };
+        }
+      }
+    }
     try {
       // Update the Respective Stores
       this.rootIssueStore.issues.updateIssue(issueId, data);

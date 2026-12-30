@@ -357,7 +357,8 @@
         "invalid_state": "您選的狀態已不在此專案中。",
         "invalid_labels": "您選的標籤中，有的已不在此專案中。",
         "unknown": "發生錯誤，請再試一次。",
-        "more": "以及其他 {count} 項"
+        "more": "以及其他 {count} 項",
+        "blocked_by_incomplete_issues": "請先完成前置工作事項，才能變更以下工作事項的狀態："
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "{name} 於{time}新增",
     "no_siblings": "沒有同層的工作事項",
     "search_results": "「{query}」的搜尋結果：",
-    "search_whole_workspace": "搜尋所有專案"
+    "search_whole_workspace": "搜尋所有專案",
+    "dependency": {
+      "blocked_badge": "被阻擋 ({count})",
+      "blocked_tooltip": "被 {count} 個未完成的前置項目阻擋：{items}",
+      "banner_title": "正被 {count} 個未完成的前置工作事項阻擋",
+      "banner_description": "必須先完成所有前置工作事項，才能將此項目移至進行中或已完成狀態。已取消的前置項目仍視為未完成。",
+      "state_blocked_title": "無法變更狀態",
+      "state_blocked_message": "請先完成前置工作事項：{items}",
+      "state_blocked_count_message": "請先完成 {count} 個前置工作事項，再變更此狀態。"
+    }
   },
   "sub_work_item": {
     "update": {

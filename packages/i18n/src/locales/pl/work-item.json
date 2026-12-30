@@ -357,7 +357,8 @@
         "invalid_state": "Wybrany stan nie należy już do tego projektu.",
         "invalid_labels": "Jedna z wybranych etykiet nie należy już do tego projektu.",
         "unknown": "Coś poszło nie tak. Spróbuj ponownie.",
-        "more": "i jeszcze {count}"
+        "more": "i jeszcze {count}",
+        "blocked_by_incomplete_issues": "Ukończ wymagane elementy pracy przed przeniesieniem tych do tego statusu:"
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "Dodano {time}: {name}",
     "no_siblings": "Brak elementów pracy na tym samym poziomie",
     "search_results": "Wyniki wyszukiwania „{query}”:",
-    "search_whole_workspace": "Szukaj we wszystkich projektach"
+    "search_whole_workspace": "Szukaj we wszystkich projektach",
+    "dependency": {
+      "blocked_badge": "Zablokowane ({count})",
+      "blocked_tooltip": "Zablokowane przez {count} nieukończone wymaganie(-a): {items}",
+      "banner_title": "Zablokowane przez {count} nieukończony(-e) wymagany(-e) element(y) pracy",
+      "banner_description": "Ukończ wszystkie wymagane elementy pracy przed przeniesieniem tego elementu do statusu w trakcie lub ukończonego. Anulowane wymagania nadal liczą się jako nieukończone.",
+      "state_blocked_title": "Nie można zmienić statusu",
+      "state_blocked_message": "Najpierw ukończ wymagane elementy pracy: {items}",
+      "state_blocked_count_message": "Ukończ {count} wymagany(-e) element(y) pracy przed zmianą tego statusu."
+    }
   },
   "sub_work_item": {
     "update": {

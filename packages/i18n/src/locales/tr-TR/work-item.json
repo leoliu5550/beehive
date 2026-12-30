@@ -357,7 +357,8 @@
         "invalid_state": "Seçilen durum artık bu projede yok.",
         "invalid_labels": "Seçilen etiketlerden biri artık bu projede yok.",
         "unknown": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-        "more": "ve {count} tane daha"
+        "more": "ve {count} tane daha",
+        "blocked_by_incomplete_issues": "Bunları bu duruma taşımadan önce ön koşul iş öğelerini tamamlayın:"
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "{time} {name} ekledi",
     "no_siblings": "Aynı düzeyde iş öğesi yok",
     "search_results": "“{query}” için arama sonuçları:",
-    "search_whole_workspace": "Tüm projelerde ara"
+    "search_whole_workspace": "Tüm projelerde ara",
+    "dependency": {
+      "blocked_badge": "Engellendi ({count})",
+      "blocked_tooltip": "Tamamlanmamış {count} ön koşul tarafından engellendi: {items}",
+      "banner_title": "Tamamlanmamış {count} ön koşul iş öğesi tarafından engellendi",
+      "banner_description": "Bu öğeyi devam ediyor veya tamamlandı durumuna taşımadan önce tüm ön koşul iş öğelerini tamamlayın. İptal edilen ön koşullar hâlâ tamamlanmamış sayılır.",
+      "state_blocked_title": "Durum değiştirilemiyor",
+      "state_blocked_message": "Önce ön koşul iş öğelerini tamamlayın: {items}",
+      "state_blocked_count_message": "Bu durumu değiştirmeden önce {count} ön koşul iş öğesini tamamlayın."
+    }
   },
   "sub_work_item": {
     "update": {

@@ -23,6 +23,7 @@ import { cn, generateWorkItemLink } from "@plane/utils";
 // components
 import { MultipleSelectEntityAction } from "@/components/core/multiple-select";
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
+import { IssueBlockedBadge } from "@/components/issues/dependency-badge";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -354,7 +355,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
                   <div className="w-full overflow-hidden">
                     <Tooltip label={issueDetail.name} layout="stacked" disabled={isMobile}>
                       <div
-                        className="h-full w-full cursor-pointer truncate pr-4 text-left text-body-xs-medium text-primary focus:outline-none"
+                        className="h-full w-full cursor-pointer truncate pr-2 text-left text-body-xs-medium text-primary focus:outline-none"
                         tabIndex={-1}
                       >
                         {issueDetail.name}
@@ -362,6 +363,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
                     </Tooltip>
                   </div>
                 </div>
+                <IssueBlockedBadge issue={issueDetail} compact className="mr-2" />
               </div>
             </div>
           </Row>

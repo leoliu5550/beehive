@@ -8,7 +8,14 @@ import { uniq, get, set } from "lodash-es";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 // plane imports
-import type { TIssueRelationIdMap, TIssueRelationMap, TIssueRelation, TIssue, TIssueRelationTypes } from "@plane/types";
+import type {
+  TIssueRelationIdMap,
+  TIssueRelationMap,
+  TIssueRelation,
+  TIssue,
+  TIssueDependencySummary,
+  TIssueRelationTypes,
+} from "@plane/types";
 // components
 import type { TRelationObject } from "@/components/issues/issue-detail-widgets/relations";
 import { REVERSE_RELATIONS } from "@plane/constants";
@@ -109,6 +116,45 @@ export class IssueRelationStore implements IIssueRelationStore {
     return this.relationMap?.[issueId]?.[relationType] ?? undefined;
   };
 
+  private buildDependencySummary = (issue: Partial<TIssue> & { id: string }): TIssueDependencySummary | null => {
+    const existing = this.rootIssueDetailStore.rootIssueStore.issues.getIssueById(issue.id);
+    const merged = existing ? { ...existing, ...issue } : issue;
+    if (!merged.project_id || merged.sequence_id === undefined || !merged.name) return null;
+    const state = merged.state_id
+      ? this.rootIssueDetailStore.rootIssueStore.rootStore.state.getStateById(merged.state_id)
+      : undefined;
+    const projectIdentifier =
+      this.rootIssueDetailStore.rootIssueStore.rootStore.projectRoot.project.getProjectIdentifierById(
+        merged.project_id
+      ) ?? "";
+    return {
+      id: merged.id,
+      sequence_id: merged.sequence_id,
+      name: merged.name,
+      project_id: merged.project_id,
+      project_identifier: projectIdentifier,
+      state_id: merged.state_id ?? null,
+      state_name: state?.name ?? null,
+      state_group: state?.group ?? merged.state__group ?? null,
+    };
+  };
+
+  private upsertBlockedBySummary = (dependentIssueId: string, blocker: TIssueDependencySummary | null) => {
+    if (!blocker) return;
+    const dependentIssue = this.rootIssueDetailStore.rootIssueStore.issues.getIssueById(dependentIssueId);
+    if (!dependentIssue) return;
+    const current = dependentIssue.blocked_by_issues ?? [];
+    const next = [...current.filter((item) => item.id !== blocker.id), blocker];
+    this.rootIssueDetailStore.rootIssueStore.issues.updateIssue(dependentIssueId, { blocked_by_issues: next });
+  };
+
+  private removeBlockedBySummary = (dependentIssueId: string, blockerId: string) => {
+    const dependentIssue = this.rootIssueDetailStore.rootIssueStore.issues.getIssueById(dependentIssueId);
+    if (!dependentIssue?.blocked_by_issues) return;
+    const next = dependentIssue.blocked_by_issues.filter((item) => item.id !== blockerId);
+    this.rootIssueDetailStore.rootIssueStore.issues.updateIssue(dependentIssueId, { blocked_by_issues: next });
+  };
+
   // actions
   fetchRelations = async (workspaceSlug: string, projectId: string, issueId: string) => {
     const response = await this.issueRelationService.listIssueRelations(workspaceSlug, projectId, issueId);
@@ -125,6 +171,27 @@ export class IssueRelationStore implements IIssueRelationStore {
           issues && issues.length > 0 ? issues.map((issue) => issue.id) : []
         );
       });
+
+      const blockedByIssues = response.blocked_by ?? [];
+      const currentIssue = this.rootIssueDetailStore.rootIssueStore.issues.getIssueById(issueId);
+      if (currentIssue) {
+        const summaries: TIssueDependencySummary[] = [];
+        for (const item of blockedByIssues) {
+          const existingSummary = currentIssue.blocked_by_issues?.find((existing) => existing.id === item.id);
+          const built = this.buildDependencySummary(item);
+          if (!built) {
+            if (existingSummary) summaries.push(existingSummary);
+            continue;
+          }
+          summaries.push({
+            ...built,
+            project_identifier: built.project_identifier || existingSummary?.project_identifier || "",
+            state_name: built.state_name ?? existingSummary?.state_name ?? null,
+            state_group: built.state_group ?? existingSummary?.state_group ?? null,
+          });
+        }
+        this.rootIssueDetailStore.rootIssueStore.issues.updateIssue(issueId, { blocked_by_issues: summaries });
+      }
     });
 
     return response;
@@ -157,6 +224,13 @@ export class IssueRelationStore implements IIssueRelationStore {
             set(this.relationMap, [issue.id, reverseRelatedType], [issueId]);
           } else {
             set(this.relationMap, [issue.id, reverseRelatedType], uniq([...issuesOfRelated, issueId]));
+          }
+
+          if (relationType === "blocked_by") {
+            this.upsertBlockedBySummary(issueId, this.buildDependencySummary(issue));
+          } else if (relationType === "blocking") {
+            const sourceIssue = this.rootIssueDetailStore.rootIssueStore.issues.getIssueById(issueId);
+            if (sourceIssue) this.upsertBlockedBySummary(issue.id, this.buildDependencySummary(sourceIssue));
           }
         });
         set(this.relationMap, [issueId, relationType], uniq(issuesOfRelation));
@@ -255,6 +329,14 @@ export class IssueRelationStore implements IIssueRelationStore {
         runInAction(() => {
           this.relationMap[related_issue]?.[reverseRelatedType]?.splice(relatedIndex, 1);
         });
+
+      runInAction(() => {
+        if (relationType === "blocked_by") {
+          this.removeBlockedBySummary(issueId, related_issue);
+        } else if (relationType === "blocking") {
+          this.removeBlockedBySummary(related_issue, issueId);
+        }
+      });
 
       // fetching activity
       this.rootIssueDetailStore.activity.fetchActivities(workspaceSlug, projectId, issueId);

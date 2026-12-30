@@ -357,7 +357,8 @@
         "invalid_state": "Trạng thái đã chọn không còn trong dự án này.",
         "invalid_labels": "Một trong các nhãn đã chọn không còn trong dự án này.",
         "unknown": "Đã xảy ra lỗi. Vui lòng thử lại.",
-        "more": "và {count} mục khác"
+        "more": "và {count} mục khác",
+        "blocked_by_incomplete_issues": "Hoàn thành các hạng mục công việc tiên quyết trước khi chuyển các mục này sang trạng thái đó:"
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "Được {name} thêm {time}",
     "no_siblings": "Không có mục công việc cùng cấp",
     "search_results": "Kết quả tìm kiếm cho “{query}”:",
-    "search_whole_workspace": "Tìm trong tất cả dự án"
+    "search_whole_workspace": "Tìm trong tất cả dự án",
+    "dependency": {
+      "blocked_badge": "Bị chặn ({count})",
+      "blocked_tooltip": "Bị chặn bởi {count} mục tiên quyết chưa hoàn thành: {items}",
+      "banner_title": "Đang bị chặn bởi {count} hạng mục công việc tiên quyết chưa hoàn thành",
+      "banner_description": "Hoàn thành tất cả hạng mục công việc tiên quyết trước khi chuyển mục này sang trạng thái đang thực hiện hoặc đã hoàn thành. Các mục tiên quyết đã hủy vẫn được tính là chưa hoàn thành.",
+      "state_blocked_title": "Không thể thay đổi trạng thái",
+      "state_blocked_message": "Hãy hoàn thành các hạng mục tiên quyết trước: {items}",
+      "state_blocked_count_message": "Hoàn thành {count} hạng mục công việc tiên quyết trước khi thay đổi trạng thái này."
+    }
   },
   "sub_work_item": {
     "update": {

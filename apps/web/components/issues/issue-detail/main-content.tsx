@@ -31,6 +31,7 @@ import { NameDescriptionUpdateStatus } from "../issue-update-status";
 import { PeekOverviewProperties } from "../peek-overview/properties";
 import { IssueTitleInput } from "../title-input";
 import { DescriptionOverflow } from "./description-overflow";
+import { IssueDependencyBanner } from "./dependency-banner";
 import { IssueDetailMetaRow } from "./detail-meta-row";
 import { IssueActivity } from "./issue-activity";
 import { IssueParentDetail } from "./parent";
@@ -145,6 +146,8 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
           issueOperations={issueOperations}
           disabled={isArchived || !isEditable}
         />
+
+        <IssueDependencyBanner workspaceSlug={workspaceSlug} issueId={issueId} />
 
         {descriptionState === "loading" ? (
           <Loader className="space-y-2">

@@ -50,6 +50,7 @@ from plane.utils.content_validator import (
     validate_binary_data,
 )
 from plane.utils.work_item_hours import EstimatedHoursField, HourSharesField
+from plane.utils.issue_dependencies import get_blocked_by_map, validate_issue_state_transition
 
 
 class IssueFlatSerializer(BaseSerializer):
@@ -198,6 +199,9 @@ class IssueCreateSerializer(BaseSerializer):
             ).exists()
         ):
             raise serializers.ValidationError("State is not valid please pass a valid state_id")
+
+        if self.instance is not None and attrs.get("state") is not None:
+            validate_issue_state_transition(self.instance, attrs.get("state"), user=self.context.get("user"))
 
         # Check parent issue is from workspace as it can be cross workspace
         if (
@@ -982,6 +986,12 @@ class IssueDetailSerializer(IssueSerializer):
     is_intake = serializers.BooleanField(read_only=True)
     # Someone who is not a member, such as a bot, is not in the web app's list of members
     created_by_detail = UserLiteSerializer(read_only=True, source="created_by")
+    blocked_by_issues = serializers.SerializerMethodField()
+
+    def get_blocked_by_issues(self, obj):
+        request = self.context.get("request")
+        user = getattr(request, "user", None) if request is not None else None
+        return get_blocked_by_map([obj.id], user=user).get(str(obj.id), [])
 
     class Meta(IssueSerializer.Meta):
         # What the activity log compares an edit with
@@ -990,7 +1000,7 @@ class IssueDetailSerializer(IssueSerializer):
             "is_subscribed",
             "is_intake",
         ]
-        fields = snapshot_fields + ["created_by_detail"]
+        fields = snapshot_fields + ["created_by_detail", "blocked_by_issues"]
         read_only_fields = fields
 
 

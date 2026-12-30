@@ -77,11 +77,13 @@ from plane.utils.issue_bulk_update import (
     BulkUpdateError,
     apply_bulk_update,
     check_dates,
+    check_dependencies,
     check_values,
     lock_all,
     parse_bulk_update,
     parse_issue_ids,
 )
+from plane.utils.issue_dependencies import attach_blocked_by_metadata
 from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
 from plane.utils.issue_filters import filter_calendar_range, issue_filters
@@ -244,6 +246,7 @@ class IssueListEndpoint(BaseAPIView):
             )
             datetime_fields = ["created_at", "updated_at"]
             issues = user_timezone_converter(issues, datetime_fields, request.user.user_timezone)
+            issues = attach_blocked_by_metadata(list(issues), user=request.user)
         return Response(issues, status=status.HTTP_200_OK)
 
 
@@ -379,7 +382,7 @@ class IssueViewSet(BaseViewSet):
                         queryset=issue_queryset,
                         total_count_queryset=filtered_issue_queryset,
                         on_results=lambda issues: issue_on_results(
-                            group_by=group_by, issues=issues, sub_group_by=sub_group_by
+                            group_by=group_by, issues=issues, sub_group_by=sub_group_by, user=request.user
                         ),
                         paginator_cls=SubGroupedOffsetPaginator,
                         group_by_fields=issue_group_values(
@@ -415,7 +418,7 @@ class IssueViewSet(BaseViewSet):
                     queryset=issue_queryset,
                     total_count_queryset=filtered_issue_queryset,
                     on_results=lambda issues: issue_on_results(
-                        group_by=group_by, issues=issues, sub_group_by=sub_group_by
+                        group_by=group_by, issues=issues, sub_group_by=sub_group_by, user=request.user
                     ),
                     paginator_cls=GroupedOffsetPaginator,
                     group_by_fields=issue_group_values(
@@ -441,7 +444,9 @@ class IssueViewSet(BaseViewSet):
                 request=request,
                 queryset=issue_queryset,
                 total_count_queryset=filtered_issue_queryset,
-                on_results=lambda issues: issue_on_results(group_by=group_by, issues=issues, sub_group_by=sub_group_by),
+                on_results=lambda issues: issue_on_results(
+                    group_by=group_by, issues=issues, sub_group_by=sub_group_by, user=request.user
+                ),
             )
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
@@ -669,7 +674,7 @@ class IssueViewSet(BaseViewSet):
             project_id=project_id,
         )
 
-        serializer = IssueDetailSerializer(issue, expand=self.expand)
+        serializer = IssueDetailSerializer(issue, expand=self.expand, context={"request": request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def annotate_ids(self, issues):
@@ -735,7 +740,12 @@ class IssueViewSet(BaseViewSet):
 
         current_instance = self.snapshot(issue)
 
-        serializer = IssueCreateSerializer(issue, data=request.data, partial=True, context={"project_id": project_id})
+        serializer = IssueCreateSerializer(
+            issue,
+            data=request.data,
+            partial=True,
+            context={"project_id": project_id, "user": request.user},
+        )
         if serializer.is_valid():
             serializer.save()
             # Read-only fields are ignored on save, so they are not reported as changes either.
@@ -787,6 +797,7 @@ class IssueViewSet(BaseViewSet):
                 issues = lock_all(allowed, issue_ids)
                 state = check_values(project_id, values)
                 check_dates(issues, values)
+                check_dependencies(issues, state)
                 before = self.annotate_ids(self.apply_annotations(self.get_queryset().filter(id__in=issue_ids)))
                 snapshots = {issue.id: self.snapshot(issue) for issue in before}
                 changes = apply_bulk_update(issues, values, state, request.user)
@@ -952,12 +963,13 @@ class IssuePaginatedViewSet(BaseViewSet):
             )
         )
 
-    def process_paginated_result(self, fields, results, timezone):
+    def process_paginated_result(self, fields, results, timezone, user=None):
         paginated_data = results.values(*fields)
 
         # converting the datetime fields in paginated data
         datetime_fields = ["created_at", "updated_at"]
         paginated_data = user_timezone_converter(paginated_data, datetime_fields, timezone)
+        paginated_data = attach_blocked_by_metadata(list(paginated_data), user=user)
 
         return paginated_data
 
@@ -1069,7 +1081,7 @@ class IssuePaginatedViewSet(BaseViewSet):
             queryset=queryset,
             cursor=cursor,
             on_result=lambda results: self.process_paginated_result(
-                required_fields, results, request.user.user_timezone
+                required_fields, results, request.user.user_timezone, user=request.user
             ),
         )
 
@@ -1187,9 +1199,10 @@ class IssueDetailEndpoint(BaseAPIView):
             order_by=order_by_param,
             queryset=issue,
             total_count_queryset=total_issue_queryset,
-            on_results=lambda issue: IssueListDetailSerializer(
-                issue, many=True, fields=self.fields, expand=self.expand
-            ).data,
+            on_results=lambda issue: attach_blocked_by_metadata(
+                IssueListDetailSerializer(issue, many=True, fields=self.fields, expand=self.expand).data,
+                user=request.user,
+            ),
         )
 
 
@@ -1459,5 +1472,5 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
         )
 
         # Serialize the issue
-        serializer = IssueDetailSerializer(issue, expand=self.expand)
+        serializer = IssueDetailSerializer(issue, expand=self.expand, context={"request": request})
         return Response(serializer.data, status=status.HTTP_200_OK)

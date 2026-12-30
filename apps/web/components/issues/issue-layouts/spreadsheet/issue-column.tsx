@@ -6,12 +6,16 @@
 
 import { useRef } from "react";
 import { observer } from "mobx-react";
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 // types
 import type { IIssueDisplayProperties, TIssue } from "@plane/types";
 // constants
 import { SPREADSHEET_COLUMNS } from "../utils";
-// components
+// helpers
+import { getBlockedStateErrorToast } from "@/helpers/issue-dependency.helper";
 import { shouldRenderColumn } from "@/helpers/issue-filter.helper";
+// components
 import { WithDisplayPropertiesHOC } from "../properties/with-display-properties-HOC";
 
 type Props = {
@@ -25,6 +29,7 @@ type Props = {
 
 export const IssueColumn = observer(function IssueColumn(props: Props) {
   const { displayProperties, issueDetail, disableUserActions, property, updateIssue } = props;
+  const { t } = useTranslation();
   // router
   const tableCellRef = useRef<HTMLTableCellElement | null>(null);
 
@@ -35,7 +40,19 @@ export const IssueColumn = observer(function IssueColumn(props: Props) {
   if (!Column) return null;
 
   const handleUpdateIssue = async (issue: TIssue, data: Partial<TIssue>) => {
-    if (updateIssue) await updateIssue(issue.project_id, issue.id, data);
+    if (!updateIssue) return;
+    try {
+      await updateIssue(issue.project_id, issue.id, data);
+    } catch (error) {
+      const blockedToast = getBlockedStateErrorToast(error, t);
+      if (blockedToast) {
+        setToast({
+          type: "error",
+          title: blockedToast.title,
+          message: blockedToast.message,
+        });
+      }
+    }
   };
 
   return (

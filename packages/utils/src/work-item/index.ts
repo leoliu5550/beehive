@@ -7,5 +7,6 @@
 export * from "./activity";
 export * from "./base";
 export * from "./bulk";
+export * from "./dependency";
 export * from "./modal";
 export * from "./state";

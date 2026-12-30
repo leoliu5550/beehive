@@ -357,7 +357,8 @@
         "invalid_state": "選択した状態はこのプロジェクトにもうありません。",
         "invalid_labels": "選択したラベルの一部がこのプロジェクトにもうありません。",
         "unknown": "問題が発生しました。もう一度お試しください。",
-        "more": "ほか{count}件"
+        "more": "ほか{count}件",
+        "blocked_by_incomplete_issues": "これらの作業項目をそのステータスへ移動する前に、前提となる作業項目を完了してください："
       }
     },
     "move": {
@@ -393,7 +394,16 @@
     "link_added_by": "{time}に{name}が追加",
     "no_siblings": "同じ階層の作業項目はありません",
     "search_results": "「{query}」の検索結果：",
-    "search_whole_workspace": "すべてのプロジェクトを検索"
+    "search_whole_workspace": "すべてのプロジェクトを検索",
+    "dependency": {
+      "blocked_badge": "ブロック中 ({count})",
+      "blocked_tooltip": "{count} 件の未完了の前提項目によりブロックされています：{items}",
+      "banner_title": "{count} 件の未完了の前提作業項目によりブロックされています",
+      "banner_description": "この作業項目を進行中または完了ステータスに移動する前に、すべての前提作業項目を完了してください。キャンセルされた前提項目も未完了として扱われます。",
+      "state_blocked_title": "ステータスを変更できません",
+      "state_blocked_message": "先に前提の作業項目を完了してください：{items}",
+      "state_blocked_count_message": "このステータスを変更する前に、{count} 件の前提作業項目を完了してください。"
+    }
   },
   "sub_work_item": {
     "update": {

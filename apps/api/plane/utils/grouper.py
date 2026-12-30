@@ -22,6 +22,7 @@ from plane.db.models import (
     ModuleIssue,
     IssueLabel,
 )
+from plane.utils.issue_dependencies import attach_blocked_by_metadata
 from typing import Optional, Dict, Tuple, Any, Union, List
 
 
@@ -94,6 +95,7 @@ def issue_on_results(
     issues: QuerySet[Issue],
     group_by: Optional[str],
     sub_group_by: Optional[str],
+    user: Optional[Any] = None,
 ) -> List[Dict[str, Any]]:
     FIELD_MAPPER: Dict[str, str] = {
         "labels__id": "label_ids",
@@ -142,7 +144,8 @@ def issue_on_results(
         original_list.append(sub_group_by)
 
     required_fields.extend(original_list)
-    return list(issues.values(*required_fields))
+    results = list(issues.values(*required_fields))
+    return attach_blocked_by_metadata(results, user=user)
 
 
 def issue_group_values(

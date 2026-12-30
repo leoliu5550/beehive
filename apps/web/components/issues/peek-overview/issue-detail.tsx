@@ -25,6 +25,7 @@ import { IssueTypeSwitcher } from "@/components/issues/issue-type-switcher";
 import { WorkItemVersionService } from "@/services/issue";
 // local components
 import type { TIssueOperations } from "../issue-detail";
+import { IssueDependencyBanner } from "../issue-detail/dependency-banner";
 import { DescriptionOverflow } from "../issue-detail/description-overflow";
 import { IssueDetailMetaRow } from "../issue-detail/detail-meta-row";
 import { IssueParentDetail } from "../issue-detail/parent";
@@ -121,6 +122,8 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
         issueOperations={issueOperations}
         disabled={disabled || isArchived}
       />
+
+      <IssueDependencyBanner workspaceSlug={workspaceSlug} issueId={issueId} />
 
       <DescriptionOverflow>
         <DescriptionInput
