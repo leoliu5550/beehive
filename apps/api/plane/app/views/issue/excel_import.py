@@ -13,6 +13,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.db.models import Project
+from plane.utils.host import base_host
 from plane.utils.issue_excel_import import (
     MAX_FILE_SIZE,
     IssueExcelImportError,
@@ -96,7 +97,12 @@ class IssueImportEndpoint(BaseAPIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            created = bulk_create_imported_issues(project, request.user, parsed.rows)
+            created = bulk_create_imported_issues(
+                project,
+                request.user,
+                parsed.rows,
+                origin=base_host(request=request, is_app=True),
+            )
             created_count = len(created)
 
         return Response(

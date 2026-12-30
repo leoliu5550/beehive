@@ -168,6 +168,7 @@ export type TIssueImportFileErrorCode =
   | "INVALID_TEMPLATE"
   | "EMPTY_FILE"
   | "TOO_MANY_ROWS"
+  | "SHEET_TOO_LARGE"
   | "VALIDATION_ERRORS";
 
 export type TIssueImportRowErrorCode =
@@ -182,7 +183,8 @@ export type TIssueImportRowErrorCode =
   | "UNKNOWN_LABEL"
   | "INVALID_ESTIMATED_HOURS"
   | "UNKNOWN_CYCLE"
-  | "UNKNOWN_MODULE";
+  | "UNKNOWN_MODULE"
+  | "AMBIGUOUS_NAME";
 
 export interface TIssueImportPreviewItem {
   row: number;

@@ -446,7 +446,8 @@
         "invalid_file": "The file is not a valid Excel (.xlsx) workbook.",
         "invalid_template": "The columns do not match the downloadable template. Please use the project template.",
         "empty_file": "The file has no work item rows to import.",
-        "too_many_rows": "You can import at most 500 work items per file."
+        "too_many_rows": "You can import at most 500 work items per file.",
+        "sheet_too_large": "Sổ làm việc có quá nhiều nội dung hoặc quá nhiều hàng và cột được định dạng. Hãy sao chép các mục công việc của bạn vào một mẫu mới tải xuống."
       }
     }
   },

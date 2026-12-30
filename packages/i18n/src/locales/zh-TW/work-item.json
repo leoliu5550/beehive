@@ -446,7 +446,8 @@
         "invalid_file": "這不是有效的 Excel（.xlsx）檔案。",
         "invalid_template": "欄位與範本不相符，請使用此專案下載的 Excel 範本。",
         "empty_file": "檔案中沒有可匯入的工作項目資料。",
-        "too_many_rows": "單次最多只能匯入 500 個工作項目。"
+        "too_many_rows": "單次最多只能匯入 500 個工作項目。",
+        "sheet_too_large": "活頁簿的內容過多，或設定了格式的列與欄過多。請將工作項目複製到重新下載的範本中。"
       }
     }
   },

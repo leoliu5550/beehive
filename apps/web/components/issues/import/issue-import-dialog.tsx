@@ -39,6 +39,7 @@ const FILE_ERROR_CODES = new Set([
   "INVALID_TEMPLATE",
   "EMPTY_FILE",
   "TOO_MANY_ROWS",
+  "SHEET_TOO_LARGE",
 ]);
 
 type Props = {
