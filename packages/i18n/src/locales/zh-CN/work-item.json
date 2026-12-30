@@ -403,6 +403,51 @@
       "state_blocked_title": "无法更改状态",
       "state_blocked_message": "请先完成前置工作项：{items}",
       "state_blocked_count_message": "请先完成 {count} 个前置工作项，再更改此状态。"
+    },
+    "excel_import": {
+      "trigger": "导入 Excel",
+      "trigger_short": "导入",
+      "title": "从 Excel 导入工作项",
+      "description": "下载此项目的 Excel 模板，填写工作项后上传，即可预览校验并批量创建。",
+      "download_template": "下载模板",
+      "choose_file": "选择 Excel 文件",
+      "choose_other": "重新选择文件",
+      "error_title": "无法读取文件",
+      "fix_errors_title": "请先修复错误再导入",
+      "fix_errors_description": "在 {total} 行数据中发现 {errorCount} 个错误，请在表格中修复后重新上传。",
+      "ready": "已通过校验，将创建 {count} 个工作项。",
+      "confirm": "确认导入",
+      "confirm_with_count": "确认导入 {count} 个工作项",
+      "imported_toast": "已成功导入 {count} 个工作项",
+      "errors_heading": "错误列表（{count}）",
+      "preview_heading": "将创建的工作项（{count}）",
+      "row_number": "第 {row} 行",
+      "more_rows": "另有 {count} 个工作项...",
+      "columns": {
+        "row": "行",
+        "column": "列",
+        "reason": "原因",
+        "name": "名称",
+        "state": "状态",
+        "priority": "优先级",
+        "dates": "日期",
+        "assignees": "负责人"
+      },
+      "help": {
+        "title": "如何导入",
+        "step_download": "下载此项目的 Excel 模板（.xlsx），内含下拉选项以及列出状态、标签、成员邮箱、周期与模块的参考页。",
+        "step_fill": "在 Work Items 工作表中填写内容。仅 Name 为必填，其他留空将使用默认值。",
+        "step_upload": "上传保存后的 .xlsx 文件进行校验和预览，确认无误后再创建。",
+        "limits": "每个文件最多 500 个工作项，大小不超过 5 MB。"
+      },
+      "problems": {
+        "no_file": "请选择一个 Excel（.xlsx）文件。",
+        "file_too_large": "文件过大，最大限制为 5 MB。",
+        "invalid_file": "这不是有效的 Excel（.xlsx）工作簿。",
+        "invalid_template": "列标题与模板不匹配，请使用本项目下载的模板。",
+        "empty_file": "文件中没有可导入的工作项。",
+        "too_many_rows": "每个文件最多只能导入 500 个工作项。"
+      }
     }
   },
   "sub_work_item": {

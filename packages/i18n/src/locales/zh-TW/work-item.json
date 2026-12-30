@@ -403,6 +403,51 @@
       "state_blocked_title": "無法變更狀態",
       "state_blocked_message": "請先完成前置工作事項：{items}",
       "state_blocked_count_message": "請先完成 {count} 個前置工作事項，再變更此狀態。"
+    },
+    "excel_import": {
+      "trigger": "匯入 Excel",
+      "trigger_short": "匯入",
+      "title": "從 Excel 匯入工作項目",
+      "description": "下載此專案的 Excel 範本，填寫工作項目後上傳，即可先預覽驗證再批次建立。",
+      "download_template": "下載範本",
+      "choose_file": "選擇 Excel 檔案",
+      "choose_other": "重新選擇檔案",
+      "error_title": "無法讀取檔案",
+      "fix_errors_title": "請先修正錯誤再匯入",
+      "fix_errors_description": "在 {total} 筆資料中發現 {errorCount} 個錯誤，請在試算表修正後重新上傳。",
+      "ready": "已通過驗證，將建立 {count} 個工作項目。",
+      "confirm": "確認匯入",
+      "confirm_with_count": "確認匯入 {count} 個工作項目",
+      "imported_toast": "已成功匯入 {count} 個工作項目",
+      "errors_heading": "錯誤清單（{count}）",
+      "preview_heading": "將建立的工作項目（{count}）",
+      "row_number": "第 {row} 列",
+      "more_rows": "另外還有 {count} 個工作項目⋯",
+      "columns": {
+        "row": "列",
+        "column": "欄位",
+        "reason": "錯誤原因",
+        "name": "名稱",
+        "state": "狀態",
+        "priority": "優先順序",
+        "dates": "日期",
+        "assignees": "負責人"
+      },
+      "help": {
+        "title": "匯入步驟",
+        "step_download": "下載此專案的 Excel 範本（.xlsx），內含下拉選單與 Reference 參考頁（列出狀態、標籤、成員 Email、週期與模組）。",
+        "step_fill": "在 Work Items 工作表填寫資料。僅「Name」為必填，其餘欄位留空將套用預設值。",
+        "step_upload": "上傳儲存後的 .xlsx 檔案，系統會先驗證與預覽，確認無誤後再建立工作項目。",
+        "limits": "單檔最多匯入 500 個工作項目，檔案大小上限 5 MB。"
+      },
+      "problems": {
+        "no_file": "請選擇一個 Excel（.xlsx）檔案。",
+        "file_too_large": "檔案過大，上限為 5 MB。",
+        "invalid_file": "這不是有效的 Excel（.xlsx）檔案。",
+        "invalid_template": "欄位與範本不相符，請使用此專案下載的 Excel 範本。",
+        "empty_file": "檔案中沒有可匯入的工作項目資料。",
+        "too_many_rows": "單次最多只能匯入 500 個工作項目。"
+      }
     }
   },
   "sub_work_item": {

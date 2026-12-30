@@ -160,3 +160,56 @@ export interface ILayoutDisplayFiltersOptions {
     values: TIssueExtraOptions[];
   };
 }
+
+export type TIssueImportFileErrorCode =
+  | "NO_FILE"
+  | "FILE_TOO_LARGE"
+  | "INVALID_FILE"
+  | "INVALID_TEMPLATE"
+  | "EMPTY_FILE"
+  | "TOO_MANY_ROWS"
+  | "VALIDATION_ERRORS";
+
+export type TIssueImportRowErrorCode =
+  | "REQUIRED_FIELD"
+  | "NAME_TOO_LONG"
+  | "DESCRIPTION_TOO_LONG"
+  | "UNKNOWN_STATE"
+  | "INVALID_PRIORITY"
+  | "INVALID_DATE"
+  | "DATE_RANGE"
+  | "UNKNOWN_ASSIGNEE"
+  | "UNKNOWN_LABEL"
+  | "INVALID_ESTIMATED_HOURS"
+  | "UNKNOWN_CYCLE"
+  | "UNKNOWN_MODULE";
+
+export interface TIssueImportPreviewItem {
+  row: number;
+  name: string;
+  state: string | null;
+  priority: TIssuePriorities;
+  start_date: string | null;
+  target_date: string | null;
+  assignees: string[];
+  labels: string[];
+  estimated_hours: number | null;
+  cycle: string | null;
+  modules: string[];
+}
+
+export interface TIssueImportError {
+  row: number;
+  column: string;
+  code: TIssueImportRowErrorCode;
+  message: string;
+}
+
+export interface TIssueImportResponse {
+  total: number;
+  valid_count: number;
+  error_count: number;
+  items: TIssueImportPreviewItem[];
+  errors: TIssueImportError[];
+  created_count: number;
+}

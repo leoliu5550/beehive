@@ -403,6 +403,51 @@
       "state_blocked_title": "ステータスを変更できません",
       "state_blocked_message": "先に前提の作業項目を完了してください：{items}",
       "state_blocked_count_message": "このステータスを変更する前に、{count} 件の前提作業項目を完了してください。"
+    },
+    "excel_import": {
+      "trigger": "Excelをインポート",
+      "trigger_short": "インポート",
+      "title": "Excelから作業項目をインポート",
+      "description": "プロジェクト用テンプレートをダウンロードして入力し、アップロードしてプレビュー後に一括作成します。",
+      "download_template": "テンプレートをダウンロード",
+      "choose_file": "Excelファイルを選択",
+      "choose_other": "別のファイルを選択",
+      "error_title": "ファイルを読み込めませんでした",
+      "fix_errors_title": "インポート前にエラーを修正してください",
+      "fix_errors_description": "{total} 行中 {errorCount} 件のエラーがあります。修正して再アップロードしてください。",
+      "ready": "{count} 件の作業項目を作成する準備ができました。",
+      "confirm": "インポート",
+      "confirm_with_count": "{count} 件の作業項目をインポート",
+      "imported_toast": "{count} 件の作業項目をインポートしました",
+      "errors_heading": "エラー ({count})",
+      "preview_heading": "作成する作業項目 ({count})",
+      "row_number": "{row} 行目",
+      "more_rows": "他 {count} 件の作業項目...",
+      "columns": {
+        "row": "行",
+        "column": "列",
+        "reason": "内容",
+        "name": "タイトル",
+        "state": "ステータス",
+        "priority": "優先度",
+        "dates": "日付",
+        "assignees": "担当者"
+      },
+      "help": {
+        "title": "インポート手順",
+        "step_download": "プロジェクト用のExcelテンプレート (.xlsx) をダウンロードします。ステータス、ラベル、メンバー、サイクル、モジュールの一覧シートが含まれます。",
+        "step_fill": "Work Items シートに作業項目を入力します。必須項目は Name のみです。",
+        "step_upload": "保存した .xlsx ファイルをアップロードして検証・プレビューしてから作成します。",
+        "limits": "1ファイルあたり最大500件、最大5 MB。"
+      },
+      "problems": {
+        "no_file": "Excel (.xlsx) ファイルを選択してください。",
+        "file_too_large": "ファイルサイズが大きすぎます（最大 5 MB）。",
+        "invalid_file": "有効な Excel (.xlsx) ファイルではありません。",
+        "invalid_template": "列がテンプレートと一致しません。プロジェクトのテンプレートを使用してください。",
+        "empty_file": "インポートする作業項目の行がありません。",
+        "too_many_rows": "1ファイルあたり最大500件までインポートできます。"
+      }
     }
   },
   "sub_work_item": {

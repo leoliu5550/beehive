@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // icons
@@ -21,6 +22,7 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { CountChip } from "@/components/common/count-chip";
 // constants
 import { HeaderFilters } from "@/components/issues/filters";
+import { IssueImportDialog } from "@/components/issues/import";
 // helpers
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
@@ -38,8 +40,9 @@ export const IssuesHeader = observer(function IssuesHeader() {
   const projectCrumb = useProjectCrumbProps(workspaceSlug?.toString(), projectId?.toString());
   // store hooks
   const {
-    issues: { getGroupIssueCount },
+    issues: { getGroupIssueCount, fetchIssuesWithExistingPagination },
   } = useIssues(EIssuesStoreType.PROJECT);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   // i18n
   const { t } = useTranslation();
 
@@ -118,20 +121,42 @@ export const IssuesHeader = observer(function IssuesHeader() {
           />
         </div>
         {canUserCreateIssue && (
-          <Button
-            variant="primary"
-            size="md"
-            stretch="auto"
-            type="button"
-            onClick={() => {
-              toggleCreateIssueModal(true, EIssuesStoreType.PROJECT);
-            }}
-          >
-            <div className="block sm:hidden">{t("issue.label", { count: 1 })}</div>
-            <div className="hidden sm:block">{t("issue.add.label")}</div>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="md"
+              stretch="auto"
+              type="button"
+              onClick={() => setIsImportModalOpen(true)}
+            >
+              <div className="hidden sm:block">{t("issue.excel_import.trigger")}</div>
+              <div className="block sm:hidden">{t("issue.excel_import.trigger_short")}</div>
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              stretch="auto"
+              type="button"
+              onClick={() => {
+                toggleCreateIssueModal(true, EIssuesStoreType.PROJECT);
+              }}
+            >
+              <div className="block sm:hidden">{t("issue.label", { count: 1 })}</div>
+              <div className="hidden sm:block">{t("issue.add.label")}</div>
+            </Button>
+          </div>
         )}
       </Header.RightItem>
+      {isImportModalOpen && workspaceSlug && projectId && (
+        <IssueImportDialog
+          workspaceSlug={workspaceSlug.toString()}
+          projectId={projectId.toString()}
+          onClose={() => setIsImportModalOpen(false)}
+          onImported={() => {
+            void fetchIssuesWithExistingPagination(workspaceSlug.toString(), projectId.toString(), "mutation");
+          }}
+        />
+      )}
     </Header>
   );
 });

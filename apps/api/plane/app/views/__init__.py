@@ -145,6 +145,8 @@ from .issue.attachment import (
 
 from .issue.comment import IssueCommentViewSet, CommentReactionViewSet
 
+from .issue.excel_import import IssueImportEndpoint, IssueImportTemplateEndpoint
+
 from .issue.label import LabelViewSet, BulkCreateIssueLabelsEndpoint
 
 from .issue.link import IssueLinkViewSet

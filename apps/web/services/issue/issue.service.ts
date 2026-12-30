@@ -14,6 +14,7 @@ import type {
   TBulkUpdatedIssue,
   TIssue,
   TIssueActivity,
+  TIssueImportResponse,
   TIssueLink,
   TIssueServiceType,
   TIssuesResponse,
@@ -463,6 +464,41 @@ export class IssueService extends APIService {
         // keep the HTTP status alongside the payload so callers can tell "no access" from "not found"
         if (data && typeof data === "object") throw { ...data, status: error?.response?.status };
         throw data;
+      });
+  }
+
+  /** Downloads the project's work item Excel (.xlsx) import template. */
+  async downloadImportTemplate(workspaceSlug: string, projectId: string): Promise<{ blob: Blob; filename: string }> {
+    return this.get(
+      `/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/import/template/`,
+      {},
+      { responseType: "blob" }
+    )
+      .then((response) => {
+        const disposition = response.headers?.["content-disposition"] as string | undefined;
+        const match = disposition?.match(/filename="([^"]+)"/);
+        const filename = match?.[1] || "work-items-template.xlsx";
+        return { blob: response.data as Blob, filename };
+      })
+      .catch((error) => {
+        throw error?.response?.data || error;
+      });
+  }
+
+  /** Validates (isDryRun=true) or creates (isDryRun=false) work items from an Excel (.xlsx) file. */
+  async importIssues(
+    workspaceSlug: string,
+    projectId: string,
+    file: File,
+    isDryRun: boolean
+  ): Promise<TIssueImportResponse> {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("dry_run", String(isDryRun));
+    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/import/`, formData)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data || error;
       });
   }
 }
