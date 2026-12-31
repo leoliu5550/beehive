@@ -77,8 +77,18 @@ class IssueImportEndpoint(BaseAPIView):
         try:
             parsed = parse_issue_excel(content, project)
         except IssueExcelImportError as exc:
+            safe_error_messages = {
+                "INVALID_FILE": "The uploaded file is invalid. Please use the provided template.",
+                "INVALID_HEADERS": "The spreadsheet headers are invalid. Please use the provided template.",
+                "INVALID_DATA": "Some rows contain invalid data. Please review and try again.",
+            }
             return Response(
-                {"code": exc.code, "error": str(exc)},
+                {
+                    "code": exc.code,
+                    "error": safe_error_messages.get(
+                        exc.code, "Unable to process the spreadsheet. Please review the file and try again."
+                    ),
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
