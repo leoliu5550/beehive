@@ -403,6 +403,67 @@
       "state_blocked_title": "Impossible de changer l'état",
       "state_blocked_message": "Terminez d'abord les éléments prérequis : {items}",
       "state_blocked_count_message": "Terminez {count} élément(s) prérequis avant de changer cet état."
+    },
+    "excel_import": {
+      "trigger": "Import Excel",
+      "trigger_short": "Import",
+      "title": "Import work items from Excel",
+      "description": "Download the project template, fill in your work items, and upload it to preview before creating them.",
+      "download_template": "Download template",
+      "choose_file": "Choose Excel file",
+      "choose_other": "Choose another file",
+      "error_title": "Could not read the file",
+      "fix_errors_title": "Fix the errors before importing",
+      "fix_errors_description": "Found {errorCount} error(s) across {total} row(s). Fix them in your spreadsheet and upload the file again.",
+      "ready": "{count, plural, one {# work item is ready to be created.} other {# work items are ready to be created.}}",
+      "confirm": "Import",
+      "confirm_with_count": "{count, plural, one {Import # work item} other {Import # work items}}",
+      "imported_toast": "{count, plural, one {Imported # work item} other {Imported # work items}}",
+      "errors_heading": "Errors ({count})",
+      "preview_heading": "Work items to create ({count})",
+      "row_number": "Row {row}",
+      "more_rows": "And {count} more work item(s)...",
+      "columns": {
+        "row": "Row",
+        "column": "Column",
+        "reason": "Problem",
+        "name": "Name",
+        "state": "State",
+        "priority": "Priority",
+        "dates": "Dates",
+        "assignees": "Assignees"
+      },
+      "help": {
+        "title": "How to import",
+        "step_download": "Download the project Excel template (.xlsx). It includes dropdowns and a Reference sheet listing this project's states, labels, members, cycles, and modules.",
+        "step_fill": "Fill in your work items in the Work Items sheet. Only Name is required; leave optional cells blank to use defaults.",
+        "step_upload": "Upload the saved .xlsx file to validate and preview before creating work items.",
+        "limits": "Up to 500 work items per file, maximum 5 MB."
+      },
+      "problems": {
+        "no_file": "Please choose an Excel (.xlsx) file.",
+        "file_too_large": "The file is too large. Maximum size is 5 MB.",
+        "invalid_file": "The file is not a valid Excel (.xlsx) workbook.",
+        "invalid_template": "The columns do not match the downloadable template. Please use the project template.",
+        "empty_file": "The file has no work item rows to import.",
+        "too_many_rows": "You can import at most 500 work items per file.",
+        "sheet_too_large": "Le classeur contient trop de données ou trop de lignes et de colonnes mises en forme. Copiez vos éléments de travail dans un modèle nouvellement téléchargé."
+      },
+      "row_errors": {
+        "required_field": "Cette cellule est obligatoire.",
+        "name_too_long": "Le nom peut comporter au plus 255 caractères : {value}",
+        "description_too_long": "La description peut comporter au plus 50 000 caractères : {value}",
+        "unknown_state": "Ce projet ne contient pas cet état : {value}",
+        "invalid_priority": "Priorité non valide : {value}. Utilisez urgent, high, medium, low ou none.",
+        "invalid_date": "Date non valide : {value}. Utilisez le format YYYY-MM-DD.",
+        "date_range": "La date cible précède la date de début : {value}",
+        "unknown_assignee": "Ce projet ne contient pas ce membre : {value}",
+        "unknown_label": "Ce projet ne contient pas cette étiquette : {value}",
+        "invalid_estimated_hours": "Nombre d’heures non valide : {value}. Saisissez une valeur de 0,25 à 9999 par pas de 0,25.",
+        "unknown_cycle": "Ce projet ne contient pas ce Cycle, ou il est terminé : {value}",
+        "unknown_module": "Ce projet ne contient pas ce Module actif : {value}",
+        "ambiguous_name": "Plusieurs éléments de ce projet correspondent à ce nom : {value}"
+      }
     }
   },
   "sub_work_item": {

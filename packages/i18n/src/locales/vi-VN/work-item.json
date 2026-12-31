@@ -403,6 +403,67 @@
       "state_blocked_title": "Không thể thay đổi trạng thái",
       "state_blocked_message": "Hãy hoàn thành các hạng mục tiên quyết trước: {items}",
       "state_blocked_count_message": "Hoàn thành {count} hạng mục công việc tiên quyết trước khi thay đổi trạng thái này."
+    },
+    "excel_import": {
+      "trigger": "Import Excel",
+      "trigger_short": "Import",
+      "title": "Import work items from Excel",
+      "description": "Download the project template, fill in your work items, and upload it to preview before creating them.",
+      "download_template": "Download template",
+      "choose_file": "Choose Excel file",
+      "choose_other": "Choose another file",
+      "error_title": "Could not read the file",
+      "fix_errors_title": "Fix the errors before importing",
+      "fix_errors_description": "Found {errorCount} error(s) across {total} row(s). Fix them in your spreadsheet and upload the file again.",
+      "ready": "{count, plural, one {# work item is ready to be created.} other {# work items are ready to be created.}}",
+      "confirm": "Import",
+      "confirm_with_count": "{count, plural, one {Import # work item} other {Import # work items}}",
+      "imported_toast": "{count, plural, one {Imported # work item} other {Imported # work items}}",
+      "errors_heading": "Errors ({count})",
+      "preview_heading": "Work items to create ({count})",
+      "row_number": "Row {row}",
+      "more_rows": "And {count} more work item(s)...",
+      "columns": {
+        "row": "Row",
+        "column": "Column",
+        "reason": "Problem",
+        "name": "Name",
+        "state": "State",
+        "priority": "Priority",
+        "dates": "Dates",
+        "assignees": "Assignees"
+      },
+      "help": {
+        "title": "How to import",
+        "step_download": "Download the project Excel template (.xlsx). It includes dropdowns and a Reference sheet listing this project's states, labels, members, cycles, and modules.",
+        "step_fill": "Fill in your work items in the Work Items sheet. Only Name is required; leave optional cells blank to use defaults.",
+        "step_upload": "Upload the saved .xlsx file to validate and preview before creating work items.",
+        "limits": "Up to 500 work items per file, maximum 5 MB."
+      },
+      "problems": {
+        "no_file": "Please choose an Excel (.xlsx) file.",
+        "file_too_large": "The file is too large. Maximum size is 5 MB.",
+        "invalid_file": "The file is not a valid Excel (.xlsx) workbook.",
+        "invalid_template": "The columns do not match the downloadable template. Please use the project template.",
+        "empty_file": "The file has no work item rows to import.",
+        "too_many_rows": "You can import at most 500 work items per file.",
+        "sheet_too_large": "Sổ làm việc có quá nhiều nội dung hoặc quá nhiều hàng và cột được định dạng. Hãy sao chép các mục công việc của bạn vào một mẫu mới tải xuống."
+      },
+      "row_errors": {
+        "required_field": "Ô này là bắt buộc.",
+        "name_too_long": "Tên có thể có tối đa 255 ký tự: {value}",
+        "description_too_long": "Mô tả có thể có tối đa 50.000 ký tự: {value}",
+        "unknown_state": "Dự án này không có trạng thái này: {value}",
+        "invalid_priority": "Mức ưu tiên không hợp lệ: {value}. Hãy dùng urgent, high, medium, low hoặc none.",
+        "invalid_date": "Ngày không hợp lệ: {value}. Hãy dùng định dạng YYYY-MM-DD.",
+        "date_range": "Ngày mục tiêu sớm hơn ngày bắt đầu: {value}",
+        "unknown_assignee": "Dự án này không có thành viên này: {value}",
+        "unknown_label": "Dự án này không có nhãn này: {value}",
+        "invalid_estimated_hours": "Số giờ không hợp lệ: {value}. Hãy nhập từ 0,25 đến 9999 theo bước 0,25.",
+        "unknown_cycle": "Dự án này không có chu kỳ này, hoặc chu kỳ đã kết thúc: {value}",
+        "unknown_module": "Dự án này không có mô-đun đang hoạt động này: {value}",
+        "ambiguous_name": "Nhiều mục trong dự án này khớp với tên này: {value}"
+      }
     }
   },
   "sub_work_item": {

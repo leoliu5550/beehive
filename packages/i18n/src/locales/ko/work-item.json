@@ -403,6 +403,67 @@
       "state_blocked_title": "상태를 변경할 수 없습니다",
       "state_blocked_message": "먼저 선행 작업 항목을 완료하세요: {items}",
       "state_blocked_count_message": "이 상태를 변경하기 전에 선행 작업 항목 {count}개를 완료하세요."
+    },
+    "excel_import": {
+      "trigger": "Excel 가져오기",
+      "trigger_short": "가져오기",
+      "title": "Excel에서 작업 항목 가져오기",
+      "description": "프로젝트 템플릿을 다운로드하여 작성한 뒤 업로드하면 미리보기 후 일괄 생성됩니다.",
+      "download_template": "템플릿 다운로드",
+      "choose_file": "Excel 파일 선택",
+      "choose_other": "다른 파일 선택",
+      "error_title": "파일을 읽을 수 없습니다",
+      "fix_errors_title": "가져오기 전에 오류를 수정하세요",
+      "fix_errors_description": "{total}개 행에서 {errorCount}개의 오류가 발견되었습니다. 수정 후 다시 업로드하세요.",
+      "ready": "{count}개의 작업 항목을 생성할 준비가 되었습니다.",
+      "confirm": "가져오기",
+      "confirm_with_count": "작업 항목 {count}개 가져오기",
+      "imported_toast": "작업 항목 {count}개를 가져왔습니다",
+      "errors_heading": "오류 ({count})",
+      "preview_heading": "생성할 작업 항목 ({count})",
+      "row_number": "{row}행",
+      "more_rows": "외 {count}개 작업 항목...",
+      "columns": {
+        "row": "행",
+        "column": "열",
+        "reason": "오류 내용",
+        "name": "이름",
+        "state": "상태",
+        "priority": "우선순위",
+        "dates": "날짜",
+        "assignees": "담당자"
+      },
+      "help": {
+        "title": "가져오기 방법",
+        "step_download": "프로젝트 Excel 템플릿(.xlsx)을 다운로드하세요. 상태, 라벨, 멤버, 사이클, 모듈 참조 시트가 포함되어 있습니다.",
+        "step_fill": "Work Items 시트에 항목을 입력하세요. Name만 필수이며 나머지는 비워 두면 기본값이 적용됩니다.",
+        "step_upload": "저장한 .xlsx 파일을 업로드하여 검증 및 미리보기 후 생성하세요.",
+        "limits": "파일당 최대 500개 항목, 최대 5 MB."
+      },
+      "problems": {
+        "no_file": "Excel(.xlsx) 파일을 선택해 주세요.",
+        "file_too_large": "파일이 너무 큽니다. 최대 크기는 5 MB입니다.",
+        "invalid_file": "유효한 Excel(.xlsx) 파일이 아닙니다.",
+        "invalid_template": "열 구성이 템플릿과 일치하지 않습니다. 프로젝트 템플릿을 사용해 주세요.",
+        "empty_file": "가져올 작업 항목 행이 없습니다.",
+        "too_many_rows": "파일당 최대 500개의 작업 항목만 가져올 수 있습니다.",
+        "sheet_too_large": "통합 문서의 내용이 너무 많거나 서식이 지정된 행과 열이 너무 많습니다. 작업 항목을 새로 다운로드한 템플릿에 복사해 주세요."
+      },
+      "row_errors": {
+        "required_field": "필수 입력 셀입니다.",
+        "name_too_long": "이름은 최대 255자까지 입력할 수 있습니다: {value}",
+        "description_too_long": "설명은 최대 50,000자까지 입력할 수 있습니다: {value}",
+        "unknown_state": "이 프로젝트에 없는 상태입니다: {value}",
+        "invalid_priority": "우선순위가 잘못되었습니다: {value}. urgent, high, medium, low, none 중 하나를 입력하세요.",
+        "invalid_date": "날짜가 잘못되었습니다: {value}. YYYY-MM-DD 형식을 사용하세요.",
+        "date_range": "목표일이 시작일보다 빠릅니다: {value}",
+        "unknown_assignee": "이 프로젝트에 없는 멤버입니다: {value}",
+        "unknown_label": "이 프로젝트에 없는 레이블입니다: {value}",
+        "invalid_estimated_hours": "예상 시간이 잘못되었습니다: {value}. 0.25~9999 사이의 값을 0.25 단위로 입력하세요.",
+        "unknown_cycle": "이 프로젝트에 없거나 종료된 사이클입니다: {value}",
+        "unknown_module": "이 프로젝트에 없는 활성 모듈입니다: {value}",
+        "ambiguous_name": "이 프로젝트에 이 이름과 일치하는 항목이 여러 개 있습니다: {value}"
+      }
     }
   },
   "sub_work_item": {
