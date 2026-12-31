@@ -68,11 +68,10 @@ services:
       - "5432:5432"
 
   api:
+    image: beehive-api-dev:local
     build:
       context: ./apps/api
       dockerfile: Dockerfile.dev
-      args:
-        DOCKER_BUILDKIT: 1
     restart: unless-stopped
     networks:
       - dev_env
@@ -89,11 +88,8 @@ services:
       - "8000:8000"
 
   worker:
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.dev
-      args:
-        DOCKER_BUILDKIT: 1
+    image: beehive-api-dev:local
+    pull_policy: never
     restart: unless-stopped
     networks:
       - dev_env
@@ -108,11 +104,8 @@ services:
       - beehive-redis
 
   beat-worker:
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.dev
-      args:
-        DOCKER_BUILDKIT: 1
+    image: beehive-api-dev:local
+    pull_policy: never
     restart: unless-stopped
     networks:
       - dev_env
@@ -127,11 +120,8 @@ services:
       - beehive-redis
 
   migrator:
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.dev
-      args:
-        DOCKER_BUILDKIT: 1
+    image: beehive-api-dev:local
+    pull_policy: never
     restart: "no"
     networks:
       - dev_env
