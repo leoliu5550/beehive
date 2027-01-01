@@ -4,19 +4,23 @@
 
 from django.urls import path
 
-
-from beehive.app.views import StateViewSet, IntakeStateEndpoint
+from beehive.app.views import (
+    IntakeStateEndpoint,
+    ProjectStateDetailEndpoint,
+    ProjectStateMarkDefaultEndpoint,
+    ProjectStatesEndpoint,
+)
 
 
 urlpatterns = [
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/states/",
-        StateViewSet.as_view({"get": "list", "post": "create"}),
+        ProjectStatesEndpoint.as_view(),
         name="project-states",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/states/<uuid:pk>/",
-        StateViewSet.as_view({"get": "retrieve", "patch": "partial_update", "delete": "destroy"}),
+        ProjectStateDetailEndpoint.as_view(),
         name="project-state",
     ),
     path(
@@ -26,7 +30,7 @@ urlpatterns = [
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/states/<uuid:pk>/mark-default/",
-        StateViewSet.as_view({"post": "mark_as_default"}),
+        ProjectStateMarkDefaultEndpoint.as_view(),
         name="project-state",
     ),
 ]

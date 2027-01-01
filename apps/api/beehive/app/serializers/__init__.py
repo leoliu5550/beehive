@@ -48,7 +48,7 @@ from .project import (
     ProjectMemberRoleSerializer,
     ProjectMemberPreferenceSerializer,
 )
-from .state import StateSerializer, StateLiteSerializer
+from .state import StateSerializer, StateLiteSerializer, StateWriteSerializer
 from .view import IssueViewSerializer, ViewIssueListSerializer
 from .cycle import (
     CycleSerializer,

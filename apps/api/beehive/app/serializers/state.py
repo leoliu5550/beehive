@@ -35,6 +35,21 @@ class StateSerializer(BaseSerializer):
         return attrs
 
 
+class StateWriteSerializer(serializers.Serializer):
+    """Explicit input schema for creating and updating a project state."""
+
+    name = serializers.CharField(max_length=255)
+    color = serializers.CharField(max_length=255)
+    group = serializers.ChoiceField(choices=StateGroup.choices, default=StateGroup.BACKLOG.value)
+    description = serializers.CharField(required=False, allow_blank=True, default="")
+    sequence = serializers.FloatField(required=False)
+
+    def validate(self, attrs):
+        if attrs.get("group") == StateGroup.TRIAGE.value:
+            raise serializers.ValidationError("Cannot create triage state")
+        return attrs
+
+
 class StateLiteSerializer(BaseSerializer):
     class Meta:
         model = State
