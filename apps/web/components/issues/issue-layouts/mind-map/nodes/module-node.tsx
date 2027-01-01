@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { observer } from "mobx-react";
 import { Handle, Position } from "@xyflow/react";
 import type { Node, NodeProps } from "@xyflow/react";
 import { AddOutline, ChevronRightOutline, DeleteOutline, ModuleOutline, NewTabOutline } from "@makeplane/propel/icons";
@@ -12,41 +12,13 @@ import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 import type { TModuleNodeData } from "../types";
+import { InlineRenameInput } from "./inline-rename-input";
 
 export type TModuleFlowNode = Node<TModuleNodeData, "module">;
 
-export function ModuleNode({ data }: NodeProps<TModuleFlowNode>) {
+export const ModuleNode = observer(function ModuleNode({ data }: NodeProps<TModuleFlowNode>) {
   const { treeNode, moduleData, canEdit, isSelected, isEditing, isCollapsed, isDropTarget, callbacks } = data;
   const { t } = useTranslation();
-
-  const [draftName, setDraftName] = useState(moduleData.name);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const isCancellingRef = useRef(false);
-
-  useEffect(() => {
-    setDraftName(moduleData.name);
-  }, [moduleData.name]);
-
-  useEffect(() => {
-    if (isEditing) {
-      isCancellingRef.current = false;
-      setDraftName(moduleData.name);
-      requestAnimationFrame(() => {
-        inputRef.current?.focus();
-        inputRef.current?.select();
-      });
-    }
-  }, [isEditing, moduleData.name]);
-
-  const handleCommit = async () => {
-    if (isCancellingRef.current) return;
-    const trimmed = draftName.trim();
-    if (!trimmed || trimmed === moduleData.name) {
-      callbacks.onCancelRename();
-      return;
-    }
-    await callbacks.onCommitRename(treeNode, trimmed);
-  };
 
   return (
     <div
@@ -83,29 +55,12 @@ export function ModuleNode({ data }: NodeProps<TModuleFlowNode>) {
         </div>
 
         {isEditing ? (
-          <input
-            ref={inputRef}
-            type="text"
-            value={draftName}
+          <InlineRenameInput
+            initialValue={moduleData.name}
             placeholder={t("issue.mind_map.rename_placeholder")}
-            onChange={(e) => setDraftName(e.target.value)}
-            onBlur={() => {
-              void handleCommit();
-            }}
-            onKeyDown={(e) => {
-              e.stopPropagation();
-              if (e.nativeEvent.isComposing) return;
-              if (e.key === "Enter") {
-                e.preventDefault();
-                void handleCommit();
-              } else if (e.key === "Escape") {
-                e.preventDefault();
-                isCancellingRef.current = true;
-                setDraftName(moduleData.name);
-                callbacks.onCancelRename();
-              }
-            }}
-            className="nodrag nopan w-full rounded bg-layer-1 px-1.5 py-0.5 text-body-xs-medium text-primary ring-1 ring-label-purple-icon outline-none select-text"
+            className="bg-layer-1 ring-label-purple-icon"
+            onCommit={(nextName) => callbacks.onCommitRename(treeNode, nextName)}
+            onCancel={callbacks.onCancelRename}
           />
         ) : (
           <div className="truncate text-body-xs-semibold text-primary" title={moduleData.name}>
@@ -216,4 +171,4 @@ export function ModuleNode({ data }: NodeProps<TModuleFlowNode>) {
       />
     </div>
   );
-}
+});

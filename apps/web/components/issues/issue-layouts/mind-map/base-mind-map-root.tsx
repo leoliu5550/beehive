@@ -65,23 +65,36 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
     getModulesFetchStatusByProjectId,
   } = useModule();
   const { getStateById } = useProjectState();
-  const { setPeekIssue, changeModulesInIssue, createRelation, removeRelation } = useIssueDetail();
+  const { peekIssue, setPeekIssue, changeModulesInIssue, createRelation, removeRelation } = useIssueDetail();
   const { allowPermissions } = useUserPermissions();
 
   const project = (projectId ? getProjectById(projectId) : undefined) ?? currentProjectDetails;
   const showModules = Boolean(project?.module_view);
   const displayProperties = issuesFilter?.issueFilters?.displayProperties;
+  const isPeekOpen = Boolean(peekIssue);
 
   const canEdit =
-    allowPermissions([EUserPermissions.ADMIN, EUserPermissions.MEMBER], EUserPermissionsLevel.PROJECT) &&
-    Boolean(issues?.viewFlags?.enableIssueCreation ?? true);
+    Boolean(workspaceSlug && projectId) &&
+    allowPermissions(
+      [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+      EUserPermissionsLevel.PROJECT,
+      workspaceSlug,
+      projectId
+    ) &&
+    Boolean(issues?.viewFlags?.enableIssueCreation ?? true) &&
+    Boolean(issues?.viewFlags?.enableInlineEditing ?? true);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const draftCounterRef = useRef(0);
+  const loadRequestIdRef = useRef(0);
+  const isLoadingMoreRef = useRef(false);
+  const inFlightMutationRef = useRef(false);
+
   const [mindMapIssueIds, setMindMapIssueIds] = useState<string[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasNextPage, setHasNextPage] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(() =>
     projectId ? getMindMapProjectNodeId(projectId) : null
   );
@@ -97,13 +110,25 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
   const loadMindMapIssues = useCallback(
     async (cursor?: string, append = false) => {
       if (!workspaceSlug || !projectId) return;
-      if (!append) setIsInitialLoading(true);
+      if (append && isLoadingMoreRef.current) return;
+
+      const requestId = ++loadRequestIdRef.current;
+      if (append) {
+        isLoadingMoreRef.current = true;
+        setIsLoadingMore(true);
+      } else {
+        setIsInitialLoading(true);
+      }
+
       try {
         const response = await mindMapIssueService.getIssues(workspaceSlug, projectId, {
           sub_issue: true,
           per_page: String(MIND_MAP_PER_PAGE),
           cursor: cursor ?? `${MIND_MAP_PER_PAGE}:0:0`,
         });
+        // Ignore stale response if project switched or a newer request superseded this one
+        if (requestId !== loadRequestIdRef.current) return;
+
         const fetched = Array.isArray(response?.results) ? (response.results as TIssue[]) : [];
         if (fetched.length > 0) {
           rootStore.issue.issues.addIssue(fetched);
@@ -113,9 +138,17 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
         setNextCursor(response?.next_cursor ?? null);
         setHasNextPage(Boolean(response?.next_page_results));
       } catch {
+        if (requestId !== loadRequestIdRef.current) return;
         setToast({ type: "error", title: t("toast.error") });
       } finally {
-        if (!append) setIsInitialLoading(false);
+        if (requestId === loadRequestIdRef.current) {
+          if (append) {
+            isLoadingMoreRef.current = false;
+            setIsLoadingMore(false);
+          } else {
+            setIsInitialLoading(false);
+          }
+        }
       }
     },
     [workspaceSlug, projectId, t]
@@ -132,6 +165,11 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
   // Fetch flat ungrouped list of all project work items + sub-work items directly
   useEffect(() => {
     void loadMindMapIssues();
+    return () => {
+      // Invalidate any in-flight request on unmount or project switch
+      loadRequestIdRef.current += 1;
+      isLoadingMoreRef.current = false;
+    };
   }, [loadMindMapIssues]);
 
   // Fetch project modules when module view is enabled
@@ -142,10 +180,18 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
     }
   }, [workspaceSlug, projectId, showModules, fetchModules, getModulesFetchStatusByProjectId]);
 
+  // Collect visible issues + modules and touch reactive fields so MobX re-renders live on Peek Overview edits
   const visibleIssues: TIssue[] = [];
   for (const issueId of mindMapIssueIds) {
     const issue = issueMap[issueId];
-    if (issue && !issue.archived_at) visibleIssues.push(issue);
+    if (issue && !issue.archived_at) {
+      visibleIssues.push(issue);
+      // Touch state/meta observables so changes made inside IssuePeekOverview update cards and arrows immediately
+      void getStateById(issue.state_id);
+      void issue.priority;
+      void issue.assignee_ids?.length;
+      void issue.sequence_id;
+    }
   }
 
   const projectModuleIds = projectId ? (getProjectModuleIds(projectId) ?? []) : [];
@@ -173,19 +219,49 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
     sort_order: issue.sort_order,
   }));
 
-  const issueInputMap = useMemo(() => new Map(issueInputs.map((i) => [i.id, i])), [issueInputs]);
-
-  const treeRoot = project
-    ? buildMindMapTree({
-        project: { id: project.id, name: project.name, identifier: project.identifier },
-        modules: moduleInputs,
-        issues: issueInputs,
-        showModules,
-        draft,
+  // Structural fingerprint so clicking/selecting nodes does NOT rebuild the tree or layout
+  const structureKey = project
+    ? JSON.stringify({
+        p: [project.id, project.name, showModules],
+        m: moduleInputs.map((m) => [m.id, m.name, m.sort_order ?? null]),
+        i: issueInputs.map((i) => [
+          i.id,
+          i.name,
+          i.parent_id,
+          i.module_ids ?? [],
+          i.blocked_by_ids ?? [],
+          i.sort_order ?? null,
+        ]),
       })
-    : null;
+    : "";
 
-  const layout = treeRoot ? layoutMindMapTree(treeRoot, collapsedNodeIds) : null;
+  const latestStructureInputsRef = useRef({
+    project,
+    moduleInputs,
+    issueInputs,
+    showModules,
+  });
+  latestStructureInputsRef.current = { project, moduleInputs, issueInputs, showModules };
+
+  const issueInputMap = useMemo(
+    () => new Map(latestStructureInputsRef.current.issueInputs.map((item) => [item.id, item])),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    [structureKey]
+  );
+
+  const layout = useMemo(() => {
+    const snap = latestStructureInputsRef.current;
+    if (!snap.project) return null;
+    const treeRoot = buildMindMapTree({
+      project: { id: snap.project.id, name: snap.project.name, identifier: snap.project.identifier },
+      modules: snap.moduleInputs,
+      issues: snap.issueInputs,
+      showModules: snap.showModules,
+      draft,
+    });
+    return layoutMindMapTree(treeRoot, collapsedNodeIds);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [structureKey, draft, collapsedNodeIds]);
 
   const focusCanvas = useCallback(() => {
     requestAnimationFrame(() => {
@@ -262,7 +338,6 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
       if (!canEdit) return;
       draftCounterRef.current += 1;
       setEditingNodeId(null);
-      // Expand the parent branch if collapsed
       updateCollapsedSet((prev) => {
         if (!prev.has(params.parentNodeId)) return prev;
         const next = new Set(prev);
@@ -283,7 +358,9 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
 
   const handleCommitDraft = useCallback(
     async (name: string) => {
-      if (!draft || !workspaceSlug || !projectId) return;
+      if (!canEdit || !draft || !workspaceSlug || !projectId) return;
+      if (draft.kind === "module" && !showModules) return;
+
       setIsDraftSubmitting(true);
       try {
         if (draft.kind === "module") {
@@ -305,8 +382,12 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
         const createdIssue = await createIssue(projectId, payload);
         if (createdIssue?.id) {
           setMindMapIssueIds((prev) => (prev.includes(createdIssue.id) ? prev : [...prev, createdIssue.id]));
-          if (draft.moduleId) {
-            await changeModulesInIssue(workspaceSlug, projectId, createdIssue.id, [draft.moduleId], []);
+          if (draft.moduleId && showModules) {
+            try {
+              await changeModulesInIssue(workspaceSlug, projectId, createdIssue.id, [draft.moduleId], []);
+            } catch {
+              setToast({ type: "error", title: t("issue.mind_map.reparent_error") });
+            }
           }
         }
         setDraft(null);
@@ -326,7 +407,18 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
         setIsDraftSubmitting(false);
       }
     },
-    [draft, workspaceSlug, projectId, createModule, createIssue, changeModulesInIssue, t, focusCanvas]
+    [
+      canEdit,
+      draft,
+      workspaceSlug,
+      projectId,
+      showModules,
+      createModule,
+      createIssue,
+      changeModulesInIssue,
+      t,
+      focusCanvas,
+    ]
   );
 
   const handleCancelDraft = useCallback(() => {
@@ -336,7 +428,7 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
 
   const handleToggleDraftKind = useCallback(() => {
     const rootProjectId = project?.id ?? projectId;
-    if (!rootProjectId || !showModules) return;
+    if (!canEdit || !rootProjectId || !showModules) return;
     const projectRootId = getMindMapProjectNodeId(rootProjectId);
     setDraft((prev) => {
       if (!prev || prev.parentNodeId !== projectRootId) return prev;
@@ -348,11 +440,12 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
         insertAfterNodeId: null,
       };
     });
-  }, [project?.id, projectId, showModules]);
+  }, [canEdit, project?.id, projectId, showModules]);
 
   const handleCommitRename = useCallback(
     async (node: TMindMapTreeNode, nextName: string) => {
-      if (!workspaceSlug || !projectId) return;
+      if (!canEdit || !workspaceSlug || !projectId) return;
+      if (node.kind === "module" && !showModules) return;
       setEditingNodeId(null);
       try {
         if (node.kind === "module") {
@@ -370,15 +463,17 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
         focusCanvas();
       }
     },
-    [workspaceSlug, projectId, updateModuleDetails, updateIssue, t, focusCanvas]
+    [canEdit, workspaceSlug, projectId, showModules, updateModuleDetails, updateIssue, t, focusCanvas]
   );
 
   const handleDropWorkItem = useCallback(
     async (draggedNode: TMindMapTreeNode, targetNode: TMindMapTreeNode) => {
-      if (!workspaceSlug || !projectId || !updateIssue) return;
+      if (!canEdit || !workspaceSlug || !projectId || !updateIssue || inFlightMutationRef.current) return;
+      if (targetNode.kind === "module" && !showModules) return;
       const issue = issueMap[draggedNode.entityId];
       if (!issue) return;
 
+      inFlightMutationRef.current = true;
       try {
         if (targetNode.kind === "project") {
           if (issue.parent_id) {
@@ -387,7 +482,11 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
           if (draggedNode.moduleId) {
             await changeModulesInIssue(workspaceSlug, projectId, issue.id, [], [draggedNode.moduleId]);
           }
-          setSelectedNodeId(getMindMapIssueNodeId("root", issue.id));
+          // Only select root scope if no other visible modules still hold this issue
+          const remainingVisibleModuleId = (issue.module_ids ?? []).find(
+            (mid) => mid !== draggedNode.moduleId && Boolean(moduleMap[mid] && !moduleMap[mid]?.archived_at)
+          );
+          setSelectedNodeId(getMindMapIssueNodeId(remainingVisibleModuleId ?? "root", issue.id));
         } else if (targetNode.kind === "module") {
           const targetModuleId = targetNode.entityId;
           if (issue.parent_id) {
@@ -417,14 +516,16 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
         setToast({ type: "success", title: t("issue.mind_map.reparent_success") });
       } catch {
         setToast({ type: "error", title: t("issue.mind_map.reparent_error") });
+      } finally {
+        inFlightMutationRef.current = false;
       }
     },
-    [workspaceSlug, projectId, updateIssue, issueMap, changeModulesInIssue, t]
+    [canEdit, workspaceSlug, projectId, updateIssue, showModules, issueMap, moduleMap, changeModulesInIssue, t]
   );
 
   const handleEdgeRelationAction = useCallback(
     async (params: { sourceIssueId: string; targetIssueId: string; action: TEdgeRelationAction }) => {
-      if (!workspaceSlug || !projectId || !updateIssue) return;
+      if (!canEdit || !workspaceSlug || !projectId || !updateIssue || inFlightMutationRef.current) return;
       const { sourceIssueId, targetIssueId, action } = params;
       const sourceIssue = issueMap[sourceIssueId];
       const targetIssue = issueMap[targetIssueId];
@@ -433,6 +534,8 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
       const isCurrentlyParentChild = targetIssue.parent_id === sourceIssueId;
       const isCurrentlyDependent = Boolean(targetIssue.blocked_by_issues?.some((b) => b.id === sourceIssueId));
 
+      inFlightMutationRef.current = true;
+      let createdDependencyInThisCall = false;
       try {
         if (action === "sub_only") {
           if (!isCurrentlyParentChild) {
@@ -446,9 +549,10 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
           // Create dependency first so the card stays horizontally chained right next to source with zero jump
           if (!isCurrentlyDependent) {
             await createRelation(workspaceSlug, projectId, targetIssueId, "blocked_by", [sourceIssueId]);
+            createdDependencyInThisCall = true;
           }
           if (isCurrentlyParentChild) {
-            // Keep target in the same module(s) as source when promoting out of sub-item so they remain in the same scope
+            // Keep target in the same module(s) as source when promoting out of sub-item so they stay in the same scope
             if (!sourceIssue.parent_id && sourceIssue.module_ids?.length) {
               const targetModuleIds = targetIssue.module_ids ?? [];
               const missingModuleIds = sourceIssue.module_ids.filter((mid) => !targetModuleIds.includes(mid));
@@ -472,10 +576,20 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
           setToast({ type: "success", title: t("issue.mind_map.edge_removed_dep") });
         }
       } catch {
+        // Compensate if we created a dependency but failed to promote out of parent-child
+        if (createdDependencyInThisCall) {
+          try {
+            await removeRelation(workspaceSlug, projectId, targetIssueId, "blocked_by", sourceIssueId);
+          } catch {
+            // Best-effort rollback
+          }
+        }
         setToast({ type: "error", title: t("issue.mind_map.dependency_error") });
+      } finally {
+        inFlightMutationRef.current = false;
       }
     },
-    [workspaceSlug, projectId, updateIssue, issueMap, createRelation, removeRelation, changeModulesInIssue, t]
+    [canEdit, workspaceSlug, projectId, updateIssue, issueMap, createRelation, removeRelation, changeModulesInIssue, t]
   );
 
   const handleOpenWorkItemPeek = useCallback(
@@ -493,10 +607,10 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
 
   const handleOpenModule = useCallback(
     (moduleId: string) => {
-      if (!workspaceSlug || !projectId) return;
+      if (!workspaceSlug || !projectId || !showModules) return;
       router.push(`/${workspaceSlug}/projects/${projectId}/modules/${moduleId}`);
     },
-    [workspaceSlug, projectId, router]
+    [workspaceSlug, projectId, showModules, router]
   );
 
   const callbacks: TMindMapCallbacks = useMemo(
@@ -505,6 +619,7 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
       onStartAddModule: handleStartAddModule,
       onStartAddWorkItem: handleStartAddWorkItem,
       onStartRename: (nodeId) => {
+        if (!canEdit) return;
         setDraft(null);
         setEditingNodeId(nodeId);
       },
@@ -519,10 +634,18 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
       onToggleCollapse: handleToggleCollapse,
       onOpenWorkItemPeek: handleOpenWorkItemPeek,
       onOpenModule: handleOpenModule,
-      onRequestDeleteIssue: (issue) => setIssueToDelete(issue),
-      onRequestDeleteModule: (mod) => setModuleToDelete(mod),
+      onRequestDeleteIssue: (issue) => {
+        if (!canEdit) return;
+        setIssueToDelete(issue);
+      },
+      onRequestDeleteModule: (mod) => {
+        if (!canEdit || !showModules) return;
+        setModuleToDelete(mod);
+      },
     }),
     [
+      canEdit,
+      showModules,
       handleStartAddModule,
       handleStartAddWorkItem,
       focusCanvas,
@@ -537,7 +660,7 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
   );
 
   const handleLoadMoreIssues = useCallback(() => {
-    if (nextCursor) {
+    if (nextCursor && !isLoadingMoreRef.current) {
       void loadMindMapIssues(nextCursor, true);
     }
   }, [loadMindMapIssues, nextCursor]);
@@ -558,10 +681,12 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
         displayProperties={displayProperties}
         showModules={showModules}
         canEdit={canEdit}
+        isPeekOpen={isPeekOpen}
         selectedNodeId={selectedNodeId}
         editingNodeId={editingNodeId}
         isDraftSubmitting={isDraftSubmitting}
         hasMoreIssues={hasNextPage}
+        isLoadingMore={isLoadingMore}
         totalWorkItemCount={visibleIssues.length}
         moduleCount={visibleModules.length}
         callbacks={callbacks}
@@ -597,8 +722,11 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
           data={moduleToDelete}
           isOpen={Boolean(moduleToDelete)}
           onClose={() => {
+            const closedModuleId = moduleToDelete.id;
             setModuleToDelete(null);
-            if (projectId) setSelectedNodeId(getMindMapProjectNodeId(projectId));
+            if (projectId && !moduleMap[closedModuleId]) {
+              setSelectedNodeId(getMindMapProjectNodeId(projectId));
+            }
             focusCanvas();
           }}
         />

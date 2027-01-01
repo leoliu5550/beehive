@@ -23,14 +23,18 @@ const readStorage = (): TCollapsedMap => {
 
 export const readCollapsedMindMapNodes = (projectId: string): Set<string> => {
   const map = readStorage();
-  const list = map[projectId];
-  return new Set(Array.isArray(list) ? list : []);
+  const list = Object.hasOwn(map, projectId) ? map[projectId] : undefined;
+  return new Set(Array.isArray(list) ? list.filter((value): value is string => typeof value === "string") : []);
 };
 
 export const persistCollapsedMindMapNodes = (projectId: string, collapsedIds: ReadonlySet<string>) => {
   const map = readStorage();
-  const entries = Object.entries(map).filter(([key]) => key !== projectId);
-  const nextList = Array.from(collapsedIds).slice(-MAX_NODES_PER_PROJECT);
+  const entries = Object.entries(map).filter(
+    ([key, value]) => key !== projectId && key !== "__proto__" && key !== "constructor" && Array.isArray(value)
+  );
+  const nextList = Array.from(collapsedIds)
+    .filter((value): value is string => typeof value === "string")
+    .slice(-MAX_NODES_PER_PROJECT);
   if (nextList.length > 0) {
     entries.push([projectId, nextList]);
   }

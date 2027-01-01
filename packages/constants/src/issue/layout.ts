@@ -6,7 +6,7 @@
 
 import { EIssueLayoutTypes } from "@plane/types";
 
-export type TIssueLayout = "list" | "kanban" | "calendar" | "spreadsheet" | "gantt" | "mind_map";
+export type TIssueLayout = "list" | "kanban" | "calendar" | "spreadsheet" | "gantt";
 
 export type TIssueLayoutMap = Record<
   EIssueLayoutTypes,
@@ -59,11 +59,6 @@ export const ISSUE_LAYOUT_MAP: TIssueLayoutMap = {
     key: EIssueLayoutTypes.GANTT,
     i18n_title: "issue.layouts.title.gantt",
     i18n_label: "issue.layouts.gantt",
-  },
-  [EIssueLayoutTypes.MIND_MAP]: {
-    key: EIssueLayoutTypes.MIND_MAP,
-    i18n_title: "issue.layouts.title.mind_map",
-    i18n_label: "issue.layouts.mind_map",
   },
 };
 

@@ -62,9 +62,6 @@ export const ISSUE_DISPLAY_FILTERS_BY_LAYOUT: {
   gantt: {
     filters: ["priority", "state", "labels"],
   },
-  mind_map: {
-    filters: ["priority", "state", "labels"],
-  },
 };
 
 export const ISSUE_PRIORITY_FILTERS: TIssueFilterPriorityObject[] = [
@@ -276,16 +273,6 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
         extra_options: {
           access: true,
           values: ["sub_issue"],
-        },
-      },
-      mind_map: {
-        display_properties: ["key", "state", "priority", "assignee", "sub_issue_count"],
-        display_filters: {
-          type: ["active", "backlog"],
-        },
-        extra_options: {
-          access: false,
-          values: [],
         },
       },
     },

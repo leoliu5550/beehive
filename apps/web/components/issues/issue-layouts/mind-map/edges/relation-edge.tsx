@@ -10,6 +10,13 @@ import { BlockingOutline, DeleteOutline, SubWorkItemsOutline, TickOutline } from
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 
+const RIGHT_ARC_MIN_BULGE = 44;
+const RIGHT_ARC_MAX_BULGE = 96;
+const RIGHT_ARC_RATIO = 0.28;
+const BOTTOM_ARC_MIN_BULGE = 42;
+const BOTTOM_ARC_MAX_BULGE = 84;
+const BOTTOM_ARC_RATIO = 0.22;
+
 export type TEdgeRelationAction = "sub_only" | "dep_only" | "remove_dep";
 export type TEdgeRouteStyle = "bezier" | "right-arc" | "bottom-arc";
 
@@ -47,7 +54,7 @@ export function RelationEdge(props: EdgeProps<TRelationFlowEdge>) {
 
   if (routeStyle === "right-arc") {
     const dy = Math.abs(targetY - sourceY);
-    const bulge = Math.min(96, Math.max(44, dy * 0.28));
+    const bulge = Math.min(RIGHT_ARC_MAX_BULGE, Math.max(RIGHT_ARC_MIN_BULGE, dy * RIGHT_ARC_RATIO));
     const ctrlX = Math.max(sourceX, targetX) + bulge;
     edgePath = `M ${sourceX} ${sourceY} C ${ctrlX} ${sourceY}, ${ctrlX} ${targetY}, ${targetX} ${targetY}`;
     // Cubic bezier midpoint at t=0.5
@@ -55,7 +62,7 @@ export function RelationEdge(props: EdgeProps<TRelationFlowEdge>) {
     labelY = (sourceY + targetY) / 2;
   } else if (routeStyle === "bottom-arc") {
     const dx = Math.abs(targetX - sourceX);
-    const bulge = Math.min(84, Math.max(42, dx * 0.22));
+    const bulge = Math.min(BOTTOM_ARC_MAX_BULGE, Math.max(BOTTOM_ARC_MIN_BULGE, dx * BOTTOM_ARC_RATIO));
     const ctrlY = Math.max(sourceY, targetY) + bulge;
     edgePath = `M ${sourceX} ${sourceY} C ${sourceX} ${ctrlY}, ${targetX} ${ctrlY}, ${targetX} ${targetY}`;
     labelX = (sourceX + targetX) / 2;
@@ -92,6 +99,10 @@ export function RelationEdge(props: EdgeProps<TRelationFlowEdge>) {
   const currentMode: "sub_only" | "dep_only" = isDependency ? "dep_only" : "sub_only";
 
   const triggerAction = (action: TEdgeRelationAction) => {
+    if (action === currentMode) {
+      onToggleMenu(id);
+      return;
+    }
     void onSelectAction({ sourceIssueId, targetIssueId, action });
   };
 
@@ -197,7 +208,7 @@ export function RelationEdge(props: EdgeProps<TRelationFlowEdge>) {
                 {/* Option 3: Remove standalone dependency */}
                 {!isParentChild && isDependency && (
                   <>
-                    <div className="bg-subtle my-1 h-px" />
+                    <div className="my-1 h-px bg-layer-3" />
                     <button
                       type="button"
                       onClick={() => triggerAction("remove_dep")}

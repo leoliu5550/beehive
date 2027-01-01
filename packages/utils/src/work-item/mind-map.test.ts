@@ -215,25 +215,25 @@ describe("mind-map tree builder and layout", () => {
     expect(wouldCreateDependencyCycle("i-4", "i-3", issueById)).toBe(false);
 
     // Module cannot be dragged
-    expect(canDropMindMapNode(modNode, otherNode, issueById, "ask")).toBe(false);
-    // Duplicate dependency (i-2 already blocked_by i-1) is disallowed in dependency mode,
-    // and i-2 is already a child of i-1 so sub_item mode is also disallowed
+    expect(canDropMindMapNode(modNode, otherNode, issueById)).toBe(false);
+    // Duplicate dependency (i-2 already blocked_by i-1) is disallowed,
+    // and i-2 is already a child of i-1 so reparenting is also disallowed
     expect(canSetWorkItemDependency(buildNode, designNode, issueById)).toBe(false);
     expect(canReparentWorkItemNode(buildNode, designNode, issueById)).toBe(false);
-    expect(canDropMindMapNode(buildNode, designNode, issueById, "ask")).toBe(false);
+    expect(canDropMindMapNode(buildNode, designNode, issueById)).toBe(false);
     // Transitive dependency cycle AND parent-child cycle (i-1 -> i-3) both disallowed
-    expect(canDropMindMapNode(designNode, testNode, issueById, "dependency")).toBe(false);
-    expect(canDropMindMapNode(designNode, testNode, issueById, "sub_item")).toBe(false);
-    expect(canDropMindMapNode(designNode, testNode, issueById, "ask")).toBe(false);
+    expect(canSetWorkItemDependency(designNode, testNode, issueById)).toBe(false);
+    expect(canReparentWorkItemNode(designNode, testNode, issueById)).toBe(false);
+    expect(canDropMindMapNode(designNode, testNode, issueById)).toBe(false);
     // No-op drop onto current module parent is disallowed
-    expect(canDropMindMapNode(designNode, modNode, issueById, "ask")).toBe(false);
+    expect(canDropMindMapNode(designNode, modNode, issueById)).toBe(false);
     // Valid drops: move sub-item to module/root, move other to module, create dependency or reparent other -> build
-    expect(canDropMindMapNode(buildNode, modNode, issueById, "ask")).toBe(true);
-    expect(canDropMindMapNode(buildNode, root, issueById, "ask")).toBe(true);
-    expect(canDropMindMapNode(otherNode, modNode, issueById, "ask")).toBe(true);
-    expect(canDropMindMapNode(otherNode, buildNode, issueById, "dependency")).toBe(true);
-    expect(canDropMindMapNode(otherNode, buildNode, issueById, "sub_item")).toBe(true);
-    expect(canDropMindMapNode(otherNode, buildNode, issueById, "ask")).toBe(true);
+    expect(canDropMindMapNode(buildNode, modNode, issueById)).toBe(true);
+    expect(canDropMindMapNode(buildNode, root, issueById)).toBe(true);
+    expect(canDropMindMapNode(otherNode, modNode, issueById)).toBe(true);
+    expect(canSetWorkItemDependency(otherNode, buildNode, issueById)).toBe(true);
+    expect(canReparentWorkItemNode(otherNode, buildNode, issueById)).toBe(true);
+    expect(canDropMindMapNode(otherNode, buildNode, issueById)).toBe(true);
   });
 
   it("navigates cleanly with arrow keys across depth and siblings", () => {
@@ -322,5 +322,33 @@ describe("mind-map tree builder and layout", () => {
     // Mutual dependency cycle renders both nodes cleanly
     expect(layout.nodeMap.has(getMindMapIssueNodeId("root", "cyc-1"))).toBe(true);
     expect(layout.nodeMap.has(getMindMapIssueNodeId("root", "cyc-2"))).toBe(true);
+  });
+
+  it("handles showModules: false, sub-item dependency chains, and deep trees safely within depth guard", () => {
+    const modules: TMindMapModuleInput[] = [{ id: "mod-1", name: "Core", sort_order: 100 }];
+    const issues: TMindMapIssueInput[] = [
+      { id: "p1", name: "Parent", parent_id: null, module_ids: ["mod-1"], sort_order: 10 },
+      { id: "s1", name: "Sub 1", parent_id: "p1", module_ids: ["mod-1"], sort_order: 20 },
+      { id: "s2", name: "Sub 2", parent_id: "p1", module_ids: ["mod-1"], blocked_by_ids: ["s1"], sort_order: 30 },
+    ];
+
+    const rootNoModules = buildMindMapTree({ project: PROJECT, modules, issues, showModules: false });
+    expect(rootNoModules.children.map((c) => `${c.kind}:${c.entityId}`)).toEqual(["work_item:p1"]);
+    const p1Node = rootNoModules.children[0]!;
+    expect(p1Node.children.map((c) => c.entityId)).toEqual(["s1"]);
+    expect(p1Node.children[0]?.children.map((c) => `${c.entityId}:${c.parentRelation}`)).toEqual(["s2:dependency"]);
+
+    // Stress test: 120-node deep parent chain does not stack overflow and stops at MAX_MIND_MAP_DEPTH
+    const deepIssues: TMindMapIssueInput[] = Array.from({ length: 120 }, (_, i) => ({
+      id: `d-${i}`,
+      name: `Deep ${i}`,
+      parent_id: i === 0 ? null : `d-${i - 1}`,
+      module_ids: [],
+      sort_order: i,
+    }));
+    const deepRoot = buildMindMapTree({ project: PROJECT, modules: [], issues: deepIssues });
+    const deepLayout = layoutMindMapTree(deepRoot, new Set());
+    expect(deepLayout.nodes.length).toBeGreaterThan(50);
+    expect(deepLayout.nodes.length).toBeLessThanOrEqual(66);
   });
 });

@@ -100,13 +100,7 @@ export const ProfileIssuesMobileHeader = observer(function ProfileIssuesMobileHe
         </MenuTrigger>
         <MenuContent side="bottom" align="start">
           {ISSUE_LAYOUTS.map((layout) => {
-            if (
-              layout.key === "spreadsheet" ||
-              layout.key === "gantt_chart" ||
-              layout.key === "calendar" ||
-              layout.key === "mind_map"
-            )
-              return null;
+            if (layout.key === "spreadsheet" || layout.key === "gantt_chart" || layout.key === "calendar") return null;
             return (
               <MenuItem
                 key={layout.key}

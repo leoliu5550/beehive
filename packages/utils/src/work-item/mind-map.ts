@@ -147,6 +147,8 @@ export function isDescendantWorkItem(
   return false;
 }
 
+export const MAX_MIND_MAP_DEPTH = 64;
+
 /**
  * Checks whether adding `dependentIssueId blocked_by blockerIssueId` would create a dependency cycle
  * (i.e. `blockerIssueId` already depends on `dependentIssueId` directly or transitively).
@@ -160,8 +162,8 @@ export function wouldCreateDependencyCycle(
   const visited = new Set<string>([blockerIssueId]);
   const queue: string[] = [blockerIssueId];
 
-  while (queue.length > 0) {
-    const currentId = queue.shift()!;
+  for (let head = 0; head < queue.length; head += 1) {
+    const currentId = queue[head]!;
     const current = issueById.get(currentId);
     for (const nextBlockerId of current?.blocked_by_ids ?? []) {
       if (nextBlockerId === dependentIssueId) return true;
@@ -174,8 +176,6 @@ export function wouldCreateDependencyCycle(
 
   return false;
 }
-
-export type TMindMapWorkItemDropMode = "ask" | "dependency" | "sub_item";
 
 /**
  * Checks whether `draggedNode` can depend on `targetNode` (`draggedNode blocked_by targetNode`)
@@ -213,25 +213,19 @@ export function canReparentWorkItemNode(
 /**
  * Determines whether `draggedNode` can be dropped onto `targetNode`:
  * - onto Project / Module: moves work item to top-level / target module
- * - onto another Work Item: depends on `dropMode` ("ask", "dependency", or "sub_item")
+ * - onto another Work Item: reparents as a sub-work item (without cycles)
  */
 export function canDropMindMapNode(
   draggedNode: TMindMapTreeNode,
   targetNode: TMindMapTreeNode,
-  issueById: Map<string, TMindMapIssueInput>,
-  dropMode: TMindMapWorkItemDropMode = "ask"
+  issueById: Map<string, TMindMapIssueInput>
 ): boolean {
   if (draggedNode.kind !== "work_item") return false;
   if (targetNode.kind === "draft") return false;
   if (draggedNode.id === targetNode.id) return false;
 
   if (targetNode.kind === "work_item") {
-    if (dropMode === "dependency") return canSetWorkItemDependency(draggedNode, targetNode, issueById);
-    if (dropMode === "sub_item") return canReparentWorkItemNode(draggedNode, targetNode, issueById);
-    return (
-      canSetWorkItemDependency(draggedNode, targetNode, issueById) ||
-      canReparentWorkItemNode(draggedNode, targetNode, issueById)
-    );
+    return canReparentWorkItemNode(draggedNode, targetNode, issueById);
   }
 
   if (targetNode.kind === "project") {
@@ -249,15 +243,48 @@ export function canDropMindMapNode(
   return true;
 }
 
-function hasParentCycle(issueId: string, issueById: Map<string, TMindMapIssueInput>): boolean {
-  const visited = new Set<string>([issueId]);
-  let current = issueById.get(issueId);
-  while (current?.parent_id && issueById.has(current.parent_id)) {
-    if (visited.has(current.parent_id)) return true;
-    visited.add(current.parent_id);
-    current = issueById.get(current.parent_id);
+/**
+ * Finds all issue IDs whose parent chain participates in or leads into a cycle in O(N) time.
+ */
+function findParentCycleIssueIds(issueById: Map<string, TMindMapIssueInput>): Set<string> {
+  // 0 = unvisited, 1 = visiting, 2 = safe, 3 = cycle
+  const state = new Map<string, number>();
+  const cyclic = new Set<string>();
+
+  for (const issueId of issueById.keys()) {
+    if (state.has(issueId)) continue;
+    const path: string[] = [];
+    let currentId: string | null | undefined = issueId;
+    let isCyclic = false;
+
+    while (currentId && issueById.has(currentId)) {
+      const currentState = state.get(currentId);
+      if (currentState === 2) {
+        isCyclic = false;
+        break;
+      }
+      if (currentState === 1 || currentState === 3) {
+        isCyclic = true;
+        break;
+      }
+      state.set(currentId, 1);
+      path.push(currentId);
+      const nextParent = issueById.get(currentId)?.parent_id;
+      if (nextParent === currentId) {
+        isCyclic = true;
+        break;
+      }
+      currentId = nextParent;
+    }
+
+    const finalState = isCyclic ? 3 : 2;
+    for (const id of path) {
+      state.set(id, finalState);
+      if (isCyclic) cyclic.add(id);
+    }
   }
-  return false;
+
+  return cyclic;
 }
 
 function computeDescendantCounts(node: TMindMapTreeNode): number {
@@ -382,6 +409,7 @@ export function buildMindMapTree(params: TBuildMindMapTreeParams): TMindMapTreeN
     issueById.set(issue.id, issue);
   }
 
+  const cyclicParentIds = findParentCycleIssueIds(issueById);
   const childrenByParentId = new Map<string, TMindMapIssueInput[]>();
   const topLevelIssues: TMindMapIssueInput[] = [];
 
@@ -390,7 +418,7 @@ export function buildMindMapTree(params: TBuildMindMapTreeParams): TMindMapTreeN
       Boolean(issue.parent_id) &&
       issue.parent_id !== issue.id &&
       issueById.has(issue.parent_id!) &&
-      !hasParentCycle(issue.id, issueById);
+      !cyclicParentIds.has(issue.id);
 
     if (hasValidParent && issue.parent_id) {
       const list = childrenByParentId.get(issue.parent_id) ?? [];
@@ -422,52 +450,56 @@ export function buildMindMapTree(params: TBuildMindMapTreeParams): TMindMapTreeN
     ancestors: Set<string>
   ): TMindMapTreeNode => {
     const nodeId = getMindMapIssueNodeId(scope, issue.id);
-    const nextAncestors = new Set(ancestors);
-    nextAncestors.add(issue.id);
-
     const childNodes: TMindMapTreeNode[] = [];
 
-    // 1. Direct sub-work items (hierarchy edges, with their own sibling dependency chains)
-    const directSubIssues = (childrenByParentId.get(issue.id) ?? []).filter((child) => !nextAncestors.has(child.id));
-    if (directSubIssues.length > 0) {
-      const { roots: subRoots, dependentsByBlockerId: subDependents } = resolveSiblingDependencyChains(directSubIssues);
-      for (const subRoot of subRoots) {
+    if (depth < MAX_MIND_MAP_DEPTH) {
+      ancestors.add(issue.id);
+
+      // 1. Direct sub-work items (hierarchy edges, with their own sibling dependency chains)
+      const directSubIssues = (childrenByParentId.get(issue.id) ?? []).filter((child) => !ancestors.has(child.id));
+      if (directSubIssues.length > 0) {
+        const { roots: subRoots, dependentsByBlockerId: subDependents } =
+          resolveSiblingDependencyChains(directSubIssues);
+        for (const subRoot of subRoots) {
+          childNodes.push(
+            buildIssueSubtree(
+              subRoot,
+              scope,
+              nodeId,
+              nodeId,
+              "hierarchy",
+              moduleId,
+              depth + 1,
+              multiModuleCountMap,
+              subDependents,
+              ancestors
+            )
+          );
+        }
+      }
+
+      // 2. Same-scope sibling work items that have this issue as their primary prerequisite (dependency edges)
+      const chainedDependents = (siblingDependentsByBlockerId.get(issue.id) ?? []).filter(
+        (dep) => !ancestors.has(dep.id)
+      );
+      for (const dependentIssue of chainedDependents) {
         childNodes.push(
           buildIssueSubtree(
-            subRoot,
+            dependentIssue,
             scope,
             nodeId,
-            nodeId,
-            "hierarchy",
+            structuralParentNodeId,
+            "dependency",
             moduleId,
             depth + 1,
             multiModuleCountMap,
-            subDependents,
-            nextAncestors
+            siblingDependentsByBlockerId,
+            ancestors
           )
         );
       }
-    }
 
-    // 2. Same-scope sibling work items that have this issue as their primary prerequisite (dependency edges)
-    const chainedDependents = (siblingDependentsByBlockerId.get(issue.id) ?? []).filter(
-      (dep) => !nextAncestors.has(dep.id)
-    );
-    for (const dependentIssue of chainedDependents) {
-      childNodes.push(
-        buildIssueSubtree(
-          dependentIssue,
-          scope,
-          nodeId,
-          structuralParentNodeId,
-          "dependency",
-          moduleId,
-          depth + 1,
-          multiModuleCountMap,
-          siblingDependentsByBlockerId,
-          nextAncestors
-        )
-      );
+      ancestors.delete(issue.id);
     }
 
     return {
