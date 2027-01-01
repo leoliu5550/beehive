@@ -41,6 +41,8 @@ test-results/
 # Caches and build artifacts
 .cache/
 **/.cache/
+.pnpm-store/
+.ruff_cache/
 storybook-static/
 *storybook.log
 *.tsbuildinfo
