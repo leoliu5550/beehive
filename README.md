@@ -42,6 +42,8 @@ docker compose up --build -d
 
 Then open <http://localhost/god-mode/> to create the platform admin, and <http://localhost> to sign in.
 
+Do you use Beehive alone on a personal computer? Optional settings, which are not on by default, lower its memory when idle from about 1.5 GB to below 1 GB: see [Use less memory on a personal computer](./docs/install.md#use-less-memory-on-a-personal-computer).
+
 For a server with an address, HTTPS and mail, follow [Install](./docs/install.md). It also explains the [prebuilt images](./docs/install.md#prebuilt-images). Images named `makeplane/...` contain Plane, not Beehive.
 
 ## Documentation
