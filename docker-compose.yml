@@ -49,7 +49,8 @@ services:
     container_name: web
     build:
       context: .
-      dockerfile: ./apps/web/Dockerfile.web
+      dockerfile: ./Dockerfile.apps
+      target: web
       args:
         VITE_SOURCE_CODE_URL: ${VITE_SOURCE_CODE_URL:-}
     restart: always
@@ -63,7 +64,8 @@ services:
     container_name: admin
     build:
       context: .
-      dockerfile: ./apps/admin/Dockerfile.admin
+      dockerfile: ./Dockerfile.apps
+      target: admin
       args:
         VITE_SOURCE_CODE_URL: ${VITE_SOURCE_CODE_URL:-}
     restart: always
@@ -77,7 +79,8 @@ services:
     container_name: space
     build:
       context: .
-      dockerfile: ./apps/space/Dockerfile.space
+      dockerfile: ./Dockerfile.apps
+      target: space
       args:
         VITE_SOURCE_CODE_URL: ${VITE_SOURCE_CODE_URL:-}
     restart: always
@@ -149,7 +152,8 @@ services:
     container_name: beehive-live
     build:
       context: .
-      dockerfile: ./apps/live/Dockerfile.live
+      dockerfile: ./Dockerfile.apps
+      target: live
     restart: always
     # Time to save open documents when it is stopped
     stop_grace_period: 30s

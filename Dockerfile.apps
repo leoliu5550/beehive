@@ -1,0 +1,400 @@
+# syntax=docker/dockerfile:1.7
+
+# =============================================================================
+# Unified multi-target Dockerfile for Beehive's JavaScript / TypeScript apps:
+#   - web   (static SPA served by Caddy with caddy-ratelimit)
+#   - admin (static SPA served by Caddy with caddy-ratelimit)
+#   - space (React Router SSR server)
+#   - live  (Hocuspocus realtime collaboration server)
+#
+# Shared stages deduplicate pnpm install, shared packages/* compilation, and the
+# custom Caddy build across services during `docker compose build` / `up --build`.
+# =============================================================================
+
+FROM node:22-alpine AS base
+
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PNPM_HOME/bin:$PATH"
+ENV TURBO_TELEMETRY_DISABLED=1
+ENV CI=1
+
+RUN apk add --no-cache libc6-compat && corepack enable pnpm
+
+# =============================================================================
+# STAGE 0: Workspace manifests only (cached unless package.json/lockfile changes)
+# =============================================================================
+FROM base AS manifests
+WORKDIR /app
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY apps/admin/package.json ./apps/admin/
+COPY apps/live/package.json ./apps/live/
+COPY apps/space/package.json ./apps/space/
+COPY apps/web/package.json ./apps/web/
+COPY packages/blocks/package.json ./packages/blocks/
+COPY packages/codemods/package.json ./packages/codemods/
+COPY packages/constants/package.json ./packages/constants/
+COPY packages/decorators/package.json ./packages/decorators/
+COPY packages/editor/package.json ./packages/editor/
+COPY packages/hooks/package.json ./packages/hooks/
+COPY packages/i18n/package.json ./packages/i18n/
+COPY packages/logger/package.json ./packages/logger/
+COPY packages/services/package.json ./packages/services/
+COPY packages/shared-state/package.json ./packages/shared-state/
+COPY packages/tailwind-config/package.json ./packages/tailwind-config/
+COPY packages/types/package.json ./packages/types/
+COPY packages/typescript-config/package.json ./packages/typescript-config/
+COPY packages/utils/package.json ./packages/utils/
+
+# =============================================================================
+# STAGE 1: Install full workspace dependencies ONCE for all builds
+# =============================================================================
+FROM manifests AS deps
+
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    --mount=type=cache,id=corepack-cache,target=/root/.cache/node/corepack \
+    pnpm install --frozen-lockfile --prod=false --store-dir=/pnpm/store
+
+# =============================================================================
+# STAGE 1b & 1c: Lockfile-exact production-only dependencies for space & live
+# (cached independently of source edits; excludes all devDependencies)
+# =============================================================================
+FROM manifests AS space-prod-deps
+
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    --mount=type=cache,id=corepack-cache,target=/root/.cache/node/corepack \
+    pnpm install --frozen-lockfile --prod --ignore-scripts --filter=space... --store-dir=/pnpm/store
+
+FROM manifests AS live-prod-deps
+
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    --mount=type=cache,id=corepack-cache,target=/root/.cache/node/corepack \
+    pnpm install --frozen-lockfile --prod --ignore-scripts --filter=live... --store-dir=/pnpm/store
+
+# =============================================================================
+# STAGE 2: Build all shared workspace packages ONCE
+# =============================================================================
+FROM deps AS packages-builder
+
+# Cap V8 heap per parallel builder stage so running `docker compose build` across
+# all four JS services simultaneously stays within typical 6 GB Docker VMs.
+ENV NODE_OPTIONS="--max-old-space-size=1536"
+
+COPY turbo.json ./
+COPY packages ./packages
+
+RUN --mount=type=cache,id=turbo-cache,target=/app/.turbo/cache \
+    --mount=type=cache,id=corepack-cache,target=/root/.cache/node/corepack \
+    pnpm turbo run build --filter=./packages/* && \
+    mkdir -p /packages-dist && \
+    for dir in packages/*; do \
+      pkg=$(basename "$dir"); \
+      mkdir -p "/packages-dist/$pkg"; \
+      cp "$dir/package.json" "/packages-dist/$pkg/"; \
+      if [ -d "$dir/dist" ]; then cp -a "$dir/dist" "/packages-dist/$pkg/dist"; fi; \
+    done
+
+# =============================================================================
+# STAGE 3a: Build web SPA
+# =============================================================================
+FROM packages-builder AS web-builder
+
+ENV NODE_OPTIONS="--max-old-space-size=2048"
+
+COPY apps/web ./apps/web
+
+ARG VITE_API_BASE_URL=""
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ARG VITE_ADMIN_BASE_URL=""
+ENV VITE_ADMIN_BASE_URL=$VITE_ADMIN_BASE_URL
+ARG VITE_ADMIN_BASE_PATH="/god-mode"
+ENV VITE_ADMIN_BASE_PATH=$VITE_ADMIN_BASE_PATH
+ARG VITE_LIVE_BASE_URL=""
+ENV VITE_LIVE_BASE_URL=$VITE_LIVE_BASE_URL
+ARG VITE_LIVE_BASE_PATH="/live"
+ENV VITE_LIVE_BASE_PATH=$VITE_LIVE_BASE_PATH
+ARG VITE_SPACE_BASE_URL=""
+ENV VITE_SPACE_BASE_URL=$VITE_SPACE_BASE_URL
+ARG VITE_SPACE_BASE_PATH="/spaces"
+ENV VITE_SPACE_BASE_PATH=$VITE_SPACE_BASE_PATH
+ARG VITE_WEB_BASE_URL=""
+ENV VITE_WEB_BASE_URL=$VITE_WEB_BASE_URL
+# Empty means the repository in packages/constants/src/endpoints.ts
+ARG VITE_SOURCE_CODE_URL=""
+ENV VITE_SOURCE_CODE_URL=$VITE_SOURCE_CODE_URL
+
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN --mount=type=cache,id=corepack-cache,target=/root/.cache/node/corepack \
+    pnpm --filter=web build
+
+# =============================================================================
+# STAGE 3b: Build admin SPA
+# =============================================================================
+FROM packages-builder AS admin-builder
+
+COPY apps/admin ./apps/admin
+
+ENV NODE_ENV=production
+
+ARG VITE_API_BASE_URL=""
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ARG VITE_API_BASE_PATH="/api"
+ENV VITE_API_BASE_PATH=$VITE_API_BASE_PATH
+ARG VITE_ADMIN_BASE_URL=""
+ENV VITE_ADMIN_BASE_URL=$VITE_ADMIN_BASE_URL
+ARG VITE_ADMIN_BASE_PATH="/god-mode"
+ENV VITE_ADMIN_BASE_PATH=$VITE_ADMIN_BASE_PATH
+ARG VITE_SPACE_BASE_URL=""
+ENV VITE_SPACE_BASE_URL=$VITE_SPACE_BASE_URL
+ARG VITE_SPACE_BASE_PATH="/spaces"
+ENV VITE_SPACE_BASE_PATH=$VITE_SPACE_BASE_PATH
+ARG VITE_LIVE_BASE_URL=""
+ENV VITE_LIVE_BASE_URL=$VITE_LIVE_BASE_URL
+ARG VITE_LIVE_BASE_PATH="/live"
+ENV VITE_LIVE_BASE_PATH=$VITE_LIVE_BASE_PATH
+ARG VITE_WEB_BASE_URL=""
+ENV VITE_WEB_BASE_URL=$VITE_WEB_BASE_URL
+# Empty means the repository in packages/constants/src/endpoints.ts
+ARG VITE_SOURCE_CODE_URL=""
+ENV VITE_SOURCE_CODE_URL=$VITE_SOURCE_CODE_URL
+ARG VITE_WEB_BASE_PATH=""
+ENV VITE_WEB_BASE_PATH=$VITE_WEB_BASE_PATH
+ARG VITE_WEBSITE_URL=""
+ENV VITE_WEBSITE_URL=$VITE_WEBSITE_URL
+ARG VITE_SUPPORT_EMAIL=""
+ENV VITE_SUPPORT_EMAIL=$VITE_SUPPORT_EMAIL
+
+RUN --mount=type=cache,id=corepack-cache,target=/root/.cache/node/corepack \
+    pnpm --filter=admin build
+
+# =============================================================================
+# STAGE 3c: Build space SSR app
+# =============================================================================
+FROM packages-builder AS space-builder
+
+COPY apps/space ./apps/space
+
+ENV NODE_ENV=production
+
+ARG VITE_API_BASE_URL=""
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ARG VITE_API_BASE_PATH="/api"
+ENV VITE_API_BASE_PATH=$VITE_API_BASE_PATH
+ARG VITE_ADMIN_BASE_URL=""
+ENV VITE_ADMIN_BASE_URL=$VITE_ADMIN_BASE_URL
+ARG VITE_ADMIN_BASE_PATH="/god-mode"
+ENV VITE_ADMIN_BASE_PATH=$VITE_ADMIN_BASE_PATH
+ARG VITE_SPACE_BASE_URL=""
+ENV VITE_SPACE_BASE_URL=$VITE_SPACE_BASE_URL
+ARG VITE_SPACE_BASE_PATH="/spaces"
+ENV VITE_SPACE_BASE_PATH=$VITE_SPACE_BASE_PATH
+ARG VITE_LIVE_BASE_URL=""
+ENV VITE_LIVE_BASE_URL=$VITE_LIVE_BASE_URL
+ARG VITE_LIVE_BASE_PATH="/live"
+ENV VITE_LIVE_BASE_PATH=$VITE_LIVE_BASE_PATH
+ARG VITE_WEB_BASE_URL=""
+ENV VITE_WEB_BASE_URL=$VITE_WEB_BASE_URL
+# Empty means the repository in packages/constants/src/endpoints.ts
+ARG VITE_SOURCE_CODE_URL=""
+ENV VITE_SOURCE_CODE_URL=$VITE_SOURCE_CODE_URL
+ARG VITE_WEB_BASE_PATH=""
+ENV VITE_WEB_BASE_PATH=$VITE_WEB_BASE_PATH
+ARG VITE_WEBSITE_URL=""
+ENV VITE_WEBSITE_URL=$VITE_WEBSITE_URL
+ARG VITE_SUPPORT_EMAIL=""
+ENV VITE_SUPPORT_EMAIL=$VITE_SUPPORT_EMAIL
+
+RUN --mount=type=cache,id=corepack-cache,target=/root/.cache/node/corepack \
+    pnpm --filter=space build
+
+# =============================================================================
+# STAGE 3d: Build live server
+# =============================================================================
+FROM packages-builder AS live-builder
+
+COPY apps/live ./apps/live
+
+RUN --mount=type=cache,id=corepack-cache,target=/root/.cache/node/corepack \
+    pnpm --filter=live build
+
+# =============================================================================
+# SHARED STATIC SERVER: Build custom Caddy ONCE for both web and admin
+# =============================================================================
+FROM caddy:2.11.9-builder-alpine AS caddy-static-builder
+
+# The 2.11.9 builder brings Go 1.27.5 (stdlib CVE-2026-97044 and others); Caddy
+# itself stays at v2.11.7, so only the toolchain changes.
+ENV CADDY_VERSION=v2.11.7
+
+WORKDIR /tmp/caddy-build
+COPY <<'EOF' main.go
+package main
+
+import (
+	caddycmd "github.com/caddyserver/caddy/v2/cmd"
+
+	_ "github.com/caddyserver/caddy/v2/modules/standard"
+	_ "github.com/mholt/caddy-ratelimit"
+)
+
+func main() {
+	caddycmd.Main()
+}
+EOF
+
+# Build Caddy with caddy-ratelimit and CVE-patched module floors in a single pass:
+# - x/net v0.64.0 (CVE-2026-97044, CVE-2026-97047) requires x/crypto v0.60.0
+#   (CVE-2026-56854 CRITICAL) and x/text v0.44.0 (CVE-2026-56852); also fixes
+#   CVE-2026-46600.
+# - grpc and otel move together: grpc >= v1.83.0 requires otel v1.44.0, so bump
+#   the otel pair in lockstep or go walks grpc backwards to satisfy the older one.
+# - go-jose v4.1.6 fixes CVE-2026-116587.
+# - klauspost/compress v1.20.2 fixes CVE-2026-116591 (zstd DoS).
+RUN --mount=type=cache,id=go-mod,target=/go/pkg/mod \
+    --mount=type=cache,id=go-build,target=/root/.cache/go-build \
+    go mod init caddy && \
+    go get \
+        github.com/caddyserver/caddy/v2@${CADDY_VERSION} \
+        github.com/mholt/caddy-ratelimit \
+        golang.org/x/crypto@v0.60.0 \
+        golang.org/x/net@v0.64.0 \
+        golang.org/x/text@v0.44.0 \
+        google.golang.org/grpc@v1.83.2 \
+        go.opentelemetry.io/otel@v1.46.0 \
+        go.opentelemetry.io/otel/sdk@v1.46.0 \
+        github.com/go-jose/go-jose/v4@v4.1.6 \
+        github.com/klauspost/compress@v1.20.2 && \
+    go mod tidy && \
+    go build -o /usr/bin/caddy -ldflags "-w -s" -trimpath .
+
+# `go get` resolves a module backwards rather than failing when pins conflict,
+# so assert the binary really carries the pinned versions: a silent downgrade must
+# fail the build instead of shipping a caddy that only looks patched.
+RUN go version -m /usr/bin/caddy | grep -qE 'google\.golang\.org/grpc[[:space:]]v1\.83\.2[[:space:]]' \
+    || { echo "caddy was not built against the pinned grpc -- check the go get floors" >&2; exit 1; }
+RUN go version -m /usr/bin/caddy | grep -qE 'github\.com/klauspost/compress[[:space:]]v1\.20\.2[[:space:]]' \
+    || { echo "caddy was not built against compress v1.20.2 -- check the go get floors" >&2; exit 1; }
+RUN go version -m /usr/bin/caddy | grep -qE 'golang\.org/x/net[[:space:]]v0\.64\.0[[:space:]]' \
+    || { echo "caddy was not built against x/net v0.64.0 -- check the go get floors" >&2; exit 1; }
+
+FROM caddy:2.11.4-alpine AS caddy-static-base
+
+# curl is required by the HEALTHCHECK in web/admin and is not present in the base image.
+# OS security updates too: --available forces reinstall from the current repos;
+# bump APK_SECURITY_PATCH to bust buildx's cached layer (keyed on this command
+# string), otherwise a rebuild silently re-ships the old packages.
+ARG APK_SECURITY_PATCH=2026-12-21
+RUN echo "apk-security-patch ${APK_SECURITY_PATCH}" && \
+    apk update && \
+    apk upgrade --no-cache --available && \
+    apk add --no-cache curl && \
+    rm -rf /var/cache/apk/*
+
+COPY --from=caddy-static-builder /usr/bin/caddy /usr/bin/caddy
+
+# =============================================================================
+# SHARED NODE RUNTIME BASE: Hardened Alpine Node base for space and live
+# =============================================================================
+FROM node:22-alpine AS node-runtime-base
+
+ENV NODE_ENV=production
+ENV TURBO_TELEMETRY_DISABLED=1
+
+# OS security updates. --available forces reinstall from the current repos;
+# bump APK_SECURITY_PATCH to bust buildx's cached layer (keyed on this command
+# string), otherwise a rebuild silently re-ships the old packages.
+ARG APK_SECURITY_PATCH=2026-12-21
+RUN echo "apk-security-patch ${APK_SECURITY_PATCH}" && \
+    apk update && \
+    apk upgrade --no-cache --available && \
+    apk add --no-cache libc6-compat && \
+    apk del go 2>/dev/null || true
+
+# npm is not used at runtime; its bundled dependencies carry known vulnerabilities
+# (tar, brace-expansion, pacote, sigstore, ip-address, fast-uri, browserslist), so
+# remove the whole CLI rather than picking off one package at a time.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
+# =============================================================================
+# TARGET: web
+# =============================================================================
+FROM caddy-static-base AS web
+
+COPY apps/web/caddy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=web-builder /app/apps/web/build/client /usr/share/caddy/html
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:3000/ >/dev/null || exit 1
+
+EXPOSE 3000
+
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile"]
+
+# =============================================================================
+# TARGET: admin
+# =============================================================================
+FROM caddy-static-base AS admin
+
+COPY apps/admin/caddy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=admin-builder /app/apps/admin/build/client /usr/share/caddy/html/god-mode
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:3000/god-mode >/dev/null || exit 1
+
+EXPOSE 3000
+
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile"]
+
+# =============================================================================
+# TARGET: space
+# =============================================================================
+FROM node-runtime-base AS space
+
+RUN apk add --no-cache curl
+
+WORKDIR /app
+
+# Production-only node_modules (cached independently of source edits)
+COPY --from=space-prod-deps /app/node_modules ./node_modules
+COPY --from=space-prod-deps /app/apps/space/node_modules ./apps/space/node_modules
+COPY --from=space-prod-deps /app/packages ./packages
+# esbuild and tsgolint are build-only Go binaries; remove if pulled transitively to eliminate stdlib CVEs
+RUN find /app/node_modules \( -name 'esbuild' -o -name 'tsgolint' \) -type f -delete 2>/dev/null || true
+
+# Built workspace packages (dist/ + package.json only) and space SSR build output
+COPY --from=packages-builder /packages-dist ./packages
+COPY --from=space-builder /app/apps/space/build ./apps/space/build
+COPY --from=space-builder /app/apps/space/package.json ./apps/space/package.json
+
+WORKDIR /app/apps/space
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:3000/spaces/ >/dev/null || exit 1
+
+CMD ["./node_modules/.bin/react-router-serve", "./build/server/index.js"]
+
+# =============================================================================
+# TARGET: live
+# =============================================================================
+FROM node-runtime-base AS live
+
+WORKDIR /app
+
+# Production-only node_modules (cached independently of source edits)
+COPY --from=live-prod-deps /app/node_modules ./node_modules
+COPY --from=live-prod-deps /app/apps/live/node_modules ./apps/live/node_modules
+COPY --from=live-prod-deps /app/packages ./packages
+# esbuild and tsgolint are build-only Go binaries; remove if pulled transitively to eliminate stdlib CVEs
+RUN find /app/node_modules \( -name 'esbuild' -o -name 'tsgolint' \) -type f -delete 2>/dev/null || true
+
+# Built workspace packages (dist/ + package.json only) and live server dist output
+COPY --from=packages-builder /packages-dist ./packages
+COPY --from=live-builder /app/apps/live/dist ./apps/live/dist
+COPY --from=live-builder /app/apps/live/package.json ./apps/live/package.json
+
+EXPOSE 3000
+
+CMD ["node", "apps/live"]
