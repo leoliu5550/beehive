@@ -1,7 +1,8 @@
 # Docker Buildx Bake definition for Beehive's production images.
 #
 # Used by `.github/workflows/publish-docker-images.yml` to build and publish all
-# six images to GHCR with shared multi-target stages and BuildKit registry cache.
+# six images to GHCR with shared multi-target stages and BuildKit registry cache,
+# when a version tag is pushed or the workflow is started by hand.
 #
 # Inspect the resolved build plan locally:
 #   docker buildx bake --print
@@ -12,6 +13,11 @@ variable "REGISTRY" {
 
 variable "TAG" {
   default = "latest"
+}
+
+# The workflow pushes by digest and adds the tags afterwards. A name with a tag cannot be pushed by digest.
+variable "PUSH_BY_DIGEST" {
+  default = "false"
 }
 
 variable "CACHE_ARCH" {
@@ -36,6 +42,11 @@ variable "SOURCE_URL" {
 
 variable "REVISION" {
   default = ""
+}
+
+function "image" {
+  params = [name]
+  result = PUSH_BY_DIGEST == "true" ? "${REGISTRY}/beehive-${name}" : "${REGISTRY}/beehive-${name}:${TAG}"
 }
 
 group "default" {
@@ -70,7 +81,7 @@ target "_apps-common" {
 target "web" {
   inherits = ["_apps-common"]
   target   = "web"
-  tags     = ["${REGISTRY}/beehive-web:${TAG}"]
+  tags     = [image("web")]
   cache-from = [
     "type=registry,ref=${REGISTRY}/beehive-cache:web-${CACHE_ARCH}",
   ]
@@ -82,7 +93,7 @@ target "web" {
 target "admin" {
   inherits = ["_apps-common"]
   target   = "admin"
-  tags     = ["${REGISTRY}/beehive-admin:${TAG}"]
+  tags     = [image("admin")]
   cache-from = [
     "type=registry,ref=${REGISTRY}/beehive-cache:admin-${CACHE_ARCH}",
     "type=registry,ref=${REGISTRY}/beehive-cache:web-${CACHE_ARCH}",
@@ -95,7 +106,7 @@ target "admin" {
 target "space" {
   inherits = ["_apps-common"]
   target   = "space"
-  tags     = ["${REGISTRY}/beehive-space:${TAG}"]
+  tags     = [image("space")]
   cache-from = [
     "type=registry,ref=${REGISTRY}/beehive-cache:space-${CACHE_ARCH}",
     "type=registry,ref=${REGISTRY}/beehive-cache:web-${CACHE_ARCH}",
@@ -108,7 +119,7 @@ target "space" {
 target "live" {
   inherits = ["_apps-common"]
   target   = "live"
-  tags     = ["${REGISTRY}/beehive-live:${TAG}"]
+  tags     = [image("live")]
   cache-from = [
     "type=registry,ref=${REGISTRY}/beehive-cache:live-${CACHE_ARCH}",
     "type=registry,ref=${REGISTRY}/beehive-cache:web-${CACHE_ARCH}",
@@ -122,7 +133,7 @@ target "api" {
   inherits   = ["_common"]
   context    = "./apps/api"
   dockerfile = "Dockerfile.api"
-  tags       = ["${REGISTRY}/beehive-api:${TAG}"]
+  tags       = [image("api")]
   args = {
     APP_VERSION = APP_VERSION
   }
@@ -138,7 +149,7 @@ target "proxy" {
   inherits   = ["_common"]
   context    = "./apps/proxy"
   dockerfile = "Dockerfile.ce"
-  tags       = ["${REGISTRY}/beehive-proxy:${TAG}"]
+  tags       = [image("proxy")]
   cache-from = [
     "type=registry,ref=${REGISTRY}/beehive-cache:proxy-${CACHE_ARCH}",
   ]

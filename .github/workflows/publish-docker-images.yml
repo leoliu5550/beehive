@@ -1,21 +1,12 @@
 name: Publish Docker images to GHCR
 
+# Images are published when a version tag is pushed, not when something is merged to main. A manual run on
+# a branch is a trial: it publishes only sha-<commit>. Both refresh the build cache on GHCR.
 on:
   push:
-    branches:
-      - "main"
     tags:
-      - "v*"
+      - "v[0-9]*"
   workflow_dispatch:
-    inputs:
-      tag_latest:
-        description: "Also move the :latest tag (ignored on non-main branches unless set)"
-        type: boolean
-        default: false
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -69,6 +60,7 @@ jobs:
         id: bake-backend
         uses: docker/bake-action@v6
         with:
+          source: .
           files: docker-bake.hcl
           targets: backend
           set: |
@@ -77,6 +69,7 @@ jobs:
         env:
           REGISTRY: ${{ steps.meta.outputs.registry }}
           CACHE_ARCH: ${{ matrix.arch }}
+          PUSH_BY_DIGEST: "true"
           PUSH_CACHE: "true"
           APP_VERSION: ${{ steps.meta.outputs.app_version }}
           SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
@@ -86,6 +79,7 @@ jobs:
         id: bake-apps
         uses: docker/bake-action@v6
         with:
+          source: .
           files: docker-bake.hcl
           targets: apps
           set: |
@@ -94,8 +88,11 @@ jobs:
         env:
           REGISTRY: ${{ steps.meta.outputs.registry }}
           CACHE_ARCH: ${{ matrix.arch }}
+          PUSH_BY_DIGEST: "true"
           PUSH_CACHE: "true"
           SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+          # The source code link in the apps, so that the images of a fork link to the fork
+          VITE_SOURCE_CODE_URL: ${{ github.server_url }}/${{ github.repository }}
           REVISION: ${{ github.sha }}
 
       - name: Save pushed digests
@@ -142,27 +139,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish multi-arch tags
+      # Every run publishes sha-<commit>; a version tag such as v1.0.0 also v1.0.0 and 1.0.0.
+      - name: Publish commit and version tags
         shell: bash
         run: |
           set -euo pipefail
-          owner_lc=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
-          registry="ghcr.io/${owner_lc}"
-          short_sha="${GITHUB_SHA:0:7}"
+          registry="ghcr.io/$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
 
-          tags=("sha-${short_sha}")
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            tags+=("${GITHUB_REF_NAME}")
-            # Also publish without leading 'v' (e.g. v1.5.2 -> 1.5.2)
-            stripped="${GITHUB_REF_NAME#v}"
-            if [[ "${stripped}" != "${GITHUB_REF_NAME}" ]]; then
-              tags+=("${stripped}")
-            fi
-            tags+=("latest")
-          elif [[ "${GITHUB_REF}" == "refs/heads/main" ]] || [[ "${{ inputs.tag_latest }}" == "true" ]]; then
-            tags+=("latest")
+          tags=("sha-${GITHUB_SHA:0:7}")
+          # A manual run can be on any git tag; the digit keeps "vlatest" from becoming the image tag "latest"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" =~ ^v[0-9] ]]; then
+            tags+=("${GITHUB_REF_NAME}" "${GITHUB_REF_NAME#v}")
           fi
-
           echo "Publishing tags: ${tags[*]}"
 
           for svc in web admin space live api proxy; do
@@ -179,4 +167,32 @@ jobs:
             docker buildx imagetools create "${tag_args[@]}" \
               "${repo}@${amd64_digest}" \
               "${repo}@${arm64_digest}"
+          done
+
+      # Only after all six images have their version tag, and only for the highest stable version of the
+      # repository, so that a fix for an old version or a late run cannot move "latest" back.
+      - name: Move latest to the highest stable version
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          stable='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          if [[ ! "${GITHUB_REF_NAME}" =~ $stable ]]; then
+            echo "${GITHUB_REF_NAME} is not a stable version; latest stays."
+            exit 0
+          fi
+
+          git_tags=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/git/matching-refs/tags/v" --jq '.[].ref | ltrimstr("refs/tags/")')
+          highest=$(grep -E "$stable" <<< "$git_tags" | sort -V | tail -n 1 || true)
+          if [[ "${GITHUB_REF_NAME}" != "$highest" ]]; then
+            echo "The highest stable version is ${highest:-unknown}, not ${GITHUB_REF_NAME}; latest stays."
+            exit 0
+          fi
+
+          registry="ghcr.io/$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          for svc in web admin space live api proxy; do
+            repo="${registry}/beehive-${svc}"
+            docker buildx imagetools create -t "${repo}:latest" "${repo}:${GITHUB_REF_NAME}"
           done

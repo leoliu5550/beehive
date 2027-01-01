@@ -3,6 +3,8 @@
 #   ./setup.sh
 #   docker compose up --build -d
 #
+# To download prebuilt images instead of building, see docker-compose.prebuilt.yml.
+#
 # To update, follow docs/upgrade.md: the old containers must be removed before the new ones start.
 #
 # The settings of a server are in the root .env, WEB_URL first. apps/api/.env holds the values for
@@ -90,7 +92,7 @@ services:
 
   api:
     container_name: api
-    image: beehive-api:local
+    image: ${COMPOSE_PROJECT_NAME:-beehive}-api:local
     build:
       context: ./apps/api
       dockerfile: Dockerfile.api
@@ -107,7 +109,7 @@ services:
 
   worker:
     container_name: bgworker
-    image: beehive-api:local
+    image: ${COMPOSE_PROJECT_NAME:-beehive}-api:local
     pull_policy: never
     restart: always
     command: ./bin/docker-entrypoint-worker.sh
@@ -122,7 +124,7 @@ services:
 
   beat-worker:
     container_name: beatworker
-    image: beehive-api:local
+    image: ${COMPOSE_PROJECT_NAME:-beehive}-api:local
     pull_policy: never
     restart: always
     command: ./bin/docker-entrypoint-beat.sh
@@ -137,7 +139,7 @@ services:
 
   migrator:
     container_name: beehive-migrator
-    image: beehive-api:local
+    image: ${COMPOSE_PROJECT_NAME:-beehive}-api:local
     pull_policy: never
     restart: no
     command: ./bin/docker-entrypoint-migrator.sh

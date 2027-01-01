@@ -1,43 +1,61 @@
-# Compose override to run Beehive using prebuilt multi-arch images from GHCR
-# instead of building from source on the host (recommended for low-RAM servers
-# such as 2 vCPU / 4 GB RAM).
+# Runs Beehive from the prebuilt images on GHCR (amd64 and arm64) instead of building them on this
+# machine, which needs much less time and memory.
 #
-# Usage (deploy or upgrade):
-#   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml pull
-#   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml down --remove-orphans
-#   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+# Switch it on once, in the root .env:
 #
-# Optional environment variables (set in .env or on the command line):
-#   BEEHIVE_IMAGE_REGISTRY  Registry prefix (default: ghcr.io/leoliu5550)
-#   BEEHIVE_IMAGE_TAG       Image tag to deploy, e.g. latest, v1.5.2, sha-abc1234 (default: latest)
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml
+#
+# If you have a docker-compose.override.yml, add it at the end (":docker-compose.override.yml"): Compose
+# loads that file by itself only when neither COMPOSE_FILE nor -f names the files. On Windows, separate
+# the names with ";" instead of ":".
+#
+# Then the usual commands work without -f. To install or update:
+#
+#   docker compose pull
+#   docker compose down --remove-orphans
+#   docker compose up -d
+#
+# Optional, also in .env:
+#   BEEHIVE_IMAGE_TAG       latest (the default, the newest stable release), v1.0.0 or sha-abc1234
+#   BEEHIVE_IMAGE_REGISTRY  where the images are, by default ghcr.io/leoliu5550
+#
+# "build: !reset null" removes the build settings of docker-compose.yml, so that an image that cannot be
+# downloaded is an error and not the start of a long build. "pull_policy: !reset null" removes "never",
+# which is only right for an image built here.
 
 services:
   web:
     image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-web:${BEEHIVE_IMAGE_TAG:-latest}
+    build: !reset null
 
   admin:
     image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-admin:${BEEHIVE_IMAGE_TAG:-latest}
+    build: !reset null
 
   space:
     image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-space:${BEEHIVE_IMAGE_TAG:-latest}
+    build: !reset null
 
   live:
     image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-live:${BEEHIVE_IMAGE_TAG:-latest}
+    build: !reset null
 
   api:
     image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-api:${BEEHIVE_IMAGE_TAG:-latest}
+    build: !reset null
 
   worker:
     image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-api:${BEEHIVE_IMAGE_TAG:-latest}
-    pull_policy: missing
+    pull_policy: !reset null
 
   beat-worker:
     image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-api:${BEEHIVE_IMAGE_TAG:-latest}
-    pull_policy: missing
+    pull_policy: !reset null
 
   migrator:
     image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-api:${BEEHIVE_IMAGE_TAG:-latest}
-    pull_policy: missing
+    pull_policy: !reset null
 
   proxy:
     image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-proxy:${BEEHIVE_IMAGE_TAG:-latest}
+    build: !reset null

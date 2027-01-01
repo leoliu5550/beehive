@@ -2,19 +2,19 @@
 
 English | [繁體中文](./zh-TW/install.md)
 
-Beehive can run using prebuilt multi-arch images from GHCR (`ghcr.io/leoliu5550/beehive-*`, no local build required), or be built directly from source with Docker.
+Beehive runs from [prebuilt images](#prebuilt-images), which Docker only has to download, or Docker builds it from the source code on your server. Both need the source code, as the Compose files are in it.
 
 Next pages: [Back up and restore](./backup-and-restore.md) · [Upgrade](./upgrade.md) · [Operations](./operations.md)
 
 ## Before you start
 
-| You need                                                                                                     | Notes                                                                                                      |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| A Linux server with [Docker Engine](https://docs.docker.com/engine/install/) and its Compose plugin, and Git | Node.js is not needed                                                                                      |
-| 4–8 GB of memory (prebuilt) or 8–12 GB (local build)                                                         | Prebuilt images run comfortably on 2–4 vCPU / 4–8 GB RAM; building locally needs more memory (+ 4 GB swap) |
-| Internet access during install and updates                                                                   | To pull prebuilt images from GHCR, or download packages when building from source                          |
-| Two free ports, normally 80 and 443                                                                          | [Other ports](#ports) are possible                                                                         |
-| Room for the images, the uploaded files and the [backups](./backup-and-restore.md)                           | `docker system df` shows what Docker uses                                                                  |
+| You need                                                                                                     | Notes                                            |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| A Linux server with [Docker Engine](https://docs.docker.com/engine/install/) and its Compose plugin, and Git | Node.js is not needed                            |
+| 4–8 GB of memory for prebuilt images, 8–12 GB to build from source                                           | With 8 GB, a build may fail without swap         |
+| Internet access during every installation and upgrade                                                        | For the images, or for the packages of the build |
+| Two free ports, normally 80 and 443                                                                          | [Other ports](#ports) are possible               |
+| Room for the images, the uploaded files and the [backups](./backup-and-restore.md)                           | `docker system df` shows what Docker uses        |
 
 Decide these things first:
 
@@ -46,12 +46,26 @@ Only one Beehive can run on a machine, as its containers have fixed names.
 
 The commands in these pages run as root. Start with `sudo -i`.
 
-1. Get the source code and create the settings:
+1. Get the source code:
 
    ```bash
    cd /opt
    git clone https://github.com/leoliu5550/beehive.git
    cd /opt/beehive
+   ```
+
+   **With prebuilt images**, go to the newest release. The first command lists the finished ones, the newest first. If there is none, build from source:
+
+   ```bash
+   git tag --sort=-version:refname | grep -Ex 'v[0-9]+(\.[0-9]+){2}'
+   git checkout v1.0.0
+   ```
+
+   Git then speaks of a "detached HEAD". That is right here. To build from source, stay on `main`.
+
+   In both cases, create the settings:
+
+   ```bash
    ./setup.sh
    ```
 
@@ -75,28 +89,29 @@ The commands in these pages run as root. Start with `sudo -i`.
    docker compose config --quiet
    ```
 
-4. Start Beehive. Choose **either** prebuilt images from GHCR (fastest, lowest memory) **or** building from source:
+4. Start Beehive.
 
-   **With prebuilt images (recommended for servers):**
+   **With prebuilt images**, turn them on in `/opt/beehive/.env`, with the release from step 1:
 
    ```bash
-   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml pull
-   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+   COMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml
+   BEEHIVE_IMAGE_TAG=v1.0.0
    ```
 
-   To pin a specific release instead of `latest`, set `BEEHIVE_IMAGE_TAG=v1.5.2` (or a commit tag such as `sha-abc1234`) in `.env` or before the command.
+   Then download and start:
 
-   **Or build from source:**
+   ```bash
+   docker compose pull
+   docker compose up -d
+   ```
+
+   **To build from source**, which takes a while the first time:
 
    ```bash
    docker compose up --build -d
    ```
 
-   To speed up a first local build by reusing GHCR's BuildKit cache, add `-f docker-compose.cache.yml` (set `BEEHIVE_CACHE_ARCH=arm64` on ARM64 machines):
-
-   ```bash
-   docker compose -f docker-compose.yml -f docker-compose.cache.yml up --build -d
-   ```
+   The first build is faster with the [published build cache](#build-from-source-with-the-published-cache).
 
 5. See whether it worked:
 
@@ -215,6 +230,69 @@ docker compose exec api python manage.py test_email admin@example.com
 
 It says `Email successfully sent`, or why not. If no sender is set, emails come from the user name of the mail server if that is an address, otherwise from `no-reply@` your domain.
 
+## Prebuilt images
+
+There are images for every release, called `ghcr.io/leoliu5550/beehive-*`. Whoever wants the newest state of `main` builds from source. Two settings in `/opt/beehive/.env` are for them:
+
+| Setting             | What it does                                                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `COMPOSE_FILE`      | `docker-compose.yml:docker-compose.prebuilt.yml` turns prebuilt images on, for every `docker compose` command. Without this setting, Beehive is built from source |
+| `BEEHIVE_IMAGE_TAG` | The release, such as `v1.0.0`. The default, `latest`, is the newest finished one                                                                                  |
+
+Then `docker compose pull` and `docker compose up -d` are enough, and `--build` is never needed. If a download fails, the command stops with an error and builds nothing.
+
+> [!IMPORTANT]
+> Once `COMPOSE_FILE` is set, Docker Compose no longer reads `docker-compose.override.yml` by itself. If you have this file, or create it later, add it at the end. Otherwise your additions have no effect:
+>
+> ```bash
+> COMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml:docker-compose.override.yml
+> ```
+>
+> List it only if it exists. Otherwise every `docker compose` command stops with an error.
+
+### Match the images to the source code
+
+The Compose files come from the source code, so it must have the same version as the images. On a server, do not use `latest`, which moves on with the next release. Whenever you go to another release, change both: `git checkout v1.0.0`, and in `.env`
+
+```bash
+BEEHIVE_IMAGE_TAG=v1.0.0
+```
+
+If `docker compose pull` does not find the tag, this version has no images: choose a release, or [build from source](#back-to-building-from-source).
+
+### Switch from building to prebuilt images
+
+Your data stays. Do an [upgrade](./upgrade.md#upgrade), with its backup, and follow what it says for prebuilt images. If there is no release yet that is new enough, keep building from source until there is. Before step 5, set `COMPOSE_FILE` as above.
+
+> [!WARNING]
+> A server built from `main` can be newer than the newest release. Older images do not fit its database. So do not simply turn on `latest`: step 3 of the upgrade checks this.
+
+### Back to building from source
+
+Your data stays here too. Make a [backup](./backup-and-restore.md#set-up-the-backup) first. Unless you restore an older backup, the source code must have the version of the images, or a newer one.
+
+1. Delete the line `COMPOSE_FILE` in `.env`. Docker Compose then reads `docker-compose.override.yml` by itself again. `BEEHIVE_IMAGE_TAG` no longer has an effect.
+2. Build and start:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+### Build from source with the published cache
+
+This downloads finished parts of the build where it can. On ARM64, write `BEEHIVE_CACHE_ARCH=arm64` before the first command:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.cache.yml build
+docker compose up -d
+```
+
+`-f` also turns off `docker-compose.override.yml`. This does not matter here, as the second command reads it again. Only if your file changes the build itself, add `-f docker-compose.override.yml` to the first.
+
+### If you change the code
+
+Build from source. Or [publish a release](./README.md#publish-a-release) of your fork on GitHub, and set `BEEHIVE_IMAGE_REGISTRY=ghcr.io/your-name` in `.env`, in lower case.
+
 ## More settings
 
 In `/opt/beehive/.env`. Run `docker compose up -d` after a change.
@@ -226,8 +304,8 @@ In `/opt/beehive/.env`. Run `docker compose up -d` after a change.
 | `DATABASE_URL`, `AMQP_URL`, `REDIS_URL`  | For a database, queue or cache of your own. The commands for backup and restore here are for the database that comes with Beehive                                            |
 | `USE_MINIO=0` and the `AWS_*` values     | For S3 storage of your own instead of the volume `uploads`                                                                                                                   |
 | `CORS_ALLOWED_ORIGINS`                   | The browser origins the API accepts. It follows from `WEB_URL`; set it only if you need others                                                                               |
-| `VITE_SOURCE_CODE_URL`                   | Where the links "Source code" in the app lead. Set your repository if you changed the code, then build again                                                                 |
+| `VITE_SOURCE_CODE_URL`                   | Where the links "Source code" in the app lead. Set your repository if you changed the code, then build from source. No effect on prebuilt images                             |
 
 The addresses, database and storage settings in `apps/api/.env` are for development. `docker-compose.yml` replaces them with those of `.env`. What does count in that file: `SECRET_KEY`, and the settings for [Active Directory](./active-directory.md) and [GitLab](./gitlab-sync.md).
 
-Put changes to the Compose file into a new file `docker-compose.override.yml` next to it. Docker Compose reads it by itself, and Git ignores it, so it does not get in the way of an [upgrade](./upgrade.md).
+Put changes to the Compose file into a new file `docker-compose.override.yml` next to it. Docker Compose reads it by itself, unless `COMPOSE_FILE` is set: with [prebuilt images](#prebuilt-images), add it there. Git ignores it, so it does not get in the way of an [upgrade](./upgrade.md).

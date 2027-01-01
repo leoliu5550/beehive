@@ -6,7 +6,7 @@
 
 ## 升級時會發生什麼事
 
-- 建置期間，舊版本會繼續執行。建置完成後，您要移除舊的容器並啟動新的容器，新的容器會更新資料庫。從這時起，到 API 準備好為止，沒有人能使用。資料存放在 volume 裡，會保留下來。
+- 下載或建置期間，舊版本會繼續執行。完成後，您要移除舊的容器並啟動新的容器，新的容器會更新資料庫。從這時起，到 API 準備好為止，沒有人能使用。資料存放在 volume 裡，會保留下來。
 - 需要多久，取決於資料庫的大小和這次升級的內容。請選擇沒有人使用的時間。
 - 如果必須退回舊版本，備份之後到升級之前輸入的內容會消失。
 
@@ -22,20 +22,49 @@
    git log -1 --format='%H %cd'
    ```
 
-2. 在 `git pull` **之前**備份，因為備份也會記錄版本。看到 `Backup finished:` 才繼續。
+   使用[預建映像檔](./install.md#預建映像檔)時，也請記下 `.env` 裡的 `BEEHIVE_IMAGE_TAG`。它是 `latest`，或沒有設定嗎？這時原始碼可能是另一個版本，請改為記下以下指令顯示的版本：
+
+   ```bash
+   docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' api
+   ```
+
+2. 在步驟 3 **之前**備份，因為備份也會記錄版本。看到 `Backup finished:` 才繼續。
 
    ```bash
    beehive-backup
    ```
 
-3. 取得新版本。只有在您曾經退回舊版本時，`git switch main` 才會有作用：
+3. 取得新版本。
+
+   **從原始碼建置時**，請執行以下指令。只有在您原本位於其他版本時，`git switch main` 才會有作用：
 
    ```bash
    git switch main
    git pull
    ```
 
-   如果因為 `Your local changes ... would be overwritten` 而停止，請見[如果您改過檔案](#如果您改過檔案)。
+   **使用預建映像檔時**，請選擇正式版本。第二個指令會列出正式版本，最新的在最前面：
+
+   ```bash
+   git fetch --tags
+   git tag --sort=-version:refname | grep -Ex 'v[0-9]+(\.[0-9]+){2}'
+   ```
+
+   確認它沒有比您記下的版本舊。以下指令不應顯示任何內容：
+
+   ```bash
+   git log --oneline v1.0.0..0123456789abcdef0123456789abcdef01234567
+   ```
+
+   如果列出 commit，表示這個正式版本缺少您已經在使用的內容，請等待更新的版本。沒有顯示任何內容時，就切換過去：
+
+   ```bash
+   git checkout v1.0.0
+   ```
+
+   接著在 `.env` 設定相同的版本，在這裡是 `BEEHIVE_IMAGE_TAG=v1.0.0`。
+
+   如果 Git 因為 `Your local changes ... would be overwritten` 而停止，請見[如果您改過檔案](#如果您改過檔案)。
 
 4. 補上新的設定。您已經設定的內容會保留：
 
@@ -47,34 +76,23 @@
 
    您的版本早於 2026-12-26 嗎？請現在先閱讀[從 2026-12-26 之前的版本升級](#從-2026-12-26-之前的版本升級)。
 
-5. 拉取或建置新映像。這段期間 Beehive 會繼續執行：
+5. 下載或建置新的映像檔。這段期間 Beehive 會繼續執行。
 
-   **使用 GHCR 預建映像：**
+   **使用預建映像檔：**
 
    ```bash
-   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml pull
+   docker compose pull
    ```
 
-   **從原始碼本機建置：**
+   **從原始碼建置**，也可以使用[已發布的快取](./install.md#使用已發布的快取從原始碼建置)：
 
    ```bash
    docker compose build
-   # 或複用 GHCR 的 BuildKit 快取：
-   # docker compose -f docker-compose.yml -f docker-compose.cache.yml build
    ```
 
-   成功才能繼續。如果失敗，請見[如果建置失敗](#如果建置失敗)。
+   成功才能繼續。如果失敗，請見[如果下載或建置失敗](#如果下載或建置失敗)。
 
 6. 移除舊的容器，再啟動新的容器。資料會保留：
-
-   **使用 GHCR 預建映像：**
-
-   ```bash
-   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml down --remove-orphans &&
-     docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
-   ```
-
-   **從原始碼本機建置：**
 
    ```bash
    docker compose down --remove-orphans &&
@@ -115,7 +133,7 @@
 
 ### 回到 2026-12-26 之前的版本
 
-適用於[退回之前的版本](#退回之前的版本)、[還原](./backup-and-restore.md#在同一台伺服器上還原)這種版本的備份，以及建置失敗後留在舊版本。如果在 `git checkout` 之後，`grep plane-db docker-compose.yml` 找得到內容，就適用本節。
+適用於[退回之前的版本](#退回之前的版本)、[還原](./backup-and-restore.md#在同一台伺服器上還原)這種版本的備份，以及建置失敗後留在舊版本。這些版本沒有預建映像檔，請[從原始碼建置](./install.md#改回從原始碼建置)。如果在 `git checkout` 之後，`grep plane-db docker-compose.yml` 找得到內容，就適用本節。
 
 1. 執行 `git checkout` 之後、啟動任何服務之前，把設定改回舊名稱。`docker-compose.override.yml` 也要改回來：
 
@@ -136,12 +154,12 @@
 
 ## 如果您改過檔案
 
-您修改過 Beehive 的檔案時，`git pull` 會這樣處理：
+您修改過 Beehive 的檔案時，`git pull` 和 `git checkout` 會這樣處理：
 
-| 這次升級也改了同一個檔案嗎？ | 結果                                               |
-| ---------------------------- | -------------------------------------------------- |
-| 沒有                         | 您的修改會保留                                     |
-| 有                           | `git pull` 會停止並顯示 `Aborting`，什麼都不會更新 |
+| 這次升級也改了同一個檔案嗎？ | 結果                                        |
+| ---------------------------- | ------------------------------------------- |
+| 沒有                         | 您的修改會保留                              |
+| 有                           | Git 會停止並顯示 `Aborting`，什麼都不會更新 |
 
 `.env` 檔案和 `docker-compose.override.yml` 不受影響，因為 Git 會忽略它們。
 
@@ -152,11 +170,10 @@
    git diff > /root/my-changes.patch
    ```
 
-2. 先把修改收起來，再更新：
+2. 先把修改收起來，再重做升級的步驟 3：
 
    ```bash
    git stash
-   git pull
    ```
 
 3. 把仍然需要的修改移到 `.env` 或 `docker-compose.override.yml`，下次就不會再發生。原本的內容在 `/root/my-changes.patch`。
@@ -170,15 +187,17 @@ docker compose ps -a > /root/upgrade-status.txt
 docker compose logs --no-color --tail 200 migrator api > /root/upgrade-logs.txt
 ```
 
-### 如果建置失敗
+### 如果下載或建置失敗
 
-資料沒有任何改變，舊版本仍在執行。原因通常是記憶體不足或無法連上網際網路：請見[問題與解決方法](./operations.md#問題與解決方法)，然後重做步驟 5。
+資料沒有任何改變，舊版本仍在執行。原因通常是無法連上網際網路、映像檔標籤不對，或建置時記憶體不足：請見[問題與解決方法](./operations.md#問題與解決方法)，然後重做步驟 5。
 
 如果想暫時留在舊版本，原始碼也要切換回去，使用您記下的版本。否則下次執行 `docker compose up` 會用到新的 Compose 檔案。如果那個版本早於 2026-12-26，[設定裡的名稱](#回到-2026-12-26-之前的版本)也要改回來：
 
 ```bash
 git checkout 0123456789abcdef0123456789abcdef01234567
 ```
+
+使用預建映像檔時，也請把 `.env` 裡的 `BEEHIVE_IMAGE_TAG` 改回您記下的值。如果您這次正要改用預建映像檔，則請改為刪除 `.env` 裡的 `COMPOSE_FILE`。
 
 ### 如果 migrator 失敗
 
@@ -192,9 +211,9 @@ git checkout 0123456789abcdef0123456789abcdef01234567
 ## 退回之前的版本
 
 > [!WARNING]
-> 只把原始碼切換回去是不夠的：舊版本無法搭配已更新的資料庫。您需要步驟 2 的備份。備份之後輸入的內容會消失。
+> 只把原始碼或映像檔標籤切換回去是不夠的：舊版本無法搭配已更新的資料庫。您需要步驟 2 的備份。備份之後輸入的內容會消失。
 
 1. 選擇升級之前的備份：`cat /var/backups/beehive/*/commit.txt` 會顯示各備份的版本。
-2. 依照[在同一台伺服器上還原](./backup-and-restore.md#在同一台伺服器上還原)的步驟操作：這會移除新版本的容器，並退回原始碼和資料庫。上傳的檔案不受影響，所以可以略過步驟 7。那個版本早於 2026-12-26 嗎？請先看[這兩項差異](#回到-2026-12-26-之前的版本)。
+2. 依照[在同一台伺服器上還原](./backup-and-restore.md#在同一台伺服器上還原)的步驟操作：這會移除新版本的容器，並退回原始碼、映像檔和資料庫。上傳的檔案不受影響，所以可以略過步驟 7。那個版本早於 2026-12-26 嗎？請先看[這兩項差異](#回到-2026-12-26-之前的版本)。
 
 之後可以用上面同樣的方式再次升級。如果失敗的那個版本還沒有修正，請等待更新的版本。

@@ -2,19 +2,19 @@
 
 [English](../install.md) | 繁體中文
 
-Beehive 可以直接使用 GHCR 上預建的多架構映像檔啟動（`ghcr.io/leoliu5550/beehive-*`，免本機編譯），也可以複製（clone）儲存庫後由 Docker 從原始碼建置。
+Beehive 可以使用[預建映像檔](#預建映像檔)，Docker 只需要下載；也可以由 Docker 在您的伺服器上從原始碼建置。兩種方式都需要原始碼，因為 Compose 檔案在裡面。
 
 接下來：[備份與還原](./backup-and-restore.md) · [升級](./upgrade.md) · [日常維運](./operations.md)
 
 ## 開始之前
 
-| 需要準備                                                                                                    | 說明                                                                                                    |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| 一台 Linux 伺服器，已安裝 [Docker Engine](https://docs.docker.com/engine/install/)（含 Compose 外掛）和 Git | 不需要 Node.js                                                                                          |
-| 4–8 GB 記憶體（預建映像）或 8–12 GB（本機建置）                                                             | 使用預建映像只需 2–4 vCPU / 4–8 GB RAM 即可穩跑；在伺服器上自行建置則建議 8–12 GB RAM（搭配 4 GB swap） |
-| 安裝與升級時能連上網際網路                                                                                  | 用來從 GHCR 拉取映像檔，或在本機建置時下載套件                                                          |
-| 兩個未使用的連接埠，通常是 80 和 443                                                                        | 也可以改用[其他連接埠](#連接埠)                                                                         |
-| 足夠放映像檔、上傳檔案和[備份](./backup-and-restore.md)的磁碟空間                                           | `docker system df` 會顯示 Docker 用了多少                                                               |
+| 需要準備                                                                                                    | 說明                                      |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 一台 Linux 伺服器，已安裝 [Docker Engine](https://docs.docker.com/engine/install/)（含 Compose 外掛）和 Git | 不需要 Node.js                            |
+| 記憶體：預建映像檔 4–8 GB，從原始碼建置 8–12 GB                                                             | 只有 8 GB 又沒有 swap 時，建置可能會失敗  |
+| 每次安裝和升級時都能連上網際網路                                                                            | 用來下載映像檔，或建置所需的套件          |
+| 兩個未使用的連接埠，通常是 80 和 443                                                                        | 也可以改用[其他連接埠](#連接埠)           |
+| 足夠放映像檔、上傳檔案和[備份](./backup-and-restore.md)的磁碟空間                                           | `docker system df` 會顯示 Docker 用了多少 |
 
 請先決定：
 
@@ -46,12 +46,26 @@ Beehive 可以直接使用 GHCR 上預建的多架構映像檔啟動（`ghcr.io/
 
 這幾頁的指令都以 root 執行，請先輸入 `sudo -i`。
 
-1. 取得原始碼並建立設定檔：
+1. 取得原始碼：
 
    ```bash
    cd /opt
    git clone https://github.com/leoliu5550/beehive.git
    cd /opt/beehive
+   ```
+
+   **使用預建映像檔時**，請切換到最新的正式版本。第一個指令會列出正式版本，最新的在最前面。如果沒有列出任何版本，請從原始碼建置：
+
+   ```bash
+   git tag --sort=-version:refname | grep -Ex 'v[0-9]+(\.[0-9]+){2}'
+   git checkout v1.0.0
+   ```
+
+   Git 會提到「detached HEAD」，在這裡是正常的。要從原始碼建置時，請留在 `main`。
+
+   不論使用哪種方式，接著都要建立設定檔：
+
+   ```bash
    ./setup.sh
    ```
 
@@ -75,28 +89,29 @@ Beehive 可以直接使用 GHCR 上預建的多架構映像檔啟動（`ghcr.io/
    docker compose config --quiet
    ```
 
-4. 啟動 Beehive。可選擇**拉取 GHCR 預建映像（最快、最省記憶體）**或**從原始碼本機建置**：
+4. 啟動 Beehive。
 
-   **使用 GHCR 預建映像（正式機推薦）：**
+   **使用預建映像檔時**，請在 `/opt/beehive/.env` 啟用，並填入步驟 1 的版本：
 
    ```bash
-   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml pull
-   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+   COMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml
+   BEEHIVE_IMAGE_TAG=v1.0.0
    ```
 
-   如果想鎖定特定版本而非 `latest`，可在 `.env` 或指令前設定 `BEEHIVE_IMAGE_TAG=v1.5.2`（或 `sha-abc1234`）。
+   接著下載並啟動：
 
-   **或從原始碼本機建置：**
+   ```bash
+   docker compose pull
+   docker compose up -d
+   ```
+
+   **從原始碼建置時**，第一次需要一段時間：
 
    ```bash
    docker compose up --build -d
    ```
 
-   若要在全新機器本機建置並複用 GHCR 的 BuildKit 快取以大幅縮短時間，可加上 `-f docker-compose.cache.yml`（ARM64 機器請加 `BEEHIVE_CACHE_ARCH=arm64`）：
-
-   ```bash
-   docker compose -f docker-compose.yml -f docker-compose.cache.yml up --build -d
-   ```
+   使用[已發布的建置快取](#使用已發布的快取從原始碼建置)，第一次建置會比較快。
 
 5. 確認是否成功：
 
@@ -215,6 +230,69 @@ docker compose exec api python manage.py test_email admin@example.com
 
 它會顯示 `Email successfully sent`，或失敗的原因。如果沒有設定寄件者，而郵件伺服器的使用者名稱是電子郵件地址，就用它寄出；否則使用 `no-reply@` 加上您的網域。
 
+## 預建映像檔
+
+每個正式版本都有映像檔，名稱是 `ghcr.io/leoliu5550/beehive-*`。想使用 `main` 的最新狀態時，請從原始碼建置。`/opt/beehive/.env` 裡有兩個相關設定：
+
+| 設定                | 用途                                                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `COMPOSE_FILE`      | 設為 `docker-compose.yml:docker-compose.prebuilt.yml`，所有 `docker compose` 指令就會使用預建映像檔。沒有這個設定時，Beehive 會從原始碼建置 |
+| `BEEHIVE_IMAGE_TAG` | 正式版本，例如 `v1.0.0`。預設是 `latest`，也就是最新的正式版本                                                                              |
+
+之後只需要 `docker compose pull` 和 `docker compose up -d`，不需要 `--build`。如果下載失敗，指令會顯示錯誤並停止，不會改為自行建置。
+
+> [!IMPORTANT]
+> 設定 `COMPOSE_FILE` 之後，Docker Compose 就不會再自動讀取 `docker-compose.override.yml`。如果您有這個檔案，或之後才建立，請把它加在最後面，否則您補充的內容不會生效：
+>
+> ```bash
+> COMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml:docker-compose.override.yml
+> ```
+>
+> 檔案存在時才能列入，否則所有 `docker compose` 指令都會顯示錯誤並停止。
+
+### 讓映像檔與原始碼版本一致
+
+Compose 檔案來自原始碼，所以原始碼和映像檔必須是同一個版本。在伺服器上請不要使用 `latest`，因為它會隨著下一個正式版本改變。每次換到另一個正式版本時，兩者都要改：執行 `git checkout v1.0.0`，並在 `.env` 設定
+
+```bash
+BEEHIVE_IMAGE_TAG=v1.0.0
+```
+
+如果 `docker compose pull` 找不到標籤，表示這個版本沒有映像檔：請選擇正式版本，或[從原始碼建置](#改回從原始碼建置)。
+
+### 從自行建置改用預建映像檔
+
+資料會保留。請依照[升級](./upgrade.md#升級)的步驟操作，包括備份，並採用其中預建映像檔的做法。如果還沒有夠新的正式版本，請先繼續從原始碼建置。在步驟 5 之前，依上面的說明設定 `COMPOSE_FILE`。
+
+> [!WARNING]
+> 用 `main` 建置的伺服器可能比最新的正式版本還新，而較舊的映像檔無法搭配它的資料庫。所以請不要直接啟用 `latest`：升級的步驟 3 會檢查這一點。
+
+### 改回從原始碼建置
+
+資料同樣會保留。請先做一次[備份](./backup-and-restore.md#設定備份)。除非您要還原較舊的備份，否則原始碼的版本必須與映像檔相同，或比它新。
+
+1. 刪除 `.env` 裡的 `COMPOSE_FILE` 這一行。Docker Compose 會恢復自動讀取 `docker-compose.override.yml`，`BEEHIVE_IMAGE_TAG` 則不再有作用。
+2. 建置並啟動：
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+### 使用已發布的快取從原始碼建置
+
+這會盡量下載已經建置好的部分。在 ARM64 上，請在第一個指令前面加上 `BEEHIVE_CACHE_ARCH=arm64`：
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.cache.yml build
+docker compose up -d
+```
+
+`-f` 也會讓 `docker-compose.override.yml` 不被讀取。在這裡沒有影響，因為第二個指令會再讀取它。只有在您的檔案修改了建置方式時，才需要在第一個指令加上 `-f docker-compose.override.yml`。
+
+### 如果您修改程式碼
+
+請從原始碼建置。您也可以在 GitHub 上的 fork [發布正式版本](./README.md#發布正式版本)，再於 `.env` 設定 `BEEHIVE_IMAGE_REGISTRY=ghcr.io/your-name`，名稱使用小寫。
+
 ## 其他設定
 
 在 `/opt/beehive/.env`。修改後執行 `docker compose up -d`。
@@ -226,8 +304,8 @@ docker compose exec api python manage.py test_email admin@example.com
 | `DATABASE_URL`、`AMQP_URL`、`REDIS_URL`  | 使用您自己的資料庫、佇列或快取。本文件的備份和還原指令只適用於 Beehive 內附的資料庫                                                        |
 | `USE_MINIO=0` 和 `AWS_*`                 | 使用您自己的 S3 儲存空間，取代 volume `uploads`                                                                                            |
 | `CORS_ALLOWED_ORIGINS`                   | API 接受的瀏覽器來源。預設跟著 `WEB_URL`，需要其他來源時才設定                                                                             |
-| `VITE_SOURCE_CODE_URL`                   | 應用程式裡原始碼連結指向的位址。如果您改過程式碼，請設為您的儲存庫，然後重新建置                                                           |
+| `VITE_SOURCE_CODE_URL`                   | 應用程式裡原始碼連結指向的位址。如果您改過程式碼，請設為您的儲存庫，然後從原始碼建置。對預建映像檔沒有作用                                 |
 
 `apps/api/.env` 裡的網址、資料庫和儲存空間設定只供開發使用，`docker-compose.yml` 會用 `.env` 的值取代它們。這個檔案裡真正有作用的是 `SECRET_KEY`，以及 [Active Directory](./active-directory.md) 和 [GitLab](./gitlab-sync.md) 的設定。
 
-要修改 Compose 設定時，請在 `docker-compose.yml` 旁邊建立 `docker-compose.override.yml`。Docker Compose 會自動讀取它，Git 則會忽略它，因此不會妨礙[升級](./upgrade.md)。
+要修改 Compose 設定時，請在 `docker-compose.yml` 旁邊建立 `docker-compose.override.yml`。Docker Compose 會自動讀取它，除非設定了 `COMPOSE_FILE`：使用[預建映像檔](#預建映像檔)時，請把它加進去。Git 會忽略它，因此不會妨礙[升級](./upgrade.md)。

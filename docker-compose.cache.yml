@@ -1,6 +1,7 @@
 # Compose override to reuse GHCR BuildKit registry cache when building locally
 # from source (avoids cold Go/Caddy, pnpm, and uv/psycopg-c compilations on a
-# fresh machine).
+# fresh machine). The cache is refreshed by releases and by manual runs of the publish workflow, not by
+# merges to main, so the more the code has changed since then, the less it helps.
 #
 # Usage:
 #   # On x86_64 Linux (default):
@@ -8,6 +9,9 @@
 #
 #   # On Apple Silicon / ARM64:
 #   BEEHIVE_CACHE_ARCH=arm64 docker compose -f docker-compose.yml -f docker-compose.cache.yml build
+#
+# With -f, Compose does not load docker-compose.override.yml by itself. If you have that file, add
+# "-f docker-compose.override.yml" before "build".
 
 services:
   web:

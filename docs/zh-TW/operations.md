@@ -70,6 +70,12 @@ docker builder prune -f --filter until=168h
 
 第一個指令刪除沒有名稱的映像檔，第二個刪除 7 天內沒有用到的建置快取。兩者都會影響這台機器上的整個 Docker，不只是 Beehive。下一次建置可能會比較久。
 
+預建映像檔有名稱，所以第一個指令會留下舊版本的映像檔。以下指令會刪除沒有容器使用的 Beehive 映像檔。請在 Beehive 執行中時使用：
+
+```bash
+docker image prune -a -f --filter label=org.opencontainers.image.source=https://github.com/leoliu5550/beehive
+```
+
 另外請留意：
 
 - 還原後留下的**舊資料庫**。不再需要 `beehive_old` 時可以刪除，請見[還原的步驟 10](./backup-and-restore.md#在同一台伺服器上還原)。以下指令會列出所有資料庫和大小：
@@ -113,7 +119,19 @@ docker compose build
 
 然後從中斷的地方繼續。如果是[升級](./upgrade.md#升級)，就是步驟 6，它會先移除舊的容器。其他情況請執行 `docker compose up -d`。
 
-如果仍然失敗，請增加記憶體或 swap。
+如果仍然失敗，請增加記憶體或 swap，或[改用預建映像檔](./install.md#從自行建置改用預建映像檔)，就不需要建置。
+
+### 無法下載預建映像檔
+
+這時不會改為自行建置，正在執行的服務也會繼續執行。
+
+- `not found` 或 `manifest unknown`：沒有標籤是 `BEEHIVE_IMAGE_TAG` 的映像檔。只有正式版本才有映像檔，`main` 沒有。新的正式版本大約需要一小時才會有映像檔。請見[讓映像檔與原始碼版本一致](./install.md#讓映像檔與原始碼版本一致)。
+- `no such file or directory` 加上 Compose 檔案的名稱：`.env` 裡的 `COMPOSE_FILE` 列出了不存在的檔案。如果缺少的是 `docker-compose.prebuilt.yml`，表示原始碼早於 2027-01-01，只能[自行建置](./install.md#改回從原始碼建置)。
+- 其他情況通常是伺服器的網路問題。它必須能連到 `ghcr.io`。
+
+### 修改 `docker-compose.override.yml` 沒有作用
+
+使用預建映像檔時，這個檔案必須列在 `COMPOSE_FILE` 裡：請見[預建映像檔](./install.md#預建映像檔)。
 
 ### 無法開啟頁面
 
