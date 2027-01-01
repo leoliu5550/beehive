@@ -4,63 +4,51 @@
 
 from django.urls import path
 
-
 from beehive.app.views import (
-    IssueViewViewSet,
-    WorkspaceViewViewSet,
-    WorkspaceViewIssuesViewSet,
-    IssueViewFavoriteViewSet,
+    ProjectViewDetailEndpoint,
+    ProjectViewFavoriteDetailEndpoint,
+    ProjectViewFavoritesEndpoint,
+    ProjectViewsEndpoint,
+    WorkspaceViewDetailEndpoint,
+    WorkspaceViewIssuesEndpoint,
+    WorkspaceViewsEndpoint,
 )
 
 
 urlpatterns = [
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/views/",
-        IssueViewViewSet.as_view({"get": "list", "post": "create"}),
+        ProjectViewsEndpoint.as_view(),
         name="project-view",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/views/<uuid:pk>/",
-        IssueViewViewSet.as_view(
-            {
-                "get": "retrieve",
-                "put": "update",
-                "patch": "partial_update",
-                "delete": "destroy",
-            }
-        ),
+        ProjectViewDetailEndpoint.as_view(),
         name="project-view",
     ),
     path(
         "workspaces/<str:slug>/views/",
-        WorkspaceViewViewSet.as_view({"get": "list", "post": "create"}),
+        WorkspaceViewsEndpoint.as_view(),
         name="global-view",
     ),
     path(
         "workspaces/<str:slug>/views/<uuid:pk>/",
-        WorkspaceViewViewSet.as_view(
-            {
-                "get": "retrieve",
-                "put": "update",
-                "patch": "partial_update",
-                "delete": "destroy",
-            }
-        ),
+        WorkspaceViewDetailEndpoint.as_view(),
         name="global-view",
     ),
     path(
         "workspaces/<str:slug>/issues/",
-        WorkspaceViewIssuesViewSet.as_view({"get": "list"}),
+        WorkspaceViewIssuesEndpoint.as_view(),
         name="global-view-issues",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/user-favorite-views/",
-        IssueViewFavoriteViewSet.as_view({"get": "list", "post": "create"}),
+        ProjectViewFavoritesEndpoint.as_view(),
         name="user-favorite-view",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/user-favorite-views/<uuid:view_id>/",
-        IssueViewFavoriteViewSet.as_view({"delete": "destroy"}),
+        ProjectViewFavoriteDetailEndpoint.as_view(),
         name="user-favorite-view",
     ),
 ]

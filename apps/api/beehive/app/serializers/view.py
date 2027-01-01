@@ -57,6 +57,20 @@ class ViewIssueListSerializer(serializers.Serializer):
         return data
 
 
+class IssueViewWriteSerializer(serializers.Serializer):
+    """Explicit input schema for creating or updating a workspace/project view."""
+
+    name = serializers.CharField(max_length=255)
+    description = serializers.CharField(required=False, allow_blank=True, default="")
+    filters = serializers.JSONField(required=False, default=dict)
+    display_filters = serializers.JSONField(required=False)
+    display_properties = serializers.JSONField(required=False)
+    rich_filters = serializers.JSONField(required=False)
+    sort_order = serializers.FloatField(required=False)
+    logo_props = serializers.JSONField(required=False)
+    archived_at = serializers.DateTimeField(required=False, allow_null=True)
+
+
 class IssueViewSerializer(DynamicBaseSerializer):
     is_favorite = serializers.BooleanField(read_only=True)
 

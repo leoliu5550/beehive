@@ -95,10 +95,13 @@ from .state.base import (
     ProjectStatesEndpoint,
 )
 from .view.base import (
-    WorkspaceViewViewSet,
-    WorkspaceViewIssuesViewSet,
-    IssueViewViewSet,
-    IssueViewFavoriteViewSet,
+    ProjectViewDetailEndpoint,
+    ProjectViewFavoriteDetailEndpoint,
+    ProjectViewFavoritesEndpoint,
+    ProjectViewsEndpoint,
+    WorkspaceViewDetailEndpoint,
+    WorkspaceViewIssuesEndpoint,
+    WorkspaceViewsEndpoint,
 )
 from .cycle.base import (
     CycleViewSet,
