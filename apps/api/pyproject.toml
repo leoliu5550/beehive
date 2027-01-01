@@ -37,7 +37,7 @@ dependencies = [
     "uvicorn==0.29.0",
     # sockets
     "channels==4.3.2",
-    # request-scoped storage (plane/utils/core/request_scope.py)
+    # request-scoped storage (beehive/utils/core/request_scope.py)
     "asgiref==3.12.1",
     # ai
     "openai==1.63.2",

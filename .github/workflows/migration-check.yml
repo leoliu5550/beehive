@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 15
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     env:
-      DJANGO_SETTINGS_MODULE: plane.settings.production
+      DJANGO_SETTINGS_MODULE: beehive.settings.production
       # No database or redis is contacted: `check` and `makemigrations --check`
       # read the migration graph off disk. These only need to parse.
       SECRET_KEY: ci-migration-check
@@ -66,14 +66,14 @@ jobs:
       # numbered a migration off the same parent), on a dependency pointing at
       # a migration that does not exist, on models whose changes were never
       # written to a migration at all, and (exit 2, from the makemigrations
-      # override in plane/db) on a migrations_lockfile.txt that does not match
+      # override in beehive/db) on a migrations_lockfile.txt that does not match
       # the migration graph. The lockfile fails only PRs that touch migrations
       # or the lockfile; on any other PR a stale lockfile is a warning, so one
       # bad merge into the base branch does not turn every PR red.
       - name: Migration graph and model/migration drift
         working-directory: apps/api
         run: |
-          if git diff --quiet HEAD^1 HEAD -- 'plane/*/migrations/*.py' migrations_lockfile.txt; then
+          if git diff --quiet HEAD^1 HEAD -- 'beehive/*/migrations/*.py' migrations_lockfile.txt; then
             uv run --no-sync python manage.py makemigrations --check --dry-run --lockfile-warn-only
           else
             uv run --no-sync python manage.py makemigrations --check --dry-run
