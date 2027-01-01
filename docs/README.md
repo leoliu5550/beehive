@@ -32,15 +32,15 @@ What Beehive can do, and the quick start: [README of the project](../README.md).
 | [Active Directory](./active-directory.md)           | Sign in with the company account, take roles from groups              |
 | [Holidays and absence](./holidays-and-absence.md)   | Working hours, holidays, import of a calendar                         |
 
-## Who runs the server
+## Who runs Beehive
 
-| Page                                                                                          | What you find there                                                            |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [Install](./install.md)                                                                       | Requirements, first start, address and HTTPS, mail                             |
-| [Use less memory on a personal computer](./install.md#use-less-memory-on-a-personal-computer) | Optional settings for one person: below 1 GB when idle instead of about 1.5 GB |
-| [Back up and restore](./backup-and-restore.md)                                                | A backup every day, and how to get the data back                               |
-| [Upgrade](./upgrade.md)                                                                       | Get a new version, and go back if it does not work                             |
-| [Operations](./operations.md)                                                                 | Status, logs, disk space, problems and solutions                               |
+| Page                                                 | What you find there                                                                                    |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [Run on a personal computer](./personal-computer.md) | Step-by-step setup on your own Mac, Windows, or Linux computer, including low-memory settings (< 1 GB) |
+| [Install on a server](./install.md)                  | Server requirements, first start, domain and HTTPS, mail                                               |
+| [Back up and restore](./backup-and-restore.md)       | A backup every day, and how to get the data back                                                       |
+| [Upgrade](./upgrade.md)                              | Get a new version, and go back if it does not work                                                     |
+| [Operations](./operations.md)                        | Status, logs, disk space, problems and solutions                                                       |
 
 ## Developers
 
