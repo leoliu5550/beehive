@@ -198,9 +198,11 @@ from .external.base import (
     WorkspaceGPTIntegrationEndpoint,
 )
 from .estimate.base import (
+    EstimatePointDetailEndpoint,
+    EstimatePointsEndpoint,
+    ProjectEstimateDetailEndpoint,
     ProjectEstimatePointEndpoint,
-    BulkEstimatePointEndpoint,
-    EstimatePointEndpoint,
+    ProjectEstimatesEndpoint,
 )
 
 from .intake.base import (

@@ -111,6 +111,7 @@ from .page import (
 from .estimate import (
     EstimateSerializer,
     EstimatePointSerializer,
+    EstimatePointWriteSerializer,
     EstimateReadSerializer,
     WorkspaceEstimateSerializer,
 )

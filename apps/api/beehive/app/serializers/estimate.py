@@ -37,6 +37,25 @@ class EstimatePointSerializer(BaseSerializer):
         read_only_fields = ["estimate", "workspace", "project", "created_by", "updated_by"]
 
 
+class EstimatePointWriteSerializer(serializers.Serializer):
+    """Explicit input schema for creating or updating an estimate point."""
+
+    key = serializers.IntegerField(min_value=0, default=0, required=False)
+    value = serializers.CharField(max_length=255)
+    description = serializers.CharField(required=False, allow_blank=True, default="")
+
+    def validate(self, data):
+        if not data:
+            raise serializers.ValidationError("Estimate points are required")
+        value = data.get("value")
+        if value and len(value) > 20:
+            raise serializers.ValidationError("Value can't be more than 20 characters")
+        estimate_type = self.context.get("estimate_type")
+        if value is not None and estimate_type == "points" and not is_numeric_estimate(value):
+            raise serializers.ValidationError(NON_NUMERIC_ESTIMATE_ERROR)
+        return data
+
+
 class EstimateReadSerializer(BaseSerializer):
     points = EstimatePointSerializer(read_only=True, many=True)
 
