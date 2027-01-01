@@ -335,7 +335,7 @@ In use it needs more. Building needs the most by far: [prebuilt images](#prebuil
        environment:
          GUNICORN_WORKERS: 1
      worker:
-       command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A plane worker -B --concurrency=1 -l info"
+       command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A beehive worker -B --concurrency=1 -l info"
      beat-worker:
        profiles: [separate]
      beehive-db:

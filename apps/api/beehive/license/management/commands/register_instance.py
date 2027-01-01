@@ -1,0 +1,66 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+# Python imports
+import secrets
+import os
+
+# Django imports
+from django.core.management.base import BaseCommand, CommandError
+from django.utils import timezone
+
+
+# Module imports
+from beehive.license.models import Instance, InstanceEdition
+
+
+class Command(BaseCommand):
+    help = "Check if instance in registered else register"
+
+    def add_arguments(self, parser):
+        # Positional argument
+        parser.add_argument("machine_signature", type=str, help="Machine signature")
+
+    def check_for_current_version(self):
+        app_version = os.environ.get("APP_VERSION", "").strip()
+        if not app_version:
+            self.stdout.write("APP_VERSION is not set; the instance version will be empty")
+            return ""
+        # Release tags are "v1.5.2"; store "1.5.2", since the admin UI adds the "v".
+        return app_version[1:] if app_version[:1] == "v" and app_version[1:2].isdigit() else app_version
+
+    def handle(self, *args, **options):
+        # Check if the instance is registered
+        instance = Instance.objects.first()
+
+        current_version = self.check_for_current_version()
+
+        # If instance is None then register this instance
+        if instance is None:
+            machine_signature = options.get("machine_signature", "machine-signature")
+
+            if not machine_signature:
+                raise CommandError("Machine signature is required")
+
+            instance = Instance.objects.create(
+                instance_name="Beehive",
+                instance_id=secrets.token_hex(12),
+                current_version=current_version,
+                last_checked_at=timezone.now(),
+                is_test=os.environ.get("IS_TEST", "0") == "1",
+                edition=InstanceEdition.PLANE_COMMUNITY.value,
+            )
+
+            self.stdout.write(self.style.SUCCESS("Instance registered"))
+        else:
+            self.stdout.write(self.style.SUCCESS("Instance already registered"))
+
+            # Update the instance details
+            instance.last_checked_at = timezone.now()
+            instance.current_version = current_version
+            instance.is_test = os.environ.get("IS_TEST", "0") == "1"
+            instance.edition = InstanceEdition.PLANE_COMMUNITY.value
+            instance.save()
+
+        return
