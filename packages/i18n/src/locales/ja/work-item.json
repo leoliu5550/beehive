@@ -533,7 +533,9 @@
       "edge_option_dep_only": "先行依存のみ（同階層へ移動）",
       "edge_option_remove_dep": "先行依存を解除",
       "edge_updated_sub_only": "サブ作業項目に切り替えました",
-      "edge_removed_dep": "先行依存を解除しました"
+      "edge_removed_dep": "先行依存を解除しました",
+      "show_all_dependencies": "ブランチ間の依存線をすべて表示（現在は選択時のみ表示）",
+      "focus_dependencies_only": "選択中のノードのみブランチ間の依存線を表示"
     }
   },
   "sub_work_item": {

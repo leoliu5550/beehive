@@ -262,4 +262,65 @@ describe("mind-map tree builder and layout", () => {
     // Down from issue1 seamlessly jumps to issue2 at same depth in next module
     expect(findNextMindMapNode(issue1Id, "down", layout)).toBe(issue2Id);
   });
+
+  it("chains same-scope prerequisite dependencies horizontally while preserving sub-items and cross-module ownership", () => {
+    const modules: TMindMapModuleInput[] = [
+      { id: "mod-1", name: "Backend", sort_order: 100 },
+      { id: "mod-2", name: "Frontend", sort_order: 200 },
+    ];
+    const issues: TMindMapIssueInput[] = [
+      // Unassigned chain: A -> B -> C (with redundant A -> C, plus sub-item A-1 under A)
+      { id: "a", name: "Step A", parent_id: null, module_ids: [], blocked_by_ids: [], sort_order: 10 },
+      { id: "a-sub", name: "Sub A1", parent_id: "a", module_ids: [], blocked_by_ids: [], sort_order: 20 },
+      { id: "b", name: "Step B", parent_id: null, module_ids: [], blocked_by_ids: ["a"], sort_order: 30 },
+      { id: "c", name: "Step C", parent_id: null, module_ids: [], blocked_by_ids: ["a", "b"], sort_order: 40 },
+      // Cross-module dependency: Frontend UI depends on Backend API -> stays inside Frontend module
+      { id: "m1-api", name: "API", parent_id: null, module_ids: ["mod-1"], blocked_by_ids: [], sort_order: 10 },
+      { id: "m2-ui", name: "UI", parent_id: null, module_ids: ["mod-2"], blocked_by_ids: ["m1-api"], sort_order: 10 },
+      // Mutual dependency cycle in same scope -> survives safely without losing either node
+      { id: "cyc-1", name: "Loop 1", parent_id: null, module_ids: [], blocked_by_ids: ["cyc-2"], sort_order: 50 },
+      { id: "cyc-2", name: "Loop 2", parent_id: null, module_ids: [], blocked_by_ids: ["cyc-1"], sort_order: 60 },
+    ];
+
+    const issueById = new Map(issues.map((i) => [i.id, i]));
+    const root = buildMindMapTree({ project: PROJECT, modules, issues });
+    const layout = layoutMindMapTree(root, new Set());
+
+    const nodeA = layout.treeNodeMap.get(getMindMapIssueNodeId("root", "a"))!;
+    const nodeASub = layout.treeNodeMap.get(getMindMapIssueNodeId("root", "a-sub"))!;
+    const nodeB = layout.treeNodeMap.get(getMindMapIssueNodeId("root", "b"))!;
+    const nodeC = layout.treeNodeMap.get(getMindMapIssueNodeId("root", "c"))!;
+
+    // Under A: real sub-item comes first ("hierarchy"), then chained dependent B ("dependency")
+    expect(nodeA.children.map((child) => `${child.entityId}:${child.parentRelation}`)).toEqual([
+      "a-sub:hierarchy",
+      "b:dependency",
+    ]);
+    // C prefers B (immediate predecessor) over A
+    expect(nodeB.children.map((child) => `${child.entityId}:${child.parentRelation}`)).toEqual(["c:dependency"]);
+    expect(nodeASub.structuralParentNodeId).toBe(nodeA.id);
+    expect(nodeB.structuralParentNodeId).toBe(root.id);
+    expect(nodeC.structuralParentNodeId).toBe(root.id);
+
+    // Chained B is horizontally to the right of A, and C to the right of B
+    expect(layout.nodeMap.get(nodeA.id)!.x).toBeLessThan(layout.nodeMap.get(nodeB.id)!.x);
+    expect(layout.nodeMap.get(nodeB.id)!.x).toBeLessThan(layout.nodeMap.get(nodeC.id)!.x);
+
+    // Edge metadata distinguishes hierarchy vs dependency
+    const edgeAB = layout.edges.find((e) => e.source === nodeA.id && e.target === nodeB.id);
+    const edgeASub = layout.edges.find((e) => e.source === nodeA.id && e.target === nodeASub.id);
+    expect(edgeAB?.relation).toBe("dependency");
+    expect(edgeASub?.relation).toBe("hierarchy");
+
+    // Chained B can still be converted back to a sub-item of A
+    expect(canReparentWorkItemNode(nodeB, nodeA, issueById)).toBe(true);
+
+    // Cross-module UI remains under Frontend module
+    const mod2Node = layout.treeNodeMap.get(getMindMapModuleNodeId("mod-2"))!;
+    expect(mod2Node.children.map((child) => child.entityId)).toEqual(["m2-ui"]);
+
+    // Mutual dependency cycle renders both nodes cleanly
+    expect(layout.nodeMap.has(getMindMapIssueNodeId("root", "cyc-1"))).toBe(true);
+    expect(layout.nodeMap.has(getMindMapIssueNodeId("root", "cyc-2"))).toBe(true);
+  });
 });

@@ -22,6 +22,7 @@ import {
   AddOutline,
   ArrowCollapseOutline,
   ArrowExpandOutline,
+  BlockingOutline,
   HelpOutline,
   MinusOutline,
 } from "@makeplane/propel/icons";
@@ -126,6 +127,7 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
   const [invalidDropTargetNodeId, setInvalidDropTargetNodeId] = useState<string | null>(null);
   const [openEdgeMenuId, setOpenEdgeMenuId] = useState<string | null>(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showAllDependencies, setShowAllDependencies] = useState(false);
 
   const hasFittedInitialRef = useRef(false);
 
@@ -161,6 +163,8 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
               id: layoutNode.id,
               type: "project",
               position,
+              initialWidth: layoutNode.width,
+              initialHeight: layoutNode.height,
               draggable: false,
               selectable: false,
               style: { pointerEvents: "all" },
@@ -185,6 +189,8 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
               id: layoutNode.id,
               type: "module",
               position,
+              initialWidth: layoutNode.width,
+              initialHeight: layoutNode.height,
               draggable: false,
               selectable: false,
               style: { pointerEvents: "all" },
@@ -208,6 +214,8 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
               id: layoutNode.id,
               type: "work_item",
               position,
+              initialWidth: layoutNode.width,
+              initialHeight: layoutNode.height,
               draggable: canEdit && !isEditing,
               selectable: false,
               style: { pointerEvents: "all" },
@@ -234,6 +242,8 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
             id: layoutNode.id,
             type: "draft",
             position,
+            initialWidth: layoutNode.width,
+            initialHeight: layoutNode.height,
             draggable: false,
             selectable: false,
             style: { pointerEvents: "all" },
@@ -283,7 +293,7 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
     [onEdgeRelationAction]
   );
 
-  const flowEdges: Edge[] = useMemo(() => {
+  const { flowEdges, crossDependencyCount } = useMemo(() => {
     const mergedPairKeys = new Set<string>();
 
     const hierarchyEdges: Edge[] = layout.edges.map((edge) => {
@@ -296,11 +306,13 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
         const pairKey = `${edge.source}->${edge.target}`;
         mergedPairKeys.add(pairKey);
 
+        const isChainedDependency = edge.relation === "dependency";
+        const isParentChild = !isChainedDependency;
         const sourceIssue = issuesMap[sourceTreeNode.entityId];
         const targetIssue = issuesMap[targetTreeNode.entityId];
-        const isDependency = Boolean(
-          targetIssue?.blocked_by_issues?.some((blocker) => blocker.id === sourceTreeNode.entityId)
-        );
+        const isDependency =
+          isChainedDependency ||
+          Boolean(targetIssue?.blocked_by_issues?.some((blocker) => blocker.id === sourceTreeNode.entityId));
         const sourceState = sourceIssue ? getStateById(sourceIssue.state_id) : undefined;
         const isDependencyCompleted = sourceState?.group === "completed";
 
@@ -318,8 +330,8 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
           markerEnd: isDependency
             ? {
                 type: MarkerType.ArrowClosed,
-                width: 16,
-                height: 16,
+                width: 15,
+                height: 15,
                 color: "currentColor",
               }
             : undefined,
@@ -333,13 +345,16 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
             targetIssueId: targetTreeNode.entityId,
             sourceName: sourceTreeNode.label,
             targetName: targetTreeNode.label,
-            isParentChild: true,
+            isParentChild,
             isDependency,
             isDependencyCompleted,
-            canSetDependency: canSetWorkItemDependency(targetTreeNode, sourceTreeNode, issueInputMap),
-            canReparent: false,
+            canSetDependency: !isDependency && canSetWorkItemDependency(targetTreeNode, sourceTreeNode, issueInputMap),
+            canReparent: isChainedDependency
+              ? canReparentWorkItemNode(targetTreeNode, sourceTreeNode, issueInputMap)
+              : false,
             canEdit,
             isMenuOpen: openEdgeMenuId === edge.id,
+            routeStyle: "bezier" as TEdgeRouteStyle,
             onToggleMenu: handleToggleEdgeMenu,
             onSelectAction: handleSelectEdgeAction,
           },
@@ -365,7 +380,7 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
       };
     });
 
-    // Map each visible work item entityId to its visible node ID(s) for standalone dependency arrows (A -> B)
+    // Map each visible work item entityId to its visible node ID(s) for secondary / cross-branch dependency arrows
     const visibleIssueNodeIds = new Map<string, string[]>();
     for (const node of layout.nodes) {
       if (node.treeNode.kind !== "work_item") continue;
@@ -375,6 +390,8 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
     }
 
     const dependencyEdges: Edge[] = [];
+    let totalCrossDependencies = 0;
+
     for (const node of layout.nodes) {
       if (node.treeNode.kind !== "work_item") continue;
       const dependentIssue = issuesMap[node.treeNode.entityId];
@@ -396,10 +413,15 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
         const sourceTreeNode = sourceLayoutNode?.treeNode;
         if (!sourceLayoutNode || !sourceTreeNode) continue;
 
+        totalCrossDependencies += 1;
+
+        const edgeId = `dep:${pairKey}`;
+        const isFocused = selectedNodeId === sourceId || selectedNodeId === node.id || openEdgeMenuId === edgeId;
+        if (!showAllDependencies && !isFocused) continue;
+
         const blockerIssue = issuesMap[blocker.id];
         const blockerState = blockerIssue ? getStateById(blockerIssue.state_id) : undefined;
         const isCompleted = (blockerState?.group ?? blocker.state_group) === "completed";
-        const edgeId = `dep:${pairKey}`;
 
         // Choose non-crossing handles based on relative node geometry
         let sourceHandle: string | undefined;
@@ -445,6 +467,7 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
           sourceHandle,
           targetHandle,
           type: "relation",
+          zIndex: isFocused ? 35 : 15,
           animated: !isCompleted,
           className: isCompleted ? "text-success-primary/75" : "text-danger-primary/85",
           markerEnd: {
@@ -455,7 +478,7 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
           },
           style: {
             stroke: "currentColor",
-            strokeWidth: 1.75,
+            strokeWidth: isFocused ? 2 : 1.75,
             strokeDasharray: "6 4",
           },
           data: {
@@ -478,7 +501,10 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
       }
     }
 
-    return [...hierarchyEdges, ...dependencyEdges];
+    return {
+      flowEdges: [...hierarchyEdges, ...dependencyEdges],
+      crossDependencyCount: totalCrossDependencies,
+    };
   }, [
     layout.edges,
     layout.nodes,
@@ -488,6 +514,8 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
     issueInputMap,
     getStateById,
     canEdit,
+    selectedNodeId,
+    showAllDependencies,
     openEdgeMenuId,
     handleToggleEdgeMenu,
     handleSelectEdgeAction,
@@ -738,11 +766,12 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
         } else if (activeTreeNode.kind === "module" && showModules) {
           callbacks.onStartAddModule(activeTreeNode.id);
         } else if (activeTreeNode.kind === "work_item" && activeTreeNode.parentNodeId) {
+          const structuralParentId = activeTreeNode.structuralParentNodeId ?? activeTreeNode.parentNodeId;
           callbacks.onStartAddWorkItem({
-            parentNodeId: activeTreeNode.parentNodeId,
+            parentNodeId: structuralParentId,
             moduleId: activeTreeNode.moduleId,
             parentIssueId: activeTreeNode.parentIssueId,
-            insertAfterNodeId: activeTreeNode.id,
+            insertAfterNodeId: activeTreeNode.parentRelation === "dependency" ? null : activeTreeNode.id,
           });
         }
         return;
@@ -1025,6 +1054,37 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
               </button>
             </Tooltip>
 
+            <Tooltip
+              label={
+                showAllDependencies
+                  ? t("issue.mind_map.focus_dependencies_only")
+                  : t("issue.mind_map.show_all_dependencies")
+              }
+              side="top"
+            >
+              <button
+                type="button"
+                aria-label={
+                  showAllDependencies
+                    ? t("issue.mind_map.focus_dependencies_only")
+                    : t("issue.mind_map.show_all_dependencies")
+                }
+                aria-pressed={showAllDependencies}
+                onClick={() => setShowAllDependencies((prev) => !prev)}
+                className={cn(
+                  "relative flex h-7 items-center justify-center gap-1 rounded-md px-1.5 transition-colors",
+                  showAllDependencies
+                    ? "bg-danger-subtle/50 text-danger-primary"
+                    : "text-secondary hover:bg-layer-2 hover:text-primary"
+                )}
+              >
+                <BlockingOutline className="size-4" />
+                {crossDependencyCount > 0 && (
+                  <span className="text-[10px] font-semibold tabular-nums">{crossDependencyCount}</span>
+                )}
+              </button>
+            </Tooltip>
+
             <span aria-hidden="true" className="bg-subtle mx-0.5 h-4 w-px" />
 
             <div className="relative">
@@ -1110,8 +1170,15 @@ function MindMapCanvasInner(props: TMindMapCanvasProps) {
           pannable
           zoomable
           nodeStrokeWidth={2}
+          nodeColor={(node) => {
+            if (node.id === selectedNodeId) return "#3f76ff";
+            if (node.type === "project") return "#3f76ff";
+            if (node.type === "module") return "#8b5cf6";
+            if (node.type === "draft") return "#93c5fd";
+            return "#94a3b8";
+          }}
           className="!shadow-sm !rounded-lg !border !border-subtle !bg-layer-1/90"
-          maskColor="rgba(148, 163, 184, 0.14)"
+          maskColor="rgba(148, 163, 184, 0.18)"
         />
       </ReactFlow>
     </div>

@@ -533,7 +533,9 @@
       "edge_option_dep_only": "僅前置依賴（移至同層）",
       "edge_option_remove_dep": "移除前置依賴",
       "edge_updated_sub_only": "已切換為一般子工作事項",
-      "edge_removed_dep": "已移除前置依賴"
+      "edge_removed_dep": "已移除前置依賴",
+      "show_all_dependencies": "顯示全部跨分支依賴線（目前僅於點選節點時顯示）",
+      "focus_dependencies_only": "僅於點選節點時顯示跨分支依賴線"
     }
   },
   "sub_work_item": {

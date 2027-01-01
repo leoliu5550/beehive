@@ -533,7 +533,9 @@
       "edge_option_dep_only": "Solo dependencia (mismo nivel)",
       "edge_option_remove_dep": "Eliminar dependencia",
       "edge_updated_sub_only": "Cambiado a subelemento",
-      "edge_removed_dep": "Dependencia eliminada"
+      "edge_removed_dep": "Dependencia eliminada",
+      "show_all_dependencies": "Mostrar todas las líneas de dependencia entre ramas (actualmente solo al seleccionar)",
+      "focus_dependencies_only": "Mostrar líneas de dependencia entre ramas solo al seleccionar"
     }
   },
   "sub_work_item": {

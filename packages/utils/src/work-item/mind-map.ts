@@ -37,12 +37,16 @@ export type TMindMapDraft = {
   insertAfterNodeId?: string | null;
 };
 
+export type TMindMapEdgeRelation = "hierarchy" | "dependency";
+
 export type TMindMapTreeNode = {
   id: string;
   kind: TMindMapNodeKind;
   entityId: string;
   label: string;
   parentNodeId: string | null;
+  structuralParentNodeId: string | null;
+  parentRelation: TMindMapEdgeRelation;
   moduleId: string | null;
   parentIssueId: string | null;
   multiModuleCount: number;
@@ -95,6 +99,7 @@ export type TMindMapLayoutEdge = {
   target: string;
   sourceKind: TMindMapNodeKind;
   targetKind: TMindMapNodeKind;
+  relation: TMindMapEdgeRelation;
 };
 
 export type TMindMapLayoutResult = {
@@ -200,7 +205,7 @@ export function canReparentWorkItemNode(
 ): boolean {
   if (draggedNode.kind !== "work_item" || targetNode.kind !== "work_item") return false;
   if (draggedNode.entityId === targetNode.entityId) return false;
-  if (draggedNode.parentNodeId === targetNode.id) return false;
+  if (draggedNode.parentIssueId === targetNode.entityId) return false;
   if (isDescendantWorkItem(draggedNode.entityId, targetNode.entityId, issueById)) return false;
   return true;
 }
@@ -227,6 +232,16 @@ export function canDropMindMapNode(
       canSetWorkItemDependency(draggedNode, targetNode, issueById) ||
       canReparentWorkItemNode(draggedNode, targetNode, issueById)
     );
+  }
+
+  if (targetNode.kind === "project") {
+    if (draggedNode.parentIssueId === null && draggedNode.moduleId === null) return false;
+    return true;
+  }
+
+  if (targetNode.kind === "module") {
+    if (draggedNode.parentIssueId === null && draggedNode.moduleId === targetNode.entityId) return false;
+    return true;
   }
 
   if (draggedNode.parentNodeId === targetNode.id) return false;
@@ -267,7 +282,79 @@ export type TBuildMindMapTreeParams = {
 };
 
 /**
- * Builds the hierarchical Project -> Module / Work Item -> Sub-work item tree.
+ * Resolves horizontal prerequisite dependency chains among a list of sibling work items
+ * sharing the same structural container (Project, Module, or parent work item).
+ * Each dependent item is attached horizontally after a single primary prerequisite
+ * (avoiding cycles and preferring the most immediate predecessor in a chain).
+ */
+function resolveSiblingDependencyChains(siblingIssues: TMindMapIssueInput[]): {
+  roots: TMindMapIssueInput[];
+  dependentsByBlockerId: Map<string, TMindMapIssueInput[]>;
+} {
+  const siblingIds = new Set(siblingIssues.map((issue) => issue.id));
+  const primaryBlockerByIssueId = new Map<string, string>();
+  const siblingBlockersByIssueId = new Map<string, string[]>();
+
+  for (const issue of siblingIssues) {
+    const blockers = (issue.blocked_by_ids ?? []).filter((id) => id !== issue.id && siblingIds.has(id));
+    if (blockers.length > 0) {
+      siblingBlockersByIssueId.set(issue.id, blockers);
+    }
+  }
+
+  const createsPrimaryCycle = (issueId: string, candidateBlockerId: string): boolean => {
+    let cursor: string | undefined = candidateBlockerId;
+    const seen = new Set<string>([issueId]);
+    while (cursor) {
+      if (seen.has(cursor)) return true;
+      seen.add(cursor);
+      cursor = primaryBlockerByIssueId.get(cursor);
+    }
+    return false;
+  };
+
+  for (const issue of siblingIssues) {
+    const candidates = siblingBlockersByIssueId.get(issue.id);
+    if (!candidates || candidates.length === 0) continue;
+
+    let chosen: string | null = null;
+    for (const candidate of candidates) {
+      if (createsPrimaryCycle(issue.id, candidate)) continue;
+      const isSuperseded = candidates.some(
+        (other) => other !== candidate && siblingBlockersByIssueId.get(other)?.includes(candidate)
+      );
+      if (!isSuperseded) {
+        chosen = candidate;
+        break;
+      }
+      if (!chosen) chosen = candidate;
+    }
+
+    if (chosen) {
+      primaryBlockerByIssueId.set(issue.id, chosen);
+    }
+  }
+
+  const dependentsByBlockerId = new Map<string, TMindMapIssueInput[]>();
+  const roots: TMindMapIssueInput[] = [];
+
+  for (const issue of siblingIssues) {
+    const primaryBlocker = primaryBlockerByIssueId.get(issue.id);
+    if (primaryBlocker) {
+      const list = dependentsByBlockerId.get(primaryBlocker) ?? [];
+      list.push(issue);
+      dependentsByBlockerId.set(primaryBlocker, list);
+    } else {
+      roots.push(issue);
+    }
+  }
+
+  return { roots, dependentsByBlockerId };
+}
+
+/**
+ * Builds the hierarchical Project -> Module / Work Item -> Sub-work item tree,
+ * chaining same-scope prerequisite dependencies horizontally left-to-right.
  */
 export function buildMindMapTree(params: TBuildMindMapTreeParams): TMindMapTreeNode {
   const { project, modules, issues, showModules = true, draft = null } = params;
@@ -279,6 +366,8 @@ export function buildMindMapTree(params: TBuildMindMapTreeParams): TMindMapTreeN
     entityId: project.id,
     label: project.name,
     parentNodeId: null,
+    structuralParentNodeId: null,
+    parentRelation: "hierarchy",
     moduleId: null,
     parentIssueId: null,
     multiModuleCount: 0,
@@ -324,21 +413,61 @@ export function buildMindMapTree(params: TBuildMindMapTreeParams): TMindMapTreeN
     issue: TMindMapIssueInput,
     scope: string,
     parentNodeId: string,
+    structuralParentNodeId: string,
+    parentRelation: TMindMapEdgeRelation,
     moduleId: string | null,
     depth: number,
-    multiModuleCount: number,
+    multiModuleCountMap: Map<string, number>,
+    siblingDependentsByBlockerId: Map<string, TMindMapIssueInput[]>,
     ancestors: Set<string>
   ): TMindMapTreeNode => {
     const nodeId = getMindMapIssueNodeId(scope, issue.id);
     const nextAncestors = new Set(ancestors);
     nextAncestors.add(issue.id);
 
-    const childIssues = childrenByParentId.get(issue.id) ?? [];
     const childNodes: TMindMapTreeNode[] = [];
 
-    for (const childIssue of childIssues) {
-      if (nextAncestors.has(childIssue.id)) continue;
-      childNodes.push(buildIssueSubtree(childIssue, scope, nodeId, moduleId, depth + 1, 0, nextAncestors));
+    // 1. Direct sub-work items (hierarchy edges, with their own sibling dependency chains)
+    const directSubIssues = (childrenByParentId.get(issue.id) ?? []).filter((child) => !nextAncestors.has(child.id));
+    if (directSubIssues.length > 0) {
+      const { roots: subRoots, dependentsByBlockerId: subDependents } = resolveSiblingDependencyChains(directSubIssues);
+      for (const subRoot of subRoots) {
+        childNodes.push(
+          buildIssueSubtree(
+            subRoot,
+            scope,
+            nodeId,
+            nodeId,
+            "hierarchy",
+            moduleId,
+            depth + 1,
+            multiModuleCountMap,
+            subDependents,
+            nextAncestors
+          )
+        );
+      }
+    }
+
+    // 2. Same-scope sibling work items that have this issue as their primary prerequisite (dependency edges)
+    const chainedDependents = (siblingDependentsByBlockerId.get(issue.id) ?? []).filter(
+      (dep) => !nextAncestors.has(dep.id)
+    );
+    for (const dependentIssue of chainedDependents) {
+      childNodes.push(
+        buildIssueSubtree(
+          dependentIssue,
+          scope,
+          nodeId,
+          structuralParentNodeId,
+          "dependency",
+          moduleId,
+          depth + 1,
+          multiModuleCountMap,
+          siblingDependentsByBlockerId,
+          nextAncestors
+        )
+      );
     }
 
     return {
@@ -347,9 +476,11 @@ export function buildMindMapTree(params: TBuildMindMapTreeParams): TMindMapTreeN
       entityId: issue.id,
       label: issue.name,
       parentNodeId,
+      structuralParentNodeId,
+      parentRelation,
       moduleId,
       parentIssueId: issue.parent_id,
-      multiModuleCount,
+      multiModuleCount: multiModuleCountMap.get(issue.id) ?? 0,
       depth,
       directChildCount: 0,
       totalDescendantCount: 0,
@@ -361,19 +492,27 @@ export function buildMindMapTree(params: TBuildMindMapTreeParams): TMindMapTreeN
   for (const mod of sortedModules) {
     const moduleNodeId = getMindMapModuleNodeId(mod.id);
     const moduleIssues = topLevelIssues.filter((issue) => issue.module_ids?.includes(mod.id));
-
-    const moduleChildren = moduleIssues.map((issue) => {
+    const multiModuleCountMap = new Map<string, number>();
+    for (const issue of moduleIssues) {
       const visibleCount = (issue.module_ids ?? []).filter((mid) => visibleModuleIds.has(mid)).length;
-      return buildIssueSubtree(
+      if (visibleCount > 1) multiModuleCountMap.set(issue.id, visibleCount);
+    }
+
+    const { roots: moduleRootIssues, dependentsByBlockerId } = resolveSiblingDependencyChains(moduleIssues);
+    const moduleChildren = moduleRootIssues.map((issue) =>
+      buildIssueSubtree(
         issue,
         mod.id,
         moduleNodeId,
+        moduleNodeId,
+        "hierarchy",
         mod.id,
         2,
-        visibleCount > 1 ? visibleCount : 0,
+        multiModuleCountMap,
+        dependentsByBlockerId,
         new Set<string>()
-      );
-    });
+      )
+    );
 
     rootNode.children.push({
       id: moduleNodeId,
@@ -381,6 +520,8 @@ export function buildMindMapTree(params: TBuildMindMapTreeParams): TMindMapTreeN
       entityId: mod.id,
       label: mod.name,
       parentNodeId: rootId,
+      structuralParentNodeId: rootId,
+      parentRelation: "hierarchy",
       moduleId: mod.id,
       parentIssueId: null,
       multiModuleCount: 0,
@@ -392,11 +533,30 @@ export function buildMindMapTree(params: TBuildMindMapTreeParams): TMindMapTreeN
   }
 
   // Level 1b: Direct top-level work items (not belonging to any visible module)
-  for (const issue of topLevelIssues) {
+  const unassignedTopLevelIssues = topLevelIssues.filter((issue) => {
     const belongsToVisibleModule = showModules && (issue.module_ids ?? []).some((mid) => visibleModuleIds.has(mid));
-    if (belongsToVisibleModule) continue;
+    return !belongsToVisibleModule;
+  });
 
-    rootNode.children.push(buildIssueSubtree(issue, "root", rootId, null, 1, 0, new Set<string>()));
+  const { roots: unassignedRoots, dependentsByBlockerId: unassignedDependents } =
+    resolveSiblingDependencyChains(unassignedTopLevelIssues);
+  const emptyMultiModuleMap = new Map<string, number>();
+
+  for (const issue of unassignedRoots) {
+    rootNode.children.push(
+      buildIssueSubtree(
+        issue,
+        "root",
+        rootId,
+        rootId,
+        "hierarchy",
+        null,
+        1,
+        emptyMultiModuleMap,
+        unassignedDependents,
+        new Set<string>()
+      )
+    );
   }
 
   // Insert active draft node if present
@@ -418,6 +578,8 @@ export function buildMindMapTree(params: TBuildMindMapTreeParams): TMindMapTreeN
         entityId: draft.id,
         label: "",
         parentNodeId: parentNode.id,
+        structuralParentNodeId: parentNode.id,
+        parentRelation: "hierarchy",
         moduleId: draft.moduleId,
         parentIssueId: draft.parentIssueId,
         multiModuleCount: 0,
@@ -488,6 +650,9 @@ export function layoutMindMapTree(
 
   const getChildGap = (parent: TMindMapTreeNode, prev: TMindMapTreeNode, next: TMindMapTreeNode) => {
     if (parent.kind === "project" && prev.kind !== next.kind) {
+      return dimensions.topLevelGroupGap;
+    }
+    if (prev.parentRelation !== next.parentRelation) {
       return dimensions.topLevelGroupGap;
     }
     return dimensions.verticalGap;
@@ -566,6 +731,7 @@ export function layoutMindMapTree(
         target: child.id,
         sourceKind: node.kind,
         targetKind: child.kind,
+        relation: child.parentRelation,
       });
       place(child, childX, cursorY);
       cursorY += subtreeHeightMap.get(child.id) ?? dimensions.nodeHeight[child.kind];

@@ -533,7 +533,9 @@
       "edge_option_dep_only": "Nur Abhängigkeit (gleiche Ebene)",
       "edge_option_remove_dep": "Abhängigkeit entfernen",
       "edge_updated_sub_only": "Auf Unterelement umgestellt",
-      "edge_removed_dep": "Abhängigkeit entfernt"
+      "edge_removed_dep": "Abhängigkeit entfernt",
+      "show_all_dependencies": "Alle verzweigungsübergreifenden Abhängigkeitslinien anzeigen (aktuell nur bei Auswahl)",
+      "focus_dependencies_only": "Verzweigungsübergreifende Abhängigkeitslinien nur bei Auswahl anzeigen"
     }
   },
   "sub_work_item": {

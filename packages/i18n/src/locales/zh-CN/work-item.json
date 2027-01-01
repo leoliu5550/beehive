@@ -533,7 +533,9 @@
       "edge_option_dep_only": "仅前置依赖（移至同级）",
       "edge_option_remove_dep": "移除前置依赖",
       "edge_updated_sub_only": "已切换为普通子工作项",
-      "edge_removed_dep": "已移除前置依赖"
+      "edge_removed_dep": "已移除前置依赖",
+      "show_all_dependencies": "显示全部跨分支依赖线（当前仅在选中节点时显示）",
+      "focus_dependencies_only": "仅在选中节点时显示跨分支依赖线"
     }
   },
   "sub_work_item": {

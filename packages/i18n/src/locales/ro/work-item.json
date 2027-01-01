@@ -533,7 +533,9 @@
       "edge_option_dep_only": "Complete first only (same level)",
       "edge_option_remove_dep": "Remove prerequisite",
       "edge_updated_sub_only": "Updated to sub-work item",
-      "edge_removed_dep": "Prerequisite dependency removed"
+      "edge_removed_dep": "Prerequisite dependency removed",
+      "show_all_dependencies": "Afișează toate liniile de dependență între ramuri (momentan doar la selecție)",
+      "focus_dependencies_only": "Afișează liniile de dependență între ramuri doar la selecție"
     }
   },
   "sub_work_item": {

@@ -443,12 +443,20 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
           }
           setToast({ type: "success", title: t("issue.mind_map.edge_updated_sub_only") });
         } else if (action === "dep_only") {
-          if (isCurrentlyParentChild) {
-            // Move target to same parent as source so they become siblings with a dependency arrow
-            await updateIssue(projectId, targetIssueId, { parent_id: sourceIssue.parent_id ?? null });
-          }
+          // Create dependency first so the card stays horizontally chained right next to source with zero jump
           if (!isCurrentlyDependent) {
             await createRelation(workspaceSlug, projectId, targetIssueId, "blocked_by", [sourceIssueId]);
+          }
+          if (isCurrentlyParentChild) {
+            // Keep target in the same module(s) as source when promoting out of sub-item so they remain in the same scope
+            if (!sourceIssue.parent_id && sourceIssue.module_ids?.length) {
+              const targetModuleIds = targetIssue.module_ids ?? [];
+              const missingModuleIds = sourceIssue.module_ids.filter((mid) => !targetModuleIds.includes(mid));
+              if (missingModuleIds.length > 0) {
+                await changeModulesInIssue(workspaceSlug, projectId, targetIssueId, missingModuleIds, []);
+              }
+            }
+            await updateIssue(projectId, targetIssueId, { parent_id: sourceIssue.parent_id ?? null });
           }
           setToast({
             type: "success",
@@ -467,7 +475,7 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
         setToast({ type: "error", title: t("issue.mind_map.dependency_error") });
       }
     },
-    [workspaceSlug, projectId, updateIssue, issueMap, createRelation, removeRelation, t]
+    [workspaceSlug, projectId, updateIssue, issueMap, createRelation, removeRelation, changeModulesInIssue, t]
   );
 
   const handleOpenWorkItemPeek = useCallback(

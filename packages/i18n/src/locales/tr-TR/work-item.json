@@ -533,7 +533,9 @@
       "edge_option_dep_only": "Complete first only (same level)",
       "edge_option_remove_dep": "Remove prerequisite",
       "edge_updated_sub_only": "Updated to sub-work item",
-      "edge_removed_dep": "Prerequisite dependency removed"
+      "edge_removed_dep": "Prerequisite dependency removed",
+      "show_all_dependencies": "Tüm dallar arası bağımlılık çizgilerini göster (şu an yalnızca seçiliyken)",
+      "focus_dependencies_only": "Dallar arası bağımlılık çizgilerini yalnızca seçiliyken göster"
     }
   },
   "sub_work_item": {

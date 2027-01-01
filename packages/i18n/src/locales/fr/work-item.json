@@ -533,7 +533,9 @@
       "edge_option_dep_only": "Prérequis uniquement (même niveau)",
       "edge_option_remove_dep": "Supprimer le prérequis",
       "edge_updated_sub_only": "Mis à jour en sous-élément",
-      "edge_removed_dep": "Dépendance supprimée"
+      "edge_removed_dep": "Dépendance supprimée",
+      "show_all_dependencies": "Afficher toutes les lignes de dépendance transversales (actuellement à la sélection)",
+      "focus_dependencies_only": "Afficher les lignes de dépendance transversales uniquement à la sélection"
     }
   },
   "sub_work_item": {

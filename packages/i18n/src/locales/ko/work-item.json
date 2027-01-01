@@ -533,7 +533,9 @@
       "edge_option_dep_only": "선행 의존만 유지 (동일 레벨)",
       "edge_option_remove_dep": "선행 의존성 제거",
       "edge_updated_sub_only": "일반 하위 항목으로 변경되었습니다",
-      "edge_removed_dep": "선행 의존성이 제거되었습니다"
+      "edge_removed_dep": "선행 의존성이 제거되었습니다",
+      "show_all_dependencies": "모든 교차 브랜치 종속성 선 표시 (현재 선택 시에만 표시)",
+      "focus_dependencies_only": "선택한 노드에만 교차 브랜치 종속성 선 표시"
     }
   },
   "sub_work_item": {
