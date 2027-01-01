@@ -13,6 +13,7 @@ import { CalendarLayoutLoader } from "@/components/ui/loader/layouts/calendar-la
 import { GanttLayoutLoader } from "@/components/ui/loader/layouts/gantt-layout-loader";
 import { KanbanLayoutLoader } from "@/components/ui/loader/layouts/kanban-layout-loader";
 import { ListLayoutLoader } from "@/components/ui/loader/layouts/list-layout-loader";
+import { MindMapLayoutLoader } from "@/components/ui/loader/layouts/mind-map-layout-loader";
 import { SpreadsheetLayoutLoader } from "@/components/ui/loader/layouts/spreadsheet-layout-loader";
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
@@ -33,6 +34,8 @@ function ActiveLoader(props: { layout: EIssueLayoutTypes }) {
       return <CalendarLayoutLoader />;
     case EIssueLayoutTypes.GANTT:
       return <GanttLayoutLoader />;
+    case EIssueLayoutTypes.MIND_MAP:
+      return <MindMapLayoutLoader />;
     default:
       return null;
   }
@@ -55,7 +58,11 @@ export const IssueLayoutHOC = observer(function IssueLayoutHOC(props: Props) {
     return <ActiveLoader layout={layout} />;
   }
 
-  if (issues.getGroupIssueCount(undefined, undefined, false) === 0 && layout !== EIssueLayoutTypes.CALENDAR) {
+  if (
+    issues.getGroupIssueCount(undefined, undefined, false) === 0 &&
+    layout !== EIssueLayoutTypes.CALENDAR &&
+    layout !== EIssueLayoutTypes.MIND_MAP
+  ) {
     return <IssueLayoutEmptyState storeType={storeType} />;
   }
 

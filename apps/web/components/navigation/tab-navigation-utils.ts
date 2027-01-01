@@ -70,6 +70,7 @@ export const getTabUrl = (workspaceSlug: string, projectId: string, tabKey: stri
     cycles: `${baseUrl}/cycles`,
     modules: `${baseUrl}/modules`,
     views: `${baseUrl}/views`,
+    mind_map: `${baseUrl}/mind-map`,
     pages: `${baseUrl}/pages`,
     intake: `${baseUrl}/intake`,
     planning: `${baseUrl}/planning`,

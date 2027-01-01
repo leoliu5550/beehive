@@ -221,6 +221,13 @@ export const coreRoutes: RouteConfigEntry[] = [
               "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/planning/page.tsx"
             ),
           ]),
+          // Mind map
+          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/mind-map/layout.tsx", [
+            route(
+              ":workspaceSlug/projects/:projectId/mind-map",
+              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/mind-map/page.tsx"
+            ),
+          ]),
           // Intake list
           layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/intake/layout.tsx", [
             route(
