@@ -309,3 +309,55 @@ docker compose up -d
 `apps/api/.env` 裡的網址、資料庫和儲存空間設定只供開發使用，`docker-compose.yml` 會用 `.env` 的值取代它們。這個檔案裡真正有作用的是 `SECRET_KEY`，以及 [Active Directory](./active-directory.md) 和 [GitLab](./gitlab-sync.md) 的設定。
 
 要修改 Compose 設定時，請在 `docker-compose.yml` 旁邊建立 `docker-compose.override.yml`。Docker Compose 會自動讀取它，除非設定了 `COMPOSE_FILE`：使用[預建映像檔](#預建映像檔)時，請把它加進去。Git 會忽略它，因此不會妨礙[升級](./upgrade.md)。
+
+## 在個人電腦上減少記憶體用量
+
+這些設定適合一個人使用。多人使用時 Beehive 會變慢，匯入等背景工作也要排隊等候。
+
+| Beehive 執行中，但沒有人使用      | 記憶體用量（大約） |
+| --------------------------------- | ------------------ |
+| 安裝後的預設狀態                  | 1.5 GB             |
+| 使用以下設定                      | 0.9 GB             |
+| 再停止 `admin`、`space` 和 `live` | 0.6 GB             |
+
+使用時會需要更多。最耗記憶體的是建置，使用[預建映像檔](#預建映像檔)就不需要建置。
+
+1. 在 `docker-compose.yml` 旁邊建立 `docker-compose.override.yml`。如果已經有這個檔案，請把以下內容合併進去：
+
+   ```yaml
+   services:
+     api:
+       environment:
+         GUNICORN_WORKERS: 1
+     worker:
+       command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A plane worker -B --concurrency=1 -l info"
+     beat-worker:
+       profiles: [separate]
+     beehive-db:
+       command: postgres -c max_connections=100 -c shared_buffers=64MB
+   ```
+
+   這樣只會有一個 API 程序、一個兼管排程的背景程序，以及較小的資料庫。使用預建映像檔時，這個檔案也必須列在 [`COMPOSE_FILE`](#預建映像檔) 裡。
+
+2. 移除排程的容器，再套用設定：
+
+   ```bash
+   docker compose rm -sf beat-worker
+   docker compose up -d
+   ```
+
+   請不要省略第一個指令。否則舊的容器會和新的排程同時執行，工作就會執行兩次。
+
+要復原時，請刪除這些內容，再執行 `docker compose up -d`。如果檔案裡沒有其他內容，請刪除檔案，並從 `COMPOSE_FILE` 中移除。
+
+### 停止不需要的服務
+
+這一步可以不做：
+
+```bash
+docker compose stop admin space live
+```
+
+停止 `admin` 後無法使用 `/god-mode/`，停止 `space` 後無法使用公開看板，停止 `live` 後無法多人共同編輯頁面。每次執行 `docker compose up -d`，這三個服務都會再次啟動。
+
+不使用 Beehive 時，可以用 `docker compose stop` 全部停止。這時不會占用記憶體和 CPU，資料也會保留。要繼續使用時，請執行 `docker compose start` 或 `docker compose up -d`。Docker 重新啟動時，已停止的服務也會跟著啟動。

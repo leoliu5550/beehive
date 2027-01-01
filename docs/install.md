@@ -309,3 +309,55 @@ In `/opt/beehive/.env`. Run `docker compose up -d` after a change.
 The addresses, database and storage settings in `apps/api/.env` are for development. `docker-compose.yml` replaces them with those of `.env`. What does count in that file: `SECRET_KEY`, and the settings for [Active Directory](./active-directory.md) and [GitLab](./gitlab-sync.md).
 
 Put changes to the Compose file into a new file `docker-compose.override.yml` next to it. Docker Compose reads it by itself, unless `COMPOSE_FILE` is set: with [prebuilt images](#prebuilt-images), add it there. Git ignores it, so it does not get in the way of an [upgrade](./upgrade.md).
+
+## Use less memory on a personal computer
+
+These settings are for one person. With several people Beehive gets slow, and background work such as imports waits in line.
+
+| Beehive runs, and nobody uses it         | Memory, approximately |
+| ---------------------------------------- | --------------------- |
+| As installed                             | 1.5 GB                |
+| With the settings below                  | 0.9 GB                |
+| Also without `admin`, `space` and `live` | 0.6 GB                |
+
+In use it needs more. Building needs the most by far: [prebuilt images](#prebuilt-images) avoid it.
+
+1. Create `docker-compose.override.yml` next to `docker-compose.yml`. If you have this file already, merge these entries into it:
+
+   ```yaml
+   services:
+     api:
+       environment:
+         GUNICORN_WORKERS: 1
+     worker:
+       command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A plane worker -B --concurrency=1 -l info"
+     beat-worker:
+       profiles: [separate]
+     beehive-db:
+       command: postgres -c max_connections=100 -c shared_buffers=64MB
+   ```
+
+   This gives you one API process, one background process that also runs the schedule, and a smaller database. With prebuilt images, the file must also be in [`COMPOSE_FILE`](#prebuilt-images).
+
+2. Remove the container of the schedule, then apply the settings:
+
+   ```bash
+   docker compose rm -sf beat-worker
+   docker compose up -d
+   ```
+
+   Do not leave out the first command. Otherwise the old container keeps running next to the new schedule, and jobs run twice.
+
+To undo it, remove the entries and run `docker compose up -d`. If nothing else is in the file, delete it, and take it out of `COMPOSE_FILE`.
+
+### Stop what you do not need
+
+This is optional:
+
+```bash
+docker compose stop admin space live
+```
+
+Without `admin`, `/god-mode/` is missing, without `space` the public boards, and without `live` several people cannot write on a page together. Every `docker compose up -d` starts all three again.
+
+When you do not use Beehive, `docker compose stop` stops everything. It then needs no memory or CPU, and the data stays. `docker compose start` or `docker compose up -d` goes on. What you stopped also starts again together with Docker.
