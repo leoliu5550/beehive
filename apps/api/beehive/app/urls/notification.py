@@ -4,11 +4,13 @@
 
 from django.urls import path
 
-
 from beehive.app.views import (
-    NotificationViewSet,
+    MarkAllReadNotificationEndpoint,
+    NotificationArchiveEndpoint,
+    NotificationDetailEndpoint,
+    NotificationReadEndpoint,
+    NotificationsEndpoint,
     UnreadNotificationEndpoint,
-    MarkAllReadNotificationViewSet,
     UserNotificationPreferenceEndpoint,
 )
 
@@ -16,22 +18,22 @@ from beehive.app.views import (
 urlpatterns = [
     path(
         "workspaces/<str:slug>/users/notifications/",
-        NotificationViewSet.as_view({"get": "list"}),
+        NotificationsEndpoint.as_view(),
         name="notifications",
     ),
     path(
         "workspaces/<str:slug>/users/notifications/<uuid:pk>/",
-        NotificationViewSet.as_view({"get": "retrieve", "patch": "partial_update", "delete": "destroy"}),
+        NotificationDetailEndpoint.as_view(),
         name="notifications",
     ),
     path(
         "workspaces/<str:slug>/users/notifications/<uuid:pk>/read/",
-        NotificationViewSet.as_view({"post": "mark_read", "delete": "mark_unread"}),
+        NotificationReadEndpoint.as_view(),
         name="notifications",
     ),
     path(
         "workspaces/<str:slug>/users/notifications/<uuid:pk>/archive/",
-        NotificationViewSet.as_view({"post": "archive", "delete": "unarchive"}),
+        NotificationArchiveEndpoint.as_view(),
         name="notifications",
     ),
     path(
@@ -41,7 +43,7 @@ urlpatterns = [
     ),
     path(
         "workspaces/<str:slug>/users/notifications/mark-all-read/",
-        MarkAllReadNotificationViewSet.as_view({"post": "create"}),
+        MarkAllReadNotificationEndpoint.as_view(),
         name="mark-all-read-notifications",
     ),
     path(

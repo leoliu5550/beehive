@@ -233,7 +233,11 @@ from .analytic.project_analytics import (
 )
 
 from .notification.base import (
-    NotificationViewSet,
+    MarkAllReadNotificationEndpoint,
+    NotificationArchiveEndpoint,
+    NotificationDetailEndpoint,
+    NotificationReadEndpoint,
+    NotificationsEndpoint,
     UnreadNotificationEndpoint,
     UserNotificationPreferenceEndpoint,
 )
@@ -291,7 +295,6 @@ from .work_calendar.calendar import (
 
 from .error_404 import custom_404_view
 
-from .notification.base import MarkAllReadNotificationViewSet
 from .user.base import AccountEndpoint, ProfileEndpoint, UserSessionEndpoint
 
 from .timezone.base import TimezoneEndpoint

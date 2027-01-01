@@ -22,8 +22,24 @@ class NotificationSerializer(BaseSerializer):
         fields = "__all__"
 
 
+class NotificationSnoozeSerializer(serializers.Serializer):
+    """Explicit input schema for updating a notification's snooze time."""
+
+    snoozed_till = serializers.DateTimeField(required=False, allow_null=True)
+
+
 class UserNotificationPreferenceSerializer(BaseSerializer):
     class Meta:
         model = UserNotificationPreference
         fields = "__all__"
         read_only_fields = ["user", "workspace", "project", "created_by", "updated_by", "deleted_at"]
+
+
+class UserNotificationPreferenceWriteSerializer(serializers.Serializer):
+    """Explicit input schema for updating a user's notification preferences."""
+
+    property_change = serializers.BooleanField(required=False)
+    state_change = serializers.BooleanField(required=False)
+    comment = serializers.BooleanField(required=False)
+    mention = serializers.BooleanField(required=False)
+    issue_completed = serializers.BooleanField(required=False)
