@@ -1,0 +1,43 @@
+# Compose override to run Beehive using prebuilt multi-arch images from GHCR
+# instead of building from source on the host (recommended for low-RAM servers
+# such as 2 vCPU / 4 GB RAM).
+#
+# Usage (deploy or upgrade):
+#   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml pull
+#   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml down --remove-orphans
+#   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+#
+# Optional environment variables (set in .env or on the command line):
+#   BEEHIVE_IMAGE_REGISTRY  Registry prefix (default: ghcr.io/leoliu5550)
+#   BEEHIVE_IMAGE_TAG       Image tag to deploy, e.g. latest, v1.5.2, sha-abc1234 (default: latest)
+
+services:
+  web:
+    image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-web:${BEEHIVE_IMAGE_TAG:-latest}
+
+  admin:
+    image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-admin:${BEEHIVE_IMAGE_TAG:-latest}
+
+  space:
+    image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-space:${BEEHIVE_IMAGE_TAG:-latest}
+
+  live:
+    image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-live:${BEEHIVE_IMAGE_TAG:-latest}
+
+  api:
+    image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-api:${BEEHIVE_IMAGE_TAG:-latest}
+
+  worker:
+    image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-api:${BEEHIVE_IMAGE_TAG:-latest}
+    pull_policy: missing
+
+  beat-worker:
+    image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-api:${BEEHIVE_IMAGE_TAG:-latest}
+    pull_policy: missing
+
+  migrator:
+    image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-api:${BEEHIVE_IMAGE_TAG:-latest}
+    pull_policy: missing
+
+  proxy:
+    image: ${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-proxy:${BEEHIVE_IMAGE_TAG:-latest}

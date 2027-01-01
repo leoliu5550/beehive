@@ -2,19 +2,19 @@
 
 [English](../install.md) | 繁體中文
 
-Beehive 直接從原始碼執行：您複製（clone）儲存庫，其餘由 Docker 建置。沒有現成的映像檔可下載。
+Beehive 可以直接使用 GHCR 上預建的多架構映像檔啟動（`ghcr.io/leoliu5550/beehive-*`，免本機編譯），也可以複製（clone）儲存庫後由 Docker 從原始碼建置。
 
 接下來：[備份與還原](./backup-and-restore.md) · [升級](./upgrade.md) · [日常維運](./operations.md)
 
 ## 開始之前
 
-| 需要準備                                                                                                    | 說明                                      |
-| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| 一台 Linux 伺服器，已安裝 [Docker Engine](https://docs.docker.com/engine/install/)（含 Compose 外掛）和 Git | 不需要 Node.js                            |
-| 12 GB 記憶體                                                                                                | 建置時需要。只有 8 GB 可能會失敗          |
-| 每次建置時都能連上網際網路                                                                                  | 用來下載套件和基礎映像檔                  |
-| 兩個未使用的連接埠，通常是 80 和 443                                                                        | 也可以改用[其他連接埠](#連接埠)           |
-| 足夠放映像檔、上傳檔案和[備份](./backup-and-restore.md)的磁碟空間                                           | `docker system df` 會顯示 Docker 用了多少 |
+| 需要準備                                                                                                    | 說明                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 一台 Linux 伺服器，已安裝 [Docker Engine](https://docs.docker.com/engine/install/)（含 Compose 外掛）和 Git | 不需要 Node.js                                                                                          |
+| 4–8 GB 記憶體（預建映像）或 8–12 GB（本機建置）                                                             | 使用預建映像只需 2–4 vCPU / 4–8 GB RAM 即可穩跑；在伺服器上自行建置則建議 8–12 GB RAM（搭配 4 GB swap） |
+| 安裝與升級時能連上網際網路                                                                                  | 用來從 GHCR 拉取映像檔，或在本機建置時下載套件                                                          |
+| 兩個未使用的連接埠，通常是 80 和 443                                                                        | 也可以改用[其他連接埠](#連接埠)                                                                         |
+| 足夠放映像檔、上傳檔案和[備份](./backup-and-restore.md)的磁碟空間                                           | `docker system df` 會顯示 Docker 用了多少                                                               |
 
 請先決定：
 
@@ -75,10 +75,27 @@ Beehive 直接從原始碼執行：您複製（clone）儲存庫，其餘由 Doc
    docker compose config --quiet
    ```
 
-4. 建置並啟動。第一次建置需要一段時間：
+4. 啟動 Beehive。可選擇**拉取 GHCR 預建映像（最快、最省記憶體）**或**從原始碼本機建置**：
+
+   **使用 GHCR 預建映像（正式機推薦）：**
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml pull
+   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+   ```
+
+   如果想鎖定特定版本而非 `latest`，可在 `.env` 或指令前設定 `BEEHIVE_IMAGE_TAG=v1.5.2`（或 `sha-abc1234`）。
+
+   **或從原始碼本機建置：**
 
    ```bash
    docker compose up --build -d
+   ```
+
+   若要在全新機器本機建置並複用 GHCR 的 BuildKit 快取以大幅縮短時間，可加上 `-f docker-compose.cache.yml`（ARM64 機器請加 `BEEHIVE_CACHE_ARCH=arm64`）：
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.cache.yml up --build -d
    ```
 
 5. 確認是否成功：

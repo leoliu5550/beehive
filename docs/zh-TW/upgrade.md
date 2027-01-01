@@ -47,15 +47,34 @@
 
    您的版本早於 2026-12-26 嗎？請現在先閱讀[從 2026-12-26 之前的版本升級](#從-2026-12-26-之前的版本升級)。
 
-5. 建置。這段期間 Beehive 會繼續執行：
+5. 拉取或建置新映像。這段期間 Beehive 會繼續執行：
+
+   **使用 GHCR 預建映像：**
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml pull
+   ```
+
+   **從原始碼本機建置：**
 
    ```bash
    docker compose build
+   # 或複用 GHCR 的 BuildKit 快取：
+   # docker compose -f docker-compose.yml -f docker-compose.cache.yml build
    ```
 
    成功才能繼續。如果失敗，請見[如果建置失敗](#如果建置失敗)。
 
 6. 移除舊的容器，再啟動新的容器。資料會保留：
+
+   **使用 GHCR 預建映像：**
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml down --remove-orphans &&
+     docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+   ```
+
+   **從原始碼本機建置：**
 
    ```bash
    docker compose down --remove-orphans &&

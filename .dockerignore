@@ -78,4 +78,5 @@ image/
 .github/
 *.md
 docker-compose*.yml
+docker-bake.hcl
 setup.sh

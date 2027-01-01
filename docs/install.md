@@ -2,19 +2,19 @@
 
 English | [繁體中文](./zh-TW/install.md)
 
-Beehive runs from its source code: you clone the repository, and Docker builds everything. There are no ready-made images.
+Beehive can run using prebuilt multi-arch images from GHCR (`ghcr.io/leoliu5550/beehive-*`, no local build required), or be built directly from source with Docker.
 
 Next pages: [Back up and restore](./backup-and-restore.md) · [Upgrade](./upgrade.md) · [Operations](./operations.md)
 
 ## Before you start
 
-| You need                                                                                                     | Notes                                        |
-| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| A Linux server with [Docker Engine](https://docs.docker.com/engine/install/) and its Compose plugin, and Git | Node.js is not needed                        |
-| 12 GB of memory                                                                                              | This is for the build. With 8 GB it may fail |
-| Internet access during every build                                                                           | For the packages and base images             |
-| Two free ports, normally 80 and 443                                                                          | [Other ports](#ports) are possible           |
-| Room for the images, the uploaded files and the [backups](./backup-and-restore.md)                           | `docker system df` shows what Docker uses    |
+| You need                                                                                                     | Notes                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| A Linux server with [Docker Engine](https://docs.docker.com/engine/install/) and its Compose plugin, and Git | Node.js is not needed                                                                                      |
+| 4–8 GB of memory (prebuilt) or 8–12 GB (local build)                                                         | Prebuilt images run comfortably on 2–4 vCPU / 4–8 GB RAM; building locally needs more memory (+ 4 GB swap) |
+| Internet access during install and updates                                                                   | To pull prebuilt images from GHCR, or download packages when building from source                          |
+| Two free ports, normally 80 and 443                                                                          | [Other ports](#ports) are possible                                                                         |
+| Room for the images, the uploaded files and the [backups](./backup-and-restore.md)                           | `docker system df` shows what Docker uses                                                                  |
 
 Decide these things first:
 
@@ -75,10 +75,27 @@ The commands in these pages run as root. Start with `sudo -i`.
    docker compose config --quiet
    ```
 
-4. Build and start. The first build takes a while:
+4. Start Beehive. Choose **either** prebuilt images from GHCR (fastest, lowest memory) **or** building from source:
+
+   **With prebuilt images (recommended for servers):**
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml pull
+   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+   ```
+
+   To pin a specific release instead of `latest`, set `BEEHIVE_IMAGE_TAG=v1.5.2` (or a commit tag such as `sha-abc1234`) in `.env` or before the command.
+
+   **Or build from source:**
 
    ```bash
    docker compose up --build -d
+   ```
+
+   To speed up a first local build by reusing GHCR's BuildKit cache, add `-f docker-compose.cache.yml` (set `BEEHIVE_CACHE_ARCH=arm64` on ARM64 machines):
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.cache.yml up --build -d
    ```
 
 5. See whether it worked:

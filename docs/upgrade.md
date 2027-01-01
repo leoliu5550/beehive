@@ -47,15 +47,34 @@ Commands run as root (`sudo -i`), with Beehive in `/opt/beehive`. You need the [
 
    Is your version from before 2026-12-26? Then read [From a version before 2026-12-26](#from-a-version-before-2026-12-26) now.
 
-5. Build. Beehive keeps running meanwhile:
+5. Fetch or build the new images. Beehive keeps running meanwhile:
+
+   **If you use prebuilt GHCR images:**
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml pull
+   ```
+
+   **If you build from source:**
 
    ```bash
    docker compose build
+   # Or reuse the GHCR BuildKit cache:
+   # docker compose -f docker-compose.yml -f docker-compose.cache.yml build
    ```
 
    Go on only if it worked. Otherwise see [If the build fails](#if-the-build-fails).
 
 6. Remove the old containers, then start the new ones. The data stays:
+
+   **If you use prebuilt GHCR images:**
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml down --remove-orphans &&
+     docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+   ```
+
+   **If you build from source:**
 
    ```bash
    docker compose down --remove-orphans &&

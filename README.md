@@ -22,13 +22,29 @@ Beehive is a project management tool that you run on your own server. Teams use 
 
 ## Quick start
 
-You need Docker with the Compose plugin, Git, and 12 GB of memory for the build. There are no ready-made images. Images named `makeplane/...` contain Plane, not Beehive.
+You need Docker with the Compose plugin and Git. Official multi-arch images (`linux/amd64`, `linux/arm64`) are published on GHCR under `ghcr.io/leoliu5550/beehive-*` (images named `makeplane/...` contain Plane, not Beehive).
+
+**Option 1 — Prebuilt images (recommended, fastest, works with 4 GB RAM+):**
+
+```bash
+git clone https://github.com/leoliu5550/beehive.git
+cd beehive
+./setup.sh
+docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml pull
+docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+```
+
+**Option 2 — Build from source (needs 8–12 GB RAM, or reuse the GHCR build cache):**
 
 ```bash
 git clone https://github.com/leoliu5550/beehive.git
 cd beehive
 ./setup.sh
 docker compose up --build -d
+
+# Optional: reuse the GHCR BuildKit cache on a fresh machine
+# (set BEEHIVE_CACHE_ARCH=arm64 on Apple Silicon / ARM64)
+docker compose -f docker-compose.yml -f docker-compose.cache.yml up --build -d
 ```
 
 Then open <http://localhost/god-mode/> to create the platform admin, and <http://localhost> to sign in.
