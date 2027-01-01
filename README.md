@@ -2,7 +2,7 @@
 
 Beehive is a project management tool that you run on your own server. Teams use it to track work items, plan them in cycles and modules, look at them in saved views, and write pages next to them.
 
-**[繁體中文說明](./docs/zh-TW/README.md)** · [Install](./docs/install.md) · [How Beehive is managed](./docs/management-model.md) · [Work items: a tutorial](./docs/work-items.md) · [All documentation](./docs/README.md)
+**[繁體中文說明](./docs/zh-TW/README.md)** · [Personal computer](./docs/personal-computer.md) · [Server install](./docs/install.md) · [How Beehive is managed](./docs/management-model.md) · [Work items: a tutorial](./docs/work-items.md) · [All documentation](./docs/README.md)
 
 > **Beehive is a modified version of [Plane](https://github.com/makeplane/plane) Community Edition.** It is based on version 1.5.2 (upstream commit `eb31f147f`) and has been modified since 23 December 2026. [CHANGELOG.md](./CHANGELOG.md) lists the changes, and the Git history after that commit is the complete record.
 
@@ -42,9 +42,9 @@ docker compose up --build -d
 
 Then open <http://localhost/god-mode/> to create the platform admin, and <http://localhost> to sign in.
 
-Do you use Beehive alone on a personal computer? Optional settings, which are not on by default, lower its memory when idle from about 1.5 GB to below 1 GB: see [Use less memory on a personal computer](./docs/install.md#use-less-memory-on-a-personal-computer).
+Running Beehive alone on your own computer? Follow the step-by-step [Personal computer guide](./docs/personal-computer.md) (no domain, HTTPS or `sudo`, plus optional settings that lower idle memory from about 1.5 GB to below 1 GB).
 
-For a server with an address, HTTPS and mail, follow [Install](./docs/install.md). It also explains the [prebuilt images](./docs/install.md#prebuilt-images). Images named `makeplane/...` contain Plane, not Beehive.
+For a team server with a domain, HTTPS and mail, follow [Install Beehive on a server](./docs/install.md). It also explains the [prebuilt images](./docs/install.md#prebuilt-images). Images named `makeplane/...` contain Plane, not Beehive.
 
 ## Documentation
 
@@ -56,6 +56,7 @@ For a server with an address, HTTPS and mail, follow [Install](./docs/install.md
 | Work with Beehive       | [Getting started](./docs/getting-started.md) · [Work items: a tutorial](./docs/work-items.md) · [Absence](./docs/holidays-and-absence.md#absence)                                                                          |
 | Lead a project          | [Projects](./docs/projects.md) · [Planning](./docs/planning.md) · [GitLab sync](./docs/gitlab-sync.md)                                                                                                                     |
 | Manage people and roles | [Getting started](./docs/getting-started.md#set-up-the-workspace) · [Roles and permissions](./docs/roles-and-permissions.md) · [Active Directory](./docs/active-directory.md) · [Holidays](./docs/holidays-and-absence.md) |
+| Run on your computer    | [Personal computer](./docs/personal-computer.md) · [Back up and restore](./docs/backup-and-restore.md) · [Upgrade](./docs/upgrade.md)                                                                                      |
 | Run the server          | [Install](./docs/install.md) · [Back up and restore](./docs/backup-and-restore.md) · [Upgrade](./docs/upgrade.md) · [Operations](./docs/operations.md)                                                                     |
 | Change the code         | [Developers](./docs/README.md#developers) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [AGENTS.md](./AGENTS.md)                                                                                                                |
 

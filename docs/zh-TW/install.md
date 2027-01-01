@@ -4,6 +4,9 @@
 
 Beehive 可以使用[預建映像檔](#預建映像檔)，Docker 只需要下載；也可以由 Docker 在您的伺服器上從原始碼建置。兩種方式都需要原始碼，因為 Compose 檔案在裡面。
 
+> [!TIP]
+> 如果只想在個人電腦上自己使用，請直接看[在個人電腦上使用 Beehive](./personal-computer.md)，不需要設定網域、HTTPS 或 `sudo`。
+
 接下來：[備份與還原](./backup-and-restore.md) · [升級](./upgrade.md) · [日常維運](./operations.md)
 
 ## 開始之前
@@ -311,6 +314,8 @@ docker compose up -d
 要修改 Compose 設定時，請在 `docker-compose.yml` 旁邊建立 `docker-compose.override.yml`。Docker Compose 會自動讀取它，除非設定了 `COMPOSE_FILE`：使用[預建映像檔](#預建映像檔)時，請把它加進去。Git 會忽略它，因此不會妨礙[升級](./upgrade.md)。
 
 ## 在個人電腦上減少記憶體用量
+
+如果您要從頭在個人電腦（macOS、Windows 或 Linux）安裝與啟動，請直接看完整的[在個人電腦上使用 Beehive](./personal-computer.md)。
 
 這些設定適合一個人使用。多人使用時 Beehive 會變慢，匯入等背景工作也要排隊等候。
 

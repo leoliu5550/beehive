@@ -4,6 +4,9 @@ English | [繁體中文](./zh-TW/install.md)
 
 Beehive runs from [prebuilt images](#prebuilt-images), which Docker only has to download, or Docker builds it from the source code on your server. Both need the source code, as the Compose files are in it.
 
+> [!TIP]
+> Running Beehive alone on your own computer? Follow [Run Beehive on a personal computer](./personal-computer.md) instead — it walks through the whole setup without a domain, HTTPS, or `sudo`.
+
 Next pages: [Back up and restore](./backup-and-restore.md) · [Upgrade](./upgrade.md) · [Operations](./operations.md)
 
 ## Before you start
@@ -311,6 +314,8 @@ The addresses, database and storage settings in `apps/api/.env` are for developm
 Put changes to the Compose file into a new file `docker-compose.override.yml` next to it. Docker Compose reads it by itself, unless `COMPOSE_FILE` is set: with [prebuilt images](#prebuilt-images), add it there. Git ignores it, so it does not get in the way of an [upgrade](./upgrade.md).
 
 ## Use less memory on a personal computer
+
+For a complete walkthrough from scratch on Mac, Windows, or Linux (without server steps), see [Run Beehive on a personal computer](./personal-computer.md).
 
 These settings are for one person. With several people Beehive gets slow, and background work such as imports waits in line.
 
