@@ -175,6 +175,7 @@ Put values in `apps/api/.env` in single quotes, as above. Without quotes, `$` an
    ```
 
 2. Check that the file on the left exists. Otherwise Docker creates an empty folder in its place.
-3. Run `docker compose up -d`.
+3. With [prebuilt images](./install.md#prebuilt-images), add `:docker-compose.override.yml` at the end of `COMPOSE_FILE` in `.env`. Without this setting, Docker Compose reads the file by itself.
+4. Run `docker compose up -d`.
 
-Docker Compose adds this file to `docker-compose.yml` by itself. Git ignores it, so an upgrade does not touch it. After replacing the content of the certificate, run `docker compose restart api worker`.
+Git ignores this file, so an upgrade does not touch it. After replacing the content of the certificate, run `docker compose restart api worker`.

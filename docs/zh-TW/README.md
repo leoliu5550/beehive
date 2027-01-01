@@ -68,3 +68,25 @@ pnpm dev
 | `apps/live`  | 多人共同編輯頁面的伺服器（Node.js） |
 | `apps/proxy` | 最前面的網頁伺服器（Caddy）         |
 | `packages/`  | 網頁程式共用的程式碼                |
+
+### 發布正式版本
+
+合併到 `main` 不會發布映像檔。在 `main` 上推送版本標籤才會：
+
+```bash
+git switch main
+git pull
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+接著，工作流程「Publish Docker images to GHCR」會建置映像檔，並以 `v1.0.0`、`1.0.0` 和 `sha-` 加上 commit 的標籤發布。`latest` 只會移到最高的正式版本：`v1.1.0-rc1` 這類標籤會發布，但不會移動 `latest`。在分支上手動啟動時，工作流程只會發布 `sha-` 標籤，供試用。
+
+**第一次發布時**，GitHub 上的套件是私有的，其他人無法下載。請在各套件的設定中，把七個都改為公開：`beehive-web`、`-admin`、`-space`、`-live`、`-api`、`-proxy` 和 `-cache`。然後確認不登入也能使用，每一行的結尾都必須是 `OK`：
+
+```bash
+docker logout ghcr.io
+for image in web:v1.0.0 admin:v1.0.0 space:v1.0.0 live:v1.0.0 api:v1.0.0 proxy:v1.0.0 cache:web-amd64; do
+  docker manifest inspect "ghcr.io/leoliu5550/beehive-$image" > /dev/null && echo "$image: OK"
+done
+```

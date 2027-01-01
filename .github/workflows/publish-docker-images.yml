@@ -1,0 +1,198 @@
+name: Publish Docker images to GHCR
+
+# Images are published when a version tag is pushed, not when something is merged to main. A manual run on
+# a branch is a trial: it publishes only sha-<commit>. Both refresh the build cache on GHCR.
+on:
+  push:
+    tags:
+      - "v[0-9]*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            platform: linux/amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Resolve registry metadata
+        id: meta
+        shell: bash
+        run: |
+          owner_lc=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          echo "registry=ghcr.io/${owner_lc}" >> "$GITHUB_OUTPUT"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            echo "app_version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "app_version=${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Build backend (api + proxy) and JS apps separately so Go/C builds do not
+      # compete with the four parallel Vite/TypeScript builds for runner memory.
+      - name: Build and push backend images by digest (${{ matrix.arch }})
+        id: bake-backend
+        uses: docker/bake-action@v6
+        with:
+          source: .
+          files: docker-bake.hcl
+          targets: backend
+          set: |
+            *.platform=${{ matrix.platform }}
+            *.output=type=registry,push-by-digest=true,name-canonical=true
+        env:
+          REGISTRY: ${{ steps.meta.outputs.registry }}
+          CACHE_ARCH: ${{ matrix.arch }}
+          PUSH_BY_DIGEST: "true"
+          PUSH_CACHE: "true"
+          APP_VERSION: ${{ steps.meta.outputs.app_version }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+          REVISION: ${{ github.sha }}
+
+      - name: Build and push JS app images by digest (${{ matrix.arch }})
+        id: bake-apps
+        uses: docker/bake-action@v6
+        with:
+          source: .
+          files: docker-bake.hcl
+          targets: apps
+          set: |
+            *.platform=${{ matrix.platform }}
+            *.output=type=registry,push-by-digest=true,name-canonical=true
+        env:
+          REGISTRY: ${{ steps.meta.outputs.registry }}
+          CACHE_ARCH: ${{ matrix.arch }}
+          PUSH_BY_DIGEST: "true"
+          PUSH_CACHE: "true"
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+          # The source code link in the apps, so that the images of a fork link to the fork
+          VITE_SOURCE_CODE_URL: ${{ github.server_url }}/${{ github.repository }}
+          REVISION: ${{ github.sha }}
+
+      - name: Save pushed digests
+        shell: bash
+        env:
+          BACKEND_META: ${{ steps.bake-backend.outputs.metadata }}
+          APPS_META: ${{ steps.bake-apps.outputs.metadata }}
+        run: |
+          mkdir -p /tmp/digests
+          jq -n \
+            --argjson backend "$BACKEND_META" \
+            --argjson apps "$APPS_META" \
+            '($backend + $apps) | with_entries(.value = .value["containerimage.digest"])' \
+            > "/tmp/digests/digests-${{ matrix.arch }}.json"
+          cat "/tmp/digests/digests-${{ matrix.arch }}.json"
+
+      - name: Upload digest manifest (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: digests-${{ matrix.arch }}
+          path: /tmp/digests/digests-${{ matrix.arch }}.json
+          retention-days: 1
+
+  merge:
+    name: Create multi-arch manifests
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download digest manifests
+        uses: actions/download-artifact@v4
+        with:
+          pattern: digests-*
+          path: /tmp/digests
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Every run publishes sha-<commit>; a version tag such as v1.0.0 also v1.0.0 and 1.0.0.
+      - name: Publish commit and version tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          registry="ghcr.io/$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+
+          tags=("sha-${GITHUB_SHA:0:7}")
+          # A manual run can be on any git tag; the digit keeps "vlatest" from becoming the image tag "latest"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" =~ ^v[0-9] ]]; then
+            tags+=("${GITHUB_REF_NAME}" "${GITHUB_REF_NAME#v}")
+          fi
+          echo "Publishing tags: ${tags[*]}"
+
+          for svc in web admin space live api proxy; do
+            amd64_digest=$(jq -er --arg s "$svc" '.[$s]' /tmp/digests/digests-amd64.json)
+            arm64_digest=$(jq -er --arg s "$svc" '.[$s]' /tmp/digests/digests-arm64.json)
+            repo="${registry}/beehive-${svc}"
+
+            tag_args=()
+            for t in "${tags[@]}"; do
+              tag_args+=(-t "${repo}:${t}")
+            done
+
+            echo "Creating multi-arch manifest for ${repo}..."
+            docker buildx imagetools create "${tag_args[@]}" \
+              "${repo}@${amd64_digest}" \
+              "${repo}@${arm64_digest}"
+          done
+
+      # Only after all six images have their version tag, and only for the highest stable version of the
+      # repository, so that a fix for an old version or a late run cannot move "latest" back.
+      - name: Move latest to the highest stable version
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          stable='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          if [[ ! "${GITHUB_REF_NAME}" =~ $stable ]]; then
+            echo "${GITHUB_REF_NAME} is not a stable version; latest stays."
+            exit 0
+          fi
+
+          git_tags=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/git/matching-refs/tags/v" --jq '.[].ref | ltrimstr("refs/tags/")')
+          highest=$(grep -E "$stable" <<< "$git_tags" | sort -V | tail -n 1 || true)
+          if [[ "${GITHUB_REF_NAME}" != "$highest" ]]; then
+            echo "The highest stable version is ${highest:-unknown}, not ${GITHUB_REF_NAME}; latest stays."
+            exit 0
+          fi
+
+          registry="ghcr.io/$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          for svc in web admin space live api proxy; do
+            repo="${registry}/beehive-${svc}"
+            docker buildx imagetools create -t "${repo}:latest" "${repo}:${GITHUB_REF_NAME}"
+          done

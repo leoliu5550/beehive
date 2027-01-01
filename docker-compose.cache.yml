@@ -1,0 +1,48 @@
+# Compose override to reuse GHCR BuildKit registry cache when building locally
+# from source (avoids cold Go/Caddy, pnpm, and uv/psycopg-c compilations on a
+# fresh machine). The cache is refreshed by releases and by manual runs of the publish workflow, not by
+# merges to main, so the more the code has changed since then, the less it helps.
+#
+# Usage:
+#   # On x86_64 Linux (default):
+#   docker compose -f docker-compose.yml -f docker-compose.cache.yml build
+#
+#   # On Apple Silicon / ARM64:
+#   BEEHIVE_CACHE_ARCH=arm64 docker compose -f docker-compose.yml -f docker-compose.cache.yml build
+#
+# With -f, Compose does not load docker-compose.override.yml by itself. If you have that file, add
+# "-f docker-compose.override.yml" before "build".
+
+services:
+  web:
+    build:
+      cache_from:
+        - type=registry,ref=${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-cache:web-${BEEHIVE_CACHE_ARCH:-amd64}
+
+  admin:
+    build:
+      cache_from:
+        - type=registry,ref=${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-cache:admin-${BEEHIVE_CACHE_ARCH:-amd64}
+        - type=registry,ref=${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-cache:web-${BEEHIVE_CACHE_ARCH:-amd64}
+
+  space:
+    build:
+      cache_from:
+        - type=registry,ref=${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-cache:space-${BEEHIVE_CACHE_ARCH:-amd64}
+        - type=registry,ref=${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-cache:web-${BEEHIVE_CACHE_ARCH:-amd64}
+
+  live:
+    build:
+      cache_from:
+        - type=registry,ref=${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-cache:live-${BEEHIVE_CACHE_ARCH:-amd64}
+        - type=registry,ref=${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-cache:web-${BEEHIVE_CACHE_ARCH:-amd64}
+
+  api:
+    build:
+      cache_from:
+        - type=registry,ref=${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-cache:api-${BEEHIVE_CACHE_ARCH:-amd64}
+
+  proxy:
+    build:
+      cache_from:
+        - type=registry,ref=${BEEHIVE_IMAGE_REGISTRY:-ghcr.io/leoliu5550}/beehive-cache:proxy-${BEEHIVE_CACHE_ARCH:-amd64}

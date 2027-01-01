@@ -279,19 +279,34 @@ else
     fi
 fi
 
+# COMPOSE_FILE in the root .env decides whether the images are downloaded or built
+prebuilt=false
+case "$(get_value COMPOSE_FILE "$ROOT_ENV")" in
+    *docker-compose.prebuilt.yml*) prebuilt=true ;;
+esac
+
 # Summary
 echo -e "\n${YELLOW}Setup status:${NC}"
 if [ "$success" = true ]; then
     echo -e "${GREEN}✓${NC} Environment setup completed successfully!\n"
     echo -e "${BOLD}To run Beehive with Docker:${NC}"
     echo -e "1. On a server, set WEB_URL in .env to its public address (see docs/install.md)"
-    if [ "$updating" = true ]; then
+    if [ "$prebuilt" = true ]; then
+        echo -e "2. Download the prebuilt images: ${BOLD}docker compose pull${NC}"
+        echo -e "   Remove the old containers, which keeps the data: ${BOLD}docker compose down --remove-orphans${NC}"
+        echo -e "   Start it: ${BOLD}docker compose up -d${NC}"
+    elif [ "$updating" = true ]; then
         echo -e "2. Build it: ${BOLD}docker compose build${NC}"
         echo -e "   Remove the old containers, which keeps the data: ${BOLD}docker compose down --remove-orphans${NC}"
         echo -e "   Start it: ${BOLD}docker compose up -d${NC}"
-        echo -e "   ${YELLOW}Do not leave out the second command after an update:${NC} an old database container that still runs can damage the data (see docs/upgrade.md)"
     else
         echo -e "2. Build and start it: ${BOLD}docker compose up --build -d${NC}"
+    fi
+    if [ "$updating" = true ]; then
+        echo -e "   ${YELLOW}Do not leave out the second command after an update:${NC} an old database container that still runs can damage the data (see docs/upgrade.md)"
+    fi
+    if [ "$prebuilt" != true ]; then
+        echo -e "   To download prebuilt images instead of building, set COMPOSE_FILE in .env as shown in .env.example, then run this script again for the commands"
     fi
     echo -e "3. Create the first admin at <your address>/god-mode/, by default http://localhost/god-mode/"
     echo -e "\n${BOLD}To develop Beehive:${NC}"

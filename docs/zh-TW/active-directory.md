@@ -175,6 +175,7 @@ LDAP_CA_CERT_FILE='/certs/company-ca.pem'
    ```
 
 2. 確認左邊的檔案存在。否則 Docker 會在該處建立一個空資料夾。
-3. 執行 `docker compose up -d`。
+3. 使用[預建映像檔](./install.md#預建映像檔)時，請在 `.env` 的 `COMPOSE_FILE` 最後面加上 `:docker-compose.override.yml`。沒有這個設定時，Docker Compose 會自動讀取這個檔案。
+4. 執行 `docker compose up -d`。
 
-Docker Compose 會自動把這個檔案與 `docker-compose.yml` 合併。Git 會忽略它，所以升級不會動到。更換憑證內容後，請執行 `docker compose restart api worker`。
+Git 會忽略這個檔案，所以升級不會動到。更換憑證內容後，請執行 `docker compose restart api worker`。

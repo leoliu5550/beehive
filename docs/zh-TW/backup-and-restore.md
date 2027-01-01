@@ -47,8 +47,10 @@
    mkdir "$work"
    trap 'echo "BACKUP FAILED at line $LINENO. Older backups were kept." >&2' ERR
 
-   # The version that belongs to this backup
-   git -c safe.directory='*' rev-parse HEAD > "$work/commit.txt"
+   # The version that belongs to this backup. Prebuilt images name theirs, also with the tag latest
+   commit=$(docker container inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' api 2> /dev/null || true)
+   [ -n "$commit" ] || commit=$(git -c safe.directory='*' rev-parse HEAD)
+   echo "$commit" > "$work/commit.txt"
 
    # The settings, with SECRET_KEY and the passwords
    settings=(.env apps/*/.env)
@@ -181,6 +183,12 @@ sha256sum -c SHA256SUMS
    (cd "$BACKUP" && sha256sum -c SHA256SUMS)
    ```
 
+   使用預建映像檔時，也請記下目前執行的版本，[取消還原](#取消還原)時會用到：
+
+   ```bash
+   docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' api
+   ```
+
 2. 移除所有容器，讓資料庫沒有人使用。只要不加上 `-v`，資料就會保留：
 
    ```bash
@@ -196,7 +204,18 @@ sha256sum -c SHA256SUMS
    git checkout "$(cat "$BACKUP/commit.txt")"
    ```
 
-   Git 會提到「detached HEAD」，在這裡是正常的。如果因為本機有修改而停止，請見[升級](./upgrade.md#如果您改過檔案)。
+   Git 會提到「detached HEAD」，在這裡是正常的。如果因為本機有修改而停止，請見[升級](./upgrade.md#如果您改過檔案)。如果 Git 找不到這個版本，請執行 `git fetch` 再試一次。
+
+   **使用預建映像檔時**，請不要略過這一步。執行 `git checkout` 之後，請把映像檔標籤設為相同的版本，並立刻下載。備份記錄的是 commit，不是正式版本的名稱，但每個正式版本也有對應其 commit 的標籤：
+
+   ```bash
+   tag=sha-$(git rev-parse HEAD | cut -c 1-7)
+   (umask 077; { grep -v '^BEEHIVE_IMAGE_TAG=' .env; echo "BEEHIVE_IMAGE_TAG=$tag"; } > .env.new) &&
+     cat .env.new > .env && rm .env.new
+   docker compose pull
+   ```
+
+   沒有映像檔，或那個版本沒有 `docker-compose.prebuilt.yml` 嗎？請刪除 `.env` 裡的 `COMPOSE_FILE`，接下來依從原始碼建置的做法操作。
 
    > [!IMPORTANT]
    > 備份的版本早於 2026-12-26 嗎？那麼設定和以下指令裡的名稱會不同。請先依照[回到 2026-12-26 之前的版本](./upgrade.md#回到-2026-12-26-之前的版本)操作，再繼續。
@@ -241,7 +260,13 @@ sha256sum -c SHA256SUMS
 
    出現 `Files restored` 就表示成功。
 
-8. 全部啟動：
+8. 全部啟動。使用預建映像檔時：
+
+   ```bash
+   docker compose up -d
+   ```
+
+   從原始碼建置時：
 
    ```bash
    docker compose up --build -d
@@ -257,7 +282,7 @@ sha256sum -c SHA256SUMS
 
 ### 取消還原
 
-只要 `beehive_old` 還在，就可以換回來。還原的那個資料庫會改名為 `beehive_new`。如果您為了還原而切換過版本，`git switch main` 會回到您原本最新的版本：
+只要 `beehive_old` 還在，就可以換回來。還原的那個資料庫會改名為 `beehive_new`。如果您為了還原而切換過版本，`git switch main` 會回到您原本最新的版本。使用預建映像檔時，請改用 `git checkout` 加上您在步驟 1 記下的版本，並先重新執行步驟 3 中預建映像檔的指令，再繼續執行 `./setup.sh`。如果您為了還原而刪除了 `COMPOSE_FILE`，請把它加回來：
 
 ```bash
 cd /opt/beehive
@@ -269,7 +294,7 @@ until docker compose exec -T beehive-db sh -c 'pg_isready -h 127.0.0.1 -U "$POST
 docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO beehive_new" -c "ALTER DATABASE beehive_old RENAME TO \"$POSTGRES_DB\""'
 ```
 
-最後用 `docker compose up --build -d` 全部啟動。
+最後全部啟動：使用預建映像檔時執行 `docker compose up -d`，從原始碼建置時執行 `docker compose up --build -d`。
 
 ## 在 Mac 上
 
@@ -346,7 +371,7 @@ rm ~/Library/LaunchAgents/beehive-backup.plist
 
 ### 在 Mac 上還原
 
-請這樣開始，並換成您自己的備份。然後從[在同一台伺服器上還原](#在同一台伺服器上還原)的步驟 3 繼續，之後的指令都相同：
+請這樣開始，並換成您自己的備份。使用預建映像檔時，請先依照[在同一台伺服器上還原](#在同一台伺服器上還原)的步驟 1 記下版本。然後從其中的步驟 3 繼續，之後的指令都相同：
 
 ```bash
 BACKUP=~/beehive-backups/2026-12-25_023000
@@ -386,6 +411,8 @@ docker compose down --remove-orphans
 
    > [!WARNING]
    > 請先解開設定檔，再執行 `setup.sh` 或啟動任何服務。否則 `setup.sh` 會產生新的 `SECRET_KEY` 和新的密碼。
+
+   **使用預建映像檔時**，備份裡的設定在這裡也會啟用它。請執行[在同一台伺服器上還原](#在同一台伺服器上還原)的步驟 3 中預建映像檔的指令。如果沒有映像檔，請刪除 `.env` 裡的 `COMPOSE_FILE`，改為從原始碼建置。
 
 4. 網址會改變嗎？會的話，請修改 `.env` 裡的 `WEB_URL` 和 `SITE_ADDRESS`。請見[網址與 HTTPS](./install.md#網址與-https)。
 

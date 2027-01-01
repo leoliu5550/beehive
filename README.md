@@ -22,18 +22,27 @@ Beehive is a project management tool that you run on your own server. Teams use 
 
 ## Quick start
 
-You need Docker with the Compose plugin, Git, and 12 GB of memory for the build. There are no ready-made images. Images named `makeplane/...` contain Plane, not Beehive.
+You need Docker with the Compose plugin, Git, and 4–8 GB of memory. This starts the newest [release](https://github.com/leoliu5550/beehive/tags) from prebuilt images, for x86-64 and ARM64:
 
 ```bash
 git clone https://github.com/leoliu5550/beehive.git
 cd beehive
+version=$(git tag --sort=version:refname | grep -Ex 'v[0-9]+(\.[0-9]+){2}' | tail -n 1)
+git checkout "$version" && ./setup.sh &&
+  printf 'COMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml\nBEEHIVE_IMAGE_TAG=%s\n' "$version" >> .env &&
+  docker compose pull && docker compose up -d
+```
+
+If it stops with `empty string is not a valid pathspec`, there is no release yet. Then build from source, which needs 8–12 GB of memory and also gives you the newest state of `main`. After the first two commands, run:
+
+```bash
 ./setup.sh
 docker compose up --build -d
 ```
 
 Then open <http://localhost/god-mode/> to create the platform admin, and <http://localhost> to sign in.
 
-For a server with an address, HTTPS and mail, follow [Install](./docs/install.md).
+For a server with an address, HTTPS and mail, follow [Install](./docs/install.md). It also explains the [prebuilt images](./docs/install.md#prebuilt-images). Images named `makeplane/...` contain Plane, not Beehive.
 
 ## Documentation
 
@@ -68,7 +77,7 @@ Beehive is licensed under the [GNU Affero General Public License v3.0](./LICENSE
 - Source code of Beehive: <https://github.com/leoliu5550/beehive>
 - Source code of Plane: <https://github.com/makeplane/plane>
 
-The app links to its source code: "Source code" in the top bar, on the sign-in and setup pages, in the help menu of the admin app, and on public boards. If you change Beehive and let others use it over a network, the AGPL asks you to offer them the source code of your version. Set `VITE_SOURCE_CODE_URL` in `.env` to your repository and build again, and the links point there.
+The app links to its source code: "Source code" in the top bar, on the sign-in and setup pages, in the help menu of the admin app, and on public boards. If you change Beehive and let others use it over a network, the AGPL asks you to offer them the source code of your version. Set `VITE_SOURCE_CODE_URL` in `.env` to your repository and build from source, and the links point there. It has no effect on prebuilt images; those that the workflow publishes from your fork link to the fork.
 
 ## Names and logos
 

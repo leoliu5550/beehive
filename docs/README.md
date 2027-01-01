@@ -66,3 +66,25 @@ Then open <http://localhost:3001/god-mode/> to create an admin, and <http://loca
 | `apps/live`  | The server for writing pages together (Node.js) |
 | `apps/proxy` | The web server in front of all of them (Caddy)  |
 | `packages/`  | Code shared by the web apps                     |
+
+### Publish a release
+
+Merging to `main` publishes no images. A version tag on `main` does:
+
+```bash
+git switch main
+git pull
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The workflow "Publish Docker images to GHCR" then builds the images and publishes them as `v1.0.0`, `1.0.0` and `sha-` with the commit. `latest` moves only to the highest finished version: a tag such as `v1.1.0-rc1` is published, but does not move it. Started by hand on a branch, the workflow publishes only the `sha-` tag, as a trial.
+
+**The first time**, the packages on GitHub are private, and nobody else can download them. Make all seven public in their settings: `beehive-web`, `-admin`, `-space`, `-live`, `-api`, `-proxy` and `-cache`. Then check that it works without signing in. Every line must end with `OK`:
+
+```bash
+docker logout ghcr.io
+for image in web:v1.0.0 admin:v1.0.0 space:v1.0.0 live:v1.0.0 api:v1.0.0 proxy:v1.0.0 cache:web-amd64; do
+  docker manifest inspect "ghcr.io/leoliu5550/beehive-$image" > /dev/null && echo "$image: OK"
+done
+```

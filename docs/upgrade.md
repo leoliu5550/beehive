@@ -6,7 +6,7 @@ Commands run as root (`sudo -i`), with Beehive in `/opt/beehive`. You need the [
 
 ## What to expect
 
-- During the build, the old version keeps running. After it, you remove the old containers and start the new ones, which update the database. People cannot work from then until the API is ready. The data is in volumes and stays.
+- During the download or the build, the old version keeps running. After it, you remove the old containers and start the new ones, which update the database. People cannot work from then until the API is ready. The data is in volumes and stays.
 - How long that takes depends on the size of the database and on what the upgrade changes. Choose a time when nobody works.
 - What people enter between the backup and the upgrade is lost if you have to go back.
 
@@ -22,20 +22,49 @@ Commands run as root (`sudo -i`), with Beehive in `/opt/beehive`. You need the [
    git log -1 --format='%H %cd'
    ```
 
-2. Make a backup, **before** `git pull`, as it also notes the version. Go on only if it says `Backup finished:`.
+   With [prebuilt images](./install.md#prebuilt-images), also note `BEEHIVE_IMAGE_TAG` from `.env`. Is it `latest`, or not set? Then the source code can have another version. Note down instead what this shows:
+
+   ```bash
+   docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' api
+   ```
+
+2. Make a backup, **before** step 3, as it also notes the version. Go on only if it says `Backup finished:`.
 
    ```bash
    beehive-backup
    ```
 
-3. Get the new version. `git switch main` matters only if you went back to an older version before:
+3. Get the new version.
+
+   **If you build from source.** `git switch main` matters only if you were on another version before:
 
    ```bash
    git switch main
    git pull
    ```
 
-   It stops with `Your local changes ... would be overwritten`? See [If you changed files](#if-you-changed-files).
+   **If you use prebuilt images**, choose a release. The second command lists the finished ones, the newest first:
+
+   ```bash
+   git fetch --tags
+   git tag --sort=-version:refname | grep -Ex 'v[0-9]+(\.[0-9]+){2}'
+   ```
+
+   Check that it is not older than the version you noted. This must print nothing:
+
+   ```bash
+   git log --oneline v1.0.0..0123456789abcdef0123456789abcdef01234567
+   ```
+
+   If it lists commits, the release lacks something that you already run: wait for a newer one. If it shows nothing, go to it:
+
+   ```bash
+   git checkout v1.0.0
+   ```
+
+   Then set the same version in `.env`, here `BEEHIVE_IMAGE_TAG=v1.0.0`.
+
+   Git stops with `Your local changes ... would be overwritten`? See [If you changed files](#if-you-changed-files).
 
 4. Add new settings. What you have set stays:
 
@@ -47,13 +76,21 @@ Commands run as root (`sudo -i`), with Beehive in `/opt/beehive`. You need the [
 
    Is your version from before 2026-12-26? Then read [From a version before 2026-12-26](#from-a-version-before-2026-12-26) now.
 
-5. Build. Beehive keeps running meanwhile:
+5. Download or build the new images. Beehive keeps running meanwhile.
+
+   **If you use prebuilt images:**
+
+   ```bash
+   docker compose pull
+   ```
+
+   **If you build from source**, also possible with the [published cache](./install.md#build-from-source-with-the-published-cache):
 
    ```bash
    docker compose build
    ```
 
-   Go on only if it worked. Otherwise see [If the build fails](#if-the-build-fails).
+   Go on only if it worked. Otherwise see [If the download or the build fails](#if-the-download-or-the-build-fails).
 
 6. Remove the old containers, then start the new ones. The data stays:
 
@@ -96,7 +133,7 @@ Since 2026-12-26, the names in Docker begin with `beehive-` instead of `plane-`:
 
 ### Back to a version before 2026-12-26
 
-This is for [going back](#go-back-to-the-version-before), for [restoring](./backup-and-restore.md#restore-on-the-same-server) a backup of such a version, and for leaving Beehive at the old version after a failed build. It applies if `grep plane-db docker-compose.yml` finds something after `git checkout`.
+This is for [going back](#go-back-to-the-version-before), for [restoring](./backup-and-restore.md#restore-on-the-same-server) a backup of such a version, and for leaving Beehive at the old version after a failed build. These versions have no prebuilt images: [build them from source](./install.md#back-to-building-from-source). It applies if `grep plane-db docker-compose.yml` finds something after `git checkout`.
 
 1. Right after `git checkout`, and before you start anything, give the settings the old names again. Change `docker-compose.override.yml` back, too:
 
@@ -117,12 +154,12 @@ The new backup script works with the old names, too. When you go to a newer vers
 
 ## If you changed files
 
-`git pull` treats changes of your own to files of Beehive like this:
+`git pull` and `git checkout` treat changes of your own to files of Beehive like this:
 
-| Did the upgrade change the same file? | What happens                                             |
-| ------------------------------------- | -------------------------------------------------------- |
-| No                                    | Your change stays                                        |
-| Yes                                   | `git pull` stops with `Aborting`, and nothing is updated |
+| Did the upgrade change the same file? | What happens                                      |
+| ------------------------------------- | ------------------------------------------------- |
+| No                                    | Your change stays                                 |
+| Yes                                   | Git stops with `Aborting`, and nothing is updated |
 
 The `.env` files and `docker-compose.override.yml` are not affected, as Git ignores them.
 
@@ -133,11 +170,10 @@ The `.env` files and `docker-compose.override.yml` are not affected, as Git igno
    git diff > /root/my-changes.patch
    ```
 
-2. Put your changes aside, and update:
+2. Put your changes aside, then repeat step 3 of the upgrade:
 
    ```bash
    git stash
-   git pull
    ```
 
 3. Move what you still need to `.env` or `docker-compose.override.yml`, so that this does not happen again. `/root/my-changes.patch` shows what it was.
@@ -151,15 +187,17 @@ docker compose ps -a > /root/upgrade-status.txt
 docker compose logs --no-color --tail 200 migrator api > /root/upgrade-logs.txt
 ```
 
-### If the build fails
+### If the download or the build fails
 
-Nothing has happened to the data, and the old version keeps running. Often it is the memory or the internet access: see [Problems](./operations.md#problems-and-solutions), then repeat step 5.
+Nothing has happened to the data, and the old version keeps running. Often it is the internet access, the image tag, or the memory for a build: see [Problems](./operations.md#problems-and-solutions), then repeat step 5.
 
 To leave it at the old version for now, go back in the source code too, with the version you noted. Otherwise the next `docker compose up` uses the new Compose file. If that version is from before 2026-12-26, the [names in the settings](#back-to-a-version-before-2026-12-26) must go back, too:
 
 ```bash
 git checkout 0123456789abcdef0123456789abcdef01234567
 ```
+
+With prebuilt images, also set `BEEHIVE_IMAGE_TAG` in `.env` back to the value you noted. If you were just switching to them, delete `COMPOSE_FILE` in `.env` instead.
 
 ### If the migrator fails
 
@@ -173,9 +211,9 @@ If it is `Up` instead and its log repeats `Database unavailable`, it has not fai
 ## Go back to the version before
 
 > [!WARNING]
-> Going back in the source code alone is not enough: the old version does not fit the updated database. You need the backup from step 2. What was entered since then is lost.
+> Going back in the source code or the image tag alone is not enough: the old version does not fit the updated database. You need the backup from step 2. What was entered since then is lost.
 
 1. Choose the backup from before the upgrade: `cat /var/backups/beehive/*/commit.txt` shows the versions.
-2. Do the steps of [Restore on the same server](./backup-and-restore.md#restore-on-the-same-server). They remove the containers of the new version, and go back in the source code and in the database. Uploaded files stay as they are, so skip step 7. Is that version from before 2026-12-26? Then see [these two changes](#back-to-a-version-before-2026-12-26) first.
+2. Do the steps of [Restore on the same server](./backup-and-restore.md#restore-on-the-same-server). They remove the containers of the new version, and go back in the source code, the images and the database. Uploaded files stay as they are, so skip step 7. Is that version from before 2026-12-26? Then see [these two changes](#back-to-a-version-before-2026-12-26) first.
 
 You can upgrade again later in the same way as above. If the failed version was never repaired, wait for a newer one.

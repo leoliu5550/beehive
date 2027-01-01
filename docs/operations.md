@@ -70,6 +70,12 @@ docker builder prune -f --filter until=168h
 
 The first deletes images without a name, the second build cache that was not used for 7 days. Both are for all of Docker on this machine, not only for Beehive. The next build may take longer.
 
+Prebuilt images have names, so the first command keeps those of older versions. This removes the ones of Beehive that no container uses. Run it while Beehive runs:
+
+```bash
+docker image prune -a -f --filter label=org.opencontainers.image.source=https://github.com/leoliu5550/beehive
+```
+
 Also look at:
 
 - **Old databases** from a restore. `beehive_old` can be deleted when you no longer need it, see [step 10 of the restore](./backup-and-restore.md#restore-on-the-same-server). This lists all databases and their size:
@@ -113,7 +119,19 @@ docker compose build
 
 Then go on where you were. For an [upgrade](./upgrade.md#upgrade) that is step 6, which first removes the old containers. Otherwise run `docker compose up -d`.
 
-If this does not help, give the machine more memory or swap.
+If this does not help, give the machine more memory or swap, or [switch to prebuilt images](./install.md#switch-from-building-to-prebuilt-images), which need no build.
+
+### The prebuilt images cannot be downloaded
+
+Nothing is built instead, and what runs keeps running.
+
+- `not found` or `manifest unknown`: there are no images with the tag `BEEHIVE_IMAGE_TAG`. Only releases have images, `main` does not. Those of a new release are ready about an hour after it. See [Match the images to the source code](./install.md#match-the-images-to-the-source-code).
+- `no such file or directory` with the name of a Compose file: `COMPOSE_FILE` in `.env` lists a file that does not exist. Without `docker-compose.prebuilt.yml`, the source code is from before 2027-01-01, and you can only [build it](./install.md#back-to-building-from-source).
+- Otherwise it is usually the internet access of the server. It must reach `ghcr.io`.
+
+### Changes in `docker-compose.override.yml` have no effect
+
+With prebuilt images, the file must be in `COMPOSE_FILE`: see [Prebuilt images](./install.md#prebuilt-images).
 
 ### The page cannot be reached
 

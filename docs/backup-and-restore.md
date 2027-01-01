@@ -47,8 +47,10 @@ Commands run as root (`sudo -i`), with Beehive in `/opt/beehive`. On a Mac, read
    mkdir "$work"
    trap 'echo "BACKUP FAILED at line $LINENO. Older backups were kept." >&2' ERR
 
-   # The version that belongs to this backup
-   git -c safe.directory='*' rev-parse HEAD > "$work/commit.txt"
+   # The version that belongs to this backup. Prebuilt images name theirs, also with the tag latest
+   commit=$(docker container inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' api 2> /dev/null || true)
+   [ -n "$commit" ] || commit=$(git -c safe.directory='*' rev-parse HEAD)
+   echo "$commit" > "$work/commit.txt"
 
    # The settings, with SECRET_KEY and the passwords
    settings=(.env apps/*/.env)
@@ -181,6 +183,12 @@ Everything that was entered after the backup will be missing. Nobody can work in
    (cd "$BACKUP" && sha256sum -c SHA256SUMS)
    ```
 
+   With prebuilt images, also note down the version that runs now. You need it to [undo the restore](#undo-the-restore):
+
+   ```bash
+   docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' api
+   ```
+
 2. Remove all containers, so that nothing uses the database. The data stays, as long as you never add `-v`:
 
    ```bash
@@ -196,7 +204,18 @@ Everything that was entered after the backup will be missing. Nobody can work in
    git checkout "$(cat "$BACKUP/commit.txt")"
    ```
 
-   Git then speaks of a "detached HEAD". That is right here. If it stops because of local changes, see [Upgrade](./upgrade.md#if-you-changed-files).
+   Git then speaks of a "detached HEAD". That is right here. If it stops because of local changes, see [Upgrade](./upgrade.md#if-you-changed-files). If it does not know the version, run `git fetch` and repeat it.
+
+   **With prebuilt images**, do not skip this step. After `git checkout`, set the image tag to the same version, and download the images now. The backup notes a commit and not the name of the release, but each release also has a tag for its commit:
+
+   ```bash
+   tag=sha-$(git rev-parse HEAD | cut -c 1-7)
+   (umask 077; { grep -v '^BEEHIVE_IMAGE_TAG=' .env; echo "BEEHIVE_IMAGE_TAG=$tag"; } > .env.new) &&
+     cat .env.new > .env && rm .env.new
+   docker compose pull
+   ```
+
+   Is there no image, or no `docker-compose.prebuilt.yml` in that version? Then delete `COMPOSE_FILE` in `.env`, and go on as with a build from source.
 
    > [!IMPORTANT]
    > Is the backup of a version from before 2026-12-26? Then the names in the settings and in the commands below are different. Do what [Back to a version before 2026-12-26](./upgrade.md#back-to-a-version-before-2026-12-26) says before you go on.
@@ -241,7 +260,13 @@ Everything that was entered after the backup will be missing. Nobody can work in
 
    It worked if it says `Files restored`.
 
-8. Start everything:
+8. Start everything. With prebuilt images:
+
+   ```bash
+   docker compose up -d
+   ```
+
+   If you build from source:
 
    ```bash
    docker compose up --build -d
@@ -257,7 +282,7 @@ Everything that was entered after the backup will be missing. Nobody can work in
 
 ### Undo the restore
 
-As long as `beehive_old` exists, you can take it back. The restored database is then called `beehive_new`. If you went to another version for the restore, `git switch main` goes back to the newest one you had:
+As long as `beehive_old` exists, you can take it back. The restored database is then called `beehive_new`. If you went to another version for the restore, `git switch main` goes back to the newest one you had. With prebuilt images, write `git checkout` with the version you noted in step 1 instead, and then run the commands for prebuilt images from step 3 again before you go on with `./setup.sh`. If you deleted `COMPOSE_FILE` for the restore, add it again:
 
 ```bash
 cd /opt/beehive
@@ -269,7 +294,7 @@ until docker compose exec -T beehive-db sh -c 'pg_isready -h 127.0.0.1 -U "$POST
 docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO beehive_new" -c "ALTER DATABASE beehive_old RENAME TO \"$POSTGRES_DB\""'
 ```
 
-Then start everything with `docker compose up --build -d`.
+Then start everything: with `docker compose up -d` for prebuilt images, or with `docker compose up --build -d` if you build from source.
 
 ## On a Mac
 
@@ -346,7 +371,7 @@ rm ~/Library/LaunchAgents/beehive-backup.plist
 
 ### Restore on a Mac
 
-Begin like this, with your own backup. Then go on with step 3 of [Restore on the same server](#restore-on-the-same-server); all further commands are the same:
+Begin like this, with your own backup. With prebuilt images, first note down the version, as in step 1 of [Restore on the same server](#restore-on-the-same-server). Then go on with step 3 there; all further commands are the same:
 
 ```bash
 BACKUP=~/beehive-backups/2026-12-25_023000
@@ -386,6 +411,8 @@ docker compose down --remove-orphans
 
    > [!WARNING]
    > Unpack the settings before you run `setup.sh` or start anything. Otherwise `setup.sh` generates a new `SECRET_KEY` and new passwords.
+
+   **With prebuilt images**, the settings from the backup turn them on here too. Run the commands for them from step 3 of [Restore on the same server](#restore-on-the-same-server). If there is no image, delete `COMPOSE_FILE` in `.env` and build from source.
 
 4. Does the address change? Then change `WEB_URL` and `SITE_ADDRESS` in `.env`. See [Address and HTTPS](./install.md#address-and-https).
 
