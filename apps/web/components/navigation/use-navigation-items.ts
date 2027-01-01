@@ -14,6 +14,7 @@ import {
   PagesOutline,
   TimelineLayoutOutline,
   ViewsOutline,
+  WorkgraphOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
 import type { EUserProjectRoles, IPartialProject } from "@plane/types";
@@ -82,6 +83,16 @@ export const useNavigationItems = ({
         sortOrder: 4,
       },
       {
+        i18n_key: "sidebar.mind_map",
+        key: "mind_map",
+        name: "Mind map",
+        href: `/${workspaceSlug}/projects/${projectId}/mind-map`,
+        icon: WorkgraphOutline,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
+        shouldRender: true,
+        sortOrder: 5,
+      },
+      {
         i18n_key: "sidebar.pages",
         key: "pages",
         name: "Pages",
@@ -89,7 +100,7 @@ export const useNavigationItems = ({
         icon: PagesOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: !!project?.page_view,
-        sortOrder: 5,
+        sortOrder: 6,
       },
       {
         i18n_key: "sidebar.intake",
@@ -99,7 +110,7 @@ export const useNavigationItems = ({
         icon: IntakeOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: !!project?.inbox_view,
-        sortOrder: 6,
+        sortOrder: 7,
       },
       {
         i18n_key: "sidebar.planning",
@@ -109,7 +120,7 @@ export const useNavigationItems = ({
         icon: TimelineLayoutOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
         shouldRender: true,
-        sortOrder: 7,
+        sortOrder: 8,
       },
     ],
     [project]
