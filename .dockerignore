@@ -64,6 +64,16 @@ temp/
 
 # React Router - https://github.com/remix-run/react-router-templates/blob/dc79b1a065f59f3bfd840d4ef75cc27689b611e6/default/.dockerignore
 .react-router/
-build/
-node_modules/
-README.md
+**/.react-router/
+
+# Non-JS services (they build with their own Dockerfiles and build contexts)
+apps/api/
+apps/proxy/
+
+# Documentation, screenshots, CI, and Compose/setup scripts not needed for JS builds
+docs/
+image/
+.github/
+*.md
+docker-compose*.yml
+setup.sh

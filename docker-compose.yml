@@ -51,7 +51,6 @@ services:
       context: .
       dockerfile: ./apps/web/Dockerfile.web
       args:
-        DOCKER_BUILDKIT: 1
         VITE_SOURCE_CODE_URL: ${VITE_SOURCE_CODE_URL:-}
     restart: always
     environment:
@@ -66,7 +65,6 @@ services:
       context: .
       dockerfile: ./apps/admin/Dockerfile.admin
       args:
-        DOCKER_BUILDKIT: 1
         VITE_SOURCE_CODE_URL: ${VITE_SOURCE_CODE_URL:-}
     restart: always
     environment:
@@ -81,7 +79,6 @@ services:
       context: .
       dockerfile: ./apps/space/Dockerfile.space
       args:
-        DOCKER_BUILDKIT: 1
         VITE_SOURCE_CODE_URL: ${VITE_SOURCE_CODE_URL:-}
     restart: always
     depends_on:
@@ -90,11 +87,10 @@ services:
 
   api:
     container_name: api
+    image: beehive-api:local
     build:
       context: ./apps/api
       dockerfile: Dockerfile.api
-      args:
-        DOCKER_BUILDKIT: 1
     restart: always
     command: ./bin/docker-entrypoint-api.sh
     env_file:
@@ -108,11 +104,8 @@ services:
 
   worker:
     container_name: bgworker
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.api
-      args:
-        DOCKER_BUILDKIT: 1
+    image: beehive-api:local
+    pull_policy: never
     restart: always
     command: ./bin/docker-entrypoint-worker.sh
     env_file:
@@ -126,11 +119,8 @@ services:
 
   beat-worker:
     container_name: beatworker
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.api
-      args:
-        DOCKER_BUILDKIT: 1
+    image: beehive-api:local
+    pull_policy: never
     restart: always
     command: ./bin/docker-entrypoint-beat.sh
     env_file:
@@ -144,11 +134,8 @@ services:
 
   migrator:
     container_name: beehive-migrator
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.api
-      args:
-        DOCKER_BUILDKIT: 1
+    image: beehive-api:local
+    pull_policy: never
     restart: no
     command: ./bin/docker-entrypoint-migrator.sh
     env_file:
@@ -163,8 +150,6 @@ services:
     build:
       context: .
       dockerfile: ./apps/live/Dockerfile.live
-      args:
-        DOCKER_BUILDKIT: 1
     restart: always
     # Time to save open documents when it is stopped
     stop_grace_period: 30s
