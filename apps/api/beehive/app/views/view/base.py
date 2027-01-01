@@ -3,10 +3,11 @@
 # See the LICENSE file for details.
 
 import copy
+from uuid import UUID
 
 # Django imports
 from django.db import transaction
-from django.db.models import Exists, F, Func, OuterRef, Prefetch, Q, Subquery
+from django.db.models import Exists, F, Func, OuterRef, Prefetch, Q, QuerySet, Subquery
 from django.utils.decorators import method_decorator
 from django.views.decorators.gzip import gzip_page
 
@@ -17,7 +18,14 @@ from rest_framework.response import Response
 # Module imports
 from .. import BaseAPIView
 from beehive.app.permissions import ROLE, allow_permission
-from beehive.app.serializers import IssueViewSerializer, IssueViewWriteSerializer, ViewIssueListSerializer
+from beehive.app.schemas import (
+    UNSET,
+    IssueViewCreateInput,
+    IssueViewOutput,
+    IssueViewUpdateInput,
+    ViewIssueListItemOutput,
+)
+from beehive.app.serializers import IssueViewWriteSerializer
 from beehive.app.serializers.favorite import get_favorite_entities
 from beehive.bgtasks.recent_visited_task import recent_visited_task
 from beehive.db.models import (
@@ -31,6 +39,7 @@ from beehive.db.models import (
     ModuleIssue,
     Project,
     ProjectMember,
+    User,
     UserFavorite,
     UserRecentVisit,
     Workspace,
@@ -45,7 +54,7 @@ class ViewMutationError(Exception):
     """Raised when a view cannot be modified or deleted due to business rules."""
 
 
-def workspace_views_queryset(*, slug, user, order_by="-created_at"):
+def workspace_views_queryset(*, slug: str, user: User, order_by: str = "-created_at") -> QuerySet[IssueView]:
     return (
         IssueView.objects.filter(workspace__slug=slug, project__isnull=True)
         .filter(Q(owned_by=user) | Q(access=1))
@@ -54,14 +63,20 @@ def workspace_views_queryset(*, slug, user, order_by="-created_at"):
     )
 
 
-def create_workspace_view(*, slug, user, data):
+def create_workspace_view(*, slug: str, user: User, payload: IssueViewCreateInput) -> IssueViewOutput:
     workspace = Workspace.objects.get(slug=slug)
-    query_params = data.get("filters", {})
+    query_params = {} if payload.filters is UNSET else payload.filters
     query = issue_filters(query_params, "POST") if query_params else {}
-    return IssueView.objects.create(workspace_id=workspace.id, owned_by=user, query=query, **data)
+    view = IssueView.objects.create(
+        workspace_id=workspace.id,
+        owned_by=user,
+        query=query,
+        **payload.provided_fields(),
+    )
+    return IssueViewOutput.from_model(view)
 
 
-def update_workspace_view(*, slug, pk, user, data):
+def update_workspace_view(*, slug: str, pk: UUID, user: User, payload: IssueViewUpdateInput) -> IssueViewOutput:
     with transaction.atomic():
         workspace_view = IssueView.objects.select_for_update().get(pk=pk, workspace__slug=slug, project__isnull=True)
         if workspace_view.is_locked:
@@ -69,13 +84,13 @@ def update_workspace_view(*, slug, pk, user, data):
         if workspace_view.owned_by_id != user.id:
             raise ViewMutationError("Only the owner of the view can update the view")
 
-        for field, value in data.items():
+        for field, value in payload.provided_fields().items():
             setattr(workspace_view, field, value)
         workspace_view.save()
-        return workspace_view
+        return IssueViewOutput.from_model(workspace_view)
 
 
-def delete_workspace_view(*, slug, pk, user):
+def delete_workspace_view(*, slug: str, pk: UUID, user: User) -> None:
     workspace_view = IssueView.objects.get(pk=pk, workspace__slug=slug, project__isnull=True)
     is_workspace_admin = WorkspaceMember.objects.filter(
         workspace__slug=slug, member=user, role=20, is_active=True
@@ -92,7 +107,7 @@ def delete_workspace_view(*, slug, pk, user):
     ).delete()
 
 
-def project_issue_permission_filters(user):
+def project_issue_permission_filters(user: User) -> Q:
     """Project permission filters for guest users and role-based access control."""
     return Q(
         Q(
@@ -110,7 +125,7 @@ def project_issue_permission_filters(user):
     )
 
 
-def annotate_view_issues(issues):
+def annotate_view_issues(issues: QuerySet[Issue]) -> QuerySet[Issue]:
     return (
         issues.annotate(
             cycle_id=Subquery(
@@ -144,7 +159,7 @@ def annotate_view_issues(issues):
     )
 
 
-def project_views_queryset(*, slug, project_id, user):
+def project_views_queryset(*, slug: str, project_id: UUID, user: User) -> QuerySet[IssueView]:
     favorite_subquery = UserFavorite.objects.filter(
         user=user,
         entity_identifier=OuterRef("pk"),
@@ -168,13 +183,21 @@ def project_views_queryset(*, slug, project_id, user):
     )
 
 
-def create_project_view(*, project_id, user, data):
-    query_params = data.get("filters", {})
+def create_project_view(*, project_id: UUID, user: User, payload: IssueViewCreateInput) -> IssueViewOutput:
+    query_params = {} if payload.filters is UNSET else payload.filters
     query = issue_filters(query_params, "POST") if query_params else {}
-    return IssueView.objects.create(project_id=project_id, owned_by=user, query=query, **data)
+    view = IssueView.objects.create(
+        project_id=project_id,
+        owned_by=user,
+        query=query,
+        **payload.provided_fields(),
+    )
+    return IssueViewOutput.from_model(view)
 
 
-def update_project_view(*, slug, project_id, pk, user, data):
+def update_project_view(
+    *, slug: str, project_id: UUID, pk: UUID, user: User, payload: IssueViewUpdateInput
+) -> IssueViewOutput:
     with transaction.atomic():
         issue_view = IssueView.objects.select_for_update().get(pk=pk, workspace__slug=slug, project_id=project_id)
         if issue_view.is_locked:
@@ -182,13 +205,13 @@ def update_project_view(*, slug, project_id, pk, user, data):
         if issue_view.owned_by_id != user.id:
             raise ViewMutationError("Only the owner of the view can update the view")
 
-        for field, value in data.items():
+        for field, value in payload.provided_fields().items():
             setattr(issue_view, field, value)
         issue_view.save()
-        return issue_view
+        return IssueViewOutput.from_model(issue_view)
 
 
-def delete_project_view(*, slug, project_id, pk, user):
+def delete_project_view(*, slug: str, project_id: UUID, pk: UUID, user: User) -> None:
     project_view = IssueView.objects.get(pk=pk, project_id=project_id, workspace__slug=slug)
     is_project_admin = ProjectMember.objects.filter(
         workspace__slug=slug,
@@ -225,9 +248,9 @@ class WorkspaceViewsEndpoint(BaseAPIView):
         )
         if WorkspaceMember.objects.filter(workspace__slug=slug, member=request.user, role=5, is_active=True).exists():
             queryset = queryset.filter(owned_by=request.user)
-        fields = [field for field in request.GET.get("fields", "").split(",") if field]
-        views = IssueViewSerializer(queryset, many=True, fields=fields or None).data
-        return Response(views, status=status.HTTP_200_OK)
+        fields = {field for field in request.GET.get("fields", "").split(",") if field}
+        outputs = [IssueViewOutput.from_model(view) for view in queryset]
+        return Response([item.to_dict(only=fields or None) for item in outputs], status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def post(self, request, slug):
@@ -235,8 +258,8 @@ class WorkspaceViewsEndpoint(BaseAPIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        view = create_workspace_view(slug=slug, user=request.user, data=serializer.validated_data)
-        return Response(IssueViewSerializer(view).data, status=status.HTTP_201_CREATED)
+        output = create_workspace_view(slug=slug, user=request.user, payload=serializer.to_create_input())
+        return Response(output.to_dict(), status=status.HTTP_201_CREATED)
 
 
 class WorkspaceViewDetailEndpoint(BaseAPIView):
@@ -274,7 +297,7 @@ class WorkspaceViewDetailEndpoint(BaseAPIView):
             entity_identifier=pk,
             user_id=request.user.id,
         )
-        return Response(IssueViewSerializer(issue_view).data, status=status.HTTP_200_OK)
+        return Response(IssueViewOutput.from_model(issue_view).to_dict(), status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[], level="WORKSPACE", creator=True, model=IssueView)
     def patch(self, request, slug, pk):
@@ -283,16 +306,16 @@ class WorkspaceViewDetailEndpoint(BaseAPIView):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            workspace_view = update_workspace_view(
+            output = update_workspace_view(
                 slug=slug,
                 pk=pk,
                 user=request.user,
-                data=serializer.validated_data,
+                payload=serializer.to_update_input(),
             )
         except ViewMutationError as exc:
             return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
-        return Response(IssueViewSerializer(workspace_view).data, status=status.HTTP_200_OK)
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN], level="WORKSPACE", creator=True, model=IssueView)
     def delete(self, request, slug, pk):
@@ -330,7 +353,7 @@ class WorkspaceViewIssuesEndpoint(BaseAPIView):
             order_by=order_by_param,
             request=request,
             queryset=issue_queryset,
-            on_results=lambda issues: ViewIssueListSerializer(issues, many=True).data,
+            on_results=lambda issues: [ViewIssueListItemOutput.from_model(issue).to_dict() for issue in issues],
             total_count_queryset=total_issue_count_queryset,
         )
 
@@ -351,9 +374,9 @@ class ProjectViewsEndpoint(BaseAPIView):
             and not project.guest_view_all_features
         ):
             queryset = queryset.filter(owned_by=request.user)
-        fields = [field for field in request.GET.get("fields", "").split(",") if field]
-        views = IssueViewSerializer(queryset, many=True, fields=fields or None).data
-        return Response(views, status=status.HTTP_200_OK)
+        fields = {field for field in request.GET.get("fields", "").split(",") if field}
+        outputs = [IssueViewOutput.from_model(view) for view in queryset]
+        return Response([item.to_dict(only=fields or None) for item in outputs], status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def post(self, request, slug, project_id):
@@ -361,8 +384,8 @@ class ProjectViewsEndpoint(BaseAPIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        view = create_project_view(project_id=project_id, user=request.user, data=serializer.validated_data)
-        return Response(IssueViewSerializer(view).data, status=status.HTTP_201_CREATED)
+        output = create_project_view(project_id=project_id, user=request.user, payload=serializer.to_create_input())
+        return Response(output.to_dict(), status=status.HTTP_201_CREATED)
 
 
 class ProjectViewDetailEndpoint(BaseAPIView):
@@ -403,7 +426,7 @@ class ProjectViewDetailEndpoint(BaseAPIView):
             entity_identifier=pk,
             user_id=request.user.id,
         )
-        return Response(IssueViewSerializer(issue_view).data, status=status.HTTP_200_OK)
+        return Response(IssueViewOutput.from_model(issue_view).to_dict(), status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[], creator=True, model=IssueView)
     def patch(self, request, slug, project_id, pk):
@@ -412,17 +435,17 @@ class ProjectViewDetailEndpoint(BaseAPIView):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            issue_view = update_project_view(
+            output = update_project_view(
                 slug=slug,
                 project_id=project_id,
                 pk=pk,
                 user=request.user,
-                data=serializer.validated_data,
+                payload=serializer.to_update_input(),
             )
         except ViewMutationError as exc:
             return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
-        return Response(IssueViewSerializer(issue_view).data, status=status.HTTP_200_OK)
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN], creator=True, model=IssueView)
     def delete(self, request, slug, project_id, pk):

@@ -5,6 +5,11 @@
 # Module imports
 from .base import BaseSerializer
 from .user import UserLiteSerializer
+from beehive.app.schemas import (
+    UNSET,
+    NotificationSnoozeInput,
+    UserNotificationPreferenceUpdateInput,
+)
 from beehive.db.models import Notification, UserNotificationPreference
 
 # Third Party imports
@@ -27,6 +32,9 @@ class NotificationSnoozeSerializer(serializers.Serializer):
 
     snoozed_till = serializers.DateTimeField(required=False, allow_null=True)
 
+    def to_input(self) -> NotificationSnoozeInput:
+        return NotificationSnoozeInput(snoozed_till=self.validated_data.get("snoozed_till"))
+
 
 class UserNotificationPreferenceSerializer(BaseSerializer):
     class Meta:
@@ -43,3 +51,13 @@ class UserNotificationPreferenceWriteSerializer(serializers.Serializer):
     comment = serializers.BooleanField(required=False)
     mention = serializers.BooleanField(required=False)
     issue_completed = serializers.BooleanField(required=False)
+
+    def to_update_input(self) -> UserNotificationPreferenceUpdateInput:
+        data = self.validated_data
+        return UserNotificationPreferenceUpdateInput(
+            property_change=data["property_change"] if "property_change" in data else UNSET,
+            state_change=data["state_change"] if "state_change" in data else UNSET,
+            comment=data["comment"] if "comment" in data else UNSET,
+            mention=data["mention"] if "mention" in data else UNSET,
+            issue_completed=data["issue_completed"] if "issue_completed" in data else UNSET,
+        )

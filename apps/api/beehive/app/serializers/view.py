@@ -7,6 +7,7 @@ from rest_framework import serializers
 
 # Module imports
 from .base import DynamicBaseSerializer
+from beehive.app.schemas import UNSET, IssueViewCreateInput, IssueViewUpdateInput
 from beehive.db.models import IssueView
 from beehive.utils.issue_filters import issue_filters
 
@@ -69,6 +70,34 @@ class IssueViewWriteSerializer(serializers.Serializer):
     sort_order = serializers.FloatField(required=False)
     logo_props = serializers.JSONField(required=False)
     archived_at = serializers.DateTimeField(required=False, allow_null=True)
+
+    def to_create_input(self) -> IssueViewCreateInput:
+        data = self.validated_data
+        return IssueViewCreateInput(
+            name=data["name"],
+            description=data["description"],
+            filters=data["filters"] if "filters" in data else UNSET,
+            display_filters=data["display_filters"] if "display_filters" in data else UNSET,
+            display_properties=data["display_properties"] if "display_properties" in data else UNSET,
+            rich_filters=data["rich_filters"] if "rich_filters" in data else UNSET,
+            sort_order=data["sort_order"] if "sort_order" in data else UNSET,
+            logo_props=data["logo_props"] if "logo_props" in data else UNSET,
+            archived_at=data["archived_at"] if "archived_at" in data else UNSET,
+        )
+
+    def to_update_input(self) -> IssueViewUpdateInput:
+        data = self.validated_data
+        return IssueViewUpdateInput(
+            name=data["name"] if "name" in data else UNSET,
+            description=data["description"] if "description" in data else UNSET,
+            filters=data["filters"] if "filters" in data else UNSET,
+            display_filters=data["display_filters"] if "display_filters" in data else UNSET,
+            display_properties=data["display_properties"] if "display_properties" in data else UNSET,
+            rich_filters=data["rich_filters"] if "rich_filters" in data else UNSET,
+            sort_order=data["sort_order"] if "sort_order" in data else UNSET,
+            logo_props=data["logo_props"] if "logo_props" in data else UNSET,
+            archived_at=data["archived_at"] if "archived_at" in data else UNSET,
+        )
 
 
 class IssueViewSerializer(DynamicBaseSerializer):

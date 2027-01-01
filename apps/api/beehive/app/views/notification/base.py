@@ -2,8 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Python imports
+from datetime import datetime
+from uuid import UUID
+
 # Django imports
-from django.db.models import BooleanField, Case, Exists, OuterRef, Q, When
+from django.db.models import BooleanField, Case, Exists, OuterRef, Q, QuerySet, When
 from django.utils import timezone
 
 # Third party imports
@@ -13,10 +17,17 @@ from rest_framework.response import Response
 # Module imports
 from ..base import BaseAPIView
 from beehive.app.permissions import ROLE, allow_permission
+from beehive.app.schemas import (
+    MarkAllReadInput,
+    NotificationListQuery,
+    NotificationOutput,
+    NotificationSnoozeInput,
+    UnreadNotificationCountsOutput,
+    UserNotificationPreferenceOutput,
+    UserNotificationPreferenceUpdateInput,
+)
 from beehive.app.serializers import (
-    NotificationSerializer,
     NotificationSnoozeSerializer,
-    UserNotificationPreferenceSerializer,
     UserNotificationPreferenceWriteSerializer,
 )
 from beehive.db.models import (
@@ -25,6 +36,7 @@ from beehive.db.models import (
     IssueSubscriber,
     Notification,
     ProjectMember,
+    User,
     UserNotificationPreference,
     WorkspaceMember,
 )
@@ -34,7 +46,7 @@ from beehive.utils.order_queryset import NOTIFICATION_ORDER_BY_ALLOWLIST, saniti
 LISTED_ENTITIES = ("issue", "workspace_role", "project_member")
 
 
-def notifications_of(user, slug):
+def notifications_of(user: User, slug: str) -> QuerySet[Notification]:
     """The user's notifications, without those of projects they have left: they tell what work items were called"""
     member = ProjectMember.objects.filter(project_id=OuterRef("project_id"), member=user, is_active=True)
     return Notification.objects.filter(
@@ -42,13 +54,11 @@ def notifications_of(user, slug):
     )
 
 
-def get_user_notification(*, user, slug, pk):
-    return notifications_of(user, slug).get(pk=pk)
+def get_user_notification(*, user: User, slug: str, pk: UUID) -> Notification:
+    return notifications_of(user, slug).select_related("triggered_by").get(pk=pk)
 
 
-def list_notifications_queryset(
-    *, user, slug, snoozed="false", archived="false", read=None, notification_type="all", mentioned=False
-):
+def list_notifications_queryset(*, user: User, slug: str, query: NotificationListQuery) -> QuerySet[Notification]:
     q_filters = Q()
     intake_issue = Issue.objects.filter(
         pk=OuterRef("entity_identifier"),
@@ -76,25 +86,25 @@ def list_notifications_queryset(
         "true": Q(snoozed_till__lt=timezone.now()) | Q(snoozed_till__isnull=False),
         "false": Q(snoozed_till__gte=timezone.now()) | Q(snoozed_till__isnull=True),
     }
-    notifications = notifications.filter(snoozed_filters[snoozed])
+    notifications = notifications.filter(snoozed_filters[query.snoozed])
 
     archived_filters = {
         "true": Q(archived_at__isnull=False),
         "false": Q(archived_at__isnull=True),
     }
-    notifications = notifications.filter(archived_filters[archived])
+    notifications = notifications.filter(archived_filters[query.archived])
 
-    if read == "false":
+    if query.read == "false":
         notifications = notifications.filter(read_at__isnull=True)
-    elif read == "true":
+    elif query.read == "true":
         notifications = notifications.filter(read_at__isnull=False)
 
-    if mentioned:
+    if query.mentioned:
         notifications = notifications.filter(sender__icontains="mentioned")
     else:
         notifications = notifications.exclude(sender__icontains="mentioned")
 
-    types = notification_type.split(",")
+    types = query.notification_type.split(",")
     if "subscribed" in types:
         issue_ids = (
             IssueSubscriber.objects.filter(workspace__slug=slug, subscriber_id=user.id)
@@ -121,37 +131,39 @@ def list_notifications_queryset(
     return notifications.filter(q_filters)
 
 
-def update_notification_snooze(*, notification, snoozed_till):
-    notification.snoozed_till = snoozed_till
+def update_notification_snooze(
+    *, notification: Notification, payload: NotificationSnoozeInput
+) -> NotificationOutput:
+    notification.snoozed_till = payload.snoozed_till
     notification.save()
-    return notification
+    return NotificationOutput.from_model(notification)
 
 
-def set_notification_read(*, notification, read_at):
+def set_notification_read(*, notification: Notification, read_at: datetime | None) -> NotificationOutput:
     notification.read_at = read_at
     notification.save()
-    return notification
+    return NotificationOutput.from_model(notification)
 
 
-def set_notification_archived(*, notification, archived_at):
+def set_notification_archived(*, notification: Notification, archived_at: datetime | None) -> NotificationOutput:
     notification.archived_at = archived_at
     notification.save()
-    return notification
+    return NotificationOutput.from_model(notification)
 
 
-def unread_notification_counts(*, user, slug):
+def unread_notification_counts(*, user: User, slug: str) -> UnreadNotificationCountsOutput:
     base_unread = notifications_of(user, slug).filter(
         read_at__isnull=True,
         archived_at__isnull=True,
         snoozed_till__isnull=True,
     )
-    return {
-        "total_unread_notifications_count": int(base_unread.exclude(sender__icontains="mentioned").count()),
-        "mention_unread_notifications_count": int(base_unread.filter(sender__icontains="mentioned").count()),
-    }
+    return UnreadNotificationCountsOutput(
+        total_unread_notifications_count=int(base_unread.exclude(sender__icontains="mentioned").count()),
+        mention_unread_notifications_count=int(base_unread.filter(sender__icontains="mentioned").count()),
+    )
 
 
-def mark_all_notifications_read(*, user, slug, snoozed=False, archived=False, notification_type="all"):
+def mark_all_notifications_read(*, user: User, slug: str, payload: MarkAllReadInput) -> None:
     notifications = (
         notifications_of(user, slug)
         .filter(read_at__isnull=True)
@@ -159,29 +171,29 @@ def mark_all_notifications_read(*, user, slug, snoozed=False, archived=False, no
         .order_by("snoozed_till", "-created_at")
     )
 
-    if snoozed:
+    if payload.snoozed:
         notifications = notifications.filter(Q(snoozed_till__lt=timezone.now()) | Q(snoozed_till__isnull=False))
     else:
         notifications = notifications.filter(Q(snoozed_till__gte=timezone.now()) | Q(snoozed_till__isnull=True))
 
-    if archived:
+    if payload.archived:
         notifications = notifications.filter(archived_at__isnull=False)
     else:
         notifications = notifications.filter(archived_at__isnull=True)
 
-    if notification_type == "watching":
+    if payload.notification_type == "watching":
         issue_ids = IssueSubscriber.objects.filter(workspace__slug=slug, subscriber_id=user.id).values_list(
             "issue_id", flat=True
         )
         notifications = notifications.filter(entity_identifier__in=issue_ids)
 
-    if notification_type == "assigned":
+    if payload.notification_type == "assigned":
         issue_ids = IssueAssignee.objects.filter(workspace__slug=slug, assignee_id=user.id).values_list(
             "issue_id", flat=True
         )
         notifications = notifications.filter(entity_identifier__in=issue_ids)
 
-    if notification_type == "created":
+    if payload.notification_type == "created":
         if WorkspaceMember.objects.filter(workspace__slug=slug, member=user, role__lt=15, is_active=True).exists():
             notifications = Notification.objects.none()
         else:
@@ -196,25 +208,26 @@ def mark_all_notifications_read(*, user, slug, snoozed=False, archived=False, no
     Notification.objects.bulk_update(updated_notifications, ["read_at"], batch_size=100)
 
 
-def update_user_notification_preference(*, preference, data):
-    for field, value in data.items():
+def update_user_notification_preference(
+    *, preference: UserNotificationPreference, payload: UserNotificationPreferenceUpdateInput
+) -> UserNotificationPreferenceOutput:
+    for field, value in payload.provided_fields().items():
         setattr(preference, field, value)
     preference.save()
-    return preference
+    return UserNotificationPreferenceOutput.from_model(preference)
 
 
 class NotificationsEndpoint(BaseAPIView):
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def get(self, request, slug):
-        notifications = list_notifications_queryset(
-            user=request.user,
-            slug=slug,
+        query = NotificationListQuery(
             snoozed=request.GET.get("snoozed", "false"),
             archived=request.GET.get("archived", "false"),
             read=request.GET.get("read", None),
             notification_type=request.GET.get("type", "all"),
-            mentioned=request.GET.get("mentioned", False),
+            mentioned=bool(request.GET.get("mentioned", False)),
         )
+        notifications = list_notifications_queryset(user=request.user, slug=slug, query=query)
 
         if request.GET.get("per_page", False) and request.GET.get("cursor", False):
             return self.paginate(
@@ -225,10 +238,11 @@ class NotificationsEndpoint(BaseAPIView):
                 ),
                 request=request,
                 queryset=notifications,
-                on_results=lambda items: NotificationSerializer(items, many=True).data,
+                on_results=lambda items: [NotificationOutput.from_model(item).to_dict() for item in items],
             )
 
-        return Response(NotificationSerializer(notifications, many=True).data, status=status.HTTP_200_OK)
+        outputs = [NotificationOutput.from_model(item) for item in notifications]
+        return Response([item.to_dict() for item in outputs], status=status.HTTP_200_OK)
 
 
 class NotificationDetailEndpoint(BaseAPIView):
@@ -240,39 +254,36 @@ class NotificationDetailEndpoint(BaseAPIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        notification = update_notification_snooze(
-            notification=notification,
-            snoozed_till=serializer.validated_data.get("snoozed_till"),
-        )
-        return Response(NotificationSerializer(notification).data, status=status.HTTP_200_OK)
+        output = update_notification_snooze(notification=notification, payload=serializer.to_input())
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
 
 class NotificationReadEndpoint(BaseAPIView):
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def post(self, request, slug, pk):
         notification = get_user_notification(user=request.user, slug=slug, pk=pk)
-        notification = set_notification_read(notification=notification, read_at=timezone.now())
-        return Response(NotificationSerializer(notification).data, status=status.HTTP_200_OK)
+        output = set_notification_read(notification=notification, read_at=timezone.now())
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def delete(self, request, slug, pk):
         notification = get_user_notification(user=request.user, slug=slug, pk=pk)
-        notification = set_notification_read(notification=notification, read_at=None)
-        return Response(NotificationSerializer(notification).data, status=status.HTTP_200_OK)
+        output = set_notification_read(notification=notification, read_at=None)
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
 
 class NotificationArchiveEndpoint(BaseAPIView):
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def post(self, request, slug, pk):
         notification = get_user_notification(user=request.user, slug=slug, pk=pk)
-        notification = set_notification_archived(notification=notification, archived_at=timezone.now())
-        return Response(NotificationSerializer(notification).data, status=status.HTTP_200_OK)
+        output = set_notification_archived(notification=notification, archived_at=timezone.now())
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def delete(self, request, slug, pk):
         notification = get_user_notification(user=request.user, slug=slug, pk=pk)
-        notification = set_notification_archived(notification=notification, archived_at=None)
-        return Response(NotificationSerializer(notification).data, status=status.HTTP_200_OK)
+        output = set_notification_archived(notification=notification, archived_at=None)
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
 
 class UnreadNotificationEndpoint(BaseAPIView):
@@ -280,26 +291,26 @@ class UnreadNotificationEndpoint(BaseAPIView):
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def get(self, request, slug):
-        return Response(unread_notification_counts(user=request.user, slug=slug), status=status.HTTP_200_OK)
+        output = unread_notification_counts(user=request.user, slug=slug)
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
 
 class MarkAllReadNotificationEndpoint(BaseAPIView):
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def post(self, request, slug):
-        mark_all_notifications_read(
-            user=request.user,
-            slug=slug,
-            snoozed=request.data.get("snoozed", False),
-            archived=request.data.get("archived", False),
+        payload = MarkAllReadInput(
+            snoozed=bool(request.data.get("snoozed", False)),
+            archived=bool(request.data.get("archived", False)),
             notification_type=request.data.get("type", "all"),
         )
+        mark_all_notifications_read(user=request.user, slug=slug, payload=payload)
         return Response({"message": "Successful"}, status=status.HTTP_200_OK)
 
 
 class UserNotificationPreferenceEndpoint(BaseAPIView):
     def get(self, request):
         preference = UserNotificationPreference.objects.get(user=request.user)
-        return Response(UserNotificationPreferenceSerializer(preference).data, status=status.HTTP_200_OK)
+        return Response(UserNotificationPreferenceOutput.from_model(preference).to_dict(), status=status.HTTP_200_OK)
 
     def patch(self, request):
         preference = UserNotificationPreference.objects.get(user=request.user)
@@ -307,5 +318,5 @@ class UserNotificationPreferenceEndpoint(BaseAPIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        preference = update_user_notification_preference(preference=preference, data=serializer.validated_data)
-        return Response(UserNotificationPreferenceSerializer(preference).data, status=status.HTTP_200_OK)
+        output = update_user_notification_preference(preference=preference, payload=serializer.to_update_input())
+        return Response(output.to_dict(), status=status.HTTP_200_OK)

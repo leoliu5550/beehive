@@ -5,6 +5,7 @@
 import json
 import random
 import string
+from uuid import UUID
 
 # Django imports
 from django.core.exceptions import ValidationError
@@ -17,13 +18,19 @@ from rest_framework.response import Response
 # Module imports
 from ..base import BaseAPIView
 from beehive.app.permissions import ROLE, ProjectEntityPermission, allow_permission
-from beehive.app.serializers import (
-    EstimatePointSerializer,
-    EstimatePointWriteSerializer,
-    EstimateReadSerializer,
+from beehive.app.schemas import (
+    UNSET,
+    EstimateCreateInput,
+    EstimateOutput,
+    EstimatePointCreateInput,
+    EstimatePointOutput,
+    EstimatePointPatchItemInput,
+    EstimatePointUpdateInput,
+    EstimateUpdateInput,
 )
+from beehive.app.serializers import EstimatePointWriteSerializer
 from beehive.bgtasks.issue_activities_task import issue_activity
-from beehive.db.models import Estimate, EstimatePoint, Issue, Project
+from beehive.db.models import Estimate, EstimatePoint, Issue, Project, User
 from beehive.utils.cache import invalidate_cache
 from beehive.utils.estimate import NON_NUMERIC_ESTIMATE_ERROR, is_numeric_estimate
 
@@ -36,70 +43,77 @@ class EstimateNotFoundError(Exception):
     """Raised when an estimate or estimate point cannot be found in scope."""
 
 
-def generate_random_name(length=10):
+def generate_random_name(length: int = 10) -> str:
     letters = string.ascii_lowercase
     return "".join(random.choice(letters) for _ in range(length))
 
 
-def list_project_active_estimate_points(*, slug, project_id):
+def list_project_active_estimate_points(*, slug: str, project_id: UUID) -> list[EstimatePointOutput]:
     project = Project.objects.get(workspace__slug=slug, pk=project_id)
     if project.estimate_id is None:
         return []
-    return EstimatePoint.objects.filter(
+    points = EstimatePoint.objects.filter(
         estimate_id=project.estimate_id,
         project_id=project_id,
         workspace__slug=slug,
     )
+    return [EstimatePointOutput.from_model(point) for point in points]
 
 
-def list_project_estimates(*, slug, project_id):
-    return (
+def list_project_estimates(*, slug: str, project_id: UUID) -> list[EstimateOutput]:
+    estimates = (
         Estimate.objects.filter(workspace__slug=slug, project_id=project_id)
         .prefetch_related("points")
         .select_related("workspace", "project")
     )
+    return [EstimateOutput.from_model(estimate) for estimate in estimates]
 
 
-def get_project_estimate(*, slug, project_id, estimate_id):
-    return Estimate.objects.get(pk=estimate_id, workspace__slug=slug, project_id=project_id)
+def get_project_estimate(*, slug: str, project_id: UUID, estimate_id: UUID) -> Estimate:
+    return Estimate.objects.prefetch_related("points").get(pk=estimate_id, workspace__slug=slug, project_id=project_id)
 
 
-def create_estimate_with_points(*, project_id, user, name, estimate_type, last_used, points_data):
+def create_estimate_with_points(
+    *, project_id: UUID, user: User, payload: EstimateCreateInput
+) -> EstimateOutput:
     estimate = Estimate.objects.create(
-        name=name,
+        name=payload.name,
         project_id=project_id,
-        last_used=last_used,
-        type=estimate_type,
+        last_used=payload.last_used,
+        type=payload.estimate_type,
     )
     EstimatePoint.objects.bulk_create(
         [
             EstimatePoint(
                 estimate=estimate,
-                key=point.get("key", 0),
-                value=point.get("value", ""),
-                description=point.get("description", ""),
+                key=point.key,
+                value=point.value,
+                description=point.description,
                 project_id=project_id,
                 workspace_id=estimate.workspace_id,
                 created_by=user,
                 updated_by=user,
             )
-            for point in points_data
+            for point in payload.points
         ],
         batch_size=10,
         ignore_conflicts=True,
     )
-    return estimate
+    return EstimateOutput.from_model(estimate)
 
 
-def update_estimate_with_points(*, slug, project_id, estimate_id, estimate_payload, estimate_points_data):
-    if not estimate_points_data:
+def update_estimate_with_points(
+    *, slug: str, project_id: UUID, estimate_id: UUID, payload: EstimateUpdateInput
+) -> EstimateOutput:
+    if not payload.points:
         raise EstimateValidationError("Estimate points are required")
 
     estimate = get_project_estimate(slug=slug, project_id=project_id, estimate_id=estimate_id)
 
-    if estimate_payload:
-        estimate.name = estimate_payload.get("name", estimate.name)
-        estimate.type = estimate_payload.get("type", estimate.type)
+    if payload.name is not UNSET:
+        estimate.name = payload.name
+    if payload.estimate_type is not UNSET:
+        estimate.type = payload.estimate_type
 
     # Every point of the estimate, not just the ones in the payload: a points estimate must end up all numeric
     estimate_points = list(
@@ -110,26 +124,32 @@ def update_estimate_with_points(*, slug, project_id, estimate_id, estimate_paylo
         )
     )
 
-    updated_estimate_points = []
+    patch_by_id = {point.id: point for point in payload.points if point.id is not None}
+    updated_estimate_points: list[EstimatePoint] = []
     for estimate_point in estimate_points:
-        matching = [point for point in estimate_points_data if point.get("id") == str(estimate_point.id)]
-        if matching:
-            estimate_point.value = matching[0].get("value", estimate_point.value)
-            estimate_point.key = matching[0].get("key", estimate_point.key)
+        patch_item = patch_by_id.get(str(estimate_point.id))
+        if patch_item is not None:
+            if patch_item.value is not UNSET:
+                estimate_point.value = patch_item.value
+            if patch_item.key is not UNSET:
+                estimate_point.key = patch_item.key
             updated_estimate_points.append(estimate_point)
 
     # Nothing is saved before this check
     if estimate.type == "points" and not all(is_numeric_estimate(point.value) for point in estimate_points):
         raise EstimateValidationError(NON_NUMERIC_ESTIMATE_ERROR)
 
-    if estimate_payload:
+    if payload.has_estimate_payload:
         estimate.save()
     EstimatePoint.objects.bulk_update(updated_estimate_points, ["key", "value"], batch_size=10)
-    return estimate
+    estimate = get_project_estimate(slug=slug, project_id=project_id, estimate_id=estimate_id)
+    return EstimateOutput.from_model(estimate)
 
 
-def create_estimate_point(*, slug, project_id, estimate_id, key, value):
-    if not key or not value:
+def create_estimate_point(
+    *, slug: str, project_id: UUID, estimate_id: UUID, payload: EstimatePointCreateInput
+) -> EstimatePointOutput:
+    if not payload.key or not payload.value:
         raise EstimateValidationError("Key and value are required")
 
     # Verify the estimate belongs to this workspace and project before creating a point
@@ -141,25 +161,36 @@ def create_estimate_point(*, slug, project_id, estimate_id, key, value):
     if not estimate:
         raise EstimateNotFoundError("Estimate not found")
 
-    if estimate.type == "points" and not is_numeric_estimate(value):
+    if estimate.type == "points" and not is_numeric_estimate(payload.value):
         raise EstimateValidationError(NON_NUMERIC_ESTIMATE_ERROR)
 
-    return EstimatePoint.objects.create(
+    estimate_point = EstimatePoint.objects.create(
         estimate_id=estimate_id,
         project_id=project_id,
-        key=key,
-        value=value,
+        key=payload.key,
+        value=payload.value,
     )
+    return EstimatePointOutput.from_model(estimate_point)
 
 
-def update_estimate_point(*, estimate_point, data):
-    for field, value in data.items():
+def update_estimate_point(
+    *, estimate_point: EstimatePoint, payload: EstimatePointUpdateInput
+) -> EstimatePointOutput:
+    for field, value in payload.provided_fields().items():
         setattr(estimate_point, field, value)
     estimate_point.save()
-    return estimate_point
+    return EstimatePointOutput.from_model(estimate_point)
 
 
-def delete_estimate_point(*, slug, project_id, estimate_id, estimate_point_id, new_estimate_id, actor_id):
+def delete_estimate_point(
+    *,
+    slug: str,
+    project_id: UUID,
+    estimate_id: UUID,
+    estimate_point_id: str,
+    new_estimate_id: object,
+    actor_id: UUID,
+) -> list[EstimatePointOutput]:
     estimate_points = EstimatePoint.objects.filter(
         estimate_id=estimate_id, project_id=project_id, workspace__slug=slug
     )
@@ -200,7 +231,7 @@ def delete_estimate_point(*, slug, project_id, estimate_id, estimate_point_id, n
         issues_qs.update(estimate_point_id=new_estimate_id)
 
     # Rearrange the remaining estimate points
-    updated_estimate_points = []
+    updated_estimate_points: list[EstimatePoint] = []
     for estimate_point in estimate_points:
         if estimate_point.key > old_estimate_point.key:
             estimate_point.key -= 1
@@ -208,31 +239,27 @@ def delete_estimate_point(*, slug, project_id, estimate_id, estimate_point_id, n
 
     EstimatePoint.objects.bulk_update(updated_estimate_points, ["key"], batch_size=10)
     old_estimate_point.delete()
-    return updated_estimate_points
+    return [EstimatePointOutput.from_model(point) for point in updated_estimate_points]
 
 
 class ProjectEstimatePointEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def get(self, request, slug, project_id):
-        estimate_points = list_project_active_estimate_points(slug=slug, project_id=project_id)
-        if not estimate_points:
-            return Response([], status=status.HTTP_200_OK)
-        return Response(EstimatePointSerializer(estimate_points, many=True).data, status=status.HTTP_200_OK)
+        outputs = list_project_active_estimate_points(slug=slug, project_id=project_id)
+        return Response([item.to_dict() for item in outputs], status=status.HTTP_200_OK)
 
 
 class ProjectEstimatesEndpoint(BaseAPIView):
     permission_classes = [ProjectEntityPermission]
 
     def get(self, request, slug, project_id):
-        estimates = list_project_estimates(slug=slug, project_id=project_id)
-        return Response(EstimateReadSerializer(estimates, many=True).data, status=status.HTTP_200_OK)
+        outputs = list_project_estimates(slug=slug, project_id=project_id)
+        return Response([item.to_dict() for item in outputs], status=status.HTTP_200_OK)
 
     @invalidate_cache(path="/api/workspaces/:slug/estimates/", url_params=True, user=False)
     def post(self, request, slug, project_id):
-        estimate_payload = request.data.get("estimate")
-        estimate_name = estimate_payload.get("name", generate_random_name())
-        estimate_type = estimate_payload.get("type", "categories")
-        last_used = estimate_payload.get("last_used", False)
+        estimate_raw = request.data.get("estimate")
+        estimate_type = estimate_raw.get("type", "categories")
 
         # Validate the points first so a rejected request leaves no estimate behind
         serializer = EstimatePointWriteSerializer(
@@ -243,15 +270,14 @@ class ProjectEstimatesEndpoint(BaseAPIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        estimate = create_estimate_with_points(
-            project_id=project_id,
-            user=request.user,
-            name=estimate_name,
+        payload = EstimateCreateInput(
+            name=estimate_raw.get("name", generate_random_name()),
             estimate_type=estimate_type,
-            last_used=last_used,
-            points_data=serializer.validated_data,
+            last_used=estimate_raw.get("last_used", False),
+            points=EstimatePointWriteSerializer.to_create_inputs(serializer.validated_data),
         )
-        return Response(EstimateReadSerializer(estimate).data, status=status.HTTP_200_OK)
+        output = create_estimate_with_points(project_id=project_id, user=request.user, payload=payload)
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
 
 class ProjectEstimateDetailEndpoint(BaseAPIView):
@@ -259,22 +285,36 @@ class ProjectEstimateDetailEndpoint(BaseAPIView):
 
     def get(self, request, slug, project_id, estimate_id):
         estimate = get_project_estimate(slug=slug, project_id=project_id, estimate_id=estimate_id)
-        return Response(EstimateReadSerializer(estimate).data, status=status.HTTP_200_OK)
+        return Response(EstimateOutput.from_model(estimate).to_dict(), status=status.HTTP_200_OK)
 
     @invalidate_cache(path="/api/workspaces/:slug/estimates/", url_params=True, user=False)
     def patch(self, request, slug, project_id, estimate_id):
+        estimate_raw = request.data.get("estimate")
+        points_raw = request.data.get("estimate_points", [])
+        payload = EstimateUpdateInput(
+            name=estimate_raw["name"] if estimate_raw and "name" in estimate_raw else UNSET,
+            estimate_type=estimate_raw["type"] if estimate_raw and "type" in estimate_raw else UNSET,
+            has_estimate_payload=bool(estimate_raw),
+            points=[
+                EstimatePointPatchItemInput(
+                    id=point.get("id"),
+                    key=point["key"] if "key" in point else UNSET,
+                    value=point["value"] if "value" in point else UNSET,
+                )
+                for point in points_raw
+            ],
+        )
         try:
-            estimate = update_estimate_with_points(
+            output = update_estimate_with_points(
                 slug=slug,
                 project_id=project_id,
                 estimate_id=estimate_id,
-                estimate_payload=request.data.get("estimate"),
-                estimate_points_data=request.data.get("estimate_points", []),
+                payload=payload,
             )
         except EstimateValidationError as exc:
             return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
-        return Response(EstimateReadSerializer(estimate).data, status=status.HTTP_200_OK)
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
     @invalidate_cache(path="/api/workspaces/:slug/estimates/", url_params=True, user=False)
     def delete(self, request, slug, project_id, estimate_id):
@@ -286,20 +326,23 @@ class ProjectEstimateDetailEndpoint(BaseAPIView):
 class EstimatePointsEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def post(self, request, slug, project_id, estimate_id):
+        payload = EstimatePointCreateInput(
+            key=request.data.get("key") or 0,
+            value=request.data.get("value") or "",
+        )
         try:
-            estimate_point = create_estimate_point(
+            output = create_estimate_point(
                 slug=slug,
                 project_id=project_id,
                 estimate_id=estimate_id,
-                key=request.data.get("key"),
-                value=request.data.get("value"),
+                payload=payload,
             )
         except EstimateValidationError as exc:
             return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         except EstimateNotFoundError as exc:
             return Response({"error": str(exc)}, status=status.HTTP_404_NOT_FOUND)
 
-        return Response(EstimatePointSerializer(estimate_point).data, status=status.HTTP_200_OK)
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
 
 class EstimatePointDetailEndpoint(BaseAPIView):
@@ -319,13 +362,13 @@ class EstimatePointDetailEndpoint(BaseAPIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        estimate_point = update_estimate_point(estimate_point=estimate_point, data=serializer.validated_data)
-        return Response(EstimatePointSerializer(estimate_point).data, status=status.HTTP_200_OK)
+        output = update_estimate_point(estimate_point=estimate_point, payload=serializer.to_update_input())
+        return Response(output.to_dict(), status=status.HTTP_200_OK)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def delete(self, request, slug, project_id, estimate_id, estimate_point_id):
         try:
-            updated_estimate_points = delete_estimate_point(
+            outputs = delete_estimate_point(
                 slug=slug,
                 project_id=project_id,
                 estimate_id=estimate_id,
@@ -338,7 +381,4 @@ class EstimatePointDetailEndpoint(BaseAPIView):
         except EstimateValidationError as exc:
             return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
-        return Response(
-            EstimatePointSerializer(updated_estimate_points, many=True).data,
-            status=status.HTTP_200_OK,
-        )
+        return Response([item.to_dict() for item in outputs], status=status.HTTP_200_OK)

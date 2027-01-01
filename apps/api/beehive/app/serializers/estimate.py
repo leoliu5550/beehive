@@ -5,6 +5,7 @@
 # Module imports
 from .base import BaseSerializer
 
+from beehive.app.schemas import UNSET, EstimatePointCreateInput, EstimatePointUpdateInput
 from beehive.db.models import Estimate, EstimatePoint
 from beehive.utils.estimate import NON_NUMERIC_ESTIMATE_ERROR, is_numeric_estimate
 
@@ -54,6 +55,25 @@ class EstimatePointWriteSerializer(serializers.Serializer):
         if value is not None and estimate_type == "points" and not is_numeric_estimate(value):
             raise serializers.ValidationError(NON_NUMERIC_ESTIMATE_ERROR)
         return data
+
+    @staticmethod
+    def to_create_inputs(validated_items) -> list[EstimatePointCreateInput]:
+        return [
+            EstimatePointCreateInput(
+                value=item.get("value", ""),
+                key=item.get("key", 0),
+                description=item.get("description", ""),
+            )
+            for item in validated_items
+        ]
+
+    def to_update_input(self) -> EstimatePointUpdateInput:
+        data = self.validated_data
+        return EstimatePointUpdateInput(
+            key=data["key"] if "key" in data else UNSET,
+            value=data["value"] if "value" in data else UNSET,
+            description=data["description"] if "description" in data else UNSET,
+        )
 
 
 class EstimateReadSerializer(BaseSerializer):
