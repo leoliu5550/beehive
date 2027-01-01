@@ -269,7 +269,7 @@ function findParentCycleIssueIds(issueById: Map<string, TMindMapIssueInput>): Se
       }
       state.set(currentId, 1);
       path.push(currentId);
-      const nextParent = issueById.get(currentId)?.parent_id;
+      const nextParent: string | null | undefined = issueById.get(currentId)?.parent_id;
       if (nextParent === currentId) {
         isCyclic = true;
         break;
