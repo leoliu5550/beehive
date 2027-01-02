@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 import { DueDateOutline, StartDateOutline } from "@makeplane/propel/icons";
 import { DateSelect } from "@plane/blocks/property-select";
 import { useTranslation } from "@plane/i18n";
+import type { TWorkItemPlan } from "@plane/services";
 import { getDate, renderFormattedPayloadDate } from "@plane/utils";
 // components
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
@@ -19,6 +20,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { useDueDateStatus } from "@/hooks/use-due-date-status";
+import { useSuggestTargetDate } from "@/hooks/use-suggest-target-date";
 // local imports
 import type { TIssueOperations } from "./root";
 
@@ -46,6 +48,7 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
   } = useIssueDetail();
   const { getStateById } = useProjectState();
   const { data: userProfile } = useUserProfile();
+  const { isSuggested, withTargetDate } = useSuggestTargetDate(workspaceSlug);
   // derived values
   const issue = getIssueById(issueId);
   const stateDetails = getStateById(issue?.state_id);
@@ -53,7 +56,11 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
   if (!issue) return null;
 
   const minDate = getDate(issue.start_date) ?? undefined;
-  const maxDate = getDate(issue.target_date) ?? undefined;
+  // a suggested due date follows the start date
+  const maxDate = isSuggested(issue) ? undefined : (getDate(issue.target_date) ?? undefined);
+
+  const updatePlan = (changes: Partial<TWorkItemPlan>) =>
+    issueOperations.update(workspaceSlug, projectId, issueId, withTargetDate(issue, changes));
 
   return (
     // The clip hides the divider of the first property of each line
@@ -87,7 +94,7 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
           <MemberSelect
             testId="work-item-assignee-select"
             value={issue.assignee_ids ?? []}
-            onChange={(val) => issueOperations.update(workspaceSlug, projectId, issueId, { assignee_ids: val })}
+            onChange={(val) => updatePlan({ assignee_ids: val })}
             disabled={disabled}
             projectId={projectId}
             placeholder={t("issue.add.assignee")}
@@ -103,11 +110,7 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
             testId="work-item-start-date-select"
             placeholder={t("common.order_by.start_date")}
             value={getDate(issue.start_date) ?? null}
-            onChange={(val) =>
-              issueOperations.update(workspaceSlug, projectId, issueId, {
-                start_date: val ? renderFormattedPayloadDate(val) : null,
-              })
-            }
+            onChange={(val) => updatePlan({ start_date: val ? renderFormattedPayloadDate(val) : null })}
             maxDate={maxDate}
             disabled={disabled}
             clearable
