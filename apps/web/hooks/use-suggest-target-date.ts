@@ -7,15 +7,15 @@
 import { useCallback } from "react";
 // plane imports
 import type { TWorkItemPlan } from "@plane/services";
-import { suggestTargetDate } from "@plane/services";
-import type { TPlainDate } from "@plane/types";
+import { getTargetDateChange, getWorkItemPlan, isSuggestedTargetDate, suggestTargetDate } from "@plane/services";
+import type { TIssue, TPlainDate } from "@plane/types";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useWorkCalendar } from "@/hooks/use-work-calendar";
 
 /**
- * Returns a callback that calculates a suggested due date (`target_date`) from a work item's
- * estimated hours, start date, assignees/shares, workspace working calendar, and per-member daily hours.
+ * Keeps the due date of a work item in step with its hours, start date and people. `autoFilled` is the due date that was
+ * filled in and not touched since; leave it out for a saved work item, where that is not known.
  */
 export const useSuggestTargetDate = (workspaceSlug: string | undefined) => {
   const { data: calendar } = useWorkCalendar(workspaceSlug);
@@ -23,17 +23,31 @@ export const useSuggestTargetDate = (workspaceSlug: string | undefined) => {
     workspace: { getWorkspaceMemberDetails },
   } = useMember();
 
-  return useCallback(
-    (
-      plan: Pick<TWorkItemPlan, "estimated_hours" | "start_date" | "is_overtime" | "assignee_ids" | "hour_shares">
-    ): TPlainDate | null => {
-      if (!calendar) return null;
-      const memberDailyHours: Record<string, number | null | undefined> = {};
-      for (const memberId of plan.assignee_ids) {
-        memberDailyHours[memberId] = getWorkspaceMemberDetails(memberId)?.daily_hours;
-      }
-      return suggestTargetDate(plan, calendar, memberDailyHours);
-    },
+  const suggest = useCallback(
+    (plan: TWorkItemPlan): TPlainDate | null =>
+      suggestTargetDate(
+        plan,
+        calendar,
+        Object.fromEntries(plan.assignee_ids.map((id) => [id, getWorkspaceMemberDetails(id)?.daily_hours]))
+      ),
     [calendar, getWorkspaceMemberDetails]
   );
+
+  /** Whether the due date is a suggestion that nobody has changed. */
+  const isSuggested = useCallback(
+    (issue: Partial<TIssue>, autoFilled?: TPlainDate | null) =>
+      isSuggestedTargetDate({ before: getWorkItemPlan(issue), suggest, autoFilled }),
+    [suggest]
+  );
+
+  /** The changes, with the due date that they bring along. */
+  const withTargetDate = useCallback(
+    (issue: Partial<TIssue>, changes: Partial<TWorkItemPlan>, autoFilled?: TPlainDate | null) => {
+      const targetDate = getTargetDateChange({ before: getWorkItemPlan(issue), changes, suggest, autoFilled });
+      return targetDate === undefined ? changes : { ...changes, target_date: targetDate };
+    },
+    [suggest]
+  );
+
+  return { isSuggested, withTargetDate };
 };

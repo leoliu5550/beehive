@@ -26,8 +26,8 @@ import {
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
 import { setToast } from "@plane/blocks/toast";
-import { getGitlabSyncOfNewWorkItem, isGitlabSyncChosenInDialog } from "@plane/services";
-import type { TGitlabSyncChoice } from "@plane/services";
+import { getGitlabSyncOfNewWorkItem, getWorkItemPlan, isGitlabSyncChosenInDialog } from "@plane/services";
+import type { TGitlabSyncChoice, TWorkItemPlan } from "@plane/services";
 import type { TIssue, TWorkspaceDraftIssue } from "@plane/types";
 // hooks
 import { Switch } from "@makeplane/propel/components/switch";
@@ -56,6 +56,7 @@ import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { useActiveGitlabSync } from "@/hooks/use-gitlab";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
+import { useSuggestTargetDate } from "@/hooks/use-suggest-target-date";
 
 export interface IssueFormProps {
   data?: Partial<TIssue>;
@@ -110,6 +111,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   const [gptAssistantModal, setGptAssistantModal] = useState(false);
   const [isMoving, setIsMoving] = useState<boolean>(false);
   const [gitlabSyncChoice, setGitlabSyncChoice] = useState<TGitlabSyncChoice | null>(null);
+  // the due date that was filled in and not touched since
+  const [autoFilledTargetDate, setAutoFilledTargetDate] = useState<string | null>(null);
 
   // refs
   const editorRef = useRef<EditorRefApi>(null);
@@ -141,6 +144,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   } = useIssueDetail();
   const { fetchCycles } = useProjectIssueProperties();
   const { getStateById } = useProjectState();
+  const { isSuggested, withTargetDate } = useSuggestTargetDate(workspaceSlug?.toString());
 
   // form info
   const methods = useForm<TIssue>({
@@ -159,6 +163,12 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   } = methods;
 
   const projectId = watch("project_id");
+
+  /** For other data than what was typed here: a due date in it was not filled in by this form. */
+  const resetToOtherData: typeof reset = (...args) => {
+    setAutoFilledTargetDate(null);
+    reset(...args);
+  };
 
   // `undefined` while the mapping is not known: nothing is shown or sent, and the server applies the default
   const isGitlabSyncChosenHere = isGitlabSyncChosenInDialog({ issueId: data?.id, isDraft, moveToIssue });
@@ -180,10 +190,15 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
       if (workItemTemplateId) {
         // reset work item template id
         setWorkItemTemplateId(null);
-        reset({ ...DEFAULT_WORK_ITEM_FORM_VALUES, project_id: projectId });
+        resetToOtherData({ ...DEFAULT_WORK_ITEM_FORM_VALUES, project_id: projectId });
         editorRef.current?.clearEditor();
       } else {
-        reset(getUpdateFormDataForReset(projectId, getValues()));
+        const formData = getUpdateFormDataForReset(projectId, getValues());
+        // the assignees and their shares do not move to the other project
+        const { assignee_ids, hour_shares } = getWorkItemPlan(formData);
+        const changes = withTargetDate(getValues(), { assignee_ids, hour_shares }, autoFilledTargetDate);
+        if (changes.target_date !== undefined) setAutoFilledTargetDate(changes.target_date);
+        reset({ ...formData, ...changes });
       }
     }
     if (projectId && routeProjectId !== projectId) fetchCycles(workspaceSlug?.toString(), projectId);
@@ -194,7 +209,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   // Reset form when data prop changes
   useEffect(() => {
     if (data) {
-      reset({ ...DEFAULT_WORK_ITEM_FORM_VALUES, project_id: projectId, ...data });
+      resetToOtherData({ ...DEFAULT_WORK_ITEM_FORM_VALUES, project_id: projectId, ...data });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...dataResetProperties]);
@@ -217,7 +232,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     if (workItemTemplateId && editorRef.current) {
       handleTemplateChange({
         workspaceSlug: workspaceSlug?.toString(),
-        reset,
+        reset: resetToOtherData,
         editorRef,
       });
     }
@@ -268,11 +283,11 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
         if (isCreateMoreToggleEnabled && workItemTemplateId) {
           handleTemplateChange({
             workspaceSlug: workspaceSlug?.toString(),
-            reset,
+            reset: resetToOtherData,
             editorRef,
           });
         } else {
-          reset({
+          resetToOtherData({
             ...DEFAULT_WORK_ITEM_FORM_VALUES,
             ...(isCreateMoreToggleEnabled ? { ...data } : {}),
             project_id: getValues<"project_id">("project_id"),
@@ -323,6 +338,17 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
 
     if (isDirty && condition) onChange(watch());
     else onChange(null);
+  };
+
+  const handlePlanChange = (planChanges: Partial<TWorkItemPlan>) => {
+    const changes = withTargetDate(getValues(), planChanges, autoFilledTargetDate);
+    for (const key of Object.keys(changes) as (keyof TWorkItemPlan)[]) {
+      const value = changes[key];
+      if (value !== undefined) setValue<keyof TWorkItemPlan>(key, value, { shouldDirty: true });
+    }
+    if (planChanges.target_date !== undefined) setAutoFilledTargetDate(null);
+    else if (changes.target_date !== undefined) setAutoFilledTargetDate(changes.target_date);
+    handleFormChange();
   };
 
   // executing this useEffect when the parent_id coming from the component prop
@@ -444,9 +470,11 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 selectedParentIssue={selectedParentIssue}
                 startDate={watch("start_date")}
                 targetDate={watch("target_date")}
+                isTargetDateSuggested={isSuggested({ target_date: watch("target_date") }, autoFilledTargetDate)}
                 parentId={watch("parent_id")}
                 isDraft={isDraft}
                 handleFormChange={handleFormChange}
+                onPlanChange={handlePlanChange}
                 setSelectedParentIssue={setSelectedParentIssue}
                 gitlabSync={gitlabSync}
                 onGitlabSyncChange={(enabled) => projectId && setGitlabSyncChoice({ projectId, enabled })}
@@ -459,7 +487,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                   workspaceSlug={workspaceSlug.toString()}
                   projectId={projectId}
                   issueId={isDraft ? undefined : data?.id}
-                  onChange={handleFormChange}
+                  onPlanChange={handlePlanChange}
                 />
               )}
             </div>

@@ -23,6 +23,17 @@ export type TTargetDateSuggestionCalendar = Pick<TWorkCalendar, "weekdays" | "da
   days: Pick<TCalendarDay, "date" | "kind">[];
 };
 
+/** What decides how a work item is planned, of one that may lack some of it. */
+export const getWorkItemPlan = (issue: Partial<TIssue>): TWorkItemPlan => ({
+  estimated_hours: issue.estimated_hours ?? null,
+  is_overtime: issue.is_overtime ?? false,
+  wanted_role: issue.wanted_role ?? "",
+  hour_shares: issue.hour_shares ?? {},
+  start_date: issue.start_date ?? null,
+  target_date: issue.target_date ?? null,
+  assignee_ids: issue.assignee_ids ?? [],
+});
+
 const isHours = (hours: number) =>
   hours > 0 && hours <= MAX_ESTIMATED_HOURS && Number.isInteger(Math.round((hours / HOURS_STEP) * 1e6) / 1e6);
 
@@ -159,6 +170,52 @@ export const suggestTargetDate = (
     cursor = addDays(cursor, 1);
   }
   return null;
+};
+
+const canSuggestTargetDate = (plan: TWorkItemPlan) => Boolean(plan.estimated_hours && plan.start_date);
+
+type TTargetDateEdit = {
+  /** The plan before the edit. */
+  before: TWorkItemPlan;
+  changes: Partial<TWorkItemPlan>;
+  suggest: (plan: TWorkItemPlan) => TPlainDate | null;
+  /**
+   * The due date that was filled in and not touched since, `null` when there is none. Leave it out where that is not
+   * known: a due date is then a suggestion when it equals the one for the plan before the edit.
+   */
+  autoFilled?: TPlainDate | null;
+};
+
+/** Whether the due date is a suggestion that nobody has changed. */
+export const isSuggestedTargetDate = ({
+  before,
+  suggest,
+  autoFilled,
+}: Pick<TTargetDateEdit, "before" | "suggest" | "autoFilled">): boolean =>
+  Boolean(before.target_date) && before.target_date === (autoFilled === undefined ? suggest(before) : autoFilled);
+
+/**
+ * The due date that an edit of the plan brings along, `undefined` when it stays as it is. An empty one is only filled by
+ * the edit that completes hours and start date, so that one that was cleared stays empty. A suggestion follows the plan,
+ * and any other due date is never touched.
+ */
+export const getTargetDateChange = (edit: TTargetDateEdit): TPlainDate | null | undefined => {
+  const { before, changes, suggest, autoFilled } = edit;
+  if ("target_date" in changes) return undefined;
+  const after = { ...before, ...changes };
+
+  if (!before.target_date) {
+    const isCompleted = !canSuggestTargetDate(before) && canSuggestTargetDate(after);
+    return (isCompleted && suggest(after)) || undefined;
+  }
+
+  if (!isSuggestedTargetDate(edit)) return undefined;
+  // a saved due date may have been chosen, so only one that is known to be filled in goes away with its reason
+  if (!canSuggestTargetDate(after)) return autoFilled === undefined ? undefined : null;
+  const suggested = suggest(after);
+  if (suggested) return suggested === before.target_date ? undefined : suggested;
+  // nothing to suggest: keep it, unless the work item would end before it starts
+  return after.start_date && after.start_date > before.target_date ? null : undefined;
 };
 
 const PLANNED_PROPERTIES: ReadonlySet<string> = new Set([

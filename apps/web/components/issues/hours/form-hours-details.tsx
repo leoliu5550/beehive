@@ -7,6 +7,7 @@
 import type { Control } from "react-hook-form";
 import { useController, useWatch } from "react-hook-form";
 // plane imports
+import type { TWorkItemPlan } from "@plane/services";
 import type { TIssue } from "@plane/types";
 // local imports
 import { WorkItemHoursDetails } from "./hours-details";
@@ -16,12 +17,13 @@ type Props = {
   workspaceSlug: string;
   projectId: string;
   issueId?: string;
-  onChange: () => void;
+  /** Changes what decides the planning, and the due date with it. */
+  onPlanChange: (changes: Partial<TWorkItemPlan>) => void;
 };
 
 /** The details of the hours in the dialog, where nothing is saved yet. */
 export function FormHoursDetails(props: Props) {
-  const { control, workspaceSlug, projectId, issueId, onChange } = props;
+  const { control, workspaceSlug, projectId, issueId, onPlanChange } = props;
   // form info
   const { field: overtime } = useController({ control, name: "is_overtime" });
   const { field: wantedRole } = useController({ control, name: "wanted_role" });
@@ -47,12 +49,7 @@ export function FormHoursDetails(props: Props) {
         target_date: targetDate ?? null,
         assignee_ids: assigneeIds ?? [],
       }}
-      onChange={(changes) => {
-        if (changes.is_overtime !== undefined) overtime.onChange(changes.is_overtime);
-        if (changes.wanted_role !== undefined) wantedRole.onChange(changes.wanted_role);
-        if (changes.hour_shares) shares.onChange(changes.hour_shares);
-        onChange();
-      }}
+      onChange={onPlanChange}
     />
   );
 }

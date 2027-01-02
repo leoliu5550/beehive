@@ -4,10 +4,10 @@
  * See the LICENSE file for details.
  */
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { observer } from "mobx-react";
 import type { Control } from "react-hook-form";
-import { Controller, useController, useWatch } from "react-hook-form";
+import { Controller } from "react-hook-form";
 import { Icon as PropelIcon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { Pill } from "@makeplane/propel/components/pill";
@@ -15,6 +15,7 @@ import { Pill as PillChrome } from "@makeplane/propel/elements/pill";
 import { CalendarOutline, ParentOutline } from "@makeplane/propel/icons";
 import { ETabIndices } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import type { TWorkItemPlan } from "@plane/services";
 // types
 import type { ISearchIssueResponse, TIssue } from "@plane/types";
 // ui
@@ -38,7 +39,6 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
-import { useSuggestTargetDate } from "@/hooks/use-suggest-target-date";
 
 type TIssueDefaultPropertiesProps = {
   control: Control<TIssue>;
@@ -48,9 +48,13 @@ type TIssueDefaultPropertiesProps = {
   selectedParentIssue: ISearchIssueResponse | null;
   startDate: string | null;
   targetDate: string | null;
+  /** Whether the due date was filled in and not touched since, so that it follows the start date. */
+  isTargetDateSuggested: boolean;
   parentId: string | null;
   isDraft: boolean;
   handleFormChange: () => void;
+  /** Changes what decides the planning, and the due date with it. */
+  onPlanChange: (changes: Partial<TWorkItemPlan>) => void;
   setSelectedParentIssue: (issue: ISearchIssueResponse) => void;
   /** Whether the new work item syncs with GitLab, `undefined` when that is not chosen here. */
   gitlabSync: boolean | undefined;
@@ -66,22 +70,17 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
     selectedParentIssue,
     startDate,
     targetDate,
+    isTargetDateSuggested,
     parentId,
     isDraft,
     handleFormChange,
+    onPlanChange,
     setSelectedParentIssue,
     gitlabSync,
     onGitlabSyncChange,
   } = props;
   // states
   const [parentIssueListModalOpen, setParentIssueListModalOpen] = useState(false);
-  const autoFilledTargetDateRef = useRef<string | null>(null);
-  // form hooks
-  const { field: targetDateField } = useController({ control, name: "target_date" });
-  const [estimatedHours, assigneeIds, isOvertime, hourShares] = useWatch({
-    control,
-    name: ["estimated_hours", "assignee_ids", "is_overtime", "hour_shares"],
-  });
   // store hooks
   const { t } = useTranslation();
   const { areEstimateEnabledByProjectId } = useProjectEstimates();
@@ -89,29 +88,6 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
   const { getProjectDefaultStateId } = useProjectState();
   const { isMobile } = usePlatformOS();
   const { data: userProfile } = useUserProfile();
-  const getSuggestedTargetDate = useSuggestTargetDate(workspaceSlug);
-
-  const maybeAutoFillTargetDate = (next: {
-    startDate: string | null;
-    estimatedHours: number | null;
-    assigneeIds: string[];
-    onlyIfAutoFilled?: boolean;
-  }) => {
-    const isAutoFilled = Boolean(autoFilledTargetDateRef.current) && targetDate === autoFilledTargetDateRef.current;
-    const canFill = next.onlyIfAutoFilled ? isAutoFilled : !targetDate || isAutoFilled;
-    if (!canFill || !next.startDate || !next.estimatedHours) return;
-    const suggested = getSuggestedTargetDate({
-      estimated_hours: next.estimatedHours,
-      start_date: next.startDate,
-      is_overtime: isOvertime ?? false,
-      assignee_ids: next.assigneeIds,
-      hour_shares: hourShares ?? {},
-    });
-    if (suggested && suggested !== targetDate) {
-      targetDateField.onChange(suggested);
-      autoFilledTargetDateRef.current = suggested;
-    }
-  };
   // derived values
   const projectDetails = getProjectById(projectId);
 
@@ -120,7 +96,7 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
   const minDate = getDate(startDate);
   minDate?.setDate(minDate.getDate());
 
-  const maxDate = getDate(targetDate);
+  const maxDate = isTargetDateSuggested ? undefined : getDate(targetDate);
   maxDate?.setDate(maxDate.getDate());
 
   return (
@@ -162,21 +138,12 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
       <Controller
         control={control}
         name="assignee_ids"
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value } }) => (
           <MemberSelect
             testId="create-work-item-assignee-select"
             projectId={projectId ?? undefined}
             value={value}
-            onChange={(nextAssigneeIds) => {
-              onChange(nextAssigneeIds);
-              maybeAutoFillTargetDate({
-                startDate,
-                estimatedHours: estimatedHours ?? null,
-                assigneeIds: nextAssigneeIds,
-                onlyIfAutoFilled: true,
-              });
-              handleFormChange();
-            }}
+            onChange={(assigneeIds) => onPlanChange({ assignee_ids: assigneeIds })}
             placeholder={t("assignees")}
             multiple
             variant={value?.length ? "avatar-group-md" : "pill-md"}
@@ -205,21 +172,10 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
       <Controller
         control={control}
         name="start_date"
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value } }) => (
           <DateSelect
             value={getDate(value) ?? null}
-            onChange={(date) => {
-              const nextStartDate = date ? renderFormattedPayloadDate(date) : null;
-              onChange(nextStartDate);
-              if (nextStartDate) {
-                maybeAutoFillTargetDate({
-                  startDate: nextStartDate,
-                  estimatedHours: estimatedHours ?? null,
-                  assigneeIds: assigneeIds ?? [],
-                });
-              }
-              handleFormChange();
-            }}
+            onChange={(date) => onPlanChange({ start_date: date ? renderFormattedPayloadDate(date) : null })}
             maxDate={maxDate ?? undefined}
             placeholder={t("start_date")}
             icon={<CalendarOutline />}
@@ -234,14 +190,10 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
       <Controller
         control={control}
         name="target_date"
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value } }) => (
           <DateSelect
             value={getDate(value) ?? null}
-            onChange={(date) => {
-              autoFilledTargetDateRef.current = null;
-              onChange(date ? renderFormattedPayloadDate(date) : null);
-              handleFormChange();
-            }}
+            onChange={(date) => onPlanChange({ target_date: date ? renderFormattedPayloadDate(date) : null })}
             minDate={minDate ?? undefined}
             placeholder={t("due_date")}
             icon={<CalendarOutline />}
@@ -256,20 +208,10 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
       <Controller
         control={control}
         name="estimated_hours"
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value } }) => (
           <EstimatedHoursSelect
             value={value}
-            onChange={(hours) => {
-              onChange(hours);
-              if (hours) {
-                maybeAutoFillTargetDate({
-                  startDate,
-                  estimatedHours: hours,
-                  assigneeIds: assigneeIds ?? [],
-                });
-              }
-              handleFormChange();
-            }}
+            onChange={(hours) => onPlanChange({ estimated_hours: hours })}
             isLive
             tabIndex={getIndex("estimated_hours")}
             variant="pill-md"
