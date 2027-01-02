@@ -42,10 +42,10 @@ Both modes run the exact same Beehive. The only difference is whether you add a 
    git tag --sort=-version:refname | grep -Ex 'v[0-9]+(\.[0-9]+){2}'
    ```
 
-   Take the first version shown (for example `v0.0.1`) and run:
+   Take the first version shown (for example `v0.1.1`) and run:
 
    ```bash
-   git checkout v0.0.1
+   git checkout v0.1.1
    ```
 
    Git will mention "detached HEAD", which is expected. If you prefer to build the newest `main` branch from source instead, skip `git checkout` and stay on `main`.
@@ -94,14 +94,14 @@ Choose **Option A** (prebuilt images — fastest, no build) or **Option B** (bui
 
      ```bash
      COMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml:docker-compose.override.yml
-     BEEHIVE_IMAGE_TAG=v0.0.1
+     BEEHIVE_IMAGE_TAG=v0.1.1
      ```
 
    - **If you skipped Step 2:**
 
      ```bash
      COMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml
-     BEEHIVE_IMAGE_TAG=v0.0.1
+     BEEHIVE_IMAGE_TAG=v0.1.1
      ```
 
    > [!IMPORTANT]

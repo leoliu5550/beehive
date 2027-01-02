@@ -51,6 +51,7 @@ You do not have to enter anything twice. Give a [work item](./work-items.md) fou
 
 Beehive spreads the hours evenly over the working days: 16 hours from Monday to Thursday are 4 hours on each day. The work item shows this at once, and says what is still missing. If somebody has too little time, it warns you, but you can save it anyway.
 
+- **No due date yet?** As soon as the hours and the start date are there, Beehive fills in the day on which the work can be done. It follows later changes until you choose a date yourself.
 - **Several assignees** have an equal part of the hours each. With **Adjust** you give everybody their own, and with **Split equally** you go back.
 - **Nobody assigned yet:** the hours appear under **Open positions**. Tick **Wanted: system engineer** if it has to be one.
 - **Only days off:** Beehive asks whether the hours count as overtime. You can take this back in the work item.

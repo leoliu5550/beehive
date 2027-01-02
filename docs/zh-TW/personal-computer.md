@@ -42,10 +42,10 @@
    git tag --sort=-version:refname | grep -Ex 'v[0-9]+(\.[0-9]+){2}'
    ```
 
-   取最上面的版本號（例如 `v0.0.1`），執行：
+   取最上面的版本號（例如 `v0.1.1`），執行：
 
    ```bash
-   git checkout v0.0.1
+   git checkout v0.1.1
    ```
 
    Git 會提示「detached HEAD」，這是正常的。如果你想從原始碼建置最新的 `main`，可以跳過 `git checkout`，直接留在 `main`。
@@ -94,14 +94,14 @@ services:
 
      ```bash
      COMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml:docker-compose.override.yml
-     BEEHIVE_IMAGE_TAG=v0.0.1
+     BEEHIVE_IMAGE_TAG=v0.1.1
      ```
 
    - **跳過步驟 2（使用預設設定）：**
 
      ```bash
      COMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml
-     BEEHIVE_IMAGE_TAG=v0.0.1
+     BEEHIVE_IMAGE_TAG=v0.1.1
      ```
 
    > [!IMPORTANT]
