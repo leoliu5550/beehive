@@ -70,7 +70,7 @@ services:
     environment:
       GUNICORN_WORKERS: 1
   worker:
-    command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A plane worker -B --concurrency=1 -l info"
+    command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A $$(dirname */celery.py) worker -B --concurrency=1 -l info"
   beat-worker:
     profiles: [separate]
   beehive-db:
@@ -80,7 +80,7 @@ services:
 這份檔案做了三件事：
 
 - 只開 1 個 API 程序。
-- 讓 `worker` 兼任定時排程（加上 `-B`），並隱藏獨立的 `beat-worker` 容器，直接省掉一個 Python 容器。
+- 讓 `worker` 兼任定時排程（加上 `-B`），並隱藏獨立的 `beat-worker` 容器，直接省掉一個 Python 容器。`$$(dirname */celery.py)` 會自動找出 Python 套件的名稱（v0.0.1 是 `plane`，之後的版本是 `beehive`），所以升級時不用改這個檔案。
 - 降低資料庫的記憶體緩衝區大小。
 
 ## 步驟 3：啟動 Beehive

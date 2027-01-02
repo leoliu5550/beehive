@@ -70,7 +70,7 @@ services:
     environment:
       GUNICORN_WORKERS: 1
   worker:
-    command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A plane worker -B --concurrency=1 -l info"
+    command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A $$(dirname */celery.py) worker -B --concurrency=1 -l info"
   beat-worker:
     profiles: [separate]
   beehive-db:
@@ -80,7 +80,7 @@ services:
 What this does:
 
 - Runs 1 API process instead of several.
-- Lets `worker` also run scheduled jobs (`-B`), and disables the separate `beat-worker` container so you save a full Python container.
+- Lets `worker` also run scheduled jobs (`-B`), and disables the separate `beat-worker` container so you save a full Python container. `$$(dirname */celery.py)` finds the name of the Python package, which is `plane` in v0.0.1 and `beehive` in newer versions, so you can keep this file when you upgrade.
 - Lowers the database buffer size.
 
 ## Step 3: Start Beehive
