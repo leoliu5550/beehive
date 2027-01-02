@@ -5,6 +5,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { comparer } from "mobx";
 import { observer } from "mobx-react";
 import { useTheme } from "next-themes";
 import {
@@ -22,13 +23,14 @@ import "@xyflow/react/dist/style.css";
 import { useTranslation } from "@plane/i18n";
 import type { IIssueDisplayProperties, IModule, IState, TIssue, TProject } from "@plane/types";
 import type { TMindMapIssueInput, TMindMapLayoutResult, TMindMapTreeNode } from "@plane/utils";
+import { getVisibleMindMapNode } from "@plane/utils";
 import { MindMapShortcutBar } from "./components/mind-map-shortcut-bar";
 import { MindMapToolbar } from "./components/mind-map-toolbar";
 import { buildMindMapFlowEdges } from "./edges/build-flow-edges";
 import { RelationEdge } from "./edges/relation-edge";
 import type { TEdgeRelationAction } from "./edges/relation-edge";
 import { useMindMapDragDrop } from "./hooks/use-mind-map-drag-drop";
-import { useMindMapKeyboard } from "./hooks/use-mind-map-keyboard";
+import { FOCUSABLE_CONTROL_SELECTOR, useMindMapKeyboard } from "./hooks/use-mind-map-keyboard";
 import { DraftNode } from "./nodes/draft-node";
 import { ModuleNode } from "./nodes/module-node";
 import { ProjectRootNode } from "./nodes/root-node";
@@ -52,6 +54,14 @@ const NODE_TYPES: NodeTypes = {
 const EDGE_TYPES: EdgeTypes = {
   relation: RelationEdge,
 };
+
+/** Whether nothing that can change about a node did. The other fields follow from its id. */
+const isSameFlowNode = (a: Node, b: Node): boolean =>
+  a.draggable === b.draggable &&
+  a.zIndex === b.zIndex &&
+  a.measured === b.measured &&
+  comparer.shallow(a.position, b.position) &&
+  comparer.shallow(a.data, b.data);
 
 export type TMindMapCanvasProps = {
   project: TProject;
@@ -121,6 +131,7 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
   const [showAllDependencies, setShowAllDependencies] = useState(false);
 
   const hasFittedInitialRef = useRef(false);
+  const previousNodesRef = useRef<Map<string, Node>>(new Map());
 
   useEffect(() => {
     hasFittedInitialRef.current = false;
@@ -139,6 +150,7 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
     draggingPos,
     dropTargetNodeId,
     invalidDropTargetNodeId,
+    measuredSizes,
     handleNodesChange,
     handleNodeDrag,
     handleNodeDragStop,
@@ -160,13 +172,17 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
     [onEdgeRelationAction]
   );
 
+  // What is highlighted, and what the keyboard acts on: a node hidden by a collapse passes the selection to its ancestor
+  const activeSelectedNode = getVisibleMindMapNode(selectedNodeId, layout);
+  const activeNodeId = activeSelectedNode.id;
+
   // Build React Flow nodes synchronously inside observer so MobX updates to issue state/priority/assignees re-render live
   const flowNodes: Node[] = layout.nodes
     .map((layoutNode): Node | null => {
       const { treeNode } = layoutNode;
       const isBeingDragged = draggingPos?.id === layoutNode.id;
       const position = isBeingDragged ? { x: draggingPos.x, y: draggingPos.y } : { x: layoutNode.x, y: layoutNode.y };
-      const isSelected = selectedNodeId === layoutNode.id;
+      const isSelected = activeNodeId === layoutNode.id;
       const isEditing = editingNodeId === layoutNode.id;
       const isDropTarget = dropTargetNodeId === layoutNode.id;
       const isInvalidDropTarget = invalidDropTargetNodeId === layoutNode.id;
@@ -176,6 +192,7 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
           id: layoutNode.id,
           type: "project",
           position,
+          measured: measuredSizes.get(layoutNode.id),
           initialWidth: layoutNode.width,
           initialHeight: layoutNode.height,
           draggable: false,
@@ -202,6 +219,7 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
           id: layoutNode.id,
           type: "module",
           position,
+          measured: measuredSizes.get(layoutNode.id),
           initialWidth: layoutNode.width,
           initialHeight: layoutNode.height,
           draggable: false,
@@ -227,6 +245,7 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
           id: layoutNode.id,
           type: "work_item",
           position,
+          measured: measuredSizes.get(layoutNode.id),
           initialWidth: layoutNode.width,
           initialHeight: layoutNode.height,
           draggable: canEdit && !isEditing,
@@ -255,6 +274,7 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
         id: layoutNode.id,
         type: "draft",
         position,
+        measured: measuredSizes.get(layoutNode.id),
         initialWidth: layoutNode.width,
         initialHeight: layoutNode.height,
         draggable: false,
@@ -271,7 +291,13 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
         },
       };
     })
-    .filter((node): node is Node => node !== null);
+    .filter((node): node is Node => node !== null)
+    .map((node) => {
+      // Cards observe their own data, so an unchanged node can stay the same object and React Flow skips it
+      const previous = previousNodesRef.current.get(node.id);
+      return previous && isSameFlowNode(previous, node) ? previous : node;
+    });
+  previousNodesRef.current = new Map(flowNodes.map((node) => [node.id, node]));
 
   const { flowEdges, crossDependencyCount } = buildMindMapFlowEdges({
     layout,
@@ -279,7 +305,7 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
     issueInputMap,
     getStateById,
     canEdit,
-    selectedNodeId,
+    selectedNodeId: activeNodeId,
     showAllDependencies,
     openEdgeMenuId,
     onToggleEdgeMenu: handleToggleEdgeMenu,
@@ -291,7 +317,6 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
     [layout.nodes]
   );
   const activeDraftNode = activeDraftLayoutNode?.treeNode ?? null;
-  const activeSelectedNode = layout.treeNodeMap.get(selectedNodeId ?? layout.root.id) ?? layout.root;
   const isDraftUnderProjectRoot = Boolean(activeDraftNode && activeDraftNode.parentNodeId === layout.root.id);
 
   useEffect(() => {
@@ -352,6 +377,13 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
       aria-label={project.name}
       tabIndex={0}
       className="relative h-full w-full bg-surface-1 outline-none"
+      onClickCapture={(e) => {
+        // A mouse click leaves the focus on the button, where Enter would press it again instead of adding a card
+        const focused = document.activeElement;
+        if (e.detail > 0 && focused?.matches(FOCUSABLE_CONTROL_SELECTOR) && e.currentTarget.contains(focused)) {
+          e.currentTarget.focus({ preventScroll: true });
+        }
+      }}
     >
       <ReactFlow
         nodes={flowNodes}
@@ -370,6 +402,7 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
         nodesConnectable={false}
         nodesFocusable={false}
         elementsSelectable={false}
+        zoomOnDoubleClick={false}
         deleteKeyCode={null}
         minZoom={0.2}
         maxZoom={2}
@@ -423,7 +456,7 @@ const MindMapCanvasInner = observer(function MindMapCanvasInner(props: TMindMapC
           zoomable
           nodeStrokeWidth={2}
           nodeColor={(node) => {
-            if (node.id === selectedNodeId || node.type === "project") return "var(--bg-accent-primary, #f59e0b)";
+            if (node.id === activeNodeId || node.type === "project") return "var(--bg-accent-primary, #f59e0b)";
             if (node.type === "module") return "var(--color-purple-500, #8b5cf6)";
             if (node.type === "draft") return "var(--brand-300, #fcd34d)";
             return colorMode === "dark" ? "#64748b" : "#94a3b8";

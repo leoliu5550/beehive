@@ -8,7 +8,7 @@ import { BaseEdge, EdgeLabelRenderer, getBezierPath } from "@xyflow/react";
 import type { Edge, EdgeProps } from "@xyflow/react";
 import { BlockingOutline, DeleteOutline, SubWorkItemsOutline, TickOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import { cn } from "@plane/utils";
+import { cn, getMindMapEdgeMode } from "@plane/utils";
 
 const RIGHT_ARC_MIN_BULGE = 44;
 const RIGHT_ARC_MAX_BULGE = 96;
@@ -96,7 +96,7 @@ export function RelationEdge(props: EdgeProps<TRelationFlowEdge>) {
     onSelectAction,
   } = data;
 
-  const currentMode: "sub_only" | "dep_only" = isDependency ? "dep_only" : "sub_only";
+  const currentMode = getMindMapEdgeMode(isParentChild, isDependency);
 
   const triggerAction = (action: TEdgeRelationAction) => {
     if (action === currentMode) {

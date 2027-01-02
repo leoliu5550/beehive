@@ -5,6 +5,7 @@
  */
 
 import type { CommentSubmitShortcut } from "@plane/types";
+import { isImeKeyEvent } from "./keyboard";
 
 type IsCommentSubmissionValidArgs = {
   e: React.KeyboardEvent;
@@ -29,8 +30,7 @@ export const isCommentSubmissionValid = ({
   isEditorReadyToDiscard,
 }: IsCommentSubmissionValidArgs): boolean => {
   if (e.key !== "Enter" || e.shiftKey) return false;
-  // Safari ends the composition before this event, so there only the key code 229 tells
-  if (e.nativeEvent.isComposing || e.keyCode === 229) return false;
+  if (isImeKeyEvent(e.nativeEvent)) return false;
   const isShortcutValid = shortcut === "enter" ? !e.ctrlKey && !e.metaKey : e.ctrlKey || e.metaKey;
   return isShortcutValid && !isEmpty && !isSubmitting && isEditorReadyToDiscard;
 };

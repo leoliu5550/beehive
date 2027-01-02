@@ -7,9 +7,7 @@
 import { useCallback, useState } from "react";
 import type { OnNodeDrag, OnNodesChange } from "@xyflow/react";
 import type { TMindMapIssueInput, TMindMapLayoutResult, TMindMapTreeNode } from "@plane/utils";
-import { canDropMindMapNode } from "@plane/utils";
-
-const DROP_HITBOX_PADDING = 14;
+import { canDropMindMapNode, findMindMapDropTarget } from "@plane/utils";
 
 export type TUseMindMapDragDropParams = {
   layout: TMindMapLayoutResult;
@@ -18,7 +16,7 @@ export type TUseMindMapDragDropParams = {
 };
 
 /**
- * Manages controlled React Flow node dragging and largest-AABB-overlap drop hit-testing.
+ * Manages controlled React Flow node dragging, drop hit-testing and measured sizes.
  */
 export function useMindMapDragDrop(params: TUseMindMapDragDropParams) {
   const { layout, issueInputMap, onDropWorkItem } = params;
@@ -27,40 +25,13 @@ export function useMindMapDragDrop(params: TUseMindMapDragDropParams) {
   const [dropTargetNodeId, setDropTargetNodeId] = useState<string | null>(null);
   const [invalidDropTargetNodeId, setInvalidDropTargetNodeId] = useState<string | null>(null);
 
-  const findBestOverlapCandidate = useCallback(
-    (draggedId: string, draggedX: number, draggedY: number, draggedWidth: number, draggedHeight: number) => {
-      const dragLeft = draggedX;
-      const dragRight = draggedX + draggedWidth;
-      const dragTop = draggedY;
-      const dragBottom = draggedY + draggedHeight;
-
-      let bestCandidate = null;
-      let bestOverlapArea = 0;
-
-      for (const candidate of layout.nodes) {
-        if (candidate.id === draggedId || candidate.treeNode.kind === "draft") continue;
-        const candLeft = candidate.x - DROP_HITBOX_PADDING;
-        const candRight = candidate.x + candidate.width + DROP_HITBOX_PADDING;
-        const candTop = candidate.y - DROP_HITBOX_PADDING;
-        const candBottom = candidate.y + candidate.height + DROP_HITBOX_PADDING;
-
-        const overlapW = Math.min(dragRight, candRight) - Math.max(dragLeft, candLeft);
-        const overlapH = Math.min(dragBottom, candBottom) - Math.max(dragTop, candTop);
-        if (overlapW > 0 && overlapH > 0) {
-          const area = overlapW * overlapH;
-          if (area > bestOverlapArea) {
-            bestOverlapArea = area;
-            bestCandidate = candidate;
-          }
-        }
-      }
-
-      return bestCandidate;
-    },
-    [layout.nodes]
+  // Sizes React Flow measured. Nodes that come back without them are measured anew on every render.
+  const [measuredSizes, setMeasuredSizes] = useState<ReadonlyMap<string, { width: number; height: number }>>(
+    () => new Map()
   );
 
   const handleNodesChange: OnNodesChange = useCallback((changes) => {
+    const newSizes = new Map<string, { width: number; height: number }>();
     for (const change of changes) {
       if (change.type === "position") {
         if (change.dragging && change.position) {
@@ -68,8 +39,11 @@ export function useMindMapDragDrop(params: TUseMindMapDragDropParams) {
         } else if (change.dragging === false) {
           setDraggingPos((prev) => (prev?.id === change.id ? null : prev));
         }
+      } else if (change.type === "dimensions" && change.dimensions) {
+        newSizes.set(change.id, change.dimensions);
       }
     }
+    if (newSizes.size > 0) setMeasuredSizes((prev) => new Map([...prev, ...newSizes]));
   }, []);
 
   const handleNodeDrag: OnNodeDrag = useCallback(
@@ -79,13 +53,7 @@ export function useMindMapDragDrop(params: TUseMindMapDragDropParams) {
 
       setDraggingPos({ id: draggedFlowNode.id, x: draggedFlowNode.position.x, y: draggedFlowNode.position.y });
 
-      const matchedCandidate = findBestOverlapCandidate(
-        draggedFlowNode.id,
-        draggedFlowNode.position.x,
-        draggedFlowNode.position.y,
-        draggedLayoutNode.width,
-        draggedLayoutNode.height
-      );
+      const matchedCandidate = findMindMapDropTarget(draggedFlowNode.id, draggedFlowNode.position, layout);
 
       if (!matchedCandidate) {
         setDropTargetNodeId(null);
@@ -101,43 +69,30 @@ export function useMindMapDragDrop(params: TUseMindMapDragDropParams) {
         setInvalidDropTargetNodeId(matchedCandidate.id);
       }
     },
-    [findBestOverlapCandidate, issueInputMap, layout.nodeMap]
+    [issueInputMap, layout]
   );
 
   const handleNodeDragStop: OnNodeDrag = useCallback(
     (_event, draggedFlowNode) => {
-      const draggedLayoutNode = layout.nodeMap.get(draggedFlowNode.id);
-      const matchedCandidate =
-        draggedLayoutNode && draggedLayoutNode.treeNode.kind === "work_item"
-          ? findBestOverlapCandidate(
-              draggedFlowNode.id,
-              draggedFlowNode.position.x,
-              draggedFlowNode.position.y,
-              draggedLayoutNode.width,
-              draggedLayoutNode.height
-            )
-          : null;
-      const targetId = matchedCandidate?.id ?? dropTargetNodeId;
-
       setDraggingPos(null);
       setDropTargetNodeId(null);
       setInvalidDropTargetNodeId(null);
 
-      if (!targetId) return;
       const draggedTreeNode = layout.treeNodeMap.get(draggedFlowNode.id);
-      const targetTreeNode = layout.treeNodeMap.get(targetId);
+      const targetTreeNode = findMindMapDropTarget(draggedFlowNode.id, draggedFlowNode.position, layout)?.treeNode;
       if (!draggedTreeNode || !targetTreeNode) return;
       if (!canDropMindMapNode(draggedTreeNode, targetTreeNode, issueInputMap)) return;
 
       void onDropWorkItem(draggedTreeNode, targetTreeNode);
     },
-    [dropTargetNodeId, findBestOverlapCandidate, issueInputMap, layout.nodeMap, layout.treeNodeMap, onDropWorkItem]
+    [issueInputMap, layout, onDropWorkItem]
   );
 
   return {
     draggingPos,
     dropTargetNodeId,
     invalidDropTargetNodeId,
+    measuredSizes,
     handleNodesChange,
     handleNodeDrag,
     handleNodeDragStop,

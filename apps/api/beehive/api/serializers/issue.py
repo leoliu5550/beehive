@@ -33,6 +33,7 @@ from beehive.utils.content_validator import (
 )
 from beehive.utils.work_item_hours import EstimatedHoursField, HourSharesField
 from beehive.utils.issue_dependencies import validate_issue_state_transition
+from beehive.utils.issue_parent import validate_issue_parent
 
 from .base import BaseSerializer
 from .cycle import CycleLiteSerializer, CycleSerializer
@@ -175,6 +176,9 @@ class IssueSerializer(BaseSerializer):
             ).exists()
         ):
             raise serializers.ValidationError("Parent is not valid issue_id please pass a valid issue_id")
+
+        if self.instance is not None and data.get("parent"):
+            validate_issue_parent(self.instance, data["parent"])
 
         if (
             data.get("estimate_point")
