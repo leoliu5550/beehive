@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { TWorkItemPlan } from "./work-item-hours";
+import type { TTargetDateSuggestionCalendar, TWorkItemPlan } from "./work-item-hours";
 import {
   getHoursInSteps,
   getHoursOfAssignees,
@@ -15,6 +15,7 @@ import {
   isSplitEqually,
   parseEstimatedHours,
   parseHourShares,
+  suggestTargetDate,
   sumTypedHours,
 } from "./work-item-hours";
 
@@ -141,5 +142,110 @@ describe("isPlanningChange", () => {
     expect(isPlanningChange({ estimated_hours: null })).toBe(true);
     expect(isPlanningChange({ priority: "high", assignee_ids: [] })).toBe(true);
     expect(isPlanningChange({ priority: "high", description_html: "" })).toBe(false);
+  });
+});
+
+describe("suggestTargetDate", () => {
+  const calendar: TTargetDateSuggestionCalendar = {
+    weekdays: [1, 2, 3, 4, 5],
+    daily_hours: 8,
+    days: [],
+  };
+
+  it("returns null when hours, start date, or calendar working time are missing", () => {
+    expect(suggestTargetDate(createPlan({ estimated_hours: null }), calendar)).toBeNull();
+    expect(suggestTargetDate(createPlan({ start_date: null }), calendar)).toBeNull();
+    expect(suggestTargetDate(createPlan(), undefined)).toBeNull();
+    expect(suggestTargetDate(createPlan(), { ...calendar, daily_hours: 0 })).toBeNull();
+    expect(suggestTargetDate(createPlan(), { ...calendar, weekdays: [] })).toBeNull();
+  });
+
+  it("computes single-day and multi-day working spans", () => {
+    // 2027-01-04 is Monday
+    expect(suggestTargetDate(createPlan({ estimated_hours: 4, start_date: "2027-01-04" }), calendar)).toBe(
+      "2027-01-04"
+    );
+    expect(suggestTargetDate(createPlan({ estimated_hours: 8, start_date: "2027-01-04" }), calendar)).toBe(
+      "2027-01-04"
+    );
+    expect(suggestTargetDate(createPlan({ estimated_hours: 10, start_date: "2027-01-04" }), calendar)).toBe(
+      "2027-01-05"
+    );
+    expect(suggestTargetDate(createPlan({ estimated_hours: 16, start_date: "2027-01-04" }), calendar)).toBe(
+      "2027-01-05"
+    );
+  });
+
+  it("skips weekends and holidays and counts make-up working days", () => {
+    // 2027-01-08 is Friday; 16h = 2 working days -> skips Sat/Sun -> Monday 2027-01-11
+    expect(suggestTargetDate(createPlan({ estimated_hours: 16, start_date: "2027-01-08" }), calendar)).toBe(
+      "2027-01-11"
+    );
+
+    // Holiday on Tuesday 2027-01-05 pushes 16h starting Monday to Wednesday 2027-01-06
+    const withHoliday: TTargetDateSuggestionCalendar = {
+      ...calendar,
+      days: [{ date: "2027-01-05", kind: "off" }],
+    };
+    expect(suggestTargetDate(createPlan({ estimated_hours: 16, start_date: "2027-01-04" }), withHoliday)).toBe(
+      "2027-01-06"
+    );
+
+    // Make-up Saturday 2027-01-09 lets 16h starting Friday finish on Saturday
+    const withMakeup: TTargetDateSuggestionCalendar = {
+      ...calendar,
+      days: [{ date: "2027-01-09", kind: "working" }],
+    };
+    expect(suggestTargetDate(createPlan({ estimated_hours: 16, start_date: "2027-01-08" }), withMakeup)).toBe(
+      "2027-01-09"
+    );
+
+    // Starting on a Saturday moves day 1 to Monday
+    expect(suggestTargetDate(createPlan({ estimated_hours: 8, start_date: "2027-01-09" }), calendar)).toBe(
+      "2027-01-11"
+    );
+  });
+
+  it("counts calendar days in overtime mode", () => {
+    expect(
+      suggestTargetDate(createPlan({ estimated_hours: 16, start_date: "2027-01-08", is_overtime: true }), calendar)
+    ).toBe("2027-01-09");
+  });
+
+  it("accounts for multiple assignees, custom hour shares, and per-member daily hours", () => {
+    // 2 assignees split 16h equally (8h each) -> 1 working day
+    expect(
+      suggestTargetDate(
+        createPlan({ estimated_hours: 16, start_date: "2027-01-04", assignee_ids: ["ana", "ben"] }),
+        calendar
+      )
+    ).toBe("2027-01-04");
+
+    // Custom shares: ana gets 12h (2 days), ben gets 4h (1 day) -> 2 working days
+    expect(
+      suggestTargetDate(
+        createPlan({
+          estimated_hours: 16,
+          start_date: "2027-01-04",
+          assignee_ids: ["ana", "ben"],
+          hour_shares: { ana: 12, ben: 4 },
+        }),
+        calendar
+      )
+    ).toBe("2027-01-05");
+
+    // Equal split (8h each), but ana has a 4h/day limit -> ana needs 2 working days
+    expect(
+      suggestTargetDate(
+        createPlan({ estimated_hours: 16, start_date: "2027-01-04", assignee_ids: ["ana", "ben"] }),
+        calendar,
+        { ana: 4, ben: null }
+      )
+    ).toBe("2027-01-05");
+
+    // Open position (no assignees) uses total estimated_hours and workspace daily_hours
+    expect(
+      suggestTargetDate(createPlan({ estimated_hours: 16, start_date: "2027-01-04", assignee_ids: [] }), calendar)
+    ).toBe("2027-01-05");
   });
 });

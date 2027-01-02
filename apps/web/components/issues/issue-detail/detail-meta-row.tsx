@@ -19,6 +19,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { useDueDateStatus } from "@/hooks/use-due-date-status";
+import { useSuggestTargetDate } from "@/hooks/use-suggest-target-date";
 // local imports
 import type { TIssueOperations } from "./root";
 
@@ -46,6 +47,7 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
   } = useIssueDetail();
   const { getStateById } = useProjectState();
   const { data: userProfile } = useUserProfile();
+  const getSuggestedTargetDate = useSuggestTargetDate(workspaceSlug);
   // derived values
   const issue = getIssueById(issueId);
   const stateDetails = getStateById(issue?.state_id);
@@ -103,11 +105,23 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
             testId="work-item-start-date-select"
             placeholder={t("common.order_by.start_date")}
             value={getDate(issue.start_date) ?? null}
-            onChange={(val) =>
+            onChange={(val) => {
+              const nextStartDate = val ? renderFormattedPayloadDate(val) : null;
+              const suggestedTargetDate =
+                nextStartDate && !issue.target_date && issue.estimated_hours
+                  ? getSuggestedTargetDate({
+                      estimated_hours: issue.estimated_hours,
+                      start_date: nextStartDate,
+                      is_overtime: issue.is_overtime ?? false,
+                      assignee_ids: issue.assignee_ids ?? [],
+                      hour_shares: issue.hour_shares ?? {},
+                    })
+                  : null;
               issueOperations.update(workspaceSlug, projectId, issueId, {
-                start_date: val ? renderFormattedPayloadDate(val) : null,
-              })
-            }
+                start_date: nextStartDate,
+                ...(suggestedTargetDate ? { target_date: suggestedTargetDate } : {}),
+              });
+            }}
             maxDate={maxDate}
             disabled={disabled}
             clearable

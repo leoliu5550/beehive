@@ -4,10 +4,10 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { observer } from "mobx-react";
 import type { Control } from "react-hook-form";
-import { Controller } from "react-hook-form";
+import { Controller, useController, useWatch } from "react-hook-form";
 import { Icon as PropelIcon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { Pill } from "@makeplane/propel/components/pill";
@@ -38,6 +38,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { useSuggestTargetDate } from "@/hooks/use-suggest-target-date";
 
 type TIssueDefaultPropertiesProps = {
   control: Control<TIssue>;
@@ -74,6 +75,13 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
   } = props;
   // states
   const [parentIssueListModalOpen, setParentIssueListModalOpen] = useState(false);
+  const autoFilledTargetDateRef = useRef<string | null>(null);
+  // form hooks
+  const { field: targetDateField } = useController({ control, name: "target_date" });
+  const [estimatedHours, assigneeIds, isOvertime, hourShares] = useWatch({
+    control,
+    name: ["estimated_hours", "assignee_ids", "is_overtime", "hour_shares"],
+  });
   // store hooks
   const { t } = useTranslation();
   const { areEstimateEnabledByProjectId } = useProjectEstimates();
@@ -81,6 +89,29 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
   const { getProjectDefaultStateId } = useProjectState();
   const { isMobile } = usePlatformOS();
   const { data: userProfile } = useUserProfile();
+  const getSuggestedTargetDate = useSuggestTargetDate(workspaceSlug);
+
+  const maybeAutoFillTargetDate = (next: {
+    startDate: string | null;
+    estimatedHours: number | null;
+    assigneeIds: string[];
+    onlyIfAutoFilled?: boolean;
+  }) => {
+    const isAutoFilled = Boolean(autoFilledTargetDateRef.current) && targetDate === autoFilledTargetDateRef.current;
+    const canFill = next.onlyIfAutoFilled ? isAutoFilled : !targetDate || isAutoFilled;
+    if (!canFill || !next.startDate || !next.estimatedHours) return;
+    const suggested = getSuggestedTargetDate({
+      estimated_hours: next.estimatedHours,
+      start_date: next.startDate,
+      is_overtime: isOvertime ?? false,
+      assignee_ids: next.assigneeIds,
+      hour_shares: hourShares ?? {},
+    });
+    if (suggested && suggested !== targetDate) {
+      targetDateField.onChange(suggested);
+      autoFilledTargetDateRef.current = suggested;
+    }
+  };
   // derived values
   const projectDetails = getProjectById(projectId);
 
@@ -136,8 +167,14 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
             testId="create-work-item-assignee-select"
             projectId={projectId ?? undefined}
             value={value}
-            onChange={(assigneeIds) => {
-              onChange(assigneeIds);
+            onChange={(nextAssigneeIds) => {
+              onChange(nextAssigneeIds);
+              maybeAutoFillTargetDate({
+                startDate,
+                estimatedHours: estimatedHours ?? null,
+                assigneeIds: nextAssigneeIds,
+                onlyIfAutoFilled: true,
+              });
               handleFormChange();
             }}
             placeholder={t("assignees")}
@@ -172,7 +209,15 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
           <DateSelect
             value={getDate(value) ?? null}
             onChange={(date) => {
-              onChange(date ? renderFormattedPayloadDate(date) : null);
+              const nextStartDate = date ? renderFormattedPayloadDate(date) : null;
+              onChange(nextStartDate);
+              if (nextStartDate) {
+                maybeAutoFillTargetDate({
+                  startDate: nextStartDate,
+                  estimatedHours: estimatedHours ?? null,
+                  assigneeIds: assigneeIds ?? [],
+                });
+              }
               handleFormChange();
             }}
             maxDate={maxDate ?? undefined}
@@ -193,6 +238,7 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
           <DateSelect
             value={getDate(value) ?? null}
             onChange={(date) => {
+              autoFilledTargetDateRef.current = null;
               onChange(date ? renderFormattedPayloadDate(date) : null);
               handleFormChange();
             }}
@@ -215,6 +261,13 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
             value={value}
             onChange={(hours) => {
               onChange(hours);
+              if (hours) {
+                maybeAutoFillTargetDate({
+                  startDate,
+                  estimatedHours: hours,
+                  assigneeIds: assigneeIds ?? [],
+                });
+              }
               handleFormChange();
             }}
             isLive

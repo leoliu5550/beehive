@@ -33,6 +33,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkItemCreatorName } from "@/hooks/use-user-details";
+import { useSuggestTargetDate } from "@/hooks/use-suggest-target-date";
 // local imports
 import { IssueCycleSelect } from "./cycle-select";
 import { IssueLabel } from "./label";
@@ -69,6 +70,7 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
   const {
     issue: { getIssueById },
   } = useIssueDetail();
+  const getSuggestedTargetDate = useSuggestTargetDate(workspaceSlug);
   // derived values
   const issue = getIssueById(issueId);
   const stateGroup = getStateById(issue?.state_id)?.group;
@@ -122,9 +124,22 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
               // the field is not carried over to the next work item
               key={issueId}
               value={issue.estimated_hours}
-              onChange={(hours) =>
-                issueOperations.update(workspaceSlug, projectId, issueId, { estimated_hours: hours })
-              }
+              onChange={(hours) => {
+                const suggestedTargetDate =
+                  hours && !issue.target_date && issue.start_date
+                    ? getSuggestedTargetDate({
+                        estimated_hours: hours,
+                        start_date: issue.start_date,
+                        is_overtime: issue.is_overtime ?? false,
+                        assignee_ids: issue.assignee_ids ?? [],
+                        hour_shares: issue.hour_shares ?? {},
+                      })
+                    : null;
+                issueOperations.update(workspaceSlug, projectId, issueId, {
+                  estimated_hours: hours,
+                  ...(suggestedTargetDate ? { target_date: suggestedTargetDate } : {}),
+                });
+              }}
               disabled={disabled}
               variant="select-ghost-md"
               className="h-8"
