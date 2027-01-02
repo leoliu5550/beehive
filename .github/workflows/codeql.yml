@@ -8,8 +8,51 @@ on:
     branches: ["main"]
 
 jobs:
+  # A PR is analyzed only for the languages it touches. Pushes to main and manual runs skip this job and
+  # analyze both.
+  languages:
+    name: Select languages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event_name == 'pull_request'
+    permissions:
+      pull-requests: read
+    outputs:
+      languages: ${{ steps.select.outputs.languages }}
+    steps:
+      - name: Select languages from the changed files
+        id: select
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        # File names stay inside jq and never reach the shell. A renamed file counts under both names.
+        # No list, an empty one or one at the API's limit of 3000 files selects both languages.
+        run: |
+          both='["python","javascript"]'
+          if ! languages=$(
+            gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" \
+              --jq '.[] | [.filename, .previous_filename // empty]' |
+              jq -cs --argjson both "$both" '
+                def touches($pattern): any(.[][]; test($pattern));
+                if length == 0 or length >= 3000 or touches("^\\.github/workflows/codeql\\.yml$") then $both
+                else [
+                  (if touches("^apps/api/|\\.py$") then "python" else empty end),
+                  (if touches("^apps/(web|admin|space|live)/|^packages/|\\.[cm]?[jt]sx?$|^(package\\.json|pnpm-lock\\.yaml|pnpm-workspace\\.yaml|turbo\\.json|\\.npmrc|\\.node-version)$")
+                    then "javascript" else empty end)
+                ] end'
+          ); then
+            echo "::warning::Could not list the changed files, analyzing both languages."
+            languages=$both
+          fi
+          echo "Languages: ${languages}"
+          echo "languages=${languages}" >> "$GITHUB_OUTPUT"
+
   analyze:
     name: Analyze
+    needs: languages
+    # Runs when the job above was skipped or failed too: without its output, both languages are analyzed.
+    if: ${{ !cancelled() && needs.languages.outputs.languages != '[]' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -22,7 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: ["python", "javascript"]
+        language: ${{ fromJSON(needs.languages.outputs.languages || '["python","javascript"]') }}
 
     steps:
       - name: Checkout repository
