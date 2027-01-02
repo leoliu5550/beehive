@@ -6,11 +6,71 @@
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import Literal, TypedDict
 from uuid import UUID
 
 from beehive.db.models import Notification, User, UserNotificationPreference
 from .base import UNSET, InputSchema, OutputSchema, Unset
+
+
+class NotificationIssueLiteData(TypedDict, total=False):
+    id: str
+    name: str
+    identifier: str
+    sequence_id: int
+    state_name: str
+    state_group: str
+
+
+class NotificationIssueActivityData(TypedDict, total=False):
+    id: str
+    verb: str
+    field: str
+    actor: str
+    issue_comment: str
+    new_value: str | None
+    old_value: str | None
+    old_identifier: str | None
+    new_identifier: str | None
+
+
+class IssueNotificationData(TypedDict, total=False):
+    issue: NotificationIssueLiteData
+    issue_activity: NotificationIssueActivityData
+
+
+class NotificationProjectRef(TypedDict):
+    id: str
+    name: str
+
+
+class NotificationMemberRef(TypedDict, total=False):
+    id: str
+    display_name: str
+    avatar_url: str | None
+
+
+class ProjectMemberNotificationData(TypedDict, total=False):
+    kind: Literal["joined_project", "project_without_lead"]
+    project: NotificationProjectRef
+    source: Literal["directory"]
+
+
+class WorkspaceRoleNotificationData(TypedDict, total=False):
+    kind: str
+    key: str | None
+    name: str
+    old_name: str
+    rights: list[str]
+    added: list[str]
+    removed: list[str]
+    member: NotificationMemberRef
+    project: NotificationProjectRef
+    is_system_engineer: bool
+    source: Literal["directory"]
+
+
+type NotificationData = IssueNotificationData | ProjectMemberNotificationData | WorkspaceRoleNotificationData
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,11 +132,11 @@ class NotificationOutput(OutputSchema):
     created_at: datetime
     updated_at: datetime
     deleted_at: datetime | None
-    data: Any
+    data: NotificationData | None
     entity_identifier: UUID | None
     entity_name: str
     title: str
-    message: Any
+    message: str | None
     message_html: str
     message_stripped: str | None
     sender: str

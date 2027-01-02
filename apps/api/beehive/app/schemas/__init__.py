@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from .base import UNSET, InputSchema, OutputSchema, Unset
+from .base import UNSET, InputSchema, JsonObject, JsonPrimitive, JsonValue, OutputSchema, Unset
 from .estimate import (
     EstimateCreateInput,
     EstimateOutput,
@@ -13,19 +13,46 @@ from .estimate import (
     EstimateUpdateInput,
 )
 from .notification import (
+    IssueNotificationData,
     MarkAllReadInput,
+    NotificationData,
+    NotificationIssueActivityData,
+    NotificationIssueLiteData,
     NotificationListQuery,
+    NotificationMemberRef,
     NotificationOutput,
+    NotificationProjectRef,
     NotificationSnoozeInput,
+    ProjectMemberNotificationData,
     UnreadNotificationCountsOutput,
     UserLiteOutput,
     UserNotificationPreferenceOutput,
     UserNotificationPreferenceUpdateInput,
+    WorkspaceRoleNotificationData,
 )
 from .state import StateCreateInput, StateOutput, StateUpdateInput
-from .view import IssueViewCreateInput, IssueViewOutput, IssueViewUpdateInput, ViewIssueListItemOutput
+from .view import (
+    CalendarDisplayFilter,
+    CompiledIssueQuery,
+    HourSharesMap,
+    IssueViewCreateInput,
+    IssueViewDisplayFilters,
+    IssueViewDisplayProperties,
+    IssueViewFilters,
+    IssueViewOutput,
+    IssueViewUpdateInput,
+    LogoEmojiProps,
+    LogoIconProps,
+    LogoProps,
+    RichFilterCondition,
+    RichFilterExpression,
+    RichFilterScalar,
+    ViewIssueListItemOutput,
+)
 
 __all__ = [
+    "CalendarDisplayFilter",
+    "CompiledIssueQuery",
     "EstimateCreateInput",
     "EstimateOutput",
     "EstimatePointCreateInput",
@@ -33,15 +60,35 @@ __all__ = [
     "EstimatePointPatchItemInput",
     "EstimatePointUpdateInput",
     "EstimateUpdateInput",
+    "HourSharesMap",
     "InputSchema",
+    "IssueNotificationData",
     "IssueViewCreateInput",
+    "IssueViewDisplayFilters",
+    "IssueViewDisplayProperties",
+    "IssueViewFilters",
     "IssueViewOutput",
     "IssueViewUpdateInput",
+    "JsonObject",
+    "JsonPrimitive",
+    "JsonValue",
+    "LogoEmojiProps",
+    "LogoIconProps",
+    "LogoProps",
     "MarkAllReadInput",
+    "NotificationData",
+    "NotificationIssueActivityData",
+    "NotificationIssueLiteData",
     "NotificationListQuery",
+    "NotificationMemberRef",
     "NotificationOutput",
+    "NotificationProjectRef",
     "NotificationSnoozeInput",
     "OutputSchema",
+    "ProjectMemberNotificationData",
+    "RichFilterCondition",
+    "RichFilterExpression",
+    "RichFilterScalar",
     "StateCreateInput",
     "StateOutput",
     "StateUpdateInput",
@@ -52,4 +99,5 @@ __all__ = [
     "UserNotificationPreferenceOutput",
     "UserNotificationPreferenceUpdateInput",
     "ViewIssueListItemOutput",
+    "WorkspaceRoleNotificationData",
 ]
