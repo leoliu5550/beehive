@@ -9,6 +9,17 @@ on:
       - "opened"
       - "synchronize"
       - "reopened"
+      - "ready_for_review"
+    # Only what no pnpm package contains is listed, so a new folder or a root config file is checked by
+    # default. "*.md" matches the root folder only.
+    # Not safe as a required status check: a PR that changes nothing but these paths never starts the
+    # workflow, so the checks never report and the PR waits forever. Before making one required, drop
+    # paths-ignore and skip the steps inside the jobs instead (a skipped step reports success).
+    paths-ignore:
+      - "apps/api/**"
+      - "apps/proxy/**"
+      - "docs/**"
+      - "*.md"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

@@ -15,6 +15,7 @@ import { Pill as PillChrome } from "@makeplane/propel/elements/pill";
 import { CalendarOutline, ParentOutline } from "@makeplane/propel/icons";
 import { ETabIndices } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import type { TWorkItemPlan } from "@plane/services";
 // types
 import type { ISearchIssueResponse, TIssue } from "@plane/types";
 // ui
@@ -47,9 +48,13 @@ type TIssueDefaultPropertiesProps = {
   selectedParentIssue: ISearchIssueResponse | null;
   startDate: string | null;
   targetDate: string | null;
+  /** Whether the due date was filled in and not touched since, so that it follows the start date. */
+  isTargetDateSuggested: boolean;
   parentId: string | null;
   isDraft: boolean;
   handleFormChange: () => void;
+  /** Changes what decides the planning, and the due date with it. */
+  onPlanChange: (changes: Partial<TWorkItemPlan>) => void;
   setSelectedParentIssue: (issue: ISearchIssueResponse) => void;
   /** Whether the new work item syncs with GitLab, `undefined` when that is not chosen here. */
   gitlabSync: boolean | undefined;
@@ -65,9 +70,11 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
     selectedParentIssue,
     startDate,
     targetDate,
+    isTargetDateSuggested,
     parentId,
     isDraft,
     handleFormChange,
+    onPlanChange,
     setSelectedParentIssue,
     gitlabSync,
     onGitlabSyncChange,
@@ -89,7 +96,7 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
   const minDate = getDate(startDate);
   minDate?.setDate(minDate.getDate());
 
-  const maxDate = getDate(targetDate);
+  const maxDate = isTargetDateSuggested ? undefined : getDate(targetDate);
   maxDate?.setDate(maxDate.getDate());
 
   return (
@@ -131,15 +138,12 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
       <Controller
         control={control}
         name="assignee_ids"
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value } }) => (
           <MemberSelect
             testId="create-work-item-assignee-select"
             projectId={projectId ?? undefined}
             value={value}
-            onChange={(assigneeIds) => {
-              onChange(assigneeIds);
-              handleFormChange();
-            }}
+            onChange={(assigneeIds) => onPlanChange({ assignee_ids: assigneeIds })}
             placeholder={t("assignees")}
             multiple
             variant={value?.length ? "avatar-group-md" : "pill-md"}
@@ -168,13 +172,10 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
       <Controller
         control={control}
         name="start_date"
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value } }) => (
           <DateSelect
             value={getDate(value) ?? null}
-            onChange={(date) => {
-              onChange(date ? renderFormattedPayloadDate(date) : null);
-              handleFormChange();
-            }}
+            onChange={(date) => onPlanChange({ start_date: date ? renderFormattedPayloadDate(date) : null })}
             maxDate={maxDate ?? undefined}
             placeholder={t("start_date")}
             icon={<CalendarOutline />}
@@ -189,13 +190,10 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
       <Controller
         control={control}
         name="target_date"
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value } }) => (
           <DateSelect
             value={getDate(value) ?? null}
-            onChange={(date) => {
-              onChange(date ? renderFormattedPayloadDate(date) : null);
-              handleFormChange();
-            }}
+            onChange={(date) => onPlanChange({ target_date: date ? renderFormattedPayloadDate(date) : null })}
             minDate={minDate ?? undefined}
             placeholder={t("due_date")}
             icon={<CalendarOutline />}
@@ -210,13 +208,10 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
       <Controller
         control={control}
         name="estimated_hours"
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value } }) => (
           <EstimatedHoursSelect
             value={value}
-            onChange={(hours) => {
-              onChange(hours);
-              handleFormChange();
-            }}
+            onChange={(hours) => onPlanChange({ estimated_hours: hours })}
             isLive
             tabIndex={getIndex("estimated_hours")}
             variant="pill-md"

@@ -19,6 +19,8 @@ import {
   UserOutline,
 } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
+import type { TWorkItemPlan } from "@plane/services";
+import { getWorkItemPlan } from "@plane/services";
 import { calculateTimeAgo, cn, renderFormattedDate } from "@plane/utils";
 // components
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
@@ -33,6 +35,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkItemCreatorName } from "@/hooks/use-user-details";
+import { useSuggestTargetDate } from "@/hooks/use-suggest-target-date";
 // local imports
 import { IssueCycleSelect } from "./cycle-select";
 import { IssueLabel } from "./label";
@@ -69,6 +72,7 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
   const {
     issue: { getIssueById },
   } = useIssueDetail();
+  const { withTargetDate } = useSuggestTargetDate(workspaceSlug);
   // derived values
   const issue = getIssueById(issueId);
   const stateGroup = getStateById(issue?.state_id)?.group;
@@ -78,6 +82,9 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
 
   const projectDetails = getProjectById(issue.project_id);
   const hasProjectStructureProperties = !!projectDetails?.cycle_view || !!projectDetails?.module_view;
+
+  const updatePlan = (changes: Partial<TWorkItemPlan>) =>
+    issueOperations.update(workspaceSlug, projectId, issueId, withTargetDate(issue, changes));
 
   const auditRows = [
     createdByName ? { key: "created_by", icon: UserOutline, text: `${t("common.created_by")} ${createdByName}` } : null,
@@ -122,9 +129,7 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
               // the field is not carried over to the next work item
               key={issueId}
               value={issue.estimated_hours}
-              onChange={(hours) =>
-                issueOperations.update(workspaceSlug, projectId, issueId, { estimated_hours: hours })
-              }
+              onChange={(hours) => updatePlan({ estimated_hours: hours })}
               disabled={disabled}
               variant="select-ghost-md"
               className="h-8"
@@ -137,16 +142,8 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
             workspaceSlug={workspaceSlug}
             projectId={projectId}
             issueId={issueId}
-            plan={{
-              estimated_hours: issue.estimated_hours ?? null,
-              is_overtime: issue.is_overtime ?? false,
-              wanted_role: issue.wanted_role ?? "",
-              hour_shares: issue.hour_shares ?? {},
-              start_date: issue.start_date,
-              target_date: issue.target_date,
-              assignee_ids: issue.assignee_ids ?? [],
-            }}
-            onChange={(changes) => issueOperations.update(workspaceSlug, projectId, issueId, changes)}
+            plan={getWorkItemPlan(issue)}
+            onChange={updatePlan}
             disabled={disabled}
             isDone={isDone}
           />
