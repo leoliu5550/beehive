@@ -10,7 +10,7 @@ Beehive is a project management tool that you run on your own server. Teams use 
 
 ## What it can do
 
-- **[Work items](./docs/work-items.md)**: states, assignees, due dates, sub-work items, relations, comments and files, as a list, board, calendar, table or timeline
+- **[Work items](./docs/work-items.md)**: states, assignees, due dates, sub-work items, relations, comments and files, as a list, board, calendar, table, timeline or [mind map](./docs/work-items.md#the-mind-map)
 - **[Projects](./docs/projects.md)**: cycles, modules, saved views, pages that several people write at once, and requests to accept or decline
 - **[Project overview](./docs/projects.md#project-overview)**: progress and overdue work of all projects on one page
 - **[Planning](./docs/planning.md)**: who has time, and who has too much to do

@@ -1,8 +1,10 @@
 # Changelog
 
-What people who use or run Beehive notice, newest first. Add a line for each such change.
+What people who use or run Beehive notice, newest first. Add a line for each such change, above the newest version: its heading comes with the release.
 
 The Git history has every change, with its author and date.
+
+## v0.1.1 (2027-01-02)
 
 - 2027-01-02: Pages load faster over slow connections, as the files of the app and of `/god-mode/` are now sent compressed, at about a third of their size.
 - 2027-01-02: The `worker` service now runs 2 background jobs at the same time instead of one per CPU core, which needs less memory. If emails wait while several projects sync with GitLab, raise `WORKER_CONCURRENCY` in `.env`: see [More settings](./docs/install.md#more-settings).
@@ -14,6 +16,9 @@ The Git history has every change, with its author and date.
 - 2027-01-02: When both **estimated hours** and a **start date** are entered on a work item with an empty due date (in the create/edit modal or the work item detail view), Beehive now automatically fills a suggested due date using the workspace working calendar, daily working hours, assignee splits, and per-member daily limits. While you have not changed the suggested date, it follows later changes of the hours, start date, assignees, hour split and overtime. A different due date that you choose yourself is not changed, and one that you clear stays empty until you enter the hours or the start date anew.
 - 2027-01-02: The backend Python package in `apps/api` has been renamed from `plane` to `beehive` (`apps/api/beehive`). If you override the worker command in `docker-compose.override.yml` (e.g. from the low-memory personal computer guide), update `celery -A plane` to `celery -A beehive`.
 - 2027-01-01: Projects now include a dedicated **Mind Map** page in the project sidebar (alongside Cycles, Modules, and Views) with a left-to-right tree rooted at the project, modules and unassigned work items as first-level branches, and sub-work items nested under their parents. Use `Tab`, `Enter`, and `M` (or the inline `+` buttons) to rapidly create modules, work items, and sub-work items inline, double-click or press `F2` to rename, drag work items onto a module, project root, or parent work item to reorganize, and click the icon on any line between work items to switch between a sub-work item relationship and a prerequisite dependency (`A` must be completed before `B`).
+
+## v0.0.1 (2027-01-01)
+
 - 2027-01-01: Releases of Beehive can be installed from prebuilt images for x86-64 and ARM64, without a build and with 4–8 GB of memory. One setting in `.env` turns them on, and `BEEHIVE_IMAGE_TAG` chooses the release: see [Prebuilt images](./docs/install.md#prebuilt-images). `main` itself has no images. Existing servers keep building from source until you [switch](./docs/install.md#switch-from-building-to-prebuilt-images). Before you do, install the [new backup script](./docs/backup-and-restore.md#set-up-the-backup), which notes the version of the images.
 - 2027-01-01: Building from source is faster, as the parts of Beehive share their steps, and the images are smaller. A first build can use the [published cache](./docs/install.md#build-from-source-with-the-published-cache).
 - 2026-12-30: Work items can now be bulk-created in a project by importing an Excel (`.xlsx`) spreadsheet. Download the project's pre-filled template (with state, priority, and cycle dropdowns plus a reference sheet for labels, members, and modules), upload it to preview and validate every row, and confirm to create up to 500 work items at once. Several assignees, labels, or modules in a cell can be separated with `,`, `;`, `，`, `；`, or `、`. Imported work items behave like those created by hand: assignees are notified, webhooks are sent, rows without assignees get the project's default assignee, and the GitLab sync follows the project's default for new work items.

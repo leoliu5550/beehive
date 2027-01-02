@@ -40,6 +40,8 @@ The example: in the project "Warehouse system", Anna Keller wants Lisa Hart to *
 
 **What a due date does:** when it has passed and the work item is not done or cancelled, the date turns red. The work item then counts as **overdue**: on the home page of the assignees, and in the [project overview](./projects.md#project-overview), which leads and directors look at.
 
+**Beehive suggests a due date:** enter the estimated hours and a start date while the due date is empty, and Beehive fills it in. It counts working days, holidays and the daily hours of the assignees. The date moves along when you change the hours, the start date or the assignees, until you choose another one yourself. One that you clear stays empty.
+
 **Estimated hours and estimate are two things:** the **estimated hours** take time of the assignees in the [planning](./planning.md#from-work-items), as soon as the work item has a start and a due date. The **estimate** only compares how large work items are, and takes no time of anybody. A parent and its sub-work items each count with their own estimated hours.
 
 ## 3. Move it through the states
@@ -97,7 +99,7 @@ The printers have to be installed before they can be tested. And another work it
 - **Attach** (4) is for files. Your server sets the largest size, 5 MB by default.
 
 > [!NOTE]
-> A relation is a hint for people. Beehive does not stop you from finishing a work item that is blocked.
+> As long as a work item is **Blocked by** another one that is not completed, Beehive does not let you start or complete it. A cancelled one still blocks: remove the relation if nobody has to wait for it any more. The other relations are only hints for people.
 
 ## 5. Talk and follow
 
@@ -130,6 +132,8 @@ Notifications arrive in the **Inbox** (the tray at the top right) and by email. 
 | **Table**    | Compare and fill in many fields                                                                   |
 | **Timeline** | See what runs at the same time. Needs start and due dates                                         |
 
+**As a mind map:** see [the mind map](#the-mind-map).
+
 **Filter and save as a view.** For example, everything that is overdue:
 
 1. Click **Filters** and choose **Overdue** (1). You can add more, such as **Assignees** or **Priority**.
@@ -140,6 +144,23 @@ Notifications arrive in the **Inbox** (the tray at the top right) and by email. 
 **Only my own work:** the **Home** page shows what is late, and what is due today and this week. **Your work** in the sidebar shows everything that is assigned to you, that you created or subscribed to, in all projects.
 
 **By number or word:** use the search at the top of the page.
+
+### The mind map
+
+**Mind map** in the sidebar of a project shows all its parts as a tree: the project on the left, then its modules and the work items without one, then the sub-work items. Use it to divide a large task while you talk about it.
+
+| You want to                                | Do this                                                                            |
+| ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Add something below the selected card      | `Tab`, or the **+** on the card                                                    |
+| Add something next to the selected card    | `Enter`                                                                            |
+| Add a module                               | `M`                                                                                |
+| Rename                                     | Double-click the card, or `F2`                                                     |
+| Move a work item                           | Drag it until its middle lies on another work item, a module or the project        |
+| Fold a branch, and open it again           | `Space`, or the number on the card                                                 |
+| Say that one has to be done before another | Click the icon on the line between them, then **Complete first only (same level)** |
+| Delete                                     | `Delete`. Beehive asks first                                                       |
+
+The arrow keys move from card to card. Guests can look at the map, but not change it. Modules appear only if the project has them [turned on](./projects.md).
 
 ## 7. Change several at once
 
