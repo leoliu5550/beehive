@@ -4,11 +4,12 @@
 
 from django.urls import path
 
-
 from beehive.app.views import (
+    EstimatePointDetailEndpoint,
+    EstimatePointsEndpoint,
+    ProjectEstimateDetailEndpoint,
     ProjectEstimatePointEndpoint,
-    BulkEstimatePointEndpoint,
-    EstimatePointEndpoint,
+    ProjectEstimatesEndpoint,
 )
 
 
@@ -20,22 +21,22 @@ urlpatterns = [
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/estimates/",
-        BulkEstimatePointEndpoint.as_view({"get": "list", "post": "create"}),
+        ProjectEstimatesEndpoint.as_view(),
         name="bulk-create-estimate-points",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/estimates/<uuid:estimate_id>/",
-        BulkEstimatePointEndpoint.as_view({"get": "retrieve", "patch": "partial_update", "delete": "destroy"}),
+        ProjectEstimateDetailEndpoint.as_view(),
         name="bulk-create-estimate-points",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/estimates/<uuid:estimate_id>/estimate-points/",
-        EstimatePointEndpoint.as_view({"post": "create"}),
+        EstimatePointsEndpoint.as_view(),
         name="estimate-points",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/estimates/<uuid:estimate_id>/estimate-points/<estimate_point_id>/",
-        EstimatePointEndpoint.as_view({"patch": "partial_update", "delete": "destroy"}),
+        EstimatePointDetailEndpoint.as_view(),
         name="estimate-points",
     ),
 ]

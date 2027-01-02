@@ -88,12 +88,20 @@ from .workspace.cycle import WorkspaceCyclesEndpoint
 from .workspace.quick_link import QuickLinkViewSet
 from .workspace.sticky import WorkspaceStickyViewSet
 
-from .state.base import StateViewSet, IntakeStateEndpoint
+from .state.base import (
+    IntakeStateEndpoint,
+    ProjectStateDetailEndpoint,
+    ProjectStateMarkDefaultEndpoint,
+    ProjectStatesEndpoint,
+)
 from .view.base import (
-    WorkspaceViewViewSet,
-    WorkspaceViewIssuesViewSet,
-    IssueViewViewSet,
-    IssueViewFavoriteViewSet,
+    ProjectViewDetailEndpoint,
+    ProjectViewFavoriteDetailEndpoint,
+    ProjectViewFavoritesEndpoint,
+    ProjectViewsEndpoint,
+    WorkspaceViewDetailEndpoint,
+    WorkspaceViewIssuesEndpoint,
+    WorkspaceViewsEndpoint,
 )
 from .cycle.base import (
     CycleViewSet,
@@ -193,9 +201,11 @@ from .external.base import (
     WorkspaceGPTIntegrationEndpoint,
 )
 from .estimate.base import (
+    EstimatePointDetailEndpoint,
+    EstimatePointsEndpoint,
+    ProjectEstimateDetailEndpoint,
     ProjectEstimatePointEndpoint,
-    BulkEstimatePointEndpoint,
-    EstimatePointEndpoint,
+    ProjectEstimatesEndpoint,
 )
 
 from .intake.base import (
@@ -226,7 +236,11 @@ from .analytic.project_analytics import (
 )
 
 from .notification.base import (
-    NotificationViewSet,
+    MarkAllReadNotificationEndpoint,
+    NotificationArchiveEndpoint,
+    NotificationDetailEndpoint,
+    NotificationReadEndpoint,
+    NotificationsEndpoint,
     UnreadNotificationEndpoint,
     UserNotificationPreferenceEndpoint,
 )
@@ -284,7 +298,6 @@ from .work_calendar.calendar import (
 
 from .error_404 import custom_404_view
 
-from .notification.base import MarkAllReadNotificationViewSet
 from .user.base import AccountEndpoint, ProfileEndpoint, UserSessionEndpoint
 
 from .timezone.base import TimezoneEndpoint
