@@ -51,6 +51,7 @@ from beehive.utils.content_validator import (
 )
 from beehive.utils.work_item_hours import EstimatedHoursField, HourSharesField
 from beehive.utils.issue_dependencies import get_blocked_by_map, validate_issue_state_transition
+from beehive.utils.issue_parent import validate_issue_parent
 
 
 class IssueFlatSerializer(BaseSerializer):
@@ -212,6 +213,9 @@ class IssueCreateSerializer(BaseSerializer):
             ).exists()
         ):
             raise serializers.ValidationError("Parent is not valid issue_id please pass a valid issue_id")
+
+        if self.instance is not None and attrs.get("parent"):
+            validate_issue_parent(self.instance, attrs["parent"])
 
         if (
             attrs.get("estimate_point")

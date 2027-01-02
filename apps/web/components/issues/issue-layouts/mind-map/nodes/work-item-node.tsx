@@ -51,6 +51,7 @@ export const WorkItemNode = observer(function WorkItemNode({ data }: NodeProps<T
       tabIndex={-1}
       onClick={() => callbacks.onSelectNode(treeNode.id)}
       onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           callbacks.onSelectNode(treeNode.id);

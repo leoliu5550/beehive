@@ -10,12 +10,18 @@ import {
   canDropMindMapNode,
   canReparentWorkItemNode,
   canSetWorkItemDependency,
+  findMindMapDropTarget,
   findNextMindMapNode,
+  getMindMapEdgeMode,
   getMindMapIssueNodeId,
   getMindMapModuleNodeId,
+  getMindMapPageToLoad,
   getMindMapProjectNodeId,
+  getMindMapSiblingParentIssueId,
+  getVisibleMindMapNode,
   isDescendantWorkItem,
   layoutMindMapTree,
+  selectMindMapIssues,
   wouldCreateDependencyCycle,
   type TMindMapIssueInput,
   type TMindMapModuleInput,
@@ -350,5 +356,165 @@ describe("mind-map tree builder and layout", () => {
     const deepLayout = layoutMindMapTree(deepRoot, new Set());
     expect(deepLayout.nodes.length).toBeGreaterThan(50);
     expect(deepLayout.nodes.length).toBeLessThanOrEqual(66);
+  });
+});
+
+describe("getVisibleMindMapNode", () => {
+  const root = buildMindMapTree({
+    project: PROJECT,
+    modules: [],
+    issues: [
+      { id: "a", name: "A", parent_id: null },
+      { id: "b", name: "B", parent_id: "a" },
+      { id: "c", name: "C", parent_id: "b" },
+    ],
+  });
+  const nodeId = (issueId: string) => getMindMapIssueNodeId("root", issueId);
+
+  it("keeps a visible node", () => {
+    const layout = layoutMindMapTree(root, new Set());
+    expect(getVisibleMindMapNode(nodeId("c"), layout).id).toBe(nodeId("c"));
+  });
+
+  it("goes up to the nearest visible ancestor of a node in a collapsed branch", () => {
+    expect(getVisibleMindMapNode(nodeId("c"), layoutMindMapTree(root, new Set([nodeId("b")]))).id).toBe(nodeId("b"));
+    const bothCollapsed = layoutMindMapTree(root, new Set([nodeId("a"), nodeId("b")]));
+    expect(getVisibleMindMapNode(nodeId("c"), bothCollapsed).id).toBe(nodeId("a"));
+  });
+
+  it("falls back to the project root without a selection or for a removed node", () => {
+    const layout = layoutMindMapTree(root, new Set());
+    expect(getVisibleMindMapNode(null, layout).id).toBe(layout.root.id);
+    expect(getVisibleMindMapNode(nodeId("gone"), layout).id).toBe(layout.root.id);
+  });
+});
+
+describe("getMindMapSiblingParentIssueId", () => {
+  const layout = layoutMindMapTree(
+    buildMindMapTree({
+      project: PROJECT,
+      modules: [{ id: "mod-1", name: "Auth" }],
+      issues: [
+        { id: "parent", name: "Parent", parent_id: null },
+        { id: "child", name: "Child", parent_id: "parent" },
+        { id: "dependent", name: "Dependent", parent_id: "parent", blocked_by_ids: ["child"] },
+        { id: "orphan", name: "Orphan", parent_id: "archived" },
+        { id: "module-orphan", name: "Module orphan", parent_id: "archived", module_ids: ["mod-1"] },
+      ],
+    }),
+    new Set()
+  );
+  const siblingParent = (scope: string, issueId: string) =>
+    getMindMapSiblingParentIssueId(layout.treeNodeMap.get(getMindMapIssueNodeId(scope, issueId))!, layout);
+
+  it("returns the work item the node hangs under, also through a dependency chain", () => {
+    expect(siblingParent("root", "child")).toBe("parent");
+    expect(siblingParent("root", "dependent")).toBe("parent");
+  });
+
+  it("returns null at top level, also when the parent of the work item is not on the map", () => {
+    expect(siblingParent("root", "parent")).toBeNull();
+    expect(siblingParent("root", "orphan")).toBeNull();
+    expect(siblingParent("mod-1", "module-orphan")).toBeNull();
+  });
+});
+
+describe("findMindMapDropTarget", () => {
+  const layout = layoutMindMapTree(
+    buildMindMapTree({
+      project: PROJECT,
+      modules: [],
+      issues: [
+        { id: "a", name: "A", parent_id: null, sort_order: 1 },
+        { id: "b", name: "B", parent_id: null, sort_order: 2 },
+      ],
+      draft: {
+        id: "draft",
+        kind: "work_item",
+        parentNodeId: getMindMapProjectNodeId(PROJECT.id),
+        moduleId: null,
+        parentIssueId: null,
+      },
+    }),
+    new Set()
+  );
+  const a = layout.nodeMap.get(getMindMapIssueNodeId("root", "a"))!;
+  const b = layout.nodeMap.get(getMindMapIssueNodeId("root", "b"))!;
+  const draft = layout.nodeMap.get("draft")!;
+
+  it("ignores a small nudge towards a sibling, even when the cards overlap", () => {
+    expect(findMindMapDropTarget(a.id, { x: a.x, y: a.y + 20 }, layout)).toBeNull();
+    expect(findMindMapDropTarget(a.id, { x: a.x, y: b.y - a.height + 10 }, layout)).toBeNull();
+  });
+
+  it("finds the card under the centre of the dragged card, up to its edge", () => {
+    expect(findMindMapDropTarget(a.id, { x: b.x + 30, y: b.y - 10 }, layout)?.id).toBe(b.id);
+    expect(findMindMapDropTarget(a.id, { x: b.x, y: b.y - a.height / 2 }, layout)?.id).toBe(b.id);
+    expect(findMindMapDropTarget(a.id, { x: b.x, y: b.y - a.height / 2 - 1 }, layout)).toBeNull();
+  });
+
+  it("never returns the dragged card, a draft, or anything for an unknown card", () => {
+    expect(findMindMapDropTarget(a.id, { x: a.x, y: a.y }, layout)).toBeNull();
+    expect(findMindMapDropTarget(a.id, { x: draft.x, y: draft.y }, layout)).toBeNull();
+    expect(findMindMapDropTarget("gone", { x: b.x, y: b.y }, layout)).toBeNull();
+  });
+});
+
+describe("getMindMapEdgeMode", () => {
+  it("tells a sub-work item that is also a dependency from either alone", () => {
+    expect(getMindMapEdgeMode(true, false)).toBe("sub_only");
+    expect(getMindMapEdgeMode(false, true)).toBe("dep_only");
+    expect(getMindMapEdgeMode(true, true)).toBe("both");
+  });
+});
+
+describe("selectMindMapIssues", () => {
+  const issue = (id: string, fields: object = {}) => ({
+    id,
+    project_id: PROJECT.id as string | null,
+    module_ids: [] as string[] | null,
+    archived_at: null as string | null,
+    is_draft: false,
+    ...fields,
+  });
+  const select = (issues: ReturnType<typeof issue>[], loadedIssueIds: string[] = [], known: string[] = []) =>
+    selectMindMapIssues({
+      projectId: PROJECT.id,
+      issuesMap: Object.fromEntries(issues.map((item) => [item.id, item])),
+      loadedIssueIds,
+      knownIssueIds: new Set(known),
+    }).map((item) => item.id);
+
+  it("draws loaded work items and those the store gained, and drops what left the store", () => {
+    expect(select([issue("loaded"), issue("gained")], ["loaded", "deleted"])).toEqual(["loaded", "gained"]);
+  });
+
+  it("leaves out archived work items, drafts, other projects and incomplete records", () => {
+    const issues = [
+      issue("archived", { archived_at: "2027-01-02" }),
+      issue("gained-archived", { archived_at: "2027-01-02" }),
+      issue("draft", { is_draft: true }),
+      issue("foreign", { project_id: "proj-2" }),
+      issue("incomplete", { module_ids: undefined }),
+    ];
+    expect(select(issues, ["archived"])).toEqual([]);
+  });
+
+  it("waits for the page of a work item that the store held before", () => {
+    expect(select([issue("old")], [], ["old"])).toEqual([]);
+    expect(select([issue("old")], ["old"], ["old"])).toEqual(["old"]);
+  });
+});
+
+describe("getMindMapPageToLoad", () => {
+  it("continues with the next page when nothing was removed", () => {
+    expect(getMindMapPageToLoad(2, 0, 200)).toBe(2);
+  });
+
+  it("goes back as many pages as the removed rows can span, but not before the first", () => {
+    expect(getMindMapPageToLoad(2, 1, 200)).toBe(1);
+    expect(getMindMapPageToLoad(3, 200, 200)).toBe(2);
+    expect(getMindMapPageToLoad(3, 201, 200)).toBe(1);
+    expect(getMindMapPageToLoad(1, 900, 200)).toBe(0);
   });
 });

@@ -10,15 +10,17 @@ import { useParams } from "next/navigation";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
-import type { IModule, TIssue } from "@plane/types";
+import type { IModule, TIssue, TIssueRelationTypes } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
 import type { TMindMapDraft, TMindMapIssueInput, TMindMapModuleInput, TMindMapTreeNode } from "@plane/utils";
 import {
   buildMindMapTree,
+  getMindMapPageToLoad,
   getMindMapIssueNodeId,
   getMindMapModuleNodeId,
   getMindMapProjectNodeId,
   layoutMindMapTree,
+  selectMindMapIssues,
 } from "@plane/utils";
 import { LayoutErrorBoundary } from "@/components/common/layout-error-boundary";
 import { DeleteIssueModal } from "@/components/issues/delete-issue-modal";
@@ -65,7 +67,8 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
     getModulesFetchStatusByProjectId,
   } = useModule();
   const { getStateById } = useProjectState();
-  const { peekIssue, setPeekIssue, changeModulesInIssue, createRelation, removeRelation } = useIssueDetail();
+  const { peekIssue, setPeekIssue, changeModulesInIssue, createRelation, fetchRelations, removeRelation } =
+    useIssueDetail();
   const { allowPermissions } = useUserPermissions();
 
   const project = (projectId ? getProjectById(projectId) : undefined) ?? currentProjectDetails;
@@ -91,7 +94,12 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
   const inFlightMutationRef = useRef(false);
 
   const [mindMapIssueIds, setMindMapIssueIds] = useState<string[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const mindMapIssueIdsRef = useRef(mindMapIssueIds);
+  mindMapIssueIdsRef.current = mindMapIssueIds;
+  const loadedPageCountRef = useRef(0);
+  // What the store held when the map of this project was opened
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
+  const knownIssueIds = useMemo(() => new Set(Object.keys(rootStore.issue.issues.issuesMap)), [projectId]);
   const [hasNextPage, setHasNextPage] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -108,7 +116,7 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
   const [moduleToDelete, setModuleToDelete] = useState<IModule | null>(null);
 
   const loadMindMapIssues = useCallback(
-    async (cursor?: string, append = false) => {
+    async (append = false) => {
       if (!workspaceSlug || !projectId) return;
       if (append && isLoadingMoreRef.current) return;
 
@@ -120,23 +128,46 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
         setIsInitialLoading(true);
       }
 
-      try {
-        const response = await mindMapIssueService.getIssues(workspaceSlug, projectId, {
-          sub_issue: true,
-          per_page: String(MIND_MAP_PER_PAGE),
-          cursor: cursor ?? `${MIND_MAP_PER_PAGE}:0:0`,
-        });
-        // Ignore stale response if project switched or a newer request superseded this one
-        if (requestId !== loadRequestIdRef.current) return;
+      const fetchedIds = new Set<string>();
+      const countRemovedIssues = () => {
+        const { issuesMap } = rootStore.issue.issues;
+        const loadedIds = append ? new Set([...mindMapIssueIdsRef.current, ...fetchedIds]) : fetchedIds;
+        return [...loadedIds].filter((id) => !issuesMap[id] || issuesMap[id].archived_at).length;
+      };
 
-        const fetched = Array.isArray(response?.results) ? (response.results as TIssue[]) : [];
-        if (fetched.length > 0) {
+      try {
+        const loadedPageCount = append ? loadedPageCountRef.current : 0;
+        let page = getMindMapPageToLoad(loadedPageCount, countRemovedIssues(), MIND_MAP_PER_PAGE);
+        let hasMore = true;
+        while (hasMore && page <= loadedPageCount) {
+          const removedCount = countRemovedIssues();
+          // One page after the other, as each tells whether there is a next one
+          // oxlint-disable-next-line no-await-in-loop
+          const response = await mindMapIssueService.getIssues(workspaceSlug, projectId, {
+            sub_issue: true,
+            per_page: String(MIND_MAP_PER_PAGE),
+            cursor: `${MIND_MAP_PER_PAGE}:${page}:0`,
+          });
+          // Ignore stale response if project switched or a newer request superseded this one
+          if (requestId !== loadRequestIdRef.current) return;
+
+          const removedCountNow = countRemovedIssues();
+          if (removedCountNow > removedCount) {
+            // Removed while this page was on its way: it can skip rows, or bring back what was just deleted
+            page = getMindMapPageToLoad(loadedPageCount, removedCountNow, MIND_MAP_PER_PAGE);
+            continue;
+          }
+
+          const fetched = Array.isArray(response?.results) ? (response.results as TIssue[]) : [];
           rootStore.issue.issues.addIssue(fetched);
+          for (const item of fetched) fetchedIds.add(item.id);
+          hasMore = Boolean(response?.next_page_results);
+          page += 1;
         }
-        const fetchedIds = fetched.map((item) => item.id);
-        setMindMapIssueIds((prev) => (append ? Array.from(new Set([...prev, ...fetchedIds])) : fetchedIds));
-        setNextCursor(response?.next_cursor ?? null);
-        setHasNextPage(Boolean(response?.next_page_results));
+        // Removed work items stay in the list: they are not drawn, and tell how far the pages have moved
+        setMindMapIssueIds((prev) => (append ? Array.from(new Set([...prev, ...fetchedIds])) : [...fetchedIds]));
+        loadedPageCountRef.current = page;
+        setHasNextPage(hasMore);
       } catch {
         if (requestId !== loadRequestIdRef.current) return;
         setToast({ type: "error", title: t("toast.error") });
@@ -182,16 +213,15 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
 
   // Collect visible issues + modules and touch reactive fields so MobX re-renders live on Peek Overview edits
   const visibleIssues: TIssue[] = [];
-  for (const issueId of mindMapIssueIds) {
-    const issue = issueMap[issueId];
-    if (issue && !issue.archived_at) {
-      visibleIssues.push(issue);
-      // Touch state/meta observables so changes made inside IssuePeekOverview update cards and arrows immediately
-      void getStateById(issue.state_id);
-      void issue.priority;
-      void issue.assignee_ids?.length;
-      void issue.sequence_id;
-    }
+  for (const issue of projectId
+    ? selectMindMapIssues({ projectId, issuesMap: issueMap, loadedIssueIds: mindMapIssueIds, knownIssueIds })
+    : []) {
+    visibleIssues.push(issue);
+    // Touch state/meta observables so changes made inside IssuePeekOverview update cards and arrows immediately
+    void getStateById(issue.state_id);
+    void issue.priority;
+    void issue.assignee_ids?.length;
+    void issue.sequence_id;
   }
 
   const projectModuleIds = projectId ? (getProjectModuleIds(projectId) ?? []) : [];
@@ -473,12 +503,19 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
       const issue = issueMap[draggedNode.entityId];
       if (!issue) return;
 
+      // `issue` is live, so the parent has to be kept before it changes
+      const originalParentId = issue.parent_id ?? null;
+      let isParentChanged = false;
+      const moveToParent = async (parentId: string | null) => {
+        if (originalParentId === parentId) return;
+        await updateIssue(projectId, issue.id, { parent_id: parentId });
+        isParentChanged = true;
+      };
+
       inFlightMutationRef.current = true;
       try {
         if (targetNode.kind === "project") {
-          if (issue.parent_id) {
-            await updateIssue(projectId, issue.id, { parent_id: null });
-          }
+          await moveToParent(null);
           if (draggedNode.moduleId) {
             await changeModulesInIssue(workspaceSlug, projectId, issue.id, [], [draggedNode.moduleId]);
           }
@@ -489,9 +526,7 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
           setSelectedNodeId(getMindMapIssueNodeId(remainingVisibleModuleId ?? "root", issue.id));
         } else if (targetNode.kind === "module") {
           const targetModuleId = targetNode.entityId;
-          if (issue.parent_id) {
-            await updateIssue(projectId, issue.id, { parent_id: null });
-          }
+          await moveToParent(null);
           const currentModuleIds = issue.module_ids ?? [];
           const addModuleIds = currentModuleIds.includes(targetModuleId) ? [] : [targetModuleId];
           const removeModuleIds =
@@ -501,7 +536,7 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
           }
           setSelectedNodeId(getMindMapIssueNodeId(targetModuleId, issue.id));
         } else if (targetNode.kind === "work_item") {
-          await updateIssue(projectId, issue.id, { parent_id: targetNode.entityId });
+          await moveToParent(targetNode.entityId);
           const targetModuleId = targetNode.moduleId;
           const currentModuleIds = issue.module_ids ?? [];
           const addModuleIds = targetModuleId && !currentModuleIds.includes(targetModuleId) ? [targetModuleId] : [];
@@ -515,6 +550,14 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
         }
         setToast({ type: "success", title: t("issue.mind_map.reparent_success") });
       } catch {
+        // The modules could not be changed: the work item goes back to where it was
+        if (isParentChanged) {
+          try {
+            await updateIssue(projectId, issue.id, { parent_id: originalParentId });
+          } catch {
+            // Best-effort rollback
+          }
+        }
         setToast({ type: "error", title: t("issue.mind_map.reparent_error") });
       } finally {
         inFlightMutationRef.current = false;
@@ -534,8 +577,18 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
       const isCurrentlyParentChild = targetIssue.parent_id === sourceIssueId;
       const isCurrentlyDependent = Boolean(targetIssue.blocked_by_issues?.some((b) => b.id === sourceIssueId));
 
+      // Two work items have at most one relation, and the server silently keeps an existing one instead of adding another
+      const fetchRelationWithSource = async () => {
+        const relations = await fetchRelations(workspaceSlug, projectId, targetIssueId);
+        return (Object.keys(relations) as TIssueRelationTypes[]).find((relationType) =>
+          relations[relationType]?.some((relatedIssue) => relatedIssue.id === sourceIssueId)
+        );
+      };
+
       inFlightMutationRef.current = true;
-      let createdDependencyInThisCall = false;
+      // "unconfirmed" is only in the store so far, "created" was added on the server by this call
+      let dependencyStatus: "unchanged" | "unconfirmed" | "created" = "unchanged";
+      let addedModuleIds: string[] = [];
       try {
         if (action === "sub_only") {
           if (!isCurrentlyParentChild) {
@@ -548,8 +601,14 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
         } else if (action === "dep_only") {
           // Create dependency first so the card stays horizontally chained right next to source with zero jump
           if (!isCurrentlyDependent) {
-            await createRelation(workspaceSlug, projectId, targetIssueId, "blocked_by", [sourceIssueId]);
-            createdDependencyInThisCall = true;
+            const existingRelation = await fetchRelationWithSource();
+            if (existingRelation && existingRelation !== "blocked_by") throw new Error("Another relation exists");
+            if (!existingRelation) {
+              await createRelation(workspaceSlug, projectId, targetIssueId, "blocked_by", [sourceIssueId]);
+              dependencyStatus = "unconfirmed";
+              if ((await fetchRelationWithSource()) !== "blocked_by") throw new Error("The dependency was not saved");
+              dependencyStatus = "created";
+            }
           }
           if (isCurrentlyParentChild) {
             // Keep target in the same module(s) as source when promoting out of sub-item so they stay in the same scope
@@ -558,6 +617,7 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
               const missingModuleIds = sourceIssue.module_ids.filter((mid) => !targetModuleIds.includes(mid));
               if (missingModuleIds.length > 0) {
                 await changeModulesInIssue(workspaceSlug, projectId, targetIssueId, missingModuleIds, []);
+                addedModuleIds = missingModuleIds;
               }
             }
             await updateIssue(projectId, targetIssueId, { parent_id: sourceIssue.parent_id ?? null });
@@ -576,20 +636,36 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
           setToast({ type: "success", title: t("issue.mind_map.edge_removed_dep") });
         }
       } catch {
-        // Compensate if we created a dependency but failed to promote out of parent-child
-        if (createdDependencyInThisCall) {
-          try {
-            await removeRelation(workspaceSlug, projectId, targetIssueId, "blocked_by", sourceIssueId);
-          } catch {
-            // Best-effort rollback
+        // Undo what was done before the failure. Removing a relation on the server takes whichever one the two work
+        // items have, so one that this call did not create is only taken out of the store.
+        try {
+          if (dependencyStatus !== "unchanged") {
+            const onlyInStore = dependencyStatus === "unconfirmed";
+            await removeRelation(workspaceSlug, projectId, targetIssueId, "blocked_by", sourceIssueId, onlyInStore);
           }
+          if (addedModuleIds.length > 0) {
+            await changeModulesInIssue(workspaceSlug, projectId, targetIssueId, [], addedModuleIds);
+          }
+        } catch {
+          // Best-effort rollback
         }
         setToast({ type: "error", title: t("issue.mind_map.dependency_error") });
       } finally {
         inFlightMutationRef.current = false;
       }
     },
-    [canEdit, workspaceSlug, projectId, updateIssue, issueMap, createRelation, removeRelation, changeModulesInIssue, t]
+    [
+      canEdit,
+      workspaceSlug,
+      projectId,
+      updateIssue,
+      issueMap,
+      createRelation,
+      fetchRelations,
+      removeRelation,
+      changeModulesInIssue,
+      t,
+    ]
   );
 
   const handleOpenWorkItemPeek = useCallback(
@@ -660,10 +736,8 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
   );
 
   const handleLoadMoreIssues = useCallback(() => {
-    if (nextCursor && !isLoadingMoreRef.current) {
-      void loadMindMapIssues(nextCursor, true);
-    }
-  }, [loadMindMapIssues, nextCursor]);
+    void loadMindMapIssues(true);
+  }, [loadMindMapIssues]);
 
   if (isInitialLoading || !project || !layout) {
     return <MindMapLayoutLoader />;
@@ -707,9 +781,7 @@ export const BaseMindMapRoot = observer(function BaseMindMapRoot() {
             focusCanvas();
           }}
           onSubmit={async () => {
-            const deletedId = issueToDelete.id;
-            await removeIssue(issueToDelete.project_id, deletedId);
-            setMindMapIssueIds((prev) => prev.filter((id) => id !== deletedId));
+            await removeIssue(issueToDelete.project_id, issueToDelete.id);
             setIssueToDelete(null);
             if (projectId) setSelectedNodeId(getMindMapProjectNodeId(projectId));
             focusCanvas();

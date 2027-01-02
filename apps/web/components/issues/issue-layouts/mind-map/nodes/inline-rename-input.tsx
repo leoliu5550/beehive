@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@plane/utils";
+import { cn, isImeKeyEvent } from "@plane/utils";
 
 type TInlineRenameInputProps = {
   initialValue: string;
@@ -70,7 +70,7 @@ export function InlineRenameInput({
       }}
       onKeyDown={(e) => {
         e.stopPropagation();
-        if (e.nativeEvent.isComposing) return;
+        if (isImeKeyEvent(e.nativeEvent)) return;
         if (e.key === "Enter") {
           e.preventDefault();
           void handleCommit();

@@ -781,6 +781,102 @@ export function layoutMindMapTree(
   };
 }
 
+/**
+ * Resolves the node that is selected on screen: the node itself, or its nearest visible ancestor when a collapsed
+ * branch hides it. Falls back to the project root when the node is gone.
+ */
+export function getVisibleMindMapNode(nodeId: string | null, layout: TMindMapLayoutResult): TMindMapTreeNode {
+  let current = nodeId ? layout.treeNodeMap.get(nodeId) : undefined;
+  while (current && !layout.nodeMap.has(current.id)) {
+    current = current.parentNodeId ? layout.treeNodeMap.get(current.parentNodeId) : undefined;
+  }
+  return current ?? layout.root;
+}
+
+/**
+ * The parent that a sibling of `node` gets: the work item that `node` hangs under on the map. It is null when the node
+ * is drawn at top level, also if its own parent exists but is archived or not loaded.
+ */
+export function getMindMapSiblingParentIssueId(node: TMindMapTreeNode, layout: TMindMapLayoutResult): string | null {
+  const parent = node.structuralParentNodeId ? layout.treeNodeMap.get(node.structuralParentNodeId) : undefined;
+  return parent?.kind === "work_item" ? parent.entityId : null;
+}
+
+/**
+ * Finds the node that a card is dropped on: the one whose box contains the centre of the dragged card.
+ * `position` is the top left corner of the dragged card.
+ */
+export function findMindMapDropTarget(
+  draggedNodeId: string,
+  position: { x: number; y: number },
+  layout: TMindMapLayoutResult
+): TMindMapLayoutNode | null {
+  const dragged = layout.nodeMap.get(draggedNodeId);
+  if (!dragged) return null;
+  const centerX = position.x + dragged.width / 2;
+  const centerY = position.y + dragged.height / 2;
+  return (
+    layout.nodes.find(
+      (node) =>
+        node.id !== draggedNodeId &&
+        node.treeNode.kind !== "draft" &&
+        centerX >= node.x &&
+        centerX <= node.x + node.width &&
+        centerY >= node.y &&
+        centerY <= node.y + node.height
+    ) ?? null
+  );
+}
+
+export type TMindMapEdgeMode = "sub_only" | "dep_only" | "both";
+
+/** How two connected work items relate. Choosing the option of the same name changes nothing. */
+export function getMindMapEdgeMode(isParentChild: boolean, isDependency: boolean): TMindMapEdgeMode {
+  if (isParentChild && isDependency) return "both";
+  return isDependency ? "dep_only" : "sub_only";
+}
+
+export type TMindMapStoreIssue = {
+  id: string;
+  project_id: string | null;
+  module_ids: string[] | null;
+  archived_at: string | null;
+  is_draft?: boolean;
+};
+
+/**
+ * Picks the work items to draw: the loaded ones, and those of the project that the store gained since the map was
+ * opened, such as from the peek panel or the create dialog. What the store already held before (`knownIssueIds`) waits
+ * for its page, as it may be outdated. Records without `module_ids` are incomplete and have no place on the map yet.
+ */
+export function selectMindMapIssues<T extends TMindMapStoreIssue>(params: {
+  projectId: string;
+  issuesMap: Record<string, T>;
+  loadedIssueIds: string[];
+  knownIssueIds: ReadonlySet<string>;
+}): T[] {
+  const { projectId, issuesMap, loadedIssueIds, knownIssueIds } = params;
+  const loadedIds = new Set(loadedIssueIds);
+  return Object.values(issuesMap).filter((issue) => {
+    if (issue.archived_at) return false;
+    if (loadedIds.has(issue.id)) return true;
+    return (
+      !knownIssueIds.has(issue.id) &&
+      issue.project_id === projectId &&
+      !issue.is_draft &&
+      issue.module_ids !== undefined
+    );
+  });
+}
+
+/**
+ * The page to continue loading from. Pages are counted by offset, so every removed work item moves the rows behind it
+ * forward, into pages that are already loaded. Those pages have to be read again.
+ */
+export function getMindMapPageToLoad(loadedPageCount: number, removedIssueCount: number, perPage: number): number {
+  return Math.max(0, loadedPageCount - Math.ceil(removedIssueCount / perPage));
+}
+
 export type TMindMapDirection = "up" | "down" | "left" | "right";
 
 /**
