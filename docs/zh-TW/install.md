@@ -300,14 +300,15 @@ docker compose up -d
 
 在 `/opt/beehive/.env`。修改後執行 `docker compose up -d`。
 
-| 設定                                     | 用途                                                                                                                                       |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `FILE_SIZE_LIMIT`                        | 上傳檔案的大小上限，單位是位元組。預設是 5242880（5 MB）                                                                                   |
-| `POSTGRES_PASSWORD`、`RABBITMQ_PASSWORD` | 可以不改；要改的話，**只能在第一次啟動之前**：這兩個服務會一直使用最初的密碼，之後再改，Beehive 就連不上它們。只有其他容器能連到這兩個服務 |
-| `DATABASE_URL`、`AMQP_URL`、`REDIS_URL`  | 使用您自己的資料庫、佇列或快取。本文件的備份和還原指令只適用於 Beehive 內附的資料庫                                                        |
-| `USE_MINIO=0` 和 `AWS_*`                 | 使用您自己的 S3 儲存空間，取代 volume `uploads`                                                                                            |
-| `CORS_ALLOWED_ORIGINS`                   | API 接受的瀏覽器來源。預設跟著 `WEB_URL`，需要其他來源時才設定                                                                             |
-| `VITE_SOURCE_CODE_URL`                   | 應用程式裡原始碼連結指向的位址。如果您改過程式碼，請設為您的儲存庫，然後從原始碼建置。對預建映像檔沒有作用                                 |
+| 設定                                     | 用途                                                                                                                                          |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FILE_SIZE_LIMIT`                        | 上傳檔案的大小上限，單位是位元組。預設是 5242880（5 MB）                                                                                      |
+| `POSTGRES_PASSWORD`、`RABBITMQ_PASSWORD` | 可以不改；要改的話，**只能在第一次啟動之前**：這兩個服務會一直使用最初的密碼，之後再改，Beehive 就連不上它們。只有其他容器能連到這兩個服務    |
+| `DATABASE_URL`、`AMQP_URL`、`REDIS_URL`  | 使用您自己的資料庫、佇列或快取。本文件的備份和還原指令只適用於 Beehive 內附的資料庫                                                           |
+| `WORKER_CONCURRENCY`                     | 同時執行的背景工作數量，例如寄送郵件和同步。預設是 2，每一個大約需要 70 MB 記憶體。如果有多個專案與 GitLab 同步時，郵件要等很久才寄出，請調高 |
+| `USE_MINIO=0` 和 `AWS_*`                 | 使用您自己的 S3 儲存空間，取代 volume `uploads`                                                                                               |
+| `CORS_ALLOWED_ORIGINS`                   | API 接受的瀏覽器來源。預設跟著 `WEB_URL`，需要其他來源時才設定                                                                                |
+| `VITE_SOURCE_CODE_URL`                   | 應用程式裡原始碼連結指向的位址。如果您改過程式碼，請設為您的儲存庫，然後從原始碼建置。對預建映像檔沒有作用                                    |
 
 `apps/api/.env` 裡的網址、資料庫和儲存空間設定只供開發使用，`docker-compose.yml` 會用 `.env` 的值取代它們。這個檔案裡真正有作用的是 `SECRET_KEY`，以及 [Active Directory](./active-directory.md) 和 [GitLab](./gitlab-sync.md) 的設定。
 
@@ -335,7 +336,7 @@ docker compose up -d
        environment:
          GUNICORN_WORKERS: 1
      worker:
-       command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A beehive worker -B --concurrency=1 -l info"
+       command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A $$(dirname */celery.py) worker -B --concurrency=1 -l info"
      beat-worker:
        profiles: [separate]
      beehive-db:

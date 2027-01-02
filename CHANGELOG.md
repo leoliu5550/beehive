@@ -4,6 +4,10 @@ What people who use or run Beehive notice, newest first. Add a line for each suc
 
 The Git history has every change, with its author and date.
 
+- 2027-01-02: Pages load faster over slow connections, as the files of the app and of `/god-mode/` are now sent compressed, at about a third of their size.
+- 2027-01-02: The `worker` service now runs 2 background jobs at the same time instead of one per CPU core, which needs less memory. If emails wait while several projects sync with GitLab, raise `WORKER_CONCURRENCY` in `.env`: see [More settings](./docs/install.md#more-settings).
+- 2027-01-02: The logs of each container are limited to 30 MB, so they no longer fill the disk. Existing containers must be recreated for this, which the [upgrade](./docs/upgrade.md#upgrade) does; restarting them is not enough. Copy logs that you want to keep before.
+- 2027-01-02: The `docker-compose.override.yml` of the [low-memory guide](./docs/personal-computer.md) now works with images of v0.0.1 and with newer versions, as it no longer contains the name of the Python package.
 - 2027-01-02: The **Mind Map** shows work items created in the side panel or the create dialog right away, and **Load more** no longer skips any after a deletion. Moving a card a little no longer puts it under its neighbour: it is dropped on the card that its middle lies on. If a move or a change of relation fails, the work item goes back to where it was.
 - 2027-01-02: The keyboard works better in the **Mind Map**: `Enter` picks a word of an input method in Safari without saving, buttons keep `Enter`, `Space` and `Tab` while they have the focus, `Shift+Tab` leaves the map (on the project card it still adds a module), and `g` then `m` opens the modules again. Double-clicking a module renames it instead of zooming in.
 - 2027-01-02: A work item can no longer become a sub-work item of itself or of one of its own sub-work items, in the app and through the API.

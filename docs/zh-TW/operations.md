@@ -84,7 +84,7 @@ docker image prune -a -f --filter label=org.opencontainers.image.source=https://
   docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "SELECT datname, pg_size_pretty(pg_database_size(datname)) FROM pg_database"'
   ```
 
-- 容器的**記錄**。除非您另外設定，Docker 不會限制記錄的大小。請見 Docker 文件的 [Configure logging drivers](https://docs.docker.com/engine/logging/configure/)。
+- 容器的**記錄**。`docker-compose.yml` 限制每個容器最多保留 30 MB（3 個檔案，每個 10 MB），更舊的訊息會被刪除。這個限制只對新建立的容器有效：2027-01-02 之前的版本所建立的容器，會在下次[升級](./upgrade.md#升級)重新建立之後套用。想保留更多記錄時，請在 `docker-compose.override.yml` 為該服務設定 `logging`，請見 Docker 文件的 [Configure logging drivers](https://docs.docker.com/engine/logging/configure/)。
 
 ## 憑證
 

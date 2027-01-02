@@ -84,7 +84,7 @@ Also look at:
   docker compose exec -T beehive-db sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "SELECT datname, pg_size_pretty(pg_database_size(datname)) FROM pg_database"'
   ```
 
-- **Logs** of the containers. Docker does not limit them unless you set it up: see [Configure logging drivers](https://docs.docker.com/engine/logging/configure/) in the documentation of Docker.
+- **Logs** of the containers. `docker-compose.yml` limits them to 30 MB for each container, in 3 files of 10 MB; older messages are deleted. The limit only applies to containers created with it: those from a version before 2027-01-02 get it with the next [upgrade](./upgrade.md#upgrade), which replaces them. To keep more, set `logging` for a service in `docker-compose.override.yml`: see [Configure logging drivers](https://docs.docker.com/engine/logging/configure/) in the documentation of Docker.
 
 ## Certificates
 

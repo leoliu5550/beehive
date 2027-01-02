@@ -300,14 +300,15 @@ Build from source. Or [publish a release](./README.md#publish-a-release) of your
 
 In `/opt/beehive/.env`. Run `docker compose up -d` after a change.
 
-| Setting                                  | What it does                                                                                                                                                                 |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FILE_SIZE_LIMIT`                        | The largest upload, in bytes. The default is 5242880 (5 MB)                                                                                                                  |
-| `POSTGRES_PASSWORD`, `RABBITMQ_PASSWORD` | Optional, and **only before the first start**: the services keep the first password, so a later change locks Beehive out. Only the other containers can reach these services |
-| `DATABASE_URL`, `AMQP_URL`, `REDIS_URL`  | For a database, queue or cache of your own. The commands for backup and restore here are for the database that comes with Beehive                                            |
-| `USE_MINIO=0` and the `AWS_*` values     | For S3 storage of your own instead of the volume `uploads`                                                                                                                   |
-| `CORS_ALLOWED_ORIGINS`                   | The browser origins the API accepts. It follows from `WEB_URL`; set it only if you need others                                                                               |
-| `VITE_SOURCE_CODE_URL`                   | Where the links "Source code" in the app lead. Set your repository if you changed the code, then build from source. No effect on prebuilt images                             |
+| Setting                                  | What it does                                                                                                                                                                                  |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FILE_SIZE_LIMIT`                        | The largest upload, in bytes. The default is 5242880 (5 MB)                                                                                                                                   |
+| `POSTGRES_PASSWORD`, `RABBITMQ_PASSWORD` | Optional, and **only before the first start**: the services keep the first password, so a later change locks Beehive out. Only the other containers can reach these services                  |
+| `DATABASE_URL`, `AMQP_URL`, `REDIS_URL`  | For a database, queue or cache of your own. The commands for backup and restore here are for the database that comes with Beehive                                                             |
+| `WORKER_CONCURRENCY`                     | How many background jobs, such as emails and syncs, run at the same time. The default is 2. Each needs about 70 MB of memory. Raise it if emails wait while several projects sync with GitLab |
+| `USE_MINIO=0` and the `AWS_*` values     | For S3 storage of your own instead of the volume `uploads`                                                                                                                                    |
+| `CORS_ALLOWED_ORIGINS`                   | The browser origins the API accepts. It follows from `WEB_URL`; set it only if you need others                                                                                                |
+| `VITE_SOURCE_CODE_URL`                   | Where the links "Source code" in the app lead. Set your repository if you changed the code, then build from source. No effect on prebuilt images                                              |
 
 The addresses, database and storage settings in `apps/api/.env` are for development. `docker-compose.yml` replaces them with those of `.env`. What does count in that file: `SECRET_KEY`, and the settings for [Active Directory](./active-directory.md) and [GitLab](./gitlab-sync.md).
 
@@ -335,7 +336,7 @@ In use it needs more. Building needs the most by far: [prebuilt images](#prebuil
        environment:
          GUNICORN_WORKERS: 1
      worker:
-       command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A beehive worker -B --concurrency=1 -l info"
+       command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A $$(dirname */celery.py) worker -B --concurrency=1 -l info"
      beat-worker:
        profiles: [separate]
      beehive-db:

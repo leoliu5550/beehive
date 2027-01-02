@@ -46,9 +46,17 @@ x-api-env: &api-env # Public addresses. Everything is served by the proxy under 
   MINIO_ENDPOINT_SSL: ${MINIO_ENDPOINT_SSL:-0}
   FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
 
+# At most 30 MB of logs for each container. Without a limit they grow until the disk is full.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   web:
     container_name: web
+    logging: *logging
     build:
       context: .
       dockerfile: ./Dockerfile.apps
@@ -64,6 +72,7 @@ services:
 
   admin:
     container_name: admin
+    logging: *logging
     build:
       context: .
       dockerfile: ./Dockerfile.apps
@@ -79,6 +88,7 @@ services:
 
   space:
     container_name: space
+    logging: *logging
     build:
       context: .
       dockerfile: ./Dockerfile.apps
@@ -92,6 +102,7 @@ services:
 
   api:
     container_name: api
+    logging: *logging
     image: ${COMPOSE_PROJECT_NAME:-beehive}-api:local
     build:
       context: ./apps/api
@@ -109,13 +120,17 @@ services:
 
   worker:
     container_name: bgworker
+    logging: *logging
     image: ${COMPOSE_PROJECT_NAME:-beehive}-api:local
     pull_policy: never
     restart: always
     command: ./bin/docker-entrypoint-worker.sh
     env_file:
       - ./apps/api/.env
-    environment: *api-env
+    environment:
+      <<: *api-env
+      # Background jobs at the same time
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
     depends_on:
       - api
       - beehive-db
@@ -124,6 +139,7 @@ services:
 
   beat-worker:
     container_name: beatworker
+    logging: *logging
     image: ${COMPOSE_PROJECT_NAME:-beehive}-api:local
     pull_policy: never
     restart: always
@@ -139,6 +155,7 @@ services:
 
   migrator:
     container_name: beehive-migrator
+    logging: *logging
     image: ${COMPOSE_PROJECT_NAME:-beehive}-api:local
     pull_policy: never
     restart: no
@@ -152,6 +169,7 @@ services:
 
   live:
     container_name: beehive-live
+    logging: *logging
     build:
       context: .
       dockerfile: ./Dockerfile.apps
@@ -173,6 +191,7 @@ services:
 
   beehive-db:
     container_name: beehive-db
+    logging: *logging
     image: postgres:15.7-alpine
     restart: always
     command: postgres -c 'max_connections=1000'
@@ -188,6 +207,7 @@ services:
 
   beehive-redis:
     container_name: beehive-redis
+    logging: *logging
     image: valkey/valkey:7.2.11-alpine
     restart: always
     volumes:
@@ -195,6 +215,7 @@ services:
 
   beehive-mq:
     container_name: beehive-mq
+    logging: *logging
     # RabbitMQ names its data folder after the host. Without a fixed name, a new container starts with
     # an empty queue.
     hostname: beehive-mq
@@ -211,6 +232,7 @@ services:
 
   beehive-object-storage:
     container_name: beehive-object-storage
+    logging: *logging
     image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
     restart: always
     command: server /export --console-address ":9090"
@@ -224,6 +246,7 @@ services:
   # Comment this if you already have a reverse proxy running
   proxy:
     container_name: proxy
+    logging: *logging
     build:
       context: ./apps/proxy
       dockerfile: Dockerfile.ce

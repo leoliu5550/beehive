@@ -128,6 +128,12 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN --mount=type=cache,id=corepack-cache,target=/root/.cache/node/corepack \
     pnpm --filter=web build
 
+# Caddy serves the .br and .gz files, see the Caddyfile
+RUN apk add --no-cache brotli && \
+    find apps/web/build/client -type f -size +1k \
+      \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' -o -name '*.json' -o -name '*.ttf' \) -print0 | \
+    xargs -0 -n 20 -P 4 sh -c 'brotli -k "$@" && gzip -9 -k "$@"' --
+
 # =============================================================================
 # STAGE 3b: Build admin SPA
 # =============================================================================
@@ -167,6 +173,12 @@ ENV VITE_SUPPORT_EMAIL=$VITE_SUPPORT_EMAIL
 
 RUN --mount=type=cache,id=corepack-cache,target=/root/.cache/node/corepack \
     pnpm --filter=admin build
+
+# As for web
+RUN apk add --no-cache brotli && \
+    find apps/admin/build/client -type f -size +1k \
+      \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' -o -name '*.json' -o -name '*.ttf' \) -print0 | \
+    xargs -0 -n 20 -P 4 sh -c 'brotli -k "$@" && gzip -9 -k "$@"' --
 
 # =============================================================================
 # STAGE 3c: Build space SSR app
