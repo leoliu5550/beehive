@@ -11,7 +11,7 @@ import { CloseOutline, ModuleOutline, TickOutline, WorkItemsOutline } from "@mak
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { useTranslation } from "@plane/i18n";
 import { Spinner } from "@plane/blocks/spinner";
-import { cn } from "@plane/utils";
+import { cn, isImeKeyEvent } from "@plane/utils";
 import type { TDraftNodeData } from "../types";
 
 export type TDraftFlowNode = Node<TDraftNodeData, "draft">;
@@ -164,7 +164,7 @@ export function DraftNode({ data }: NodeProps<TDraftFlowNode>) {
           }}
           onKeyDown={(e) => {
             e.stopPropagation();
-            if (e.nativeEvent.isComposing) return;
+            if (isImeKeyEvent(e.nativeEvent)) return;
             if (e.key === "Tab") {
               e.preventDefault();
               if (canToggleKind) handleToggleKind();

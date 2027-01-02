@@ -36,6 +36,7 @@ from beehive.bgtasks.issue_activities_task import issue_activity
 from beehive.utils.timezone_converter import user_timezone_converter
 from collections import defaultdict
 from beehive.utils.host import base_host
+from beehive.utils.issue_parent import PARENT_CYCLE_ERROR, get_lineage_ids
 from beehive.utils.order_queryset import order_issue_queryset
 
 
@@ -263,6 +264,10 @@ class SubIssuesEndpoint(BaseAPIView):
         sub_issues = Issue.issue_objects.filter(
             id__in=sub_issue_ids, workspace__slug=slug, project_id=project_id
         )
+
+        lineage_ids = get_lineage_ids(parent_issue)
+        if any(sub_issue.id in lineage_ids for sub_issue in sub_issues):
+            return Response({"error": PARENT_CYCLE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
 
         for sub_issue in sub_issues:
             sub_issue.parent = parent_issue

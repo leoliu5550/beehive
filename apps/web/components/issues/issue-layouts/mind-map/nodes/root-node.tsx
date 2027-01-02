@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { observer } from "mobx-react";
 import { Handle, Position } from "@xyflow/react";
 import type { Node, NodeProps } from "@xyflow/react";
 import { AddOutline, ModuleOutline, ProjectsOutline } from "@makeplane/propel/icons";
@@ -14,7 +15,7 @@ import type { TProjectRootNodeData } from "../types";
 
 export type TProjectRootFlowNode = Node<TProjectRootNodeData, "project">;
 
-export function ProjectRootNode({ data }: NodeProps<TProjectRootFlowNode>) {
+export const ProjectRootNode = observer(function ProjectRootNode({ data }: NodeProps<TProjectRootFlowNode>) {
   const { treeNode, project, showModules, canEdit, isSelected, isDropTarget, totalWorkItemCount, callbacks } = data;
   const { t } = useTranslation();
 
@@ -25,6 +26,7 @@ export function ProjectRootNode({ data }: NodeProps<TProjectRootFlowNode>) {
       tabIndex={-1}
       onClick={() => callbacks.onSelectNode(treeNode.id)}
       onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           callbacks.onSelectNode(treeNode.id);
@@ -109,4 +111,4 @@ export function ProjectRootNode({ data }: NodeProps<TProjectRootFlowNode>) {
       />
     </div>
   );
-}
+});

@@ -4,14 +4,24 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { IModule, TIssue } from "@plane/types";
 import type { TMindMapDirection, TMindMapLayoutResult, TMindMapTreeNode } from "@plane/utils";
-import { findNextMindMapNode } from "@plane/utils";
+import {
+  findNextMindMapNode,
+  getMindMapSiblingParentIssueId,
+  getVisibleMindMapNode,
+  isImeKeyEvent,
+} from "@plane/utils";
+import { KEY_SEQUENCE_TIMEOUT_MS } from "@/components/power-k/core/shortcut-handler";
+import { usePowerK } from "@/hooks/store/use-power-k";
 import type { TMindMapCallbacks } from "../types";
 
 const INTERACTIVE_EDITABLE_SELECTOR =
   'input, textarea, select, [contenteditable="true"], .ProseMirror, [role="textbox"], [role="searchbox"], [role="combobox"], [role="listbox"], [role="menu"], [role="menuitem"]';
+
+/** Controls that Enter, Space and Tab belong to while they have the focus */
+export const FOCUSABLE_CONTROL_SELECTOR = 'button, a[href], [role="button"]';
 
 const OVERLAY_DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"]';
 
@@ -61,10 +71,29 @@ export function useMindMapKeyboard(params: TUseMindMapKeyboardParams) {
     onCloseEdgeMenu,
     onCloseShortcuts,
   } = params;
+  const { commandRegistry } = usePowerK();
+  // The last plain key, as it may have started an app-wide sequence such as "g", then "m"
+  const lastKeyRef = useRef<{ key: string; time: number } | null>(null);
 
   useEffect(() => {
+    const isKeySequencePending = (previous: { key: string; time: number } | null) =>
+      previous !== null &&
+      performance.now() - previous.time < KEY_SEQUENCE_TIMEOUT_MS &&
+      commandRegistry.getAllCommands().some((command) => command.keySequence?.toLowerCase().startsWith(previous.key));
+
     const handleWindowKeyDown = (event: KeyboardEvent) => {
-      if (event.isComposing) return;
+      // Like the app-wide shortcuts, a repeated key neither starts nor ends a sequence
+      const previousKey = lastKeyRef.current;
+      if (!event.repeat) {
+        const isPlainCharacter =
+          event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
+        lastKeyRef.current =
+          isPlainCharacter && !isImeKeyEvent(event) && !isInteractiveInputTarget(event.target)
+            ? { key: event.key.toLowerCase(), time: performance.now() }
+            : null;
+      }
+
+      if (isImeKeyEvent(event)) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
 
       // Never intercept keys while IssuePeekOverview or any modal/dialog is open
@@ -110,8 +139,15 @@ export function useMindMapKeyboard(params: TUseMindMapKeyboardParams) {
         target !== document.documentElement;
       if (isOutsideCanvas) return;
 
-      // Fallback cleanly to root if the previously selected node was deleted or collapsed
-      const activeTreeNode = (selectedNodeId ? layout.treeNodeMap.get(selectedNodeId) : undefined) ?? layout.root;
+      // A focused button or link in the canvas (toolbar, load more, card actions, edge badge) keeps its own keys
+      if (
+        (event.key === "Enter" || event.key === " " || event.key === "Tab") &&
+        target?.closest(FOCUSABLE_CONTROL_SELECTOR)
+      )
+        return;
+
+      // The selected node may be deleted, or hidden in a collapsed branch: act on what is highlighted instead
+      const activeTreeNode = getVisibleMindMapNode(selectedNodeId, layout);
       const activeId = activeTreeNode.id;
 
       const directionMap: Record<string, TMindMapDirection> = {
@@ -139,17 +175,22 @@ export function useMindMapKeyboard(params: TUseMindMapKeyboardParams) {
       if (!canEdit) return;
 
       if ((event.key === "m" || event.key === "M") && showModules) {
+        if (!event.shiftKey && isKeySequencePending(previousKey)) return;
         stop();
         callbacks.onStartAddModule(activeTreeNode.kind === "module" ? activeTreeNode.id : null);
         return;
       }
 
       if (event.key === "Tab") {
-        stop();
-        if (event.shiftKey && activeTreeNode.kind === "project" && showModules) {
-          callbacks.onStartAddModule();
+        if (event.shiftKey) {
+          // Elsewhere Shift+Tab moves the focus back, out of the canvas
+          if (activeTreeNode.kind === "project" && showModules) {
+            stop();
+            callbacks.onStartAddModule();
+          }
           return;
         }
+        stop();
         if (activeTreeNode.kind === "project") {
           callbacks.onStartAddWorkItem({
             parentNodeId: activeTreeNode.id,
@@ -187,7 +228,7 @@ export function useMindMapKeyboard(params: TUseMindMapKeyboardParams) {
           callbacks.onStartAddWorkItem({
             parentNodeId: structuralParentId,
             moduleId: activeTreeNode.moduleId,
-            parentIssueId: activeTreeNode.parentIssueId,
+            parentIssueId: getMindMapSiblingParentIssueId(activeTreeNode, layout),
             insertAfterNodeId: activeTreeNode.parentRelation === "dependency" ? null : activeTreeNode.id,
           });
         }
@@ -236,5 +277,6 @@ export function useMindMapKeyboard(params: TUseMindMapKeyboardParams) {
     callbacks,
     onCloseEdgeMenu,
     onCloseShortcuts,
+    commandRegistry,
   ]);
 }
